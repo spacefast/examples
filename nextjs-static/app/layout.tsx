@@ -13,11 +13,19 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
     <html lang="en">
       <body>
         <header className="site-header">
-          <a href="/" className="brand">EDITION / 12</a>
-          <nav aria-label="Primary navigation"><a href="/">Index</a><a href="/about/">Colophon</a></nav>
+          <a href="/" className="brand">
+            EDITION / 12
+          </a>
+          <nav aria-label="Primary navigation">
+            <a href="/">Index</a>
+            <a href="/about/">Colophon</a>
+          </nav>
         </header>
         <main>{children}</main>
-        <footer><span>Independent observations</span><span>Next.js static export → Spacefast</span></footer>
+        <footer>
+          <span>Independent observations</span>
+          <span>Next.js static export → Spacefast</span>
+        </footer>
       </body>
     </html>
   );

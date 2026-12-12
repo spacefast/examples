@@ -1,0 +1,26 @@
+---
+import type { birds } from "../birds";
+
+interface Props {
+  bird: (typeof birds)[number];
+}
+const { plumage, breast, sky, beak, slug } = Astro.props.bird;
+---
+
+<svg viewBox="0 0 360 260" aria-hidden="true">
+  <rect width="360" height="260" fill={sky} />
+  <circle cx="181" cy="122" r="95" fill="#ffffec" opacity=".52" />
+  <path d="M47 234L310 201M248 208l32-21" stroke="#483e31" stroke-width="6" stroke-linecap="round" />
+  <path d="M158 177l-3 43m27-36 3 34" stroke="#483e31" stroke-width="4" />
+  <path d="M154 153L45 198l24 2-4 9 101-26Z" fill={plumage} />
+  <path d="M110 147Q160 46 220 77Q268 192 179 196Q132 196 110 147Z" fill={breast} />
+  <path d={`M237 71l${beak + 12} 12-51 8Z`} fill="#2b312c" />
+  <path d="M131 122Q172 17 229 55Q247 66 250 83L213 80Q180 80 165 129Z" fill={plumage} />
+  {slug === "great-tit" && <path d="M239 81Q243 110 210 113L199 81Z" fill="#fffdf3" />}
+  {slug === "great-tit" && <path d="M207 108Q223 159 210 188L221 182Q233 134 220 108Z" fill={plumage} />}
+  {slug === "kingfisher" && <path d="M177 85l47 6-29 13Z" fill="#faf2db" />}
+  <circle cx="221" cy="73" r="7" fill="#fdf9ec" />
+  <circle cx="222" cy="73" r="5" fill="#132521" />
+  <path d="M76 171Q147 81 186 112Q209 166 76 171Z" fill={plumage} />
+  <path d="M125 152l43-22m-44 30 55-25" stroke={sky} stroke-width="3" opacity=".8" />
+</svg>

@@ -1,8 +1,4 @@
-const entries = [
-  ["001", "The useful edge", "Where a product stops is part of what it is."],
-  ["002", "Notes on legibility", "Interfaces become calmer when hierarchy does the explaining."],
-  ["003", "Fewer, better tools", "A short argument for software with a strong point of view."],
-] as const;
+import { essays } from "./essays";
 
 export default function Home() {
   return (
@@ -10,14 +6,24 @@ export default function Home() {
       <section className="hero">
         <p className="eyebrow">A static journal · August 2026</p>
         <h1>Observations on tools, taste, and attention.</h1>
-        <p className="lede">Three essays rendered ahead of time. No origin request, no runtime wait, no mystery.</p>
+        <p className="lede">
+          Three essays on the things we carry and the choices we make when we design them.
+        </p>
       </section>
       <section className="entries" aria-labelledby="entries-title">
-        <div className="section-head"><h2 id="entries-title">In this edition</h2><span>12 / 2026</span></div>
-        {entries.map(([number, title, summary]) => (
-          <article key={number}>
-            <span>{number}</span>
-            <div><h3>{title}</h3><p>{summary}</p></div>
+        <div className="section-head">
+          <h2 id="entries-title">In this edition</h2>
+          <span>08 / 2026</span>
+        </div>
+        {essays.map(({ slug, title, summary }, index) => (
+          <article key={slug}>
+            <span>{String(index + 1).padStart(3, "0")}</span>
+            <div>
+              <h3>
+                <a href={`/essays/${slug}/`}>{title}</a>
+              </h3>
+              <p>{summary}</p>
+            </div>
             <span aria-hidden="true">↗</span>
           </article>
         ))}

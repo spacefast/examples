@@ -9,7 +9,7 @@
   <body>
     <main>
       <header>
-        <p class="eyebrow">Connectors · Private Beta</p>
+        <p class="eyebrow">Connectors · Public Beta</p>
         <h1>Euro, live</h1>
         <p class="lede">
           Reference rates from the European Central Bank, read through your team's
@@ -57,10 +57,14 @@
       // Every state the connector route answers, in the words it sends.
       // `what` names the data, such as "rates", for the loading and failure titles.
       function stateNotice(snapshot, what) {
-        const { state, message, connectUrl, approvalUrl, error } = snapshot;
+        const { state, message, signInUrl, connectUrl, approvalUrl, error } = snapshot;
         if (state === "loading") return { title: `Reading ${what}…` };
+        if (state === "pairing_required" || error?.code === "dev_pairing_required")
+          return { title: "Pair this browser with sf dev.", body: "Open the one-time pairing link in your terminal, then return to this page." };
+        if (state === "sign_in_required")
+          return { title: message, link: signInUrl && { href: signInUrl, label: "Sign in" } };
         if (state === "unbound")
-          return { title: message, body: "Publisher: register the connector, connect it, and publish again. The README has the four commands." };
+          return { title: message, body: "The site owner can bind the rates role to a Frankfurter connection in the Space’s Integrations settings." };
         if (state === "connect_required" || state === "reconnect_required")
           return { title: message, link: connectUrl && { href: connectUrl, label: "Connect" } };
         if (state === "approval_pending")
@@ -214,8 +218,8 @@
         ({ space } = await import("/__spacefast/client.js"));
       } catch {
         notice({
-          title: "Publish this page to see it work.",
-          body: "The connector client is served by Spacefast at /__spacefast/client.js, so it does not load from a local file or a plain static server.",
+          title: "The Spacefast client couldn’t load.",
+          body: "Run sf dev in this directory and open the local site, or visit the published Space. A plain file server doesn’t provide /__spacefast/client.js.",
         });
       }
 
@@ -256,7 +260,7 @@
           if (past.state === "loading" && history.previous?.data) past = history.previous;
           if (now.data) {
             if (now.data !== shown) [shown, receivedAt] = [now.data, new Date()];
-            const inputs = JSON.stringify([now.data, past.data, past.state, past.message, past.connectUrl, past.approvalUrl]);
+            const inputs = JSON.stringify([now.data, past.data, past.state, past.message, past.signInUrl, past.connectUrl, past.approvalUrl]);
             if (inputs !== drawn) {
               drawn = inputs;
               redraw(now.data, past);

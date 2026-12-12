@@ -1,11 +1,11 @@
 {
   "$schema": "https://spacefast.com/schemas/sf.json",
-  "name": "PHP Functions Lab",
+  "name": "Functions Lab",
   "cleanUrls": true,
   "listing": false,
   "meta": {
-    "title": "PHP Functions Lab",
-    "description": "Native PHP endpoints beside an ordinary static site.",
+    "title": "Functions Lab",
+    "description": "Three PHP routes ported to JavaScript beside a static site.",
   },
   "headers": [
     {

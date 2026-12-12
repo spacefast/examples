@@ -1,20 +1,25 @@
-# Astro with WordPress on Spacefast
+# Open Press · Astro with WordPress
 
-This site fetches public WordPress posts during `astro build` through
-`@spacefast/wordpress`, then publishes a static snapshot. WordPress remains the
-editor; readers never wait for WordPress at request time.
-
-The example uses WordPress.org News when no source is configured, so it builds
-immediately. For your own site, either set `WORDPRESS_URL` or add a WordPress
-data source to the Space in **Settings → Data sources**. Repository builds
-receive that source automatically through `SPACEFAST_DATA_SOURCES`.
+Build a static publication from public posts on an **existing WordPress site**.
+Use Node.js 24 and the [Spacefast CLI](https://spacefast.com/docs/cli/).
+The default source is [WordPress.org News](https://wordpress.org/news/).
+Your build needs network access to the source.
 
 ```sh
-npm install
+npm ci
 npm run dev
-sf publish
 ```
 
-`@spacefast/astro` validates routing conventions and emits them into `dist/`.
-`@spacefast/wordpress` handles REST URL normalization, pagination metadata, and
-data-source discovery.
+To use another site, copy [`.env.example`](.env.example) to `.env` and set
+`WORDPRESS_URL` to the site's HTTPS address. Restart the dev server. For
+repository builds, set the same build variable on your Space.
+
+[The loader](src/lib/posts.ts) uses `@spacefast/wordpress` to read up to six
+recent posts, decodes titles and excerpts, and sanitizes the article HTML.
+Astro writes an index and `dist/posts/<slug>/index.html` for each story.
+`@spacefast/astro` checks routing conventions during the build.
+
+Run `sf build`, then `npm run preview`. Open a story and follow its source
+link. Run `sf publish --target preview` here to share the snapshot. Rebuild
+after changing WordPress content. For updates without a rebuild, see
+[Astro with SpacePress](../astro-with-spacepress/).

@@ -1,0 +1,83 @@
+body {
+  margin: 0;
+  background: #fff9ee;
+  color: #3c233f;
+  font: 1.05rem/1.5 system-ui, sans-serif;
+}
+
+.window {
+  max-width: 37rem;
+  padding: clamp(1.25rem, 5vw, 3.5rem) 1.1rem 4rem;
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+
+.window h1, .window h2 {
+  font: bold clamp(2.65rem, 9vw, 4.75rem)/1 Georgia, serif;
+  letter-spacing: -.05em;
+  margin: 0;
+}
+
+.window header img {
+  float: right;
+  width: 25%;
+  height: auto;
+  margin: .25rem 0 0 .4rem;
+}
+
+.window header p { max-width: 24rem; margin: .8rem 0 1.6rem; }
+.window h2 { font-size: 2rem; }
+.window form { background: #ffd5b9; border-radius: 1.3rem; padding: clamp(1rem, 4vw, 1.65rem); margin-bottom: 2rem; }
+.window label { font-weight: 650; }
+.window input, .window textarea, .window button {
+  display: block;
+  box-sizing: border-box;
+  font: 1rem/1.5 system-ui, sans-serif;
+  padding: .7rem .85rem;
+  color: inherit;
+  background: #fffefb;
+  border: 1px solid #97737c;
+  border-radius: .6rem;
+  width: 100%;
+  margin-top: .35rem;
+}
+
+.window textarea { resize: vertical; }
+.window .signature { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-top: .8rem; }
+.signature label { flex: 1 1 10rem; }
+.window button {
+  cursor: pointer;
+  background: #982547;
+  border-color: transparent;
+  color: white;
+  font-weight: 650;
+  width: auto;
+  padding-inline: 1.3rem;
+}
+
+.window button:hover { background: #751736; }
+.window :focus-visible { outline: 3px solid #3c233f; outline-offset: 3px; }
+.window .hint { margin: .9rem 0 0; font-size: .88rem; }
+.window [role] { font-weight: bold; margin-bottom: 0; }
+.window [role="alert"] { color: #831235; }
+.window ol { list-style: none; margin: 1.3rem 0 0 .5rem; padding: 0; }
+.window li { position: relative; padding: 0 0 1.4rem 1.5rem; border-left: 3px solid #ffd5b9; }
+.window li:last-child { border-color: transparent; }
+.window li::before {
+  content: "";
+  position: absolute;
+  top: .32rem;
+  left: -.57rem;
+  width: .62rem;
+  height: .62rem;
+  border: 3px solid #982547;
+  border-radius: 50%;
+  background: #fff9ee;
+}
+
+.window li p { margin: .2rem 0 0; white-space: pre-wrap; }
+
+@media (max-width: 24rem) {
+  .window h1 { font-size: 11vw; }
+  .window button { width: 100%; }
+}

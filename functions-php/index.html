@@ -5,32 +5,32 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="An interactive example of native PHP Functions on Spacefast."
+      content="Three PHP endpoints ported to Spacefast Workers."
     />
-    <title>PHP Functions Lab</title>
+    <title>Functions Lab</title>
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
     <header class="site-header">
-      <a class="brand" href="/" aria-label="Homepage">PHP / Functions</a>
-      <span><i aria-hidden="true"></i> Native runtime ready</span>
+      <a class="brand" href="/" aria-label="Homepage">Functions Lab</a>
+      <span><i aria-hidden="true"></i> JavaScript Workers</span>
     </header>
 
     <main>
       <section class="hero">
         <p class="eyebrow">Zero dependencies · Three live routes</p>
-        <h1>PHP that starts at the useful part.</h1>
+        <h1>Same routes, new handlers.</h1>
         <p>
-          Put a PHP file in <code>functions/</code>. Spacefast turns it into a
-          jailed endpoint and gives it safe helpers for bodies, identity,
-          databases, spam checks, and email.
+          This site used to run on PHP Functions. Try the JavaScript versions
+          of the same routes. Each route module in <code>functions/</code> exports
+          a handler named after the HTTP method it accepts.
         </p>
       </section>
 
       <section class="lab" aria-labelledby="lab-title">
         <div class="section-heading">
           <h2 id="lab-title">Try the handlers</h2>
-          <p>Responses below come from the deployed PHP files.</p>
+          <p>Each button sends a request and shows the JSON response.</p>
         </div>
 
         <article class="experiment">
@@ -40,13 +40,13 @@
               <p class="route">POST /hello</p>
               <h3>Parse a request body</h3>
               <p>
-                <code>sf_body()</code> parses JSON and form submissions into
-                the same PHP array shape.
+                The handler reads JSON with <code>request.json()</code> and
+                form submissions with <code>request.formData()</code>.
               </p>
             </div>
           </div>
           <form data-endpoint="/hello" data-field="name">
-            <label for="name">Who should PHP greet?</label>
+            <label for="name">Who should we greet?</label>
             <div class="control-row">
               <input id="name" name="name" value="Spacefast" required />
               <button type="submit">Run function</button>
@@ -89,8 +89,8 @@
               <p class="route">GET /viewer</p>
               <h3>Read verified identity</h3>
               <p>
-                <code>sf_auth()</code> exposes the visitor identity verified by
-                the platform. Request headers cannot forge it.
+                The browser follows a redirect to the Spacefast session
+                endpoint. It shows whether you’re signed in or anonymous.
               </p>
             </div>
           </div>
@@ -102,19 +102,21 @@
       </section>
 
       <section class="anatomy" aria-labelledby="anatomy-title">
-        <p class="eyebrow">The entire handler</p>
-        <h2 id="anatomy-title">No framework ceremony.</h2>
-        <pre><code>&lt;?php
-$body = sf_body();
-$name = $body['name'] ?? 'world';
+        <p class="eyebrow">functions/hello.mjs</p>
+        <h2 id="anatomy-title">Inside the greeting.</h2>
+        <pre><code>import { readBody } from "./_body.mjs";
 
-sf_json(['hello' =&gt; $name]);</code></pre>
+export async function POST(request) {
+  const received = await readBody(request);
+  const name = typeof received?.name === "string" ? received.name.trim() : "";
+  return Response.json({ hello: name || "world", runtime: "javascript", received });
+}</code></pre>
       </section>
     </main>
 
     <footer>
-      <span>Static HTML + native PHP</span>
-      <a href="https://spacefast.com/docs/functions">Read the Functions guide ↗</a>
+      <span>Static HTML + JavaScript</span>
+      <a href="https://spacefast.com/docs/functions/">Read the Workers guide ↗</a>
     </footer>
 
     <script type="module">

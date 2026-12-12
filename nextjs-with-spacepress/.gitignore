@@ -1,0 +1,7 @@
+.next/
+out/
+node_modules/
+.spacefast/
+.spacepress/
+.sp/
+sp/_generated/

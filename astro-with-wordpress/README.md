@@ -1,7 +1,8 @@
 # Open Press · Astro with WordPress
 
 Build a static publication from public posts on an **existing WordPress site**.
-Use Node.js 24 and the [Spacefast CLI](https://spacefast.com/docs/cli/).
+Use Node.js 24. The commands below run the
+[Spacefast CLI](https://spacefast.com/docs/cli/) with `npx`.
 The default source is [WordPress.org News](https://wordpress.org/news/).
 Your build needs network access to the source.
 
@@ -19,7 +20,8 @@ recent posts, decodes titles and excerpts, and sanitizes the article HTML.
 Astro writes an index and `dist/posts/<slug>/index.html` for each story.
 `@spacefast/astro` checks routing conventions during the build.
 
-Run `sf build`, then `npm run preview`. Open a story and follow its source
-link. Run `sf publish --target preview` here to share the snapshot. Rebuild
-after changing WordPress content. For updates without a rebuild, see
-[Astro with SpacePress](../astro-with-spacepress/).
+Run `npx --yes spacefast@0.17.0 build`, then `npm run preview`. Open a story
+and follow its source link. Run `npx --yes spacefast@0.17.0 publish --target preview`
+here to share the snapshot. Rebuild after changing WordPress content.
+For updates without a rebuild, see
+[Astro with Spacefast Collections](../astro-with-spacepress/).

@@ -2,13 +2,14 @@
 
 The printed workshop program comes from [Markdown](content/sessions/).
 The live schedule comes from the **Sessions** collection on the same Space.
-Use Node.js 24 with `npx` and the [Spacefast CLI](https://spacefast.com/docs/cli/).
+Use Node.js 24. The commands below run the
+[Spacefast CLI](https://spacefast.com/docs/cli/) with `npx`.
 From this directory run
 
 ```sh
 npm ci
-sf check
-sf dev
+npx --yes spacefast@0.17.0 check
+npx --yes spacefast@0.17.0 dev
 ```
 
 Open the Astro URL printed by the CLI. The first run sets up local WordPress
@@ -21,10 +22,11 @@ with SQLite. If there are no live sessions, the printed program stays open.
    it with the original copy.
 
 [The query](sp/program.ts) returns up to 20 published sessions in time order.
-The browser reads `/wp-json/spacepress/v1/actions/program`. During `sf dev`,
+The browser reads `/wp-json/spacepress/v1/actions/program`. During local development,
 [Astro](astro.config.mjs) proxies that path to the CLI’s local `SPACE_URL`.
 On a Space both use one origin.
 
-Run `sf build` here to package Astro and the collection query together. Use
-`sf publish --target preview` from the same directory to try a hosted version.
+Run `npx --yes spacefast@0.17.0 build` here to package Astro and the collection
+query together. To try a hosted version, run
+`npx --yes spacefast@0.17.0 publish --target preview` from the same directory.
 The preview has its own records. Publishing only `dist/` omits the query.

@@ -95,6 +95,10 @@ jobs:
               ;;
           esac
           test -s "$artifact"
+      - name: Check imported WordPress titles and excerpts
+        if: matrix.app == 'astro-with-wordpress'
+        working-directory: astro-with-wordpress
+        run: node --test test/posts.test.mjs
 
   interfaces:
     runs-on: ubuntu-latest

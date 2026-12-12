@@ -16,7 +16,16 @@ const client = createWordPressClient({
 });
 
 function plainText(html: string) {
-  return decode(sanitizeHtml(html, { allowedTags: [] }))
+  // Keep only word boundaries. Inline formatting can split a single word.
+  const text = sanitizeHtml(html, {
+    allowedTags: [
+      "br", "hr", "p", "div", "blockquote", "pre", "address", "article", "section",
+      "h1", "h2", "h3", "h4", "h5", "h6", "figure", "figcaption",
+      "ol", "ul", "li", "dl", "dt", "dd", "table", "caption", "tr", "td", "th",
+    ],
+    allowedAttributes: {},
+  });
+  return decode(text.replace(/<[^>]+>/g, " "))
     .replace(/\s+/g, " ")
     .trim();
 }

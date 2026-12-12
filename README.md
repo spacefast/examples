@@ -18,8 +18,14 @@ npx --yes spacefast@0.17.0 dev
 
 Open the printed address in two tabs. Post a note in one tab and watch it appear
 in the other. The first run sets up local WordPress and SQLite. Stop the server
-with Ctrl+C. Run `sf check` to validate the project and `sf build` to create
-an archive locally. Neither command publishes the app.
+with Ctrl+C. Validate the project and create an archive locally.
+
+```sh
+npx --yes spacefast@0.17.0 check
+npx --yes spacefast@0.17.0 build
+```
+
+Neither command publishes the app.
 
 ## Choose a project
 

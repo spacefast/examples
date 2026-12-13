@@ -1,0 +1,30 @@
+name: Check the workshop Worker
+
+on:
+  pull_request:
+    paths:
+      - "spacepress-workshop/**"
+      - "scripts/workshop/**"
+      - ".github/workflows/workshop.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  workshop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "24"
+      - name: Validate the app and bundle both Worker routes
+        working-directory: spacepress-workshop
+        env:
+          SPACEFAST_HOME: ${{ runner.temp }}/spacefast
+        run: |
+          npx --yes spacefast@0.17.0 check
+          npx --yes spacefast@0.17.0 build --output "$RUNNER_TEMP/workshop.tgz" --no-stream
+          test -s "$RUNNER_TEMP/workshop.tgz"

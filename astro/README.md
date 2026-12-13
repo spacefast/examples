@@ -18,4 +18,4 @@ Run `npx --yes spacefast@0.17.0 build` to generate the index and
 `dist/birds/<slug>/index.html` for each entry. Use `npm run preview` to check
 the static output or `npx --yes spacefast@0.17.0 publish --target preview`
 to try it on a Space. For editorial changes after a build, see
-[Astro with Spacefast Collections](../astro-with-spacepress/).
+[Astro with Collections](../astro-with-spacepress/).

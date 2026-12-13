@@ -3,7 +3,8 @@
 Use this example when a static site already calls PHP endpoints and you want
 to keep its URLs. Spacefast retired native PHP Functions. The original PHP
 files remain beside their replacements so you can compare them. Only the
-JavaScript modules run in the [Functions file router](https://spacefast.com/docs/functions/#the-functions-file-router).
+JavaScript modules run in a Worker through the
+[`functions/` file router](https://spacefast.com/docs/functions/#the-functions-file-router).
 
 | Request | Original | Worker behavior |
 | --- | --- | --- |
@@ -37,5 +38,5 @@ It reports the current browser session. Never use a value sent back by the
 page to authorize an action.
 
 Run `sf publish --target preview` to try the [interactive page](./index.html)
-and the routes together. The in-process Functions server returns 404 for
-the static homepage.
+and the routes together. Locally, `sf dev` serves the Worker routes and
+returns 404 for the static homepage.

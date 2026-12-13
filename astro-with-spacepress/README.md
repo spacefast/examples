@@ -1,4 +1,4 @@
-# Field School · Astro with Spacefast Collections
+# Field School · Astro with Collections
 
 The printed workshop program comes from [Markdown](content/sessions/).
 The live schedule comes from the **Sessions** collection on the same Space.

@@ -26,8 +26,8 @@ handlers to `dist/`. Check that `/api/newsletter` rewrites to `/newsletter`
 and `/journal/index.html` redirects to `/dispatch/index.html` with HTTP 301.
 
 For a local request, start `sf dev --dir dist` and run the following command
-in another terminal. Use the handler path directly because the local
-Functions server doesn’t apply the rewrite.
+in another terminal. Call the Worker route directly because `sf dev`
+doesn’t apply the rewrite.
 
 ```sh
 curl -i --json '{"email":"reader@example.com"}' http://127.0.0.1:4173/newsletter

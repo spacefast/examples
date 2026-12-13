@@ -1,9 +1,9 @@
 # Spacefast examples
 
 Start with the behavior you want to test. Each directory is a separate project.
-The app examples use [Spacefast Collections](https://spacefast.com/docs/collections/)
-for content and [Space DB](https://spacefast.com/docs/database/) for app data.
-Spacefast manages the underlying SpacePress runtime.
+The full-stack examples use [Collections](https://spacefast.com/docs/collections/)
+for content that editors publish and [Database](https://spacefast.com/docs/database/)
+for app records. Spacefast manages SpacePress, the framework behind these apps.
 
 ## Save a note locally
 

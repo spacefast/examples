@@ -24,4 +24,4 @@ Run `npx --yes spacefast@0.17.0 build`, then `npm run preview`. Open a story
 and follow its source link. Run `npx --yes spacefast@0.17.0 publish --target preview`
 here to share the snapshot. Rebuild after changing WordPress content.
 For updates without a rebuild, see
-[Astro with Spacefast Collections](../astro-with-spacepress/).
+[Astro with Collections](../astro-with-spacepress/).

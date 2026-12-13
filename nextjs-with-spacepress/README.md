@@ -1,7 +1,9 @@
-# Screen Club · Next.js with Space DB
+# Screen Club · A film poll with Next.js
 
-A static Next.js film program with a shared audience poll. Space DB stores
-each vote and returns the totals. Use Node.js 24. The commands below run the
+Visitors vote for a film on a static Next.js page.
+[Database](https://spacefast.com/docs/database/) stores each vote in the
+`votes` table. A SpacePress query returns only the totals.
+Use Node.js 24. The commands below run the
 [Spacefast CLI](https://spacefast.com/docs/cli/) with `npx`. From this directory run
 
 ```sh

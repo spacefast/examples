@@ -25,9 +25,9 @@ rules into `dist/`.
 | `sf.jsonc` | The imported cron requests `0 9 * * 1` for `/api/digest`. Spacefast runs it weekly at a provider-selected time. |
 
 The [status](./site/functions/api/status.ts) and [digest](./site/functions/api/digest.ts)
-handlers are explicit ports to Spacefast Workers. After the build, run
-`sf dev --dir dist` to call those paths directly. The local Functions server
-doesn’t apply the imported rewrites or serve the static pages.
+handlers share one Worker. After the build, run `sf dev --dir dist`
+to call those paths directly. In this example, `sf dev` doesn’t apply the
+imported rewrites or serve the static pages.
 
 Run `sf publish` from this directory so the CLI reads `vercel.json` again.
 Building only `site/` would miss the imported rules. Clean URLs are on by

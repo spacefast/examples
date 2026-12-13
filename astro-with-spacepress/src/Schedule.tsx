@@ -38,14 +38,14 @@ export default function Schedule({ printed, live }: { printed: Workshop[]; live:
       .list({ where: { status: "published" }, orderBy: { startTime: "asc" }, limit: 100 })
       .subscribe(
         (rows) => {
-          setPublished(timetable(rows));
+          setPublished(rows);
           setOffline(false);
         },
         () => setOffline(true),
       );
   }, [live]);
 
-  const workshops = published.length ? published : printed;
+  const workshops = published.length ? timetable(printed, published) : printed;
   const agenda = savedWorkshops(workshops, saved);
   const timed = agenda.filter((workshop) => workshop.startTime);
   const visible = filter(personal ? agenda : workshops, query);

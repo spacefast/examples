@@ -19,11 +19,12 @@ WordPress with SQLite. To work only on the printed program, use `npm run dev`.
 1. In the printed program, save both workshops at 11:00. Choose **My day**.
    Both show a clash. Remove one, reload and download the remaining workshop
    as an `.ics` file. The agenda stays in this browser.
-2. In the local editor (SpacePress Admin), create a session with a title, speaker, location and
-   start time such as `09:30`. A draft stays off the live schedule.
-3. Publish it. The page switches to the published collection automatically.
-   Save the workshop, change its time in the editor and publish again.
-   Keep the slug unchanged so the visitor’s agenda follows the move.
+2. Choose **All**. In the local editor (SpacePress Admin), create a session
+   with a title, speaker, location and start time such as `09:30`. A draft
+   stays off the live schedule.
+3. Publish it. The new session appears alongside the printed workshops.
+   Save it, change its time in the editor and publish again. Keep the slug
+   unchanged so the visitor’s agenda follows the move.
 
 [spacefast.config.ts](spacefast.config.ts) names the Space and enables
 the app. Client regeneration uses [the shared script](../scripts/generate-client.mjs)
@@ -40,7 +41,10 @@ and copies back only the SDK schema and types.
 - [The schedule](src/Schedule.tsx) is a Preact island. It passes the
   [generated schema](sp/_generated/client/schema.ts) to `createClient` from
   `spacepress/client` and subscribes to published sessions ordered by time.
-  The live list replaces the printed program once it has entries. If the
+  A matching slug updates a printed workshop in place. For example, publish
+  a session with the slug `first-light` to move the morning walk. Unpublishing
+  that update restores the printed version. The Markdown files stay in the
+  project and the editor holds only the changes and additions. If the
   connection drops, the last schedule stays visible.
 - [The Astro integration](astro.config.mjs) uses `@spacefast/astro` to send
   visitors from `/schedule` to the timetable in development and in the build.

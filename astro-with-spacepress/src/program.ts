@@ -7,8 +7,11 @@ export const day = "2027-06-12";
 export const duration = 90 * 60_000;
 
 // Editors can enter free text. Keep unscheduled workshops visible after the timed ones.
-export function timetable(rows: Workshop[]) {
-  return rows
+export function timetable(printed: Workshop[], published: Workshop[] = []) {
+  // A published session can amend a printed slot or add a new one.
+  const sessions = new Map(printed.map((row) => [row.slug, row]));
+  for (const row of published) sessions.set(row.slug, row);
+  return [...sessions.values()]
     .map(({ slug, title, speaker, location, startTime }) => {
       const time = startTime.trim();
       return {

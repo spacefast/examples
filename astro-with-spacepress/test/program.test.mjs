@@ -11,6 +11,18 @@ const walk = {
   speaker: "Mira Vale",
 };
 
+test("live changes keep other printed workshops and their saved places", () => {
+  const later = { ...walk, slug: "portraits", startTime: "14:00" };
+  const bonus = { ...walk, slug: "studio", startTime: "09:30" };
+  const moved = { ...walk, startTime: "11:00" };
+  const printed = [walk, later];
+  const saved = [walk.slug, later.slug];
+  const updated = timetable(printed, [moved, bonus]);
+  assert.deepEqual(updated, [bonus, moved, later]);
+  assert.deepEqual(savedWorkshops(updated, saved), [moved, later]);
+  assert.deepEqual(timetable(printed, []), [walk, later]);
+});
+
 test("a saved workshop can move without losing its place in the agenda", () => {
   const saved = readAgenda('["first-light"]');
   const moved = { ...walk, location: "North jetty", startTime: "10:00" };

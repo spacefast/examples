@@ -11,8 +11,7 @@ body {
 }
 header,
 footer,
-main > p:first-child,
-article p {
+.details {
   font:
     0.78rem/1.5 ui-monospace,
     monospace;
@@ -37,7 +36,7 @@ strong {
 main {
   margin: clamp(2.5rem, 6vw, 5rem) 0;
 }
-main > p:first-child {
+[role="status"] {
   color: #ffc869;
 }
 h1,
@@ -52,11 +51,26 @@ h1 {
 h2 {
   font-size: clamp(2rem, 3.8vw, 3.2rem);
 }
-section {
+.lineup {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 2rem;
   margin-top: 2.5rem;
+}
+article {
+  display: flex;
+  flex-direction: column;
+}
+article p {
+  line-height: 1.5;
+}
+article button {
+  margin-top: auto;
+}
+@media (max-width: 46rem) {
+  .lineup {
+    grid-template-columns: 1fr;
+  }
 }
 .poster {
   aspect-ratio: 1.6;
@@ -116,10 +130,7 @@ button {
   background: transparent;
   border: 1px solid var(--line);
   font: inherit;
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
-  margin-top: 1.5rem;
+  font-weight: 600;
   padding: 1rem;
   cursor: pointer;
 }
@@ -140,10 +151,57 @@ footer {
   border-top: 1px solid var(--line);
   padding: 2rem 0;
 }
-.sr-only {
-  position: absolute;
-  clip-path: inset(50%);
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
+button[aria-pressed="true"] {
+  opacity: 1;
+  background: #ffc869;
+  color: #171410;
+}
+.results {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+.tools h2 {
+  margin-right: auto;
+}
+.tools button {
+  padding: 0.75rem 1rem;
+}
+ol {
+  padding: 0;
+}
+li {
+  display: grid;
+  grid-template-columns: 8em 1fr 7em;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+li span:last-child {
+  text-align: right;
+}
+progress {
+  width: 100%;
+  accent-color: #ffc869;
+}
+@media print {
+  :root {
+    color-scheme: light;
+    color: black;
+    background: white;
+  }
+  .lineup, button, [role="status"], h1, footer {
+    display: none;
+  }
+  .results {
+    border: 0;
+    padding: 0;
+  }
 }

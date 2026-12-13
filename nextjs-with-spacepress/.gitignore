@@ -3,5 +3,12 @@ out/
 node_modules/
 .spacefast/
 .spacepress/
-.sp/
-sp/_generated/
+.sp/*
+!.sp/sync-base.json
+spacefast.generated.ts
+sp/dist/
+sp/_generated/*
+!sp/_generated/client/
+sp/_generated/client/*
+!sp/_generated/client/schema.ts
+!sp/_generated/client/types.ts

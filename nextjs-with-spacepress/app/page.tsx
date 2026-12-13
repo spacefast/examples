@@ -1,95 +1,165 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import * as React from "react";
+import { createClient, SpacePressError } from "spacepress/client";
+import { createHooks } from "spacepress/react";
+import { SCHEMA } from "../sp/_generated/client/schema";
+import type { Actions, ResultsOutput } from "../sp/_generated/client/types";
+import { films, standings } from "./program";
 
-const films = [
-  { id: "dunes", title: "Amber Dunes", label: "Road movie · 89 min" },
-  { id: "lunar", title: "Lunar Taxi", label: "Sci-fi · 104 min" },
-  { id: "pool", title: "Pool Season", label: "Comedy · 97 min" },
-] as const;
-
-type Film = (typeof films)[number];
-type Results = Record<Film["id"], number>;
-const actions = "/wp-json/spacepress/v1/actions";
-
-async function results(): Promise<Results> {
-  const response = await fetch(`${actions}/results`, { cache: "no-store" });
-  if (!response.ok) throw new Error("Poll unavailable");
-  const { data } = await response.json();
-  if (!films.every(({ id }) => Number.isInteger(data?.[id]))) throw new Error("Missing counts");
-  return data;
-}
+const club = createClient<{ actions: Pick<Actions, "results" | "vote"> }>(SCHEMA);
+const { useMutation } = createHooks(React);
+const ballotKey = "screen-club:friday";
 
 export default function Poll() {
-  const [counts, setCounts] = useState<Results | null>(null);
-  const [message, setMessage] = useState("Loading the poll…");
-  const [pending, setPending] = useState(true);
+  const vote = useMutation(club.actions.vote);
+  const [choice, setChoice] = React.useState<string | null>(null);
+  const [notice, setNotice] = React.useState("");
+  const [counts, setCounts] = React.useState<ResultsOutput>();
+  const [readError, setReadError] = React.useState(false);
+  const [refresh, reload] = React.useReducer((n) => n + 1, 0);
 
-  useEffect(() => {
-    let active = true;
-    results().then(
+  React.useEffect(() => {
+    function restoreChoice() {
+      try {
+        setChoice(localStorage.getItem(ballotKey + ":choice"));
+      } catch {
+        setNotice("Allow site storage to vote from this browser.");
+      }
+    }
+    restoreChoice();
+    function sync(event: StorageEvent) {
+      if (event.key === ballotKey + ":choice" || event.key === null) {
+        restoreChoice();
+        setNotice("");
+        reload();
+      }
+    }
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, []);
+
+  React.useEffect(() => {
+    let current = true;
+    club.actions.results().then(
       (data) => {
-        if (active) {
+        if (current) {
           setCounts(data);
-          setMessage("Pick a film. Every vote counts, including repeat votes.");
-          setPending(false);
+          setReadError(false);
         }
       },
       () => {
-        if (active) setMessage("The poll is unavailable. Reload to try again.");
+        if (current) setReadError(true);
       },
     );
     return () => {
-      active = false;
+      current = false;
     };
-  }, []);
+  }, [refresh]);
 
-  async function vote(film: Film) {
-    setPending(true);
-    setMessage(`Voting for ${film.title}…`);
+  async function pick(film: (typeof films)[number]) {
+    let ballot: string;
     try {
-      const response = await fetch(`${actions}/vote`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ film: film.id }),
-      });
-      if (response.status === 429) {
-        setMessage("Too many votes. Give it a minute before voting again.");
-        return;
-      }
-      if (!response.ok || (await response.json()).data?.film !== film.id) {
-        throw new Error("Vote unconfirmed");
-      }
-      const updated = await results();
-      setCounts(updated);
-      setMessage(`Vote recorded for ${film.title}. Thanks!`);
+      ballot = localStorage.getItem(ballotKey) ?? crypto.randomUUID();
+      localStorage.setItem(ballotKey, ballot);
     } catch {
-      setMessage("Couldn’t confirm the new totals. Reload to check before voting again.");
-    } finally {
-      setPending(false);
+      setNotice("Allow site storage to vote from this browser.");
+      return;
+    }
+    setNotice("Saving your pick…");
+    try {
+      const confirmed = await vote.mutate({ film: film.id, ballot });
+      setChoice(confirmed.film);
+      setNotice("");
+      reload();
+    } catch (error) {
+      setNotice(
+        error instanceof SpacePressError && error.status === 429
+          ? "Too many changes. Give it a minute before voting again."
+          : "Couldn’t confirm your vote. Pick again to retry with the same ballot.",
+      );
+      return;
+    }
+    try {
+      localStorage.setItem(ballotKey + ":choice", film.id);
+    } catch {
+      setNotice("Vote saved. This browser couldn’t remember your selection.");
     }
   }
 
+  const selected = films.find((film) => film.id === choice);
   return (
     <>
-      <p role="status">{message}</p>
-      <section aria-label="Friday shortlist">
+      <p role="status">
+        {notice ||
+          (selected
+            ? `Your pick is ${selected.title}. You can change it below.`
+            : "One ballot per browser. Change your pick at any time.")}
+      </p>
+      <section className="lineup" aria-label="Friday shortlist">
         {films.map((film) => (
           <article key={film.id}>
             <div className={`poster ${film.id}`} aria-hidden="true" />
-            <p>{film.label}</p>
+            <p className="details">{film.label}</p>
             <h2>{film.title}</h2>
-            <button type="button" disabled={pending} onClick={() => vote(film)}>
-              <span>
-                Vote <span className="sr-only">for {film.title}</span>↗
-              </span>
-              <span>
-                {counts ? `${counts[film.id]} ${counts[film.id] === 1 ? "vote" : "votes"}` : "—"}
-              </span>
+            <p>{film.synopsis}</p>
+            <button
+              type="button"
+              aria-pressed={choice === film.id}
+              disabled={vote.pending || choice === film.id}
+              onClick={() => pick(film)}
+            >
+              {choice === film.id ? "✓ Your pick ·" : selected ? "Switch to" : "Vote for"}{" "}
+              {film.title}
             </button>
           </article>
         ))}
       </section>
+      <section className="results" aria-labelledby="results">
+        <div className="tools">
+          <h2 id="results">Audience tally</h2>
+          <button type="button" onClick={reload}>
+            Refresh
+          </button>
+          {counts && !readError && (
+            <button type="button" onClick={() => window.print()}>
+              Print tally
+            </button>
+          )}
+        </div>
+        <div aria-live="polite">
+          {readError && (
+            <p>{counts ? "Showing the last tally." : "Tally unavailable."} Refresh to try again.</p>
+          )}
+          {!counts && !readError && <p>Loading ballots…</p>}
+          {counts && <Tally counts={counts} />}
+        </div>
+      </section>
+    </>
+  );
+}
+
+function Tally({ counts }: { counts: ResultsOutput }) {
+  const { rows, leaders, total } = standings(counts);
+  if (!total) return <p>No votes yet. Cast the first ballot.</p>;
+  return (
+    <>
+      <p>
+        {leaders.length === 1 ? `${leaders[0].title} leads` : `${leaders.length}-way tie for first`}
+        {" · "}
+        {total} {total === 1 ? "ballot" : "ballots"} cast
+      </p>
+      <ol>
+        {rows.map(({ id, title, votes }) => (
+          <li key={id}>
+            <span>{title}</span>
+            <progress value={votes} max={total} aria-label={title} />
+            <span>
+              {votes} {votes === 1 ? "vote" : "votes"}
+            </span>
+          </li>
+        ))}
+      </ol>
     </>
   );
 }

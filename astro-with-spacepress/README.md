@@ -1,32 +1,60 @@
-# Field School · Astro with Collections
+# Field School · Plan a day of photography
 
-The printed workshop program comes from [Markdown](content/sessions/).
-The live schedule comes from the **Sessions** collection on the same Space.
-Use Node.js 24. The commands below run the
-[Spacefast CLI](https://spacefast.com/docs/cli/) with `npx`.
-From this directory run
+Visitors can search by workshop, tutor or place, save a personal timetable,
+spot clashes and download a calendar. Editors can move a workshop while
+someone is reading the program.
+
+## Try it locally
+
+Use Node.js 24. From this directory run
 
 ```sh
 npm ci
-npx --yes spacefast@0.17.0 check
 npx --yes spacefast@0.17.0 dev
 ```
 
-Open the Astro URL printed by the CLI. The first run sets up local WordPress
-with SQLite. If there are no live sessions, the printed program stays open.
+Open the Astro address printed by the CLI. The first run sets up local
+WordPress with SQLite. To work only on the printed program, use `npm run dev`.
 
-1. In SpacePress Admin, create a session with a title, speaker and a zero-padded
-   local time such as `09:30`. Save a draft and refresh the schedule.
-2. Publish the session in that same environment. Choose **Refresh schedule**.
-   The live list now shows the session. Expand **Printed program** to compare
-   it with the original copy.
+1. In the printed program, save both workshops at 11:00. Choose **My day**.
+   Both show a clash. Remove one, reload and download the remaining workshop
+   as an `.ics` file. The agenda stays in this browser.
+2. In SpacePress Admin, create a session with a title, speaker, location and
+   start time such as `09:30`. A draft stays off the live schedule.
+3. Publish it. The page switches to the published collection automatically.
+   Save the workshop, change its time in the editor and publish again.
+   Keep the slug unchanged so the visitor’s agenda follows the move.
 
-[The query](sp/program.ts) returns up to 20 published sessions in time order.
-The browser reads `/wp-json/spacepress/v1/actions/program`. During local development,
-[Astro](astro.config.mjs) proxies that path to the CLI’s local `SPACE_URL`.
-On a Space both use one origin.
+## Follow a workshop
 
-Run `npx --yes spacefast@0.17.0 build` here to package Astro and the collection
-query together. To try a hosted version, run
-`npx --yes spacefast@0.17.0 publish --target preview` from the same directory.
-The preview has its own records. Publishing only `dist/` omits the query.
+- [Astro’s content schema](src/content.config.ts) defines the Sessions
+  collection for both Astro and SpacePress. The [Markdown files](content/sessions/)
+  are public. [Astro](src/pages/index.astro) renders them into HTML so visitors
+  can read the entire printed program without JavaScript.
+- [The schedule](src/Schedule.tsx) is a Preact island. It passes the
+  [generated schema](sp/_generated/client/schema.ts) to `createClient` from
+  `spacepress/client` and subscribes to published sessions ordered by time.
+  The live list replaces the printed program once it has entries. If the
+  connection drops, the last schedule stays visible.
+- [The Astro integration](astro.config.mjs) uses `@spacefast/astro` to send
+  visitors from `/schedule` to the timetable in development and in the build.
+  The development proxy forwards SDK traffic to the CLI’s local WordPress.
+- [The event](src/program.ts) runs on one summer Saturday in Britain.
+  Use 24-hour `HH:mm` times. A missing location defaults to the boathouse.
+  Sessions with unrecognized times stay on the page and out of the calendar.
+  Workshops last 90 minutes. The
+  [calendar export](src/calendar.ts) converts BST to UTC and uses stable
+  event IDs. Change the date and offset together for a different season.
+
+## Check your changes
+
+After editing the collection fields, run `npm run generate` and commit the
+updated [schema and types](sp/_generated/client/). Run these commands from
+the project root to test the agenda and package the frontend with its backend.
+
+```sh
+npm test
+npm run check
+npx --yes spacefast@0.17.0 build
+npx --yes spacefast@0.17.0 check
+```

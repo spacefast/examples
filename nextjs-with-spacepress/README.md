@@ -1,30 +1,55 @@
-# Screen Club · A film poll with Next.js
+# Screen Club · Pick Friday’s film
 
-Visitors vote for a film on a static Next.js page.
-[Database](https://spacefast.com/docs/database/) stores each vote in the
-`votes` table. A SpacePress query returns only the totals.
-Use Node.js 24. The commands below run the
-[Spacefast CLI](https://spacefast.com/docs/cli/) with `npx`. From this directory run
+Run a film club vote with Next.js, SpacePress and [Database](https://spacefast.com/docs/database/).
+Each browser can change its pick. The organizer can refresh the standings and
+print a tally that shows ties.
+
+## Try it locally
+
+Use Node.js 24 and run these commands from this directory.
 
 ```sh
 npm ci
-npx --yes spacefast@0.17.0 check
 npx --yes spacefast@0.17.0 dev
 ```
 
-Open the Next.js URL printed by the CLI. The first run sets up local WordPress
-with SQLite. Vote for a film and reload. Open a second tab to check that the
-new total persists.
+Open the Next.js address the CLI prints. Pick Amber Dunes, then switch to
+Lunar Taxi. The vote moves and the total stays the same. In a separate browser
+profile, pick Amber Dunes. Refresh the first tally to see the tie. Choose
+**Print tally** to get just the standings and screening details.
 
-[The client](app/page.tsx) reads `GET /wp-json/spacepress/v1/actions/results`
-and sends a film ID to `POST /wp-json/spacepress/v1/actions/vote`.
-[The server](sp/poll.ts) accepts only the listed films and keeps individual
-rows private. Anyone who can reach the app can cast repeat votes, limited to
-five requests per minute. This is an informal poll.
+## Follow a ballot
 
-During local development, [Next.js](next.config.mjs) forwards `/wp-json` to
-the CLI's local `SPACE_URL`. On a Space the static export and API share an origin.
-Run `npx --yes spacefast@0.17.0 build` here to package both. To try a hosted
-version, run `npx --yes spacefast@0.17.0 publish --target preview` from this
-directory. The preview has its own database. Publishing only `out/` omits the
-poll backend.
+- [The page](app/page.tsx) creates a typed client with `spacepress/client`
+  and binds `spacepress/react` to React. The `useMutation` hook calls
+  `club.actions.vote` and disables the ballot while it saves.
+- [The mutation](sp/poll.ts) checks the film and inserts or updates a row
+  using a random ballot ID kept in local storage. The table is private.
+  The public `club.actions.results()` query returns only counts by film.
+- [The program](app/program.ts) holds the shortlist and ranks films by
+  votes. The first-place films share the lead when counts match.
+
+This is an informal poll. Anyone with the ballot ID can change that pick.
+Clearing site data or using a different browser gives you a new ballot.
+The server limits submissions to five per minute.
+
+## Change and check it
+
+Edit the films in [the program](app/program.ts) and their allowed IDs and
+counts in [the server](sp/poll.ts). Run `npm run generate` after server
+changes and commit the regenerated [schema and types](sp/_generated/client/).
+
+```sh
+npm test
+npm run test:local
+npx --yes spacefast@0.17.0 check
+npx --yes spacefast@0.17.0 build
+```
+
+The first test covers ranking offline. The local test needs `sf dev` running
+in another terminal. It casts and changes a sample ballot, leaving one vote
+in the local database. Set `PORT` to the Next.js port if it differs from 4173.
+
+[Next.js](next.config.mjs) forwards WordPress requests to the CLI’s local
+`SPACE_URL`. On Spacefast the export and backend share an origin. Build from
+this directory so the archive includes both.

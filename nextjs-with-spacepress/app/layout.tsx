@@ -15,15 +15,10 @@ export default function Layout({ children }: { children: ReactNode }) {
           <span>Friday at 8 PM · Studio B</span>
         </header>
         <main>
-          <p>Audience choice</p>
-          <h1>
-            What’s playing
-            <br />
-            this Friday?
-          </h1>
+          <h1>Pick Friday’s film</h1>
           {children}
         </main>
-        <footer>Next.js static export · Poll by SpacePress</footer>
+        <footer>Screen Club · Studio B · Doors open at 7:30 PM</footer>
       </body>
     </html>
   );

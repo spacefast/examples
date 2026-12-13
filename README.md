@@ -1,44 +1,50 @@
 # Spacefast examples
 
-Start with the behavior you want to test. Each directory is a separate project.
-The full-stack examples use [Collections](https://spacefast.com/docs/collections/)
-for content that editors publish and [Database](https://spacefast.com/docs/database/)
-for app records. Spacefast manages SpacePress, the framework behind these apps.
+Each folder is an app you can run on its own. Start with a workflow, then
+follow the links to the SDK code that makes it work.
 
-## Save a note locally
+## Build with SpacePress
+
+| App | Try it | Follow the code |
+| --- | --- | --- |
+| [Field School](./astro-with-spacepress/) · Astro | Plan a workshop day, spot clashes and export a calendar. Move a workshop in the editor and watch the agenda update. | [One content schema](./astro-with-spacepress/src/content.config.ts), [a live SpacePress subscription](./astro-with-spacepress/src/Schedule.tsx) and [Spacefast routing](./astro-with-spacepress/astro.config.mjs) |
+| [Screen Club](./nextjs-with-spacepress/) · Next.js | Pick Friday’s film, change your vote and print the standings. | [React mutation hook and typed client](./nextjs-with-spacepress/app/page.tsx), [private ballots and public totals](./nextjs-with-spacepress/sp/poll.ts) |
+| [Window Seat](./spacepress-comments/) | Post a note in one tab and watch it appear in another. | [Server form](./spacepress-comments/sp/app/page.tsx) and [validated writes](./spacepress-comments/sp/comments.ts) |
+| [Field Notes](./spacepress-kitchen-sink/) | Report the tide and publish a route change. | [Collections and tables](./spacepress-kitchen-sink/sp/schema.ts), [reader reports](./spacepress-kitchen-sink/sp/observations.ts) and [JSON route](./spacepress-kitchen-sink/sp/app/api/notes/route.ts) |
+
+Use [Collections](https://spacefast.com/docs/collections/) for content that
+editors publish and [Database](https://spacefast.com/docs/database/) for app
+records. Spacefast manages SpacePress for both.
+
+## Run Field School
 
 Use Node.js 24 and the [Spacefast CLI](https://spacefast.com/docs/cli/).
-The current examples use `spacefast@0.17.0`.
 
 ```sh
 git clone https://github.com/spacefast/examples.git
-cd examples/spacepress-comments
+cd examples/astro-with-spacepress
+npm ci
 npx --yes spacefast@0.17.0 dev
 ```
 
-Open the printed address in two tabs. Post a note in one tab and watch it appear
-in the other. The first run sets up local WordPress and SQLite. Stop the server
-with Ctrl+C. Validate the project and create an archive locally.
+The first run sets up local WordPress and SQLite. Open the Astro address,
+save both workshops at 11:00 and choose **My day**. Stop the server with
+Ctrl+C. Check the project and create a local archive with
 
 ```sh
+npm test
 npx --yes spacefast@0.17.0 check
 npx --yes spacefast@0.17.0 build
 ```
 
-Neither command publishes the app.
-
-## Choose a project
+## More frameworks and integrations
 
 | If you need | Start here | Try this |
 | --- | --- | --- |
-| A form and shared data | [Window Seat](./spacepress-comments/) | Submit an empty note, then a valid one. Compare the validation and live updates. |
-| Editor-managed articles and reader input | [Field Notes](./spacepress-kitchen-sink/) | Change a walk in the editor, compare its draft and published views, then read the JSON endpoint. |
 | A Next.js site that works without JavaScript | [Static essays](./nextjs-static/) | Load an essay directly with scripting disabled. |
 | Request-time rendering, route handlers or cookies | [Next.js server](./nextjs/) | Choose **Remember this browser** and inspect the cookie on the next request. The build packages OpenNext. |
-| Next.js pages with shared state | [Screen Club](./nextjs-with-spacepress/) | Vote in a film poll. The static export reads totals from a server action that keeps individual votes private. |
 | A static site from local content | [Astro field guide](./astro/) | Follow an illustrated bird entry to its generated page. |
-| Astro pages that update between builds | [Field School](./astro-with-spacepress/) | Publish a session, then refresh the live schedule and compare it with the printed program. |
-| An existing WordPress site as a content source | [Astro with WordPress](./astro-with-wordpress/) | Build a static article from the REST API. Changes on the source site need a rebuild. |
+| An existing WordPress site as a content source | [Astro with WordPress](./astro-with-wordpress/) | Build a static article with [the WordPress SDK](./astro-with-wordpress/src/lib/posts.ts). Changes on the source site need a rebuild. |
 | A site that reads a connected service | [Live dashboard](./live-dashboard/) | Pair your browser and fetch rates through a restricted Connector role. The team needs Connectors access. |
 | An agent integration | [MCP tool explorer](./mcp-tool-explorer/) | Compare Hosted and On-Device tools, then validate a call offline without sending it. |
 
@@ -71,7 +77,7 @@ on every pull request. Changes to recipe metadata, prompts or the feed generator
 publish the feed from the default branch. A manual workflow run also publishes
 the feed. Changes to recipe sites publish the affected sites separately.
 
-Pull requests build the example apps, run handler and MCP tests, check the
+Pull requests build the example apps, run app, handler and MCP tests, check the
 legacy projects with their original CLI and validate the recipes without
-publishing. The local integration tests in Window Seat and Field Notes write
+publishing. The local integration tests in Screen Club, Window Seat and Field Notes write
 sample data to a running development site. Follow their READMEs to run them.

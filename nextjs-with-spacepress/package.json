@@ -3,16 +3,22 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build"
+    "prebuild": "npm test",
+    "build": "next build",
+    "test": "node --test test/program.test.mjs",
+    "test:local": "node --test test/ballot.test.mjs",
+    "generate": "spacepress build --out .sp/wordpress"
   },
   "dependencies": {
     "next": "16.4.6",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "spacepress": "1.0.1"
   },
   "devDependencies": {
     "@types/node": "^25.0.0",
     "@types/react": "^19.0.0",
     "typescript": "5.9.3"
-  }
+  },
+  "type": "module"
 }

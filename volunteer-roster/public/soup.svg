@@ -1,0 +1,21 @@
+<svg viewBox="0 0 360 270" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1b2c69" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <pattern id="cloth" width="32" height="32" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
+      <rect width="32" height="32" stroke="none" fill="#fffbed"/>
+      <path d="M8 0v32M0 8h32" stroke="#334ac2" stroke-opacity=".6" stroke-width="16" stroke-linecap="butt"/>
+    </pattern>
+  </defs>
+  <path d="M9 200 196 132 352 199 177 261Z" fill="url(#cloth)"/>
+  <ellipse cx="187" cy="205" rx="97" ry="22" fill="#1b2c69"/>
+  <path d="M66 119q6 69 81 94h71q76-32 78-94" fill="#fffbed"/>
+  <path d="M75 149q105 56 210 0M87 169q95 53 187 0" stroke="#334ac2" stroke-width="7"/>
+  <ellipse cx="181" cy="119" rx="115" ry="38" fill="#fffbed"/>
+  <ellipse cx="181" cy="122" rx="100" ry="29" fill="#e4371e"/>
+  <path d="M114 126c8-16 87-25 110-8s-43 22-65 13 3-13 22-11" stroke="#ffc237" stroke-width="6"/>
+  <path d="M137 76c-27-23 23-22 1-47m43 43c-30-29 30-29 6-62m34 65c-19-20 23-23 7-44" stroke="#fffbed" stroke-width="9"/>
+  <path d="M217 143c-17-1-24-9-24-17q18-1 24 17 2-23 25-23-4 17-25 23Z" fill="#6aaa48" stroke-width="2"/>
+  <path d="M250 139 313 47q10-15 21-4t-4 24l-67 68Z" fill="#ffbf31"/>
+  <path d="M40 143c-42-9-28-63-4-55 27-16 47 28 24 47q-6 7-20 8" fill="#e4371e"/>
+  <path d="M36 95 17 85l16 1-4-16 13 14 16-10-10 15 13 8-20-4-8 12Z" fill="#6aaa48" stroke-width="3"/>
+  <path d="m61 55 18 10M87 33l8 17M302 113l20-4m-10 19 14 6"/>
+</svg>

@@ -33,7 +33,7 @@ Two halves in one project. Know which half you are editing.
 - `bun run build` must run before `sf build`. It writes the capsule's search
   index and the static pages the capsule publishes beside itself.
 - The generated app shell owns `/index.html`. The magazine index is `home.html`,
-  wired up through `"index": "home.html"` in `sf.jsonc`.
+  wired up through `"index": "home.html"` in `spacefast.config.ts`.
 - Static pages carry the platform import map copied out of the generated shell.
   If a page stops hydrating, that map is the first thing to check.
 - Publish with `bun run publish` (`sf publish --skip-build`). A bare

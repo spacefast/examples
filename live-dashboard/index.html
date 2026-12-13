@@ -225,7 +225,7 @@
 
       if (space) {
         const rates = space.connectors.rates;
-        // `base` and `symbols` are pinned in sf.jsonc; the page sends only what is left.
+        // `base` and `symbols` are pinned in spacefast.config.ts; the page sends only what is left.
         const latest = rates["currentRates.getLatest"].watch({}, { every: "60s" });
 
         // The 30-day window starts on a whole UTC day, so every viewer asks the

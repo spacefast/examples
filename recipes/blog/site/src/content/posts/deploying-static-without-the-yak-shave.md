@@ -60,44 +60,16 @@ npx serve dist  # eyeball it on localhost first
 If those four lines produce the site you want, you're done deciding *what* to
 ship. Now you just need somewhere to put it.
 
-## The actual deploy is one command
+## Publish the folder
 
-This is the part the ceremony obscures. Once you have a folder, shipping it is a
-single push:
-
-```bash
-# Zip the build output and publish it. You get a live URL back.
-cd dist && zip -r ../site.zip . && cd ..
-curl -F archive=@site.zip https://api.spacefast.com/v1/publish
-```
-
-No dashboard, no project wizard, no waiting for a build queue you don't control.
-A folder went in; a URL came out. If you want a one-liner you can rerun any
-time, drop it in a script:
+The Spacefast CLI can check the same folder you just previewed.
 
 ```bash
-#!/usr/bin/env bash
-# ship.sh — build and publish in one go.
-set -euo pipefail
-
-npm run build
-( cd dist && zip -qr ../site.zip . )
-curl -F archive=@site.zip https://api.spacefast.com/v1/publish
-echo "Shipped."
+npx --yes spacefast@0.17.0 check dist
+npx --yes spacefast@0.17.0 publish dist --prebuilt --wait
 ```
 
-`./ship.sh`. That's the whole pipeline.
-
-## Roll back by shipping again
-
-The other thing the heavy platforms sell you is rollback, as if it were
-complicated. With immutable, content-addressed deploys it isn't: every publish
-is its own permanent version with its own URL. A bad deploy isn't an emergency —
-it's just *not the version you point production at*. You fix the files and
-publish again, and the previous good version was never deleted.
-
-> Simplicity isn't a lack of features. It's the absence of accidental ones.
-
-I'm not against tooling. I'm against tooling that inserts itself between me and
-the obvious. The folder was always the deploy. Everything else is optional —
-and most of it, it turns out, you can leave on the shelf.
+The `--prebuilt` flag tells Spacefast the folder is ready to serve. Keep
+the local `.spacefast/` directory out of version control and any claim link
+private. To update the same Space, rebuild and run the publish command again
+from the same directory.

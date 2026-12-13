@@ -8,7 +8,7 @@ for displaying both together.
 recipes/<slug>/
   prompt.md   # copy-paste instructions for an agent
   meta.json   # title, summary, setup questions, live URL, and publish mode
-  site/       # the finished static or Zero project
+  site/       # the finished project
   README.md   # implementation notes and live link
 ```
 
@@ -22,5 +22,8 @@ Run the catalog checks from the repository root:
 bun test scripts/catalog.test.mjs
 ```
 
-On `master`, GitHub Actions rebuilds the public manifest and publishes only the
-recipe outputs whose `site/` files changed.
+On `master`, changes to prompts, metadata or the feed generator publish the
+manifest. Changes under a recipe’s `site/` publish that site. A push that
+also changes the publishing workflow skips both releases. Use a manual run
+after reviewing the changes. A manual run publishes the feed and either
+the selected site or every site if the slug is empty.

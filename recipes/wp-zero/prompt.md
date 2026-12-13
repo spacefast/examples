@@ -1,7 +1,7 @@
 Build me a **magazine whose articles come from WordPress but whose interactivity comes
 from a server** — headless WordPress rendered to static pages at build time, plus a
 Spacefast Zero capsule behind them for realtime reactions and search. One project, one
-`sf.jsonc`, one publish.
+`spacefast.config.ts`, one publish.
 
 **Before you build, ask me these questions in one message and wait for my answers. If I
 skip anything, choose a sensible default and tell me what you chose:**
@@ -16,8 +16,7 @@ skip anything, choose a sensible default and tell me what you chose:**
 - Read posts with the `@spacefast/wordpress` client
   (`createWordPressClient({ url })`, then `posts.list({ perPage, orderBy: "date", _embed: true })`).
   `_embed` returns the author, featured image, and terms in the same request, so there is
-  no N+1. Fall back to plain `fetch` against `/wp-json/wp/v2` if the package is
-  unavailable.
+  no N+1. If the source is unavailable, report the error and keep the last build.
 - Normalize the messy CMS shapes once: rendered titles carry HTML entities, excerpts carry
   markup, a post may have no featured image, and terms arrive as a nested array of
   taxonomies.
@@ -31,7 +30,7 @@ skip anything, choose a sensible default and tell me what you chose:**
 **Runtime — one Spacefast Zero capsule:**
 
 - Declare `"runtime": { "kind": "zero", "server": "server/index.ts", "client": "client/index.tsx" }`
-  in `sf.jsonc`.
+  in `spacefast.config.ts`.
 - A `reactions` table keyed by post slug, emoji, and `ctx.auth.userId`. The built-in guest
   session is the identity — nobody signs in to press an emoji.
 - A `reactions` query returning per-emoji counts and which one the current visitor picked,
@@ -44,7 +43,7 @@ skip anything, choose a sensible default and tell me what you chose:**
 **Wiring the two halves together:**
 
 - The generated app shell owns `/index.html`, so serve the magazine index from
-  `home.html` and set `"index": "home.html"` in `sf.jsonc`. Turn on `cleanUrls` so
+  `home.html` and set `"index": "home.html"` in `spacefast.config.ts`. Turn on `cleanUrls` so
   articles live at `/posts/<slug>`.
 - Each static page mounts the reaction island into a `<div id="root" data-slug="…">`
   placed exactly where the reaction bar belongs, loads `/client.js`, and carries the

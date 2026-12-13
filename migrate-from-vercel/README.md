@@ -22,7 +22,7 @@ rules into `dist/`.
 | --- | --- |
 | `_redirects` | `/journal` redirects to `/notes` with HTTP 308. `/health` rewrites internally to `/api/status`. |
 | `_headers` | The stylesheet receives a browser `Cache-Control` header. |
-| `sf.jsonc` | The imported cron requests `0 9 * * 1` for `/api/digest`. Spacefast runs it weekly at a provider-selected time. |
+| Generated Space configuration | The imported cron requests `0 9 * * 1` for `/api/digest`. Spacefast runs it weekly at a provider-selected time. |
 
 The [status](./site/functions/api/status.ts) and [digest](./site/functions/api/digest.ts)
 handlers share one Worker. After the build, run `sf dev --dir dist`

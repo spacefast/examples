@@ -4,5 +4,12 @@ node_modules/
 .spacefast/
 .env
 .spacepress/
-.sp/
-sp/_generated/
+sp/_generated/*
+!sp/_generated/client/
+sp/_generated/client/*
+!sp/_generated/client/schema.ts
+!sp/_generated/client/types.ts
+.sp/*
+!.sp/sync-base.json
+spacefast.generated.ts
+sp/dist/

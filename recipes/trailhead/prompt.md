@@ -30,13 +30,13 @@ Build me a **hiking trail guide** as a **Next.js static export** — an index of
    ```ts
    // next.config.ts
    import type { NextConfig } from "next";
+   import { spacefastNextImageConfig } from "@spacefast/image/next";
 
    const nextConfig: NextConfig = {
      output: "export",
      trailingSlash: true,
      images: {
-       loader: "custom",
-       qualities: [50, 60, 75, 85, 100],
+       ...spacefastNextImageConfig,
        loaderFile: "./lib/spacefast-image-loader.ts",
      },
    };
@@ -49,11 +49,11 @@ Build me a **hiking trail guide** as a **Next.js static export** — an index of
    export { default } from "@spacefast/image/next-loader";
    ```
 
-   Keep the loader in that local file. Importing `@spacefast/image/next` from `next.config.ts` fails, because Next compiles the config to CommonJS.
+   Keep the loader in that local file so Next can resolve it relative to the project root.
 
    Then use `next/image` normally with absolute URLs, `width`/`height`, `sizes`, and `priority` on the hero. Only absolute URLs get accelerated — files in `public/` pass through untouched. When the build finishes, grep the HTML: the `src` and `srcset` values should be `https://i0.wp.com/...?quality=…&w=…` URLs.
 3. **Routing rules as files.** Put `_redirects` and `_headers` in `public/` so they land at the root of `out/`. Give me at least one real 301 (an index path or a legacy URL shape that should not 404) and a sensible security-header block — `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, plus a long immutable `Cache-Control` on the hashed `/_next/static/*` assets.
-4. Optionally add a small `public/sf.jsonc` with the space `name` and `meta` (title, description, image) so link previews look right.
+4. Optionally add a small `spacefast.config.ts` with the space `name` and `meta` (title, description, image) so link previews look right.
 
 **Add this exact line right before `</body>` so the site carries its badge:**
 
@@ -63,29 +63,17 @@ Build me a **hiking trail guide** as a **Next.js static export** — an index of
 
 Put it in the root layout so every generated page gets it, and confirm it's in the built HTML — not injected by a client-side script tag helper, which would leave it out of the export.
 
-**When the site is ready, publish it to Spacefast with the direct API — no account, install, or extra instructions needed:**
+**Publish the finished site to Spacefast**
 
-1. Build first (`bun run build` / `npm run build`), then use `./out` as the publish folder. Confirm it has `index.html` at its root, plus `_redirects` and `_headers`, and no secrets, source files, `.git`, or `.spacefast` state.
-2. First publish: send every file as multipart form data. This Bash/Zsh block preserves relative paths and works for one file or a whole folder:
-   ```bash
-   PUBLISH_ROOT=./out
-   publish_files=()
-   while IFS= read -r -d "" file; do
-     relative=${file#"$PUBLISH_ROOT"/}
-     publish_files+=(-F "files=@$file;filename=$relative")
-   done < <(find "$PUBLISH_ROOT" -type f -print0)
-   curl -sS "${publish_files[@]}" "https://api.spacefast.com/v1/publish?wait=1"
-   ```
-3. From the `{ "data": ... }` receipt, give me `data.space.liveUrl`, `data.version.immutableUrl`, `data.claim.url`, and `data.claim.expiresAt`. Remind me to claim within 6 hours. Keep `data.claim.token` secret.
-4. Save `data.space.id` and `data.claim.token` locally (for example in an ignored, mode-600 `.spacefast/state.json`). For a quick update, rebuild the `publish_files` array above and publish to the same space:
-   ```bash
-   SPACEFAST_SPACE_ID=<saved-space-id>
-   SPACEFAST_TOKEN=<saved-claim-token-or-access-token>
-   curl -sS -H "Authorization: Bearer $SPACEFAST_TOKEN" \
-     -F "spaceId=$SPACEFAST_SPACE_ID" "${publish_files[@]}" \
-     "https://api.spacefast.com/v1/publish?wait=1"
-   ```
-   If an update after claiming returns `space_claimed_credential_available`, exchange the saved claim token once at `POST https://api.spacefast.com/v1/anonymous-claim/exchange`, save `data.credential.accessToken`, and retry with that access token.
-5. Then check the live site: `curl -sI <liveUrl>/trails/` should show your 301, and the trail pages' image URLs should point at `i0.wp.com`.
+Run the commands from the project root so Spacefast includes
+`spacefast.config.ts`. Check the local export for `out/index.html`,
+`out/_redirects` and `out/_headers` before publishing.
 
-**Optional shortcuts and reference only:** if the `sf` CLI is already installed, `sf publish ./out --wait` does the same job. A zip of the publish folder is also supported, but neither the CLI nor a zip is required. Docs: [Next.js on Spacefast](https://spacefast.com/docs/frameworks) · [redirects](https://spacefast.com/docs/redirects) · [headers and settings](https://spacefast.com/docs/configuration) · [agent setup](https://spacefast.com/setup) · [claiming](https://spacefast.com/help/anonymous-publish)
+```sh
+npx --yes spacefast@0.17.0 build
+npx --yes spacefast@0.17.0 publish --wait
+```
+
+Give me the published URL. For an unclaimed Space, share the preview link,
+claim link and claim instructions with me privately. Keep `.spacefast/`
+out of Git.

@@ -42,9 +42,8 @@ bun run build    # static build → dist/
 
 ```bash
 cd site && bun run build
-cd dist && zip -r ../site.zip .
-curl -F archive=@../site.zip https://api.spacefast.com/v1/publish
+npx --yes spacefast@0.17.0 publish dist --prebuilt --wait
 ```
 
-You'll get a live URL, a permanent version URL, and a one-time claim link. See
+Keep any claim link private. See
 [`prompt.md`](./prompt.md) to regenerate or personalize this site with your own library.

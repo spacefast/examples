@@ -1,16 +1,15 @@
 ---
+import { getCollection } from "astro:content";
+import Schedule from "../Schedule";
+import { day, timetable } from "../program";
 import "../styles.css";
 
-interface Session {
-  title: string;
-  speaker: string;
-  startTime: string;
-}
-
-const files = import.meta.glob<{ frontmatter: Session }>("../../content/sessions/*.md", { eager: true });
-const printed = Object.values(files)
-  .map(({ frontmatter }) => frontmatter)
-  .sort((a, b) => a.startTime.localeCompare(b.startTime));
+const sessions = await getCollection("sessions");
+const printed = timetable(
+  sessions.map(({ id, data }) => ({ ...data, slug: id, location: data.location ?? null })),
+);
+const live = import.meta.env.PROD || Boolean(process.env.SPACE_URL);
+const date = new Date(day).toLocaleDateString("en-GB", { dateStyle: "full", timeZone: "UTC" });
 ---
 
 <!doctype html>
@@ -18,22 +17,21 @@ const printed = Object.values(files)
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
-    <meta name="description" content="A day of photography workshops by the water at Field School." />
+    <meta name="description" content="Plan your day of photography workshops by the water at Field School." />
     <title>Field School · Shoreline workshops</title>
   </head>
   <body>
     <header>
-      <strong>Field School</strong>
-      <span>Photography workshops</span>
+      <b>Field School</b>
+      <time datetime={day}>{date}</time>
     </header>
     <main>
       <section class="intro">
         <div>
-          <p>Saturday · North jetty</p>
           <h1>A day on<br />the shore</h1>
-          <p>Bring a camera, a packed lunch and shoes that don’t mind the mud. Meet your guide at the boathouse.</p>
+          <p>Photography workshops at North Jetty. Bring a camera, a packed lunch and shoes that don’t mind the mud.</p>
         </div>
-        <svg viewBox="0 0 450 330" aria-hidden="true">
+        <svg viewBox="0 0 450 330" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <rect width="450" height="330" fill="#c7d7e4"/>
           <circle cx="305" cy="146" r="97" fill="#fc663a" />
           <path d="M0 188L100 146 159 158 216 181 294 194 383 175 450 139V330H0Z" fill="#3c6350"/>
@@ -43,69 +41,8 @@ const printed = Object.values(files)
           <path d="M62 88q16 -5 25 7 11 -9 23 -6M105 63q12 -1 18 7 10 -7 18 -4" fill="none" stroke="#173f39" stroke-width="4"/>
         </svg>
       </section>
-      <section aria-labelledby="program">
-        <div class="heading">
-          <h2 id="program">Live program</h2>
-          <button type="button" disabled>Refresh schedule</button>
-        </div>
-        <p role="status"></p>
-        <noscript>Turn on JavaScript to read the current schedule.</noscript>
-        <ol></ol>
-        <template>
-          <li>
-            <time></time>
-            <h3></h3>
-            <span></span>
-          </li>
-        </template>
-        <details open>
-          <summary>Printed program · Build-time copy</summary>
-          <ol>
-            {printed.map(({ title, startTime, speaker }) => (
-              <li><time>{startTime}</time><h3>{title}</h3><span>{speaker}</span></li>
-            ))}
-          </ol>
-        </details>
-      </section>
+      <Schedule client:load {printed} {live} />
     </main>
-    <footer>Field School · Local times · Schedule from SpacePress</footer>
+    <footer>Meet your tutor at the listed location. For loan cameras, visit the boathouse before your workshop.</footer>
   </body>
 </html>
-
-<script>
-  const refresh = document.querySelector("button")!;
-  const status = document.querySelector('[role="status"]')!;
-  const list = document.querySelector("ol")!;
-  const printed = document.querySelector("details")!;
-  const template = document.querySelector("template")!;
-
-  async function loadProgram() {
-    refresh.disabled = true;
-    status.textContent = "Loading workshops…";
-    try {
-      const response = await fetch("/wp-json/spacepress/v1/actions/program", { cache: "no-store" });
-      if (!response.ok) throw new Error("Schedule unavailable");
-      const { data } = await response.json();
-      if (!Array.isArray(data)) throw new Error("Missing sessions");
-      const rows = data.map(({ title, speaker, startTime }) => {
-        const row = document.importNode(template.content, true);
-        row.querySelector("time")!.textContent = startTime;
-        row.querySelector("h3")!.textContent = title;
-        row.querySelector("span")!.textContent = speaker;
-        return row;
-      });
-      list.replaceChildren(...rows);
-      printed.open = rows.length === 0;
-      status.textContent = rows.length ? "Schedule up to date." : "No live workshops yet. See the printed program below.";
-    } catch {
-      status.textContent = list.childElementCount
-        ? "Refresh failed. Showing the last schedule we received."
-        : "We couldn’t load the schedule. Try refreshing in a moment.";
-    } finally {
-      refresh.disabled = false;
-    }
-  }
-
-  refresh.addEventListener("click", loadProgram);
-  loadProgram();
-</script>

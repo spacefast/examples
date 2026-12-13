@@ -22,14 +22,14 @@ WordPress Studio with a local SQLite database. Open the URL printed by the CLI.
    The server rejects the note and keeps the nickname.
 2. Enter a real note. It appears at the top of **Along the way**. Reload the
    page to check that it was saved.
-3. Try another tab. The `Live` region lets SpacePress refresh the board without
+3. Try another tab. The `Live` region lets Spacefast refresh the board without
    replacing the form.
 
 ## Follow a note
 
 | File | What to look for |
 | --- | --- |
-| [spacefast.config.ts](./spacefast.config.ts) | The inline `app` setting enables SpacePress. |
+| [spacefast.config.ts](./spacefast.config.ts) | The inline `app` setting enables the Spacefast app. |
 | [sp/comments.ts](./sp/comments.ts) | The table allows public reads. Only the rate-limited `addComment` mutation writes, after trimming and validating both fields. |
 | [sp/app/page.tsx](./sp/app/page.tsx) | A regular form posts to the mutation. `useFormState` supplies the result or error. The page lists the latest 20 notes by descending ID. |
 | [sp/app/window.css](./sp/app/window.css) | Page styles, including the stop markers beside the notes. |

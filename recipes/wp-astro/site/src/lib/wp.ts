@@ -1,14 +1,15 @@
-// ─────────────────────────────────────────────────────────────────────────────
-// The headless-WordPress data layer.
-//
-// Everything here runs once, at build time, inside `astro build`. We hit the
-// WordPress REST API with `?_embed` so a single request returns each post *and*
-// its author, featured image, and categories — no N+1 follow-up calls. The raw
-// WP shapes are messy (rendered HTML in title/excerpt, optional embeds), so we
-// normalise each post into a small, predictable `Post` object the pages consume.
-// ─────────────────────────────────────────────────────────────────────────────
+import {
+  createWordPressClient,
+  type WordPressMedia,
+  type WordPressPost,
+  type WordPressTerm,
+  type WordPressUser,
+} from '@spacefast/wordpress';
+import { decode } from 'html-entities';
+import sanitizeHtml from 'sanitize-html';
+import { WP_API_BASE, POST_LIMIT } from '../config.ts';
 
-import { WP_API_BASE, POST_LIMIT } from '../config';
+const wordpress = createWordPressClient(WP_API_BASE);
 
 export interface Post {
   id: number;
@@ -23,34 +24,25 @@ export interface Post {
   readingMinutes: number;
 }
 
-// A WordPress post with `?_embed` data attached. We only type the fields we use.
-interface WpPost {
-  id: number;
-  slug: string;
-  date: string;
-  title: { rendered: string };
-  excerpt: { rendered: string };
-  content: { rendered: string };
+type EmbeddedPost = WordPressPost & {
   jetpack_featured_media_url?: string;
   _embedded?: {
-    author?: Array<{ name?: string; avatar_urls?: Record<string, string> }>;
-    'wp:featuredmedia'?: Array<{ source_url?: string; alt_text?: string }>;
-    'wp:term'?: Array<Array<{ taxonomy?: string; name?: string }>>;
+    author?: WordPressUser[];
+    'wp:featuredmedia'?: WordPressMedia[];
+    'wp:term'?: (WordPressTerm & { taxonomy: string })[][];
   };
+} & Required<Pick<WordPressPost, 'date' | 'title' | 'excerpt' | 'content'>>;
+
+function articleHtml(html: string): string {
+  return sanitizeHtml(html, {
+    allowedTags: [...sanitizeHtml.defaults.allowedTags, 'img'],
+    allowedSchemes: ['https', 'mailto'],
+  });
 }
 
-/** Strip HTML tags and decode the handful of entities WordPress emits in titles. */
 function plain(html: string): string {
-  return html
-    .replace(/<[^>]+>/g, '')
-    .replace(/&#8217;|&#8216;/g, '’')
-    .replace(/&#8220;|&#8221;/g, '"')
-    .replace(/&#8211;|&#8212;/g, '—')
-    .replace(/&hellip;|&#8230;/g, '…')
-    .replace(/&amp;/g, '&')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const text = sanitizeHtml(html, { allowedTags: ['p', 'br', 'li'], allowedAttributes: {} });
+  return decode(text.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
 }
 
 function readingMinutes(html: string): number {
@@ -58,57 +50,45 @@ function readingMinutes(html: string): number {
   return Math.max(1, Math.round(words / 200));
 }
 
-function normalise(p: WpPost): Post {
+function normalise(p: EmbeddedPost): Post {
   const embedded = p._embedded ?? {};
   const author = embedded.author?.[0];
   const media = embedded['wp:featuredmedia']?.[0];
 
-  // Prefer the embedded featured image; fall back to Jetpack's mirror; otherwise
-  // the post simply has no image and the UI renders a tasteful placeholder.
-  const imageUrl = media?.source_url ?? p.jetpack_featured_media_url;
+  const imageUrl = media?.source_url || p.jetpack_featured_media_url;
+  const title = plain(p.title.rendered) || 'Untitled';
 
-  // `wp:term` is an array of taxonomies (categories, tags, …). Pull category names.
   const categories =
     embedded['wp:term']
       ?.flat()
       .filter((t) => t?.taxonomy === 'category' && t.name)
-      .map((t) => t.name as string) ?? [];
+      .map((t) => decode(t.name)) ?? [];
 
   return {
     id: p.id,
     slug: p.slug,
-    title: plain(p.title.rendered) || 'Untitled',
+    title,
     date: new Date(p.date),
-    excerptHtml: p.excerpt.rendered,
-    contentHtml: p.content.rendered,
+    excerptHtml: articleHtml(p.excerpt.rendered),
+    contentHtml: articleHtml(p.content.rendered),
     author: {
       name: author?.name ?? 'WordPress',
       avatar: author?.avatar_urls?.['96'] ?? author?.avatar_urls?.['48'],
     },
-    image: imageUrl ? { url: imageUrl, alt: media?.alt_text || plain(p.title.rendered) } : undefined,
+    image: imageUrl ? { url: imageUrl, alt: media?.alt_text || title } : undefined,
     categories,
     readingMinutes: readingMinutes(p.content.rendered),
   };
 }
 
-let cache: Post[] | null = null;
+// The index and getStaticPaths share the same posts, even when both start at once.
+let snapshot: Promise<Post[]> | undefined;
 
-/** Fetch + normalise all posts. Cached so index and post pages share one request. */
-export async function getPosts(): Promise<Post[]> {
-  if (cache) return cache;
-
-  const url = `${WP_API_BASE}/posts?_embed&per_page=${POST_LIMIT}`;
-  const res = await fetch(url);
-  if (!res.ok) {
-    throw new Error(
-      `WordPress REST API returned ${res.status} for ${url}. ` +
-        `Check WP_API_BASE in src/config.ts points at a public site's /wp-json/wp/v2.`,
-    );
-  }
-
-  const raw = (await res.json()) as WpPost[];
-  cache = raw.map(normalise);
-  return cache;
+export function getPosts(): Promise<Post[]> {
+  snapshot ??= wordpress.posts
+    .list<EmbeddedPost>({ perPage: POST_LIMIT, _embed: true })
+    .then(({ data }) => data.map(normalise));
+  return snapshot;
 }
 
 export function formatDate(d: Date): string {

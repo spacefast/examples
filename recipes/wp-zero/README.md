@@ -2,7 +2,7 @@
 
 A magazine whose **words come from WordPress at build time** and whose **live
 parts come from a Spacefast Zero capsule at request time** — in one project, one
-`sf.jsonc`, one publish.
+`spacefast.config.ts`, one publish.
 
 `wp-astro` shows headless WordPress rendered statically. `zero-perfect` shows the
 Zero runtime on its own. This is the one where both are on the same page.
@@ -89,7 +89,7 @@ pages (which the capsule publishes beside itself). CI runs them in that order.
 **2. The generated app shell owns `/index.html`.** A Zero capsule with a client
 entry always emits its own `index.html`, and an author file at that path is
 dropped with a warning. So the magazine index ships as `home.html` and
-`sf.jsonc` says `"index": "home.html"`. With `cleanUrls`, articles live at
+`spacefast.config.ts` says `"index": "home.html"`. With `cleanUrls`, articles live at
 `/posts/<slug>`.
 
 **3. `sf publish` needs `--skip-build` here.** A Zero project with a `build`
@@ -111,7 +111,7 @@ those pages up. See `readImportMap()` in `site/tools/build.ts`.
 
 ```
 site/
-  sf.jsonc              index → home.html, cleanUrls, the Zero runtime block
+  spacefast.config.ts              index → home.html, cleanUrls, the Zero runtime block
   tools/                build-time only; may use Node built-ins
     config.ts             WordPress URL, publication name, accent
     wordpress.ts          the only file that talks to WordPress

@@ -1,0 +1,20 @@
+<svg viewBox="0 0 520 230" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <g id="bowl" stroke="#321e23" stroke-width="4">
+      <ellipse cx="0" cy="68" rx="76" ry="20" fill="#243077" stroke="none"/>
+      <path d="M-78 3 Q-68 80 0 80 Q68 80 78 3" fill="currentColor"/>
+      <ellipse rx="78" ry="37" fill="#fffdf3"/>
+      <ellipse cy="4" rx="68" ry="28" fill="#382127"/>
+      <path d="M-55 1 Q-30-19 2 -14" fill="none" stroke="#ffba8f" stroke-linecap="round"/>
+      <path d="M-53 40 Q-36 62 -9 63" fill="none" stroke="#fffdf3" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <use href="#bowl" x="125" y="52" color="#ffb5af"/>
+  <use href="#bowl" x="374" y="62" color="#ffdf69"/>
+  <use href="#bowl" x="247" y="126" color="#b4d6ff"/>
+  <g transform="translate(107,177) rotate(-17)" stroke="#321e23" stroke-width="4">
+    <path d="M25 0Q55-10 118-10Q130-7 118 5L22 7" fill="#fffdf3"/>
+    <ellipse rx="37" ry="20" fill="#fffdf3"/>
+    <path d="M-28 0 Q-16 17 20 7" fill="#b4d6ff"/>
+  </g>
+</svg>

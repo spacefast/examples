@@ -8,7 +8,7 @@ The Zero capsule owns everything that isn't. They meet at a post slug.
 - `src/` — the Astro site: pages, layouts, the Markdown content collection, and
   the Preact island in `src/components/`.
 - `server/` — capsule server code. `shared/` — pure TypeScript both halves import.
-- `sf.jsonc` — the space config, including the Zero runtime declaration.
+- `spacefast.config.ts` — the space config, including the Zero runtime declaration.
 - `dist/` — generated. It is both Astro's build output **and** the Zero project
   root that gets published.
 

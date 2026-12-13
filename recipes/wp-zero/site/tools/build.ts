@@ -74,7 +74,7 @@ async function readImportMap(): Promise<string> {
 }
 
 async function compileCapsule() {
-  const result = Bun.spawnSync(["sf", "build"], { cwd: root, stdout: "pipe", stderr: "pipe" });
+  const result = Bun.spawnSync(["sf", "build", "--skip-install", "--skip-build"], { cwd: root, stdout: "pipe", stderr: "pipe" });
   if (result.exitCode !== 0) {
     throw new Error(
       `\`sf build\` failed while materializing the app shell:\n${result.stderr.toString()}`,

@@ -42,26 +42,13 @@ Build me a **link preview inspector** as a **Next.js app that runs on a server**
 <script src="https://spacefast.com/badge.js" data-example="unfurl"></script>
 ```
 
-**When the app is ready, publish it to Spacefast with the `sf` CLI — no account needed for the first publish:**
+**Check the app and publish it with the Spacefast CLI**
 
-1. Install the CLI if it isn't there: `npm i -g spacefast` (or `bun add -g spacefast`).
-2. From the project root — the directory holding `package.json` and `app/` — preview the plan first:
-   ```bash
-   sf publish --dry-run
-   ```
-   Check that it reports the `next` framework preset. The Functions runtime is resolved during the real publish, after `next build` runs.
-3. Publish for real and wait for it to go live:
-   ```bash
-   sf publish --wait --json
-   ```
-   Spacefast uploads the source, runs `next build`, bundles the output with the pinned OpenNext Cloudflare adapter, and ships the static half and the worker as one version.
-4. From the `{ "data": … }` receipt, give me `data.space.liveUrl`, `data.version.immutableUrl`, `data.claim.url`, and `data.claim.expiresAt`. Remind me to claim within 6 hours. Keep `data.claim.token` secret — the CLI already saved it under `.spacefast/`, which must stay out of git.
-5. Claim the space with `data.claim.url` (or publish while logged in). An unclaimed space may only call a short list of trusted APIs, so until it's claimed every unfurl comes back as a 403 from the target site.
-6. Prove it's really running server-side, and show me the output:
-   ```bash
-   curl -s "<liveUrl>api/unfurl?url=https://github.com/vercel/next.js" | head -c 600
-   curl -s "<liveUrl>u?url=https://github.com/vercel/next.js" | grep -o '<title>[^<]*</title>'
-   ```
-7. To ship an update later, run `sf publish --wait` again from the same directory. The CLI remembers the space.
+From the project root, run `npx --yes spacefast@0.17.0 build`. Confirm that
+Spacefast detected Next.js and packaged the server alongside the static pages.
+Run `npx --yes spacefast@0.17.0 publish --wait` in the same directory. Keep
+`.spacefast/` out of Git and leave access at its default.
 
-**Optional and reference only:** `sf publish --dry-run --json` prints the resolved plan as JSON if you want to inspect the detected framework and output directory. Docs: [Functions runtime](https://spacefast.com/docs/functions) · [Next.js on Spacefast](https://spacefast.com/docs/frameworks) · [agent setup](https://spacefast.com/setup) · [claiming](https://spacefast.com/help/anonymous-publish) · [updates and rollback](https://spacefast.com/help/versions)
+Share the URL and any claim instructions privately. Unclaimed Spaces restrict
+outbound requests. Once claimed, check a public article in the inspector and
+compare its JSON with the preview. Report any access limits you encounter.

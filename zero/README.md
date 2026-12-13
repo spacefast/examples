@@ -1,7 +1,7 @@
 # Spacefast Zero comments
 
-For new projects, start with [Window Seat](../spacepress-comments/), a native
-SpacePress guestbook. This directory preserves the original Zero 0.8 capsule
+For new projects, start with [Window Seat](../spacepress-comments/), a
+Spacefast guestbook. This directory preserves the original Zero 0.8 capsule
 and its historical commands. Existing deployments keep serving. New Zero 0.8
 versions can no longer be published.
 

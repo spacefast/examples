@@ -11,14 +11,14 @@ each one. It exists to be the canonical **Next.js static export** example —
 
 ```bash
 cd site
-bun install
-bun run build          # → site/out/
-sf publish out --wait  # or the direct multipart API, see ../prompt.md
+npm ci
+npm run build          # → site/out/
+sf publish --wait
 ```
 
-`bun run build` writes `site/out/` with a root `index.html`, a directory per
-route, `404.html`, and the three convention files (`_redirects`, `_headers`,
-`sf.jsonc`) copied straight out of `public/`.
+`npm run build` writes `site/out/` with a root `index.html`, a directory per
+route, `404.html`, and the routing files (`_redirects` and `_headers`) copied from `public/`.
+Build from the project root to include the Space configuration.
 
 > **For CI:** the publish directory is `site/out`, not `site/dist` or
 > `site/build`. Next's static export target is hard-coded to `out`.
@@ -33,7 +33,7 @@ route, `404.html`, and the three convention files (`_redirects`, `_headers`,
 | `siteAcceleratorUrl()` for OG cards | `site/app/layout.tsx`, `site/app/trails/[slug]/page.tsx` |
 | `_redirects` (four 301s) | `site/public/_redirects` |
 | `_headers` (security + immutable asset cache) | `site/public/_headers` |
-| `sf.jsonc` name, meta, 404 fallback | `site/public/sf.jsonc` |
+| `spacefast.config.ts` name, meta, 404 fallback | `site/spacefast.config.ts` |
 
 Every `next/image` source is an **absolute** `https://images.unsplash.com/...`
 URL, which is what makes the loader do anything — relative `public/` paths pass
@@ -47,36 +47,10 @@ https://i0.wp.com/images.unsplash.com/photo-1726533870778-8be51bf99bb1?quality=8
 (That's the first entry of the `srcSet`; the full set runs 640w to 3840w, and the
 OG card is a `resize=1200,630` crop from the same helper.)
 
-## Known issue: the documented `next.config.ts` recipe does not build
-
-The [Next.js guide](https://spacefast.com/docs/frameworks) says to
-write:
-
-```ts
-import { spacefastNextImageConfig } from "@spacefast/image/next";
-// ...
-loaderFile: require.resolve("@spacefast/image/next-loader"),
-```
-
-Neither line works with `@spacefast/image@0.2.2`, on Next 15.5 or Next 16.3:
-
-1. **`ERR_PACKAGE_PATH_NOT_EXPORTED`.** Next compiles `next.config.ts` to
-   CommonJS, so the config's imports resolve under Node's `require` condition.
-   The package's `exports` map declares only `types` and `import` for `.`,
-   `./next` and `./next-loader`, so every reference from the config throws —
-   static import, dynamic `await import()`, and `require.resolve` alike. A
-   `require` or `default` condition in the package would fix all three.
-2. **Absolute `loaderFile` paths break on Next 16.** Next joins `loaderFile`
-   onto the project root, so the absolute path `require.resolve` returns becomes
-   `/project/root/project/root/node_modules/...` and the build fails with
-   "Specified images.loaderFile does not exist".
-
-So this example inlines `spacefastNextImageConfig`'s two values (`loader:
-"custom"`, `qualities`) and points `loaderFile` at a one-line local re-export,
-`lib/spacefast-image-loader.ts`. The bundler resolves the bare specifier there,
-which keeps pnpm / Yarn PnP / hoisted workspaces working — the same property
-`require.resolve` was there to buy. `next.config.ts` says all of this in
-comments; delete them when the package ships a `require` condition.
+[Next.js configuration](site/next.config.ts) imports
+`spacefastNextImageConfig` from `@spacefast/image/next`. Next resolves
+`loaderFile` from the project root, so the [local file](site/lib/spacefast-image-loader.ts)
+re-exports the package loader.
 
 ## Implementation notes
 

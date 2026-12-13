@@ -13,22 +13,19 @@ If I skip anything, choose a sensible default and tell me what you chose:**
 
 - An Astro site in `site/`, static output, posts as a content collection in
   Markdown. An index page that lists the posts and a page per post.
-- `site/sf.jsonc` declaring the Zero runtime:
-  ```jsonc
-  {
-    "$schema": "https://spacefast.com/schemas/sf.json",
-    "name": "<blog name>",
-    "access": "public",
-    "runtime": {
-      "kind": "zero",
-      "server": "server/index.ts",
-      // Named but deliberately absent: with no file behind it the capsule is
-      // server-only, ships no app shell of its own, and Astro's HTML stays the
-      // page. That is the whole trick that lets a framework build sit in front
-      // of Zero. (`runtime.client` is still required by the config schema.)
-      "client": "client/index.tsx",
+- `site/spacefast.config.ts` declaring the Zero runtime:
+  ```ts
+  import { defineConfig } from "spacefast/config";
+
+  export default defineConfig({
+    name: "<blog name>",
+    access: "public",
+    runtime: {
+      kind: "zero",
+      server: "server/index.ts",
+      client: "client/index.tsx",
     },
-  }
+  });
   ```
   Do not create `client/index.tsx`. If it exists, the generated Zero app shell
   claims `index.html` and quietly shadows Astro's homepage.
@@ -75,7 +72,7 @@ its badge:**
 
 Astro's build and the capsule's build are two steps, and Zero publishes a project
 root rather than a folder of files. So build the site into `site/dist/`, copy
-`sf.jsonc`, `server/` and `shared/` in beside that output, and publish that
+`spacefast.config.ts`, `server/` and `shared/` in beside that output, and publish that
 directory:
 
 ```sh
@@ -86,5 +83,4 @@ sf publish dist --wait
 ```
 
 Then check it live: load a post, leave a comment in a second browser window, and
-watch it appear in the first without a reload. Give me the live URL, the claim
-URL, and remind me to claim within 6 hours.
+watch it appear in the first without a reload. Share the URL and any claim instructions privately.

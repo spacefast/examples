@@ -9,10 +9,10 @@ import { films, standings } from "./program";
 
 const club = createClient<{ actions: Pick<Actions, "results" | "vote"> }>(SCHEMA);
 const { useMutation } = createHooks(React);
+type FilmId = (typeof films)[number]["id"];
 const ballotKey = "screen-club:friday";
 
 export default function Poll() {
-  const vote = useMutation(club.actions.vote);
   const [choice, setChoice] = React.useState<string | null>(null);
   const [notice, setNotice] = React.useState("");
   const [counts, setCounts] = React.useState<ResultsOutput>();
@@ -57,33 +57,41 @@ export default function Poll() {
     };
   }, [refresh]);
 
-  async function pick(film: (typeof films)[number]) {
-    let ballot: string;
-    try {
-      ballot = localStorage.getItem(ballotKey) ?? crypto.randomUUID();
+  // Keep the lock until the server's answer is remembered. A second tab can
+  // then change the same ballot without an older answer undoing its choice.
+  const vote = useMutation((film: FilmId) =>
+    navigator.locks.request(ballotKey, async () => {
+      const ballot = localStorage.getItem(ballotKey) ?? crypto.randomUUID();
       localStorage.setItem(ballotKey, ballot);
-    } catch {
-      setNotice("Allow site storage to vote from this browser.");
-      return;
-    }
-    setNotice("Saving your pick…");
-    try {
-      const confirmed = await vote.mutate({ film: film.id, ballot });
+      const confirmed = await club.actions.vote({ film, ballot });
       setChoice(confirmed.film);
       setNotice("");
       reload();
+      try {
+        localStorage.setItem(ballotKey + ":choice", confirmed.film);
+      } catch {
+        setNotice("Vote saved. This browser couldn’t remember your selection.");
+      }
+    }),
+  );
+
+  async function pick(film: FilmId) {
+    try {
+      if (!navigator.locks) {
+        setNotice("Voting needs a browser with Web Locks on HTTPS or localhost.");
+        return;
+      }
+      await vote.mutate(film);
     } catch (error) {
+      if (error instanceof DOMException) {
+        setNotice("Allow site storage to vote from this browser.");
+        return;
+      }
       setNotice(
         error instanceof SpacePressError && error.status === 429
           ? "Too many changes. Give it a minute before voting again."
           : "Couldn’t confirm your vote. Pick again to retry with the same ballot.",
       );
-      return;
-    }
-    try {
-      localStorage.setItem(ballotKey + ":choice", film.id);
-    } catch {
-      setNotice("Vote saved. This browser couldn’t remember your selection.");
     }
   }
 
@@ -91,10 +99,12 @@ export default function Poll() {
   return (
     <>
       <p role="status">
-        {notice ||
-          (selected
-            ? `Your pick is ${selected.title}. You can change it below.`
-            : "One ballot per browser. Change your pick at any time.")}
+        {vote.pending
+          ? "Saving your pick…"
+          : notice ||
+            (selected
+              ? `Your pick is ${selected.title}. You can change it below.`
+              : "One ballot per browser. Change your pick at any time.")}
       </p>
       <section className="lineup" aria-label="Friday shortlist">
         {films.map((film) => (
@@ -107,7 +117,7 @@ export default function Poll() {
               type="button"
               aria-pressed={choice === film.id}
               disabled={vote.pending || choice === film.id}
-              onClick={() => pick(film)}
+              onClick={() => pick(film.id)}
             >
               {choice === film.id ? "✓ Your pick ·" : selected ? "Switch to" : "Vote for"}{" "}
               {film.title}

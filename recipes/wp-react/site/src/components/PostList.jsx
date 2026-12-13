@@ -21,7 +21,7 @@ export function PostList() {
       <section className="lede">
         <h1 className="lede-title">Latest reading</h1>
         <p className="lede-sub">
-          Fresh from the newsroom — pulled live from a WordPress site over its public REST API.
+          Search the archive or catch up on recent stories.
         </p>
         <div className="search">
           <span className="search-icon" aria-hidden="true">⌕</span>

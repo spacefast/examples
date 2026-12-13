@@ -1,11 +1,11 @@
-Build me a **single-page reading app that pulls posts from a WordPress site over
-its public REST API** as a **Vite + React app** (client-side only — the browser
-fetches the content at runtime, no backend, no server-side rendering).
+Build me a **Vite + React reading app** with the Spacefast WordPress SDK.
+Use `@spacefast/wordpress` in the browser and pass a public HTTPS site URL
+to `createWordPressClient({ url })`. Read the posts when the page opens.
 
 **Before you build, ask me these questions in one message and wait for my answers. If I skip anything, choose a sensible default and tell me what you chose:**
 
-1. What's the WordPress REST API base URL? (e.g. `https://your-site.com/wp-json/wp/v2`.
-   If you don't have one, use the always-on public demo `https://wordpress.org/news/wp-json/wp/v2`.)
+1. What's the public HTTPS address of the WordPress site? Use
+   `https://wordpress.org/news` if I want to try the reader first.
 2. What should the app be called, and what's a one-line tagline?
 3. Which categories, authors, or post types should be searchable or featured?
 4. Light theme, dark theme, or a toggle that remembers my choice?
@@ -23,8 +23,10 @@ fetches the content at runtime, no backend, no server-side rendering).
 - **Client-side routing** so each post has its own URL. A hash router
   (`#/` for the list, `#/post/:id` for a post) keeps deep links working on any
   static host. Back/forward and refresh must land on the right view.
-- A **search box** that queries the API's `search` parameter (debounced), and
-  simple **pagination** (Newer / Older) driven by the `X-WP-TotalPages` header.
+- Debounce the **search box** and call `posts.list` with `search`, `page`,
+  `perPage` and `_embed: true`. Use `pagination.totalPages` to enable Newer
+  and Older. Call `posts.get` for one story. Pass an abort signal to both
+  methods and handle missing posts separately from connection errors.
 - Real **loading, empty, and error states**: skeleton cards while a request is in
   flight, a friendly "no results" message, and a recoverable error panel with a
   working "Try again" button for when the API is slow or down. The app must never
@@ -58,28 +60,17 @@ fetches the content at runtime, no backend, no server-side rendering).
 <script src="https://spacefast.com/badge.js" data-example="wp-react"></script>
 ```
 
-**When the site is ready, publish it to Spacefast with the direct API — no account, install, or extra instructions needed:**
+**Publish the finished site to Spacefast**
 
-1. Use `./dist` as the publish folder. For no-build projects, put only the finished public files in that dedicated folder. Confirm it has `index.html` at its root and no secrets, source files, `.git`, or `.spacefast` state.
-2. First publish: send every file as multipart form data. This Bash/Zsh block preserves relative paths and works for one file or a whole folder:
-   ```bash
-   PUBLISH_ROOT=./dist
-   publish_files=()
-   while IFS= read -r -d "" file; do
-     relative=${file#"$PUBLISH_ROOT"/}
-     publish_files+=(-F "files=@$file;filename=$relative")
-   done < <(find "$PUBLISH_ROOT" -type f -print0)
-   curl -sS "${publish_files[@]}" "https://api.spacefast.com/v1/publish?wait=1"
-   ```
-3. From the `{ "data": ... }` receipt, give me `data.space.liveUrl`, `data.version.immutableUrl`, `data.claim.url`, and `data.claim.expiresAt`. Remind me to claim within 6 hours. Keep `data.claim.token` secret.
-4. Save `data.space.id` and `data.claim.token` locally (for example in an ignored, mode-600 `.spacefast/state.json`). For a quick update, rebuild the `publish_files` array above and publish to the same space:
-   ```bash
-   SPACEFAST_SPACE_ID=<saved-space-id>
-   SPACEFAST_TOKEN=<saved-claim-token-or-access-token>
-   curl -sS -H "Authorization: Bearer $SPACEFAST_TOKEN" \
-     -F "spaceId=$SPACEFAST_SPACE_ID" "${publish_files[@]}" \
-     "https://api.spacefast.com/v1/publish?wait=1"
-   ```
-   If an update after claiming returns `space_claimed_credential_available`, exchange the saved claim token once at `POST https://api.spacefast.com/v1/anonymous-claim/exchange`, save `data.credential.accessToken`, and retry with that access token.
+Put the finished public files in `./dist` with `index.html` at the root.
+Check the files for private data and leave out source files, credentials
+and local state. Run the Spacefast CLI from the same directory for updates.
 
-**Optional shortcuts and reference only:** if the `sf` CLI is already installed, `sf publish ./dist --wait` does the same job. A zip of the publish folder is also supported, but neither the CLI nor a zip is required. Docs: [direct agent/API publishing](https://spacefast.com/setup) · [files and folders](https://spacefast.com/help/publishing) · [claiming](https://spacefast.com/help/anonymous-publish) · [updates and rollback](https://spacefast.com/help/versions)
+```sh
+npx --yes spacefast@0.17.0 check ./dist
+npx --yes spacefast@0.17.0 publish ./dist --prebuilt --wait
+```
+
+Give me the published URL. For an unclaimed Space, share the preview link,
+claim link and claim instructions with me privately. Keep `.spacefast/`
+out of Git.

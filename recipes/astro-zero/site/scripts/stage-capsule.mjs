@@ -9,7 +9,7 @@
  *
  * So the published root is `dist/`, and this copies the three things the capsule
  * needs into it after `astro build` has emptied it. `server/` and `shared/` are
- * compiled and then excluded from the published files, and `sf.jsonc` is
+ * compiled and then excluded from the published files, and `spacefast.config.ts` is
  * republished as the space's config — none of them are served as content.
  */
 import { cp, rm, stat } from "node:fs/promises";
@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url";
 
 const siteRoot = path.resolve(fileURLToPath(import.meta.url), "../..");
 const outDir = path.join(siteRoot, "dist");
-const staged = ["sf.jsonc", "server", "shared"];
+const staged = ["spacefast.config.ts", "server", "shared"];
 
 if (!(await stat(outDir).catch(() => null))?.isDirectory()) {
   console.error("stage-capsule: dist/ is missing. Run `astro build` first.");

@@ -1,48 +1,49 @@
-# WordPress + React SPA
+# The Reading Room · React with WordPress
 
-A polished, client-side reading app for any WordPress site. It's a Vite + React
-single-page app that fetches posts straight from a public, CORS-enabled WordPress
-REST API in the browser — no backend, no server-side rendering, no build-time
-content. This is the "headless WordPress" pattern: keep editing in WordPress, ship
-a fast custom front end.
+Use the Spacefast WordPress SDK to read a public WordPress site in the
+browser. Readers can search the archive, page through results, open a story
+by URL and switch between light and dark themes. New posts appear on refresh.
 
-The app has two views wired up with a tiny hash router so every post is
-deep-linkable:
+## Try it locally
 
-- **List** (`#/`) — a responsive card grid showing each post's featured image,
-  title, excerpt, author, date, and estimated reading time, led by a larger
-  featured card for the newest post. A debounced search box queries the REST API's
-  `search` parameter, and Newer/Older pagination follows the `X-WP-TotalPages`
-  response header.
-- **Article** (`#/post/:id`) — the title, author avatar and byline, a hero image
-  with its caption, and the full post body. The rendered HTML is sanitized with
-  DOMPurify before it's injected, so nothing in the feed can run script.
+Use Node.js 24. From this directory run
 
-Every async path has a real state: skeleton cards while loading, a friendly empty
-state for no results, and a recoverable error panel with a working "Try again"
-button for when the API is slow or offline. There's a light/dark toggle that
-defaults to the OS preference and persists in `localStorage`.
-
-Everything that makes it "your" site lives in **`src/config.js`**: the API base
-URL, the app title and tagline, and the page size. Point `API_BASE` at your own
-`https://your-site.com/wp-json/wp/v2` and the whole app re-skins itself. The
-default is `https://wordpress.org/news/wp-json/wp/v2`, an always-on public
-WordPress install (the classic `demo.wp-api.org` demo is frequently offline).
-
-## Run it
-
-```bash
-npm install     # or: bun install
-npm run dev      # local dev server
-npm run build    # static output in dist/
+```sh
+cd site
+npm ci
+npm run dev
 ```
 
-## Publishing notes
+Open the local address. Choose **Older**, then search for a word to return to
+the first page of results. Open a story and reload its `#/post/:id` URL.
+If the source is offline, choose **Try again** once it recovers.
 
-Because it's a single-page app, `public/_redirects` contains `/*  /index.html  200`.
-Vite copies `public/` into `dist/`, so the SPA fallback ships with the build and
-deep links like `/#/post/123` resolve correctly on Spacefast. Publish the `dist/`
-folder.
+## Connect your publication
 
-Built with Vite + React. Content via the WordPress REST API. Made to publish on
-[Spacefast](https://spacefast.com).
+Set `API_BASE` in [the settings](site/src/config.js) to a public HTTPS
+WordPress site or REST root. The default is [WordPress.org News](https://wordpress.org/news/).
+The site must allow cross-origin reads and expose the `X-WP-TotalPages`
+header for pagination. If that header is unavailable, the reader displays a
+single page. Keep secrets out of the browser bundle.
+
+[The reader](site/src/api.js) passes the URL directly to
+`createWordPressClient` from `@spacefast/wordpress`. It calls `posts.list`
+with the search term, page and page size. The pager uses
+`pagination.totalPages`. For one story it calls `posts.get` and handles a
+missing post separately. Both calls request embedded media and authors,
+and pass the abort signal from [the React hook](site/src/hooks.js).
+DOMPurify cleans the article HTML before React renders it.
+
+## Test and build
+
+From `site/` run
+
+```sh
+npm test
+npm run build
+npm run preview
+```
+
+Tests use local responses with the real SDK. Vite copies
+[the fallback rule](site/public/_redirects) and the shared badge reference
+into `dist/`. Use that directory as the static output on Spacefast.

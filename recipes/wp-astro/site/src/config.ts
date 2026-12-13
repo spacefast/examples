@@ -1,16 +1,5 @@
-// ─────────────────────────────────────────────────────────────────────────────
-// Site config — the three things the prompt asks you for.
-//
-// 1. WP_API_BASE   The REST API base of any public WordPress site. It's just the
-//                  site URL with `/wp-json/wp/v2` on the end. Self-hosted WP and
-//                  WordPress.com sites both expose this by default.
-// 2. BLOG_TITLE    What to call this blog in the header and <title>.
-// 3. ACCENT        One brand color. Everything else is a calm editorial neutral.
-//
-// Change these three values and rebuild — the whole site re-skins and re-fetches.
-// ─────────────────────────────────────────────────────────────────────────────
-
-export const WP_API_BASE = 'https://wordpress.org/news/wp-json/wp/v2';
+// The SDK accepts the public HTTPS site URL or its WordPress REST root.
+export const WP_API_BASE = import.meta.env?.WORDPRESS_URL?.trim() || 'https://wordpress.org/news';
 
 export const BLOG_TITLE = 'The WordPress Dispatch';
 

@@ -13,11 +13,11 @@ that root, compiles `server/` into the version's runtime artifact, and publishes
 everything else as content. Astro, meanwhile, refuses to build into its own
 project root. So the two are stacked rather than merged: **`site/dist/` is both
 Astro's build output and the Zero project root.** `astro build` fills it,
-`scripts/stage-capsule.mjs` copies `sf.jsonc`, `server/` and `shared/` in beside
+`scripts/stage-capsule.mjs` copies `spacefast.config.ts`, `server/` and `shared/` in beside
 the pages, and `sf build dist` compiles the capsule and assembles the publish
 tree.
 
-The one trick that makes this work is in `sf.jsonc`: `runtime.client` names
+The one trick that makes this work is in `spacefast.config.ts`: `runtime.client` names
 `client/index.tsx` and **that file does not exist**. A Zero capsule with no
 client entry is server-only — it generates no app shell, so nothing claims
 `index.html` and Astro's homepage survives. (Create `client/index.tsx` and the
@@ -33,7 +33,7 @@ site/
   src/                     Astro: pages, layouts, Markdown collection, island
   server/index.ts          capsule: tables, queries, mutations, /api/comments
   shared/comments.ts       pure TS both halves import (limits, cleanup, types)
-  sf.jsonc                 space config + zero runtime declaration
+  spacefast.config.ts                 space config + zero runtime declaration
   scripts/stage-capsule.mjs
   dist/                    astro build output == the published Zero project root
 ```
@@ -94,7 +94,7 @@ sf publish dist --wait
 ```
 
 `sf publish` is given `dist`, not `site` — that directory is the project root
-holding `sf.jsonc`. Live, the same endpoints need no token:
+holding `spacefast.config.ts`. Live, the same endpoints need no token:
 
 ```sh
 curl 'https://<your-space>.view.fast/api/comments?post=emoji-are-punctuation-now'

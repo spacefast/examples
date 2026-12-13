@@ -1,0 +1,6 @@
+{
+  "name": "sunday-soup-club-tests",
+  "private": true,
+  "scripts": { "test": "node --test roster.test.mjs" },
+  "devDependencies": { "playwright": "1.61.1" }
+}

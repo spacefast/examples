@@ -13,7 +13,7 @@ sf dev
 ```
 
 Open these paths on the local server. The previews use sample data, so you
-can test the access page even though [`sf.jsonc`](./sf.jsonc) declares public
+can test the access page even though [`spacefast.config.ts`](./spacefast.config.ts) declares public
 access. The `/latest` rule redirects to the newest essay with HTTP 302.
 
 | Preview path | What to check |

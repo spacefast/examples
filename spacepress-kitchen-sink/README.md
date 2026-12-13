@@ -29,7 +29,7 @@ WordPress Studio with SQLite. Open the local URL printed by the CLI.
 
 | File | Responsibility |
 | --- | --- |
-| [spacefast.config.ts](./spacefast.config.ts) | Enables SpacePress through the inline `app` setting. |
+| [spacefast.config.ts](./spacefast.config.ts) | Enables the Spacefast app through the inline `app` setting. |
 | [sp/walks.ts](./sp/walks.ts) | Both walks ship with the app, so a fresh database is enough. Keep a walk’s slug stable because it identifies the URL, editor updates and reader reports. |
 | [sp/schema.ts](./sp/schema.ts) | Defines the editable `updates` collection and the `reports` table indexed by walk and tide. |
 | [sp/observations.ts](./sp/observations.ts) | The public `reportTide` mutation checks the walk and tide, then uses `ctx.once` to save the report. Direct writes to the table are disabled. |
@@ -40,7 +40,7 @@ WordPress Studio with SQLite. Open the local URL printed by the CLI.
 
 The walk page gives each form a new `submissionId` and keeps it out of shared
 caches. If the reply is lost, resending the same form returns the saved report
-ID without adding another row. SpacePress keeps that receipt for seven days.
+ID without adding another row. Spacefast keeps that receipt for seven days.
 After a successful submission, the next form gets a fresh ID.
 
 If you call `reportTide` directly, generate a UUID with `crypto.randomUUID()`

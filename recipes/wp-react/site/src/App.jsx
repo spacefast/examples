@@ -19,7 +19,7 @@ export default function App() {
         <div className="container site-footer-inner">
           <span>{SITE_TITLE}</span>
           <span className="site-footer-note">
-            Content via the WordPress REST API · Built with React + Vite ·{" "}
+            WordPress content via @spacefast/wordpress ·{" "}
             <a href="https://spacefast.com" target="_blank" rel="noreferrer noopener">
               Published on Spacefast
             </a>

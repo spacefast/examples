@@ -43,7 +43,7 @@ demo validates the input without storing addresses or sending mail.
 | Build command and publish directory | The CLI detects both in `netlify.toml`. Import your own dotenv export with `sf env import .env --from netlify`. |
 | Redirects and headers | [`_redirects`](./site/_redirects) and [`_headers`](./site/_headers) travel with the prebuilt output. |
 | Netlify Forms | The [form](./site/index.html) sends JSON to `/api/newsletter`. The [handler](./spacefast/functions/newsletter.ts) also accepts a regular form submission when JavaScript is off. |
-| Scheduled function | [`sf.jsonc`](./site/sf.jsonc) requests `0 9 * * 1` for [`/weekly-digest`](./spacefast/functions/weekly-digest.ts). Spacefast runs it weekly at a provider-selected time. |
+| Scheduled function | [`spacefast.config.ts`](./site/spacefast.config.ts) requests `0 9 * * 1` for [`/weekly-digest`](./spacefast/functions/weekly-digest.ts). Spacefast runs it weekly at a provider-selected time. |
 | Country banner | The static page works everywhere. Port request-time geolocation separately if you need it. |
 | Build contexts and Lighthouse | Apply any environment overrides and run required audits separately when publishing prebuilt files. |
 

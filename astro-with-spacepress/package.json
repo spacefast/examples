@@ -9,7 +9,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "test": "node --test test/*.test.mjs",
-    "generate": "spacepress build --out .sp/wordpress"
+    "generate": "node ../scripts/generate-client.mjs"
   },
   "dependencies": {
     "@astrojs/preact": "6.1.7",

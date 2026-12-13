@@ -11,7 +11,7 @@ You can check and pack the page locally on any plan.
 
 | File | What it does |
 | --- | --- |
-| [`sf.jsonc`](./sf.jsonc) | Declares the `rates` role with a team connection, two read tools, pinned arguments, and a 15-minute cache |
+| [`spacefast.config.ts`](./spacefast.config.ts) | Declares the `rates` role with a team connection, two read tools, pinned arguments, and a 15-minute cache |
 | [`index.html`](./index.html) | Imports `/__spacefast/client.js`, watches both tools every 60 seconds, and renders each state the route answers. Each sparkline reads one day by pointer or by keyboard (focus it, then use the arrow keys, Home and End) |
 | [`styles.css`](./styles.css) | Light and dark styles |
 
@@ -62,7 +62,7 @@ account resets that permission.
 
 - **No key in the browser.** The page only names a role and a tool. The
   connection and its credential stay with Spacefast.
-- **Pinned arguments.** `base` and `symbols` are fixed in `sf.jsonc` and applied
+- **Pinned arguments.** `base` and `symbols` are fixed in `spacefast.config.ts` and applied
   on the server. A page that sends a different value gets
   `connector_arg_pinned`, so this page can only read the four rates it declares.
 - **A tool allowlist.** The role lists two read tools. Any other tool on the

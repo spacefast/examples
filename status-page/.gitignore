@@ -1,0 +1,5 @@
+.spacefast/
+.sp/
+.spacepress/
+spacefast.generated.ts
+sp/_generated/

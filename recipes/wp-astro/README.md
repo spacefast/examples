@@ -1,26 +1,38 @@
-# Headless WordPress + Astro
+# The WordPress Dispatch
 
-A polished editorial blog that runs **WordPress headlessly**: the posts live in a real
-WordPress install and are pulled from its public REST API **at build time**, then
-rendered to flat static HTML by Astro. There is no server, no PHP, and no database when
-a visitor loads a page — WordPress is just the editor, Astro is the renderer, and
-Spacefast serves the output.
+Use an existing public WordPress site as the newsroom for a static Astro
+magazine. The demo reads [WordPress.org News](https://wordpress.org/news/).
+The home page and each article are ordinary HTML on Spacefast.
 
-The data layer (`src/lib/wp.ts`) makes a single `?_embed` request so each post comes back
-with its author, featured image, and categories attached, then normalizes the messy
-WordPress shapes (rendered HTML in titles, optional embeds, entity escapes) into a small,
-predictable `Post` object. `src/pages/index.astro` renders a full-width lead story plus a
-responsive grid of post cards; `src/pages/[slug].astro` uses `getStaticPaths` to bake one
-static page per post with its rendered HTML styled as editorial prose. Posts with no
-featured image fall back to `jetpack_featured_media_url` and finally to a tasteful tinted
-placeholder — never a broken image.
+## Build and preview
 
-The three things you'd change are isolated in `src/config.ts`: the WordPress REST API base,
-the blog title, and the accent color (everything else stays a calm editorial neutral, and
-on-accent text auto-picks black or white for contrast). The demo source is
-`https://wordpress.org/news`. Build it with `npm install && npm run build` (output in
-`dist/`) and publish that folder to Spacefast.
+From this directory, use Node.js 24 and run the following commands.
 
-**Live:** _not yet published_
+```sh
+cd site
+npm ci
+npm run build
+npm run preview
+```
 
-Build your own with the prompt in [`prompt.md`](./prompt.md).
+Open the preview address and follow a headline to its article. The build
+needs access to WordPress. Readers can browse the generated pages without
+a running WordPress API. Rebuild to pick up new posts.
+
+## Change the source
+
+Set the `WORDPRESS_URL` build variable to your public site's HTTPS address
+or edit [the configuration](site/src/config.ts). The same file holds the
+publication name, tagline, accent color and post limit.
+
+[The loader](site/src/lib/wp.ts) creates a client with `@spacefast/wordpress`.
+Its `posts.list` call asks WordPress to embed authors, featured media and
+categories. The home page and [article routes](site/src/pages/[slug].astro)
+share the results. A missing featured image falls back to the Jetpack image
+or the first letter of the headline.
+
+[The Astro integration](site/astro.config.mjs) uses `@spacefast/astro`
+to check routing rules. Astro writes the static build to `dist/`. Run
+`npm test` from `site/` to check the loader with offline sample data.
+
+[Build your own with the recipe](./prompt.md).

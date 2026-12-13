@@ -3,18 +3,24 @@
 Each folder is an app you can run on its own. Start with a workflow, then
 follow the links to the SDK code that makes it work.
 
-## Build with SpacePress
+## Choose a Spacefast app
 
 | App | Try it | Follow the code |
 | --- | --- | --- |
-| [Field School](./astro-with-spacepress/) · Astro | Plan a workshop day, spot clashes and export a calendar. Move a workshop in the editor and watch the agenda update. | [One content schema](./astro-with-spacepress/src/content.config.ts), [a live SpacePress subscription](./astro-with-spacepress/src/Schedule.tsx) and [Spacefast routing](./astro-with-spacepress/astro.config.mjs) |
+| [Field School](./astro-with-spacepress/) · Astro | Plan a workshop day, spot clashes and export a calendar. Move a workshop in the editor and watch the agenda update. | [One content schema](./astro-with-spacepress/src/content.config.ts), [a live SDK subscription](./astro-with-spacepress/src/Schedule.tsx) and [Spacefast routing](./astro-with-spacepress/astro.config.mjs) |
 | [Screen Club](./nextjs-with-spacepress/) · Next.js | Pick Friday’s film, change your vote and print the standings. | [React mutation hook and typed client](./nextjs-with-spacepress/app/page.tsx), [private ballots and public totals](./nextjs-with-spacepress/sp/poll.ts) |
+| [Sunday Soup Club](./volunteer-roster/) | Fill the last lunch shift in one browser and try to take it in another. Volunteer names stay private. | [HTML form](./volunteer-roster/sp/app/page.tsx) and [server action with a unique slot](./volunteer-roster/sp/roster.ts) |
+| [Daywave Status](./status-page/) | Publish an incident, filter by service and follow recovery in HTML or JSON. | [Editor fields](./status-page/sp/schema.ts), [published updates](./status-page/sp/read.ts) and [status endpoint](./status-page/sp/app/api/status/route.ts) |
+| [Coffee Flight](./coffee-flight/) · Vite | Label cups, taste blind and print the results. Flights stay in this browser. | [Spacefast Vite plugin](./coffee-flight/vite.config.js) for reloadable flight URLs and [scoring](./coffee-flight/src/flight.js) |
 | [Window Seat](./spacepress-comments/) | Post a note in one tab and watch it appear in another. | [Server form](./spacepress-comments/sp/app/page.tsx) and [validated writes](./spacepress-comments/sp/comments.ts) |
 | [Field Notes](./spacepress-kitchen-sink/) | Report the tide and publish a route change. | [Collections and tables](./spacepress-kitchen-sink/sp/schema.ts), [reader reports](./spacepress-kitchen-sink/sp/observations.ts) and [JSON route](./spacepress-kitchen-sink/sp/app/api/notes/route.ts) |
 
-Use [Collections](https://spacefast.com/docs/collections/) for content that
-editors publish and [Database](https://spacefast.com/docs/database/) for app
-records. Spacefast manages SpacePress for both.
+Use [Collections](./status-page/sp/schema.ts) for content that editors publish
+and [Tables](./volunteer-roster/sp/roster.ts) for records your app writes.
+The `app` setting in [spacefast.config.ts](./astro-with-spacepress/spacefast.config.ts)
+enables server code in `sp/`. Spacefast manages SpacePress and WordPress.
+The SDK imports in the frontend use the published package names
+`spacepress/client` and `spacepress/react`.
 
 ## Run Field School
 
@@ -41,6 +47,7 @@ npx --yes spacefast@0.17.0 build
 
 | If you need | Start here | Try this |
 | --- | --- | --- |
+| A Worker that calls a Spacefast server action | [Field School bookings](./spacepress-workshop/) | Search published workshops and confirm a booking as its owner. The [permission test](./scripts/workshop/verify.mjs) exercises the built Worker and WordPress Ability. |
 | A Next.js site that works without JavaScript | [Static essays](./nextjs-static/) | Load an essay directly with scripting disabled. |
 | Request-time rendering, route handlers or cookies | [Next.js server](./nextjs/) | Choose **Remember this browser** and inspect the cookie on the next request. The build packages OpenNext. |
 | A static site from local content | [Astro field guide](./astro/) | Follow an illustrated bird entry to its generated page. |
@@ -68,16 +75,17 @@ The original [Zero comments](./zero/) and [kitchen sink](./kitchen-sink/)
 projects remain available for existing apps. Use Window Seat and Field Notes
 for new projects.
 
-## Recipes and checks
+## Start from a recipe
 
-[Recipes](./recipes/) contains the prompts, metadata and outputs for
-[spacefast.com/recipes](https://spacefast.com/recipes/). Keep each prompt in
-its recipe. GitHub Actions checks the [public feed](https://spacefast.github.io/examples/manifest.json)
-on every pull request. Changes to recipe metadata, prompts or the feed generator
-publish the feed from the default branch. A manual workflow run also publishes
-the feed. Changes to recipe sites publish the affected sites separately.
+Browse [Spacefast recipes](https://spacefast.com/recipes/) or open a
+[prompt and its finished project](./recipes/). Try [Trailhead](./recipes/trailhead/)
+for image delivery with Next.js, [the WordPress reader](./recipes/wp-react/)
+for paginated posts or [a technical plan](./recipes/technical-plan/) for a
+shareable document. Compare the [static status template](./recipes/status/)
+with [Daywave](./status-page/) to see what changes when editors publish incidents.
 
-Pull requests build the example apps, run app, handler and MCP tests, check the
-legacy projects with their original CLI and validate the recipes without
-publishing. The local integration tests in Screen Club, Window Seat and Field Notes write
-sample data to a running development site. Follow their READMEs to run them.
+Pull requests build the examples, run tests and check the
+[recipe feed](https://spacefast.github.io/examples/manifest.json) without
+publishing. [Recipe release rules](./recipes/README.md) cover changes on
+the default branch. The local integration tests in Screen Club, Sunday Soup
+Club, Window Seat and Field Notes write sample records to your development site.

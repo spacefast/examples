@@ -7,7 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 //   #/post/:id    → detail
 export function parseHash(hash) {
   const clean = (hash || "").replace(/^#/, "");
-  const postMatch = clean.match(/^\/post\/(\d+)/);
+  const postMatch = clean.match(/^\/post\/(\d+)$/);
   if (postMatch) return { name: "post", id: Number(postMatch[1]) };
   return { name: "list" };
 }

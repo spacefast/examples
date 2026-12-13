@@ -1,7 +1,7 @@
 # Kitchen sink repository
 
 - The repository root is the one deployable Space. Its Zero capsule, native PHP actions, and
-  TypeScript and JavaScript Functions publish together from one `sf.jsonc`.
+  TypeScript and JavaScript Functions publish together from one `spacefast.config.ts`.
 - Keep the visible site editorial and minimal. The kitchen sink belongs behind the page, not in the
   visual hierarchy.
 - Client code lives in `client/`; server code lives in `server/`; shared pure TypeScript lives in

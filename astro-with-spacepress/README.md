@@ -19,16 +19,22 @@ WordPress with SQLite. To work only on the printed program, use `npm run dev`.
 1. In the printed program, save both workshops at 11:00. Choose **My day**.
    Both show a clash. Remove one, reload and download the remaining workshop
    as an `.ics` file. The agenda stays in this browser.
-2. In SpacePress Admin, create a session with a title, speaker, location and
+2. In the local editor (SpacePress Admin), create a session with a title, speaker, location and
    start time such as `09:30`. A draft stays off the live schedule.
 3. Publish it. The page switches to the published collection automatically.
    Save the workshop, change its time in the editor and publish again.
    Keep the slug unchanged so the visitor’s agenda follows the move.
 
+[spacefast.config.ts](spacefast.config.ts) names the Space and enables
+the app. Client regeneration uses [the shared script](../scripts/generate-client.mjs)
+and `tar` from a full repository checkout. Run `npm run generate` here after
+the first build. The script compiles the app sources packaged by Spacefast
+and copies back only the SDK schema and types.
+
 ## Follow a workshop
 
 - [Astro’s content schema](src/content.config.ts) defines the Sessions
-  collection for both Astro and SpacePress. The [Markdown files](content/sessions/)
+  collection for both Astro and the Spacefast editor. The [Markdown files](content/sessions/)
   are public. [Astro](src/pages/index.astro) renders them into HTML so visitors
   can read the entire printed program without JavaScript.
 - [The schedule](src/Schedule.tsx) is a Preact island. It passes the

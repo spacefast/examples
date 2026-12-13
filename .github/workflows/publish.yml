@@ -37,6 +37,10 @@ jobs:
           - astro-with-wordpress
           - astro-with-spacepress
           - nextjs-with-spacepress
+          - coffee-flight
+          - status-page
+          - volunteer-roster
+          - spacepress-workshop
           - spacepress-comments
           - spacepress-kitchen-sink
           - functions-php
@@ -57,11 +61,7 @@ jobs:
           ruby-version: "3.3"
           bundler: "4.0.19"
       - name: Install Spacefast CLI
-        run: |
-          case "${{ matrix.app }}" in
-            zero|kitchen-sink) bun add -g spacefast@0.4.1 ;;
-            *) npm install -g spacefast@0.17.0 ;;
-          esac
+        run: npm install -g spacefast@0.17.0
       - name: Run legacy app tests
         if: matrix.app == 'kitchen-sink'
         working-directory: kitchen-sink
@@ -94,6 +94,20 @@ jobs:
               ;;
           esac
           test -s "$artifact"
+      - name: Test coffee tasting rules
+        if: matrix.app == 'coffee-flight'
+        working-directory: coffee-flight
+        run: npm test
+      - name: Check Astro components
+        if: matrix.app == 'astro-with-spacepress'
+        working-directory: astro-with-spacepress
+        run: npm run check
+      - name: Check generated client
+        if: matrix.app == 'astro-with-spacepress' || matrix.app == 'nextjs-with-spacepress'
+        working-directory: ${{ matrix.app }}
+        run: |
+          npm run generate
+          git diff --exit-code -- sp/_generated/client
       - name: Check imported WordPress titles and excerpts
         if: matrix.app == 'astro-with-wordpress'
         working-directory: astro-with-wordpress
@@ -106,7 +120,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node --test functions-php/functions/routes.test.mjs migrate-from-netlify/newsletter.test.mjs
+      - run: node --test functions-php/functions/routes.test.mjs migrate-from-netlify/newsletter.test.mjs status-page/test/status.test.mjs
       - working-directory: mcp-tool-explorer
         run: |
           npm ci
@@ -180,6 +194,13 @@ jobs:
             exit 1
           fi
 
+          # Changes to the publisher need a separate, manual release.
+          if ! git diff --quiet "$BEFORE" "$GITHUB_SHA" -- .github/workflows/publish.yml; then
+            echo 'slugs=[]' >> "$GITHUB_OUTPUT"
+            echo 'Publishing workflow changed. Run it manually to release the feed or sites.'
+            exit 0
+          fi
+
           # A moved or deleted prompt or metadata file also changes the public feed.
           feed_files=$(git diff --name-only --no-renames "$BEFORE" "$GITHUB_SHA" -- \
             scripts/build-manifest.mjs ':(glob)recipes/*/meta.json' ':(glob)recipes/*/prompt.md')
@@ -206,8 +227,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - name: Install Spacefast CLI
-        run: bun add -g spacefast@0.4.1
+        run: npm install -g spacefast@0.17.0
       - name: Build
         working-directory: recipes/${{ matrix.slug }}
         run: |
@@ -218,16 +242,24 @@ jobs:
             if jq -e '.scripts.build' package.json >/dev/null; then
               bun run build
             fi
-            if [ -f dist/sf.jsonc ]; then
+            if [ -f dist/spacefast.config.ts ]; then
               # Framework layout: the build script staged the capsule into
               # dist/ and already ran `sf build dist` (e.g. astro-zero).
               test -f dist/.spacefast/zero/public/index.html
             else
-              sf build
+              sf build --skip-install --skip-build
               test -f .spacefast/zero/public/index.html
             fi
             if jq -e '.scripts.test' package.json >/dev/null; then
               bun run test
+            fi
+          elif [ -f site/package-lock.json ]; then
+            cd site
+            sf build --output "$RUNNER_TEMP/recipe.tgz" --no-stream
+            sf check
+            npm test --if-present
+            if [ "$runtime" = "static" ] && [ -d out ] && [ -f spacefast.config.ts ]; then
+              cp spacefast.config.ts out/
             fi
           elif [ "$runtime" = "functions" ]; then
             cd site
@@ -244,7 +276,7 @@ jobs:
         working-directory: recipes/${{ matrix.slug }}
         run: |
           runtime=$(jq -r '.runtime // "static"' meta.json)
-          if [ "$runtime" = "zero" ] && [ -f site/dist/sf.jsonc ]; then
+          if [ "$runtime" = "zero" ] && [ -f site/dist/spacefast.config.ts ]; then
             dir=site/dist
           elif [ "$runtime" = "zero" ] || [ "$runtime" = "functions" ]; then
             dir=site

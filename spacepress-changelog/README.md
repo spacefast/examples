@@ -19,7 +19,7 @@ export SPACEFAST_HOME="$(mktemp -d)"
 export DEV_CONFIG_DIR="$SPACEFAST_HOME/studio-state"
 echo "$SPACEFAST_HOME"
 sf check
-sf dev --no-watch
+sf dev --host 127.0.0.1 --no-watch
 ```
 
 In another terminal, enter this directory and set `SPACEFAST_HOME` to the
@@ -37,7 +37,9 @@ node --test test/feeds.test.mjs
 | `/changelog/tags/fixes/` | `/changelog/tags/fixes/feed/` |
 | `/changelog/tags/classes/` | `/changelog/tags/classes/feed/` |
 
-The main page lists both published updates. Each tag lists only its own
-update. The draft stays out of all pages and feeds, and its own link
-returns 404. The test compares each feed's order, titles, dates, links,
-tags and descriptions with the sample records.
+The main page lists all published updates. Each tag archive shows only
+its own updates. The pages and feeds put the newest date first. When
+two fixes share a date, the higher record ID comes first. The draft stays
+out of all pages and feeds, and its own link returns 404. The test checks
+the order, titles, dates, links, tags and descriptions against the sample
+records.

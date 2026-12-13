@@ -19,7 +19,8 @@ for (const [collection, folder] of [
   ["changes", "changes"],
 ]) {
   const records = [];
-  for (const name of await readdir(`content/${folder}`)) {
+  // Insert in a stable order so same-day updates get predictable relative IDs.
+  for (const name of (await readdir(`content/${folder}`)).sort()) {
     if (!name.endsWith(".json")) continue;
     const path = `content/${folder}/${name}`;
     const { uid, ...fields } = JSON.parse(await readFile(path));

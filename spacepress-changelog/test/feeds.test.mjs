@@ -4,6 +4,13 @@ import test from "node:test";
 const site = new URL(`http://127.0.0.1:${Number(process.env.PORT ?? 4173)}`);
 const changes = [
   [
+    "waitlist",
+    "Waitlist reminders",
+    "Fixes",
+    "2026-03-07",
+    "Students who leave a waitlist no longer get reminders.",
+  ],
+  [
     "booking-links",
     "Booking links",
     "Fixes",
@@ -30,8 +37,8 @@ async function read(path, contentType) {
 
 for (const [path, expected] of [
   ["/changelog/", changes],
-  ["/changelog/tags/fixes/", [changes[0]]],
-  ["/changelog/tags/classes/", [changes[1]]],
+  ["/changelog/tags/fixes/", changes.filter(([, , tag]) => tag === "Fixes")],
+  ["/changelog/tags/classes/", changes.filter(([, , tag]) => tag === "Classes")],
 ]) {
   test(`${path} lists the same published changes as its feed`, async () => {
     const html = await read(path, "text/html");

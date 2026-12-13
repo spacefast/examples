@@ -23,7 +23,7 @@ export function Updates() {
     <CollectionLoop
       kind="changes"
       where={{ status: "published" }}
-      orderBy={{ date: "desc", slug: "asc" }}
+      orderBy={{ date: "desc", id: "desc" }}
       with={{ tags: true }}
       perPage={20}
       empty={<p>No updates yet.</p>}

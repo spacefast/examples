@@ -1,62 +1,77 @@
 # Spacefast examples
 
-Small, complete projects for learning Spacefast, testing framework support, and
-moving an existing site without starting over.
+Start with the behavior you want to test. Each directory is a separate project.
+The full-stack examples use [Collections](https://spacefast.com/docs/collections/)
+for content that editors publish and [Database](https://spacefast.com/docs/database/)
+for app records. Spacefast manages SpacePress, the framework behind these apps.
 
-Every directory is independent. Clone the repository, enter one example, and
-let the CLI detect the framework, install dependencies, build, and publish:
+## Save a note locally
+
+Use Node.js 24 and the [Spacefast CLI](https://spacefast.com/docs/cli/).
+The current examples use `spacefast@0.17.0`.
 
 ```sh
-cd astro-with-wordpress
-npm install
-npm run dev     # the framework's own dev server
-sf publish
+git clone https://github.com/spacefast/examples.git
+cd examples/spacepress-comments
+npx --yes spacefast@0.17.0 dev
 ```
 
-Use `sf build` when you only want to prove the deployable artifact locally.
-`sf dev` is the local server for Zero apps (`zero/`, `kitchen-sink/`); for
-everything else, use the framework's dev server.
+Open the printed address in two tabs. Post a note in one tab and watch it appear
+in the other. The first run sets up local WordPress and SQLite. Stop the server
+with Ctrl+C. Validate the project and create an archive locally.
 
-## Directory map
+```sh
+npx --yes spacefast@0.17.0 check
+npx --yes spacefast@0.17.0 build
+```
 
-| Directory | What it proves |
+Neither command publishes the app.
+
+## Choose a project
+
+| If you need | Start here | Try this |
+| --- | --- | --- |
+| A form and shared data | [Window Seat](./spacepress-comments/) | Submit an empty note, then a valid one. Compare the validation and live updates. |
+| Editor-managed articles and reader input | [Field Notes](./spacepress-kitchen-sink/) | Change a walk in the editor, compare its draft and published views, then read the JSON endpoint. |
+| A Next.js site that works without JavaScript | [Static essays](./nextjs-static/) | Load an essay directly with scripting disabled. |
+| Request-time rendering, route handlers or cookies | [Next.js server](./nextjs/) | Choose **Remember this browser** and inspect the cookie on the next request. The build packages OpenNext. |
+| Next.js pages with shared state | [Screen Club](./nextjs-with-spacepress/) | Vote in a film poll. The static export reads totals from a server action that keeps individual votes private. |
+| A static site from local content | [Astro field guide](./astro/) | Follow an illustrated bird entry to its generated page. |
+| Astro pages that update between builds | [Field School](./astro-with-spacepress/) | Publish a session, then refresh the live schedule and compare it with the printed program. |
+| An existing WordPress site as a content source | [Astro with WordPress](./astro-with-wordpress/) | Build a static article from the REST API. Changes on the source site need a rebuild. |
+| A site that reads a connected service | [Live dashboard](./live-dashboard/) | Pair your browser and fetch rates through a restricted Connector role. The team needs Connectors access. |
+| An agent integration | [MCP tool explorer](./mcp-tool-explorer/) | Compare Hosted and On-Device tools, then validate a call offline without sending it. |
+
+For a frontend with a managed backend, build from the project root. Uploading
+only `out/` or `dist/` leaves out the server actions. Use the framework's
+development server for standalone frontends and `sf dev` for the combined
+projects. Each README lists its prerequisites and an observable result.
+
+## Bring an existing project
+
+| Project | What to check |
 | --- | --- |
-| [`jekyll/`](./jekyll/) | Ruby/Bundler detection, Jekyll build, and `_site` output |
-| [`gatsby/`](./gatsby/) | Gatsby detection and `public` output |
-| [`zero/`](./zero/) | The smallest useful Spacefast Zero app |
-| [`blog-with-custom-templates/`](./blog-with-custom-templates/) | Static publishing plus `_layout.html`, `_pages`, `theme.json`, and `sf.jsonc` |
-| [`nextjs-static/`](./nextjs-static/) | A Next.js static export served entirely as files |
-| [`nextjs/`](./nextjs/) | Server-rendered Next.js, route handlers, and automatic OpenNext packaging |
-| [`astro-with-wordpress/`](./astro-with-wordpress/) | Astro built from WordPress through `@spacefast/wordpress` |
-| [`functions-php/`](./functions-php/) | Native PHP Functions with JSON, form bodies, validation, and verified auth context |
-| [`live-dashboard/`](./live-dashboard/) | A no-build page reading team data through a Connectors role, with pinned arguments, a shared cache, and every connector state (Private Beta) |
-| [`recipes/`](./recipes/) | Canonical prompts, metadata, live outputs, and the public recipe feed |
-| [`kitchen-sink/`](./kitchen-sink/) | Zero, Pages, PHP, JavaScript, TypeScript, auth, mail, and routing in one project |
-| [`migrate-from-cloudflare-pages/`](./migrate-from-cloudflare-pages/) | Wrangler build settings and Pages convention files |
-| [`migrate-from-vercel/`](./migrate-from-vercel/) | `vercel.json` build, redirects, rewrites, headers, and cron import |
-| [`migrate-from-netlify/`](./migrate-from-netlify/) | A full Netlify project, including Functions, plugins, contexts, forms, and the explicit ports they require |
+| [Jekyll](./jekyll/) and [Gatsby](./gatsby/) | Build detection and the generated `_site` or `public` directory |
+| [Blog templates](./blog-with-custom-templates/) | Static files, editable pages, layouts and themes |
+| [Cloudflare Pages](./migrate-from-cloudflare-pages/) | Wrangler settings and Pages redirects and headers |
+| [Vercel](./migrate-from-vercel/) | Build settings, redirects, rewrites, headers and scheduled tasks |
+| [Netlify](./migrate-from-netlify/) | Which features import and how to port Functions, forms and plugin behavior |
+| [PHP Functions to Workers](./functions-php/) | Move handlers to JavaScript and read the verified visitor session. The original PHP files are included for comparison. |
 
-Each example README calls out the important files, the expected build output,
-and any product boundary that cannot be translated automatically.
+The original [Zero comments](./zero/) and [kitchen sink](./kitchen-sink/)
+projects remain available for existing apps. Use Window Seat and Field Notes
+for new projects.
 
-## Recipes integration
+## Recipes and checks
 
-`recipes/` is the source of truth for [spacefast.com/recipes](https://spacefast.com/recipes).
-Each recipe contains its copy-paste prompt, gallery metadata, runnable output,
-and live URL. GitHub Actions compiles those records into the historical public
-feed at <https://spacefast.github.io/examples/manifest.json> and publishes only
-changed recipe outputs.
+[Recipes](./recipes/) contains the prompts, metadata and outputs for
+[spacefast.com/recipes](https://spacefast.com/recipes/). Keep each prompt in
+its recipe. GitHub Actions checks the [public feed](https://spacefast.github.io/examples/manifest.json)
+on every pull request. Changes to recipe metadata, prompts or the feed generator
+publish the feed from the default branch. A manual workflow run also publishes
+the feed. Changes to recipe sites publish the affected sites separately.
 
-Do not duplicate recipe prompts in another package or repository. Framework
-examples teach an integration; recipes are user-facing starting points that an
-agent can customize and publish.
-
-## Validation
-
-The pull-request workflow builds every top-level project through `sf build`,
-runs the Zero app tests, validates every recipe output, and builds the recipe
-manifest, without creating a live version. Only recipes are published;
-`live-dashboard` needs a team connection with site serving, so it is published
-by hand (see its README). `migrate-from-netlify` builds its
-prebuilt output, because `sf build` has no flag to accept the Netlify features
-that still need a port.
+Pull requests build the example apps, run handler and MCP tests, check the
+legacy projects with their original CLI and validate the recipes without
+publishing. The local integration tests in Window Seat and Field Notes write
+sample data to a running development site. Follow their READMEs to run them.

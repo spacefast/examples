@@ -1,22 +1,21 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import { loadPosts, plainText, readableDate, type EditorialPost } from "../../lib/posts";
+import { loadPosts } from "../../lib/posts";
 
 export async function getStaticPaths() {
   const posts = await loadPosts();
   return posts.map((post) => ({ params: { slug: post.slug }, props: { post } }));
 }
 
-const { post } = Astro.props as { post: EditorialPost };
-const title = plainText(post.title.rendered);
+const { post } = Astro.props;
 ---
 
-<Layout title={title} description={plainText(post.excerpt.rendered)}>
+<Layout title={post.title} description={post.excerpt}>
   <article class="story">
-    <p class="eyebrow">Dispatch · {readableDate(post.date)}</p>
-    <h1 set:html={post.title.rendered} />
-    <div class="story-body" set:html={post.content.rendered} />
-    <p class="source"><a href={post.link}>Read at the WordPress source ↗</a></p>
+    <p class="eyebrow">Dispatch · {post.date}</p>
+    <h1>{post.title}</h1>
+    <div class="story-body" set:html={post.html} />
+    {post.link && <p class="source"><a href={post.link}>Read at the WordPress source ↗</a></p>}
     <a href="/">← All dispatches</a>
   </article>
 </Layout>

@@ -1,21 +1,24 @@
-# Server-rendered Next.js on Spacefast
+# Signal Desk · Server-rendered Next.js
 
-This App Router project deliberately needs a runtime: the home page reads a
-request cookie, `/api/pulse` is a route handler, and note pages are rendered on
-demand.
+Use Node.js 24. The commands below run the
+[Spacefast CLI](https://spacefast.com/docs/cli/) with `npx`.
+From this directory, install the locked packages and start Next.js.
 
 ```sh
-npm install
+npm ci
 npm run dev
-sf publish
 ```
 
-For Next.js 16.2 and 16.3, the Spacefast CLI automatically:
+Choose **Remember this browser**, then refresh. The greeting persists while the
+request time changes. **Forget this browser** clears the session cookie.
+[The home page](app/page.tsx) reads it with `cookies()` and changes it in a
+Server Action. The marker stores no identity and grants no access.
 
-1. injects the first-party Next deployment adapter for the build,
-2. packages the application through OpenNext,
-3. separates immutable files from runtime routes, and
-4. publishes the resulting worker and assets together.
+Open `/api/pulse` for JSON, then try `/notes/runtime-boundaries` and an unknown
+slug to compare a field note with the custom 404.
 
-The adapter is bundled with the CLI; this project does not need platform glue
-in `next.config` or an `@spacefast/next-adapter` dependency.
+Run `npx --yes spacefast@0.17.0 build` to package locally. For the pinned
+Next.js 16.4 release the CLI supplies the deployment adapter, runs OpenNext
+and packages a Worker alongside the static assets. Run
+`npx --yes spacefast@0.17.0 publish --target preview` here to try that version
+on a Space. For a files-only site, see [the static export](../nextjs-static/).

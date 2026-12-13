@@ -1,21 +1,29 @@
 # Blog with custom Spacefast Pages templates
 
-This is an ordinary static blog plus the files Spacefast uses for its own
-runtime pages:
-
-- `_layout.html` wraps generated directory and preview pages.
-- `_pages/404.html` replaces the not-found page.
-- `_pages/access.html` replaces the sign-in/password/request screen while
-  preserving the required `<sf-access-lanes>` slot.
-- `theme.json` supplies the fallback palette and typography.
-- `sf.jsonc` owns routing, metadata, headers, and access defaults.
+Choose this example to give Spacefast’s error and sign-in pages the same
+style as a static site. The homepage and [posts](./posts/) are ordinary HTML.
+[System page templates](https://spacefast.com/docs/customization/) control
+what readers see when a page is missing or they need access.
 
 ```sh
 sf pages validate
-sf dev       # previews the _pages templates with sample data
-sf publish
+sf routing inspect --url /latest
+sf build
+sf dev
 ```
 
-Custom `_pages` takeovers need a plan with Pages templates. On Free, `sf publish`
-fails with `pages_templates_not_entitled` until you delete `_pages/`;
-`_layout.html` and `theme.json` work on every plan.
+Open these paths on the local server. The previews use sample data, so you
+can test the access page even though [`sf.jsonc`](./sf.jsonc) declares public
+access. The `/latest` rule redirects to the newest essay with HTTP 302.
+
+| Preview path | What to check |
+| --- | --- |
+| `/_spacefast/pages/404` | [`_pages/404.html`](./_pages/404.html) shows “There is no note here” and intentionally returns HTTP 404. |
+| `/_spacefast/pages/access` | [`_pages/access.html`](./_pages/access.html) keeps the required `<sf-access-lanes>` slot for sign-in and password forms. |
+| `/_spacefast/pages/index` | [`_layout.html`](./_layout.html) wraps the built-in file listing using a single `<sf-content>` slot. |
+
+Run `sf publish` on a Pro or Enterprise team to use the full-page templates.
+On Personal or Go, omit `_pages/` from the copy you publish to avoid
+`pages_templates_not_entitled`. The shared layout and [theme](./theme.json)
+work on every plan. A page with its own template supplies its entire HTML
+document, including its own styles.

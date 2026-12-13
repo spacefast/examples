@@ -13,12 +13,11 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: examples-${{ github.ref }}
-  cancel-in-progress: false
+  # Every push owns a different range of recipe changes.
+  queue: ${{ github.event_name == 'pull_request' && 'single' || 'max' }}
 
 jobs:
   examples:
@@ -34,7 +33,12 @@ jobs:
           - blog-with-custom-templates
           - nextjs-static
           - nextjs
+          - astro
           - astro-with-wordpress
+          - astro-with-spacepress
+          - nextjs-with-spacepress
+          - spacepress-comments
+          - spacepress-kitchen-sink
           - functions-php
           - live-dashboard
           - kitchen-sink
@@ -44,18 +48,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - uses: ruby/setup-ruby@v1
+        if: matrix.app == 'jekyll'
         with:
           ruby-version: "3.3"
+          bundler: "4.0.19"
       - name: Install Spacefast CLI
-        run: bun add -g spacefast@0.4.1
-      - name: Run app tests
-        working-directory: ${{ matrix.app }}
         run: |
-          if [ -f package.json ] && jq -e '.scripts.test' package.json >/dev/null; then
-            bun install --frozen-lockfile || bun install
-            bun test
-          fi
+          case "${{ matrix.app }}" in
+            zero|kitchen-sink) bun add -g spacefast@0.4.1 ;;
+            *) npm install -g spacefast@0.17.0 ;;
+          esac
+      - name: Run legacy app tests
+        if: matrix.app == 'kitchen-sink'
+        working-directory: kitchen-sink
+        run: |
+          bun install --frozen-lockfile
+          bun run test
       - name: Build deployable artifact
         env:
           NEXT_TELEMETRY_DISABLED: "1"
@@ -70,20 +82,41 @@ jobs:
               artifact="$PWD/.spacefast/zero/artifact.json"
               ;;
             migrate-from-netlify)
-              sf publish migrate-from-netlify --dry-run --allow-unsupported-platform-features --json
               cd migrate-from-netlify
-              npm install
+              sf build --dry-run --json
               npm run build
-              sf build dist --prebuilt --output "$artifact" --json
+              sf build dist --prebuilt --output "$artifact" --json --no-stream
+              sf check dist
               ;;
             *)
-              sf build "${{ matrix.app }}" --output "$artifact" --json
+              sf build "${{ matrix.app }}" --output "$artifact" --json --no-stream
+              sf check "${{ matrix.app }}"
               ;;
           esac
           test -s "$artifact"
+      - name: Check imported WordPress titles and excerpts
+        if: matrix.app == 'astro-with-wordpress'
+        working-directory: astro-with-wordpress
+        run: node --test test/posts.test.mjs
+
+  interfaces:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test functions-php/functions/routes.test.mjs migrate-from-netlify/newsletter.test.mjs
+      - working-directory: mcp-tool-explorer
+        run: |
+          npm ci
+          npm test
 
   manifest:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -96,9 +129,14 @@ jobs:
           path: dist
 
   deploy-manifest:
-    needs: manifest
-    if: github.event_name != 'pull_request'
+    needs: [manifest, discover-recipes]
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' && needs.discover-recipes.outputs.feed_changed == 'true')
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -111,6 +149,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       slugs: ${{ steps.list.outputs.slugs }}
+      feed_changed: ${{ steps.list.outputs.feed_changed }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -131,16 +170,25 @@ jobs:
               | sed 's#^recipes/##' | sort | jq -R -s -c 'split("\n") | map(select(length > 0))'
           }
 
-          if [ "${{ github.event_name }}" = "pull_request" ] \
-            || [ "${{ github.event_name }}" = "workflow_dispatch" ] \
-            || [ -z "$BEFORE" ] \
-            || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+          if [ "$GITHUB_EVENT_NAME" != "push" ]; then
             echo "slugs=$(all_slugs)" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            echo "Missing push base. Run the workflow manually to publish recipes." >&2
+            exit 1
+          fi
+
+          # A moved or deleted prompt or metadata file also changes the public feed.
+          feed_files=$(git diff --name-only --no-renames "$BEFORE" "$GITHUB_SHA" -- \
+            scripts/build-manifest.mjs ':(glob)recipes/*/meta.json' ':(glob)recipes/*/prompt.md')
+          if [ -n "$feed_files" ]; then
+            echo 'feed_changed=true' >> "$GITHUB_OUTPUT"
+          fi
+
           # A pure rename (R100) moves a file without changing what it serves.
-          changed=$(git diff --name-status -M "$BEFORE" "${{ github.sha }}" \
+          changed=$(git diff --name-status -M "$BEFORE" "$GITHUB_SHA" \
             | awk -F'\t' '$1 != "R100" {print $NF}')
           slugs=$(printf '%s\n' "$changed" | sed -n 's#^recipes/\([^/]*\)/site/.*#\1#p' \
             | sort -u | jq -R -s -c 'split("\n") | map(select(length > 0))')

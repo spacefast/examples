@@ -56,9 +56,9 @@
               placeholder="you@example.com"
               required
             />
-            <button type="submit">Join 4,208 readers</button>
+            <button type="submit">Try signup</button>
           </div>
-          <p id="result" aria-live="polite"></p>
+          <p id="result" aria-live="polite">Demo only. Use a sample address. No email will be sent.</p>
         </form>
       </section>
 
@@ -117,7 +117,7 @@
 
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
-        result.textContent = "Joining…";
+        result.textContent = "Checking address…";
 
         try {
           const response = await fetch("/api/newsletter", {
@@ -129,7 +129,7 @@
           });
 
           result.textContent = response.ok
-            ? "You're on the list. See you Sunday."
+            ? "Address accepted. This demo doesn’t save it or send email."
             : "That did not work. Check the address and try again.";
         } catch {
           result.textContent =

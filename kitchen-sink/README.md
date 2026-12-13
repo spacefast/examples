@@ -1,5 +1,10 @@
 # Spacefast kitchen sink
 
+For new projects, start with [Field Notes](../spacepress-kitchen-sink/), a
+native SpacePress journal with reader reports and editor updates. This directory
+preserves the original Zero 0.8 capsule and its historical commands. Existing
+deployments keep serving. New Zero 0.8 versions can no longer be published.
+
 A deliberately small blog that exercises a deliberately large part of Spacefast from one project,
 one `sf.jsonc`, and one publish.
 

@@ -1,6 +1,9 @@
 export async function POST(request: Request): Promise<Response> {
-  const body = await request.json().catch(() => null);
-  const email = body && typeof body === "object" && "email" in body ? body.email : null;
+  // The page sends JSON. A browser without JavaScript submits the form directly.
+  const type = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+  const email = type === "application/x-www-form-urlencoded" || type === "multipart/form-data"
+    ? (await request.formData().catch(() => null))?.get("email")
+    : (await request.json().catch(() => null))?.email;
   if (typeof email !== "string" || !email.includes("@")) {
     return Response.json({ error: "valid_email_required" }, { status: 422 });
   }

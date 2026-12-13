@@ -1,26 +1,36 @@
 # Migrate from Vercel
 
-This project keeps its `vercel.json` while moving the deploy to Spacefast.
+Use this example to keep [`vercel.json`](./vercel.json) while moving a static
+site with redirects, a health endpoint, and a scheduled task. For a Next.js
+server with dynamic pages, use the [Next.js example](../nextjs/) instead.
+
+Run these commands from this directory with Node.js 24, npm, and the
+[Spacefast CLI](https://spacefast.com/docs/cli/).
 
 ```sh
-npm install
+sf build --dry-run --json
 sf build
-sf publish
+sf check dist
+sf routing inspect --routing dist --url /journal --url /health --url /assets/style.css
 ```
 
-The CLI imports:
+The plan should detect `vercel`. The CLI reads `buildCommand` and
+`outputDirectory`, runs [the build](./build.mjs), and writes the imported
+rules into `dist/`.
 
-- `buildCommand` and `outputDirectory`,
-- redirects and rewrites into the built `_redirects`,
-- response headers into the built `_headers`, and
-- valid cron entries into the built `sf.jsonc`.
+| File | Expected result |
+| --- | --- |
+| `_redirects` | `/journal` redirects to `/notes` with HTTP 308. `/health` rewrites internally to `/api/status`. |
+| `_headers` | The stylesheet receives a browser `Cache-Control` header. |
+| `sf.jsonc` | The imported cron requests `0 9 * * 1` for `/api/digest`. Spacefast runs it weekly at a provider-selected time. |
 
-`cleanUrls` and `trailingSlash` are not imported. Clean URLs are on by default;
-a trailing-slash policy needs its own redirect.
+The [status](./site/functions/api/status.ts) and [digest](./site/functions/api/digest.ts)
+handlers share one Worker. After the build, run `sf dev --dir dist`
+to call those paths directly. In this example, `sf dev` doesn’t apply the
+imported rewrites or serve the static pages.
 
-The two request handlers live in Spacefast's `functions/` file router. Vercel
-Functions, middleware, and image-optimization configuration are not silently
-translated; projects using those keys receive an explicit compatibility report.
-
-After `sf build`, inspect the archive or run `sf publish --dry-run --json` to
-see the imported settings and rule counts.
+Run `sf publish` from this directory so the CLI reads `vercel.json` again.
+Building only `site/` would miss the imported rules. Clean URLs are on by
+default. Set a trailing-slash redirect explicitly if you need one.
+Review [Vercel migration limits](https://spacefast.com/docs/guides/migrate-from/vercel/)
+before moving middleware, Vercel Functions, or image optimization.

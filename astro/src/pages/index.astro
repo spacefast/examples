@@ -1,0 +1,23 @@
+---
+import { birds } from "../birds";
+import Plate from "../components/Plate.astro";
+import Guide from "../layouts/Guide.astro";
+---
+
+<Guide title="The dawn walk" description="Meet the birds of a morning walk through the English countryside.">
+  <p class="label">Southern England · Dawn walk</p>
+  <h1>Who’s singing?</h1>
+  <p class="intro">Follow the water to the woods, then turn into the orchard. A different call will guide you at each stop.</p>
+  <ul>
+    {birds.map((bird, index) => (
+      <li>
+        <a href={`/birds/${bird.slug}/`}>
+          <Plate bird={bird} />
+          <p class="label">{String(index + 1).padStart(2, "0")} / {bird.habitat}</p>
+          <h2>{bird.name}</h2>
+          <p>{bird.call}</p>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Guide>

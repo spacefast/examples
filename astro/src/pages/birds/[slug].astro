@@ -1,0 +1,31 @@
+---
+import { birds } from "../../birds";
+import Plate from "../../components/Plate.astro";
+import Guide from "../../layouts/Guide.astro";
+
+export function getStaticPaths() {
+  return birds.map((bird, i) => ({
+    params: { slug: bird.slug },
+    props: { bird, next: birds[(i + 1) % birds.length] },
+  }));
+}
+
+const { bird, next } = Astro.props;
+---
+
+<Guide title={bird.name} description={bird.fieldMark}>
+  <article>
+    <Plate bird={bird} />
+    <section>
+      <p class="label">{bird.habitat}</p>
+      <h1>{bird.name}</h1>
+      <p><i>{bird.latin}</i></p>
+      <h2>Listen for</h2>
+      <p>{bird.call}</p>
+      <h2>Look for</h2>
+      <p>{bird.fieldMark}</p>
+      <p>{bird.tip}</p>
+      <nav><a href="/">All birds</a><a href={`/birds/${next.slug}/`}>{next.name} →</a></nav>
+    </section>
+  </article>
+</Guide>

@@ -1,0 +1,139 @@
+:root {
+  --ink: #143b34;
+  color: var(--ink);
+  background: #f7f5eb;
+  font:
+    1rem/1.5 system-ui,
+    sans-serif;
+}
+body {
+  width: min(1100px, 90%);
+  margin: auto;
+}
+header,
+footer,
+.intro p:first-child,
+time {
+  font:
+    600 0.8rem/1.5 ui-monospace,
+    monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+header,
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+header {
+  border-bottom: 1px solid;
+  padding: 1.4rem 0;
+}
+strong {
+  font:
+    bold 1.45rem Georgia,
+    serif;
+  text-transform: none;
+  letter-spacing: -0.05em;
+}
+.intro {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 3rem;
+  align-items: center;
+  margin: clamp(2rem, 7vw, 5rem) 0;
+}
+.intro p:first-child,
+time {
+  color: #983c20;
+}
+.intro p:last-child {
+  font-size: 1.1rem;
+  max-width: 37ch;
+}
+svg {
+  display: block;
+  width: 100%;
+}
+h1,
+h2,
+h3 {
+  font:
+    400 clamp(3.6rem, 9vw, 7.5rem)/0.93 Georgia,
+    serif;
+  margin: 0.2em 0;
+  letter-spacing: -0.06em;
+}
+h2 {
+  font-size: clamp(2.2rem, 4vw, 3rem);
+}
+h3 {
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+button {
+  font: inherit;
+  border: 1px solid;
+  padding: 0.65rem 1rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+button:hover,
+button:focus-visible {
+  background: var(--ink);
+  color: #fff;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+ol {
+  padding: 0;
+  margin: 0;
+  border-top: 2px solid;
+}
+li {
+  display: grid;
+  grid-template-columns: 1fr 4fr 1.5fr;
+  align-items: center;
+  gap: 1rem;
+  border-bottom: 1px solid #bccabf;
+  padding: 1.5rem 0;
+}
+li span {
+  overflow-wrap: anywhere;
+}
+[role="status"] {
+  font-size: 0.88rem;
+  color: #48605b;
+}
+footer {
+  margin: 4rem 0 2rem;
+}
+@media (max-width: 700px) {
+  .intro {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  li {
+    grid-template-columns: 1fr;
+    gap: 0.3rem;
+  }
+}
+details {
+  margin-top: 2rem;
+}
+summary {
+  font-weight: 650;
+  cursor: pointer;
+  margin: 0 0 1rem;
+}
+ol:empty {
+  display: none;
+}

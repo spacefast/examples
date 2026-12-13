@@ -1,49 +1,59 @@
-import {
-  createWordPressClient,
-  type WordPressPost,
-} from "@spacefast/wordpress";
+import { createWordPressClient, type WordPressPost } from "@spacefast/wordpress";
+import { decode } from "html-entities";
+import sanitizeHtml from "sanitize-html";
 
-export type EditorialPost = WordPressPost & {
+type EditorialPost = WordPressPost & {
   content: { rendered: string };
   date: string;
   excerpt: { rendered: string };
   title: { rendered: string };
 };
 
-const hasConfiguredSource = Boolean(
-  process.env.WORDPRESS_URL ||
-    process.env.SPACEFAST_DATA_SOURCES ||
-    process.env.SPACEFAST_DATASOURCES,
-);
+const url = process.env.WORDPRESS_URL?.trim() || import.meta.env.WORDPRESS_URL?.trim();
+const legacy = process.env.SPACEFAST_DATA_SOURCES || process.env.SPACEFAST_DATASOURCES;
+const client = createWordPressClient({
+  url: url || (legacy ? undefined : "https://wordpress.org/news"),
+});
 
-const client = hasConfiguredSource
-  ? createWordPressClient()
-  : createWordPressClient({ url: "https://wordpress.org/news" });
-
-let postsPromise: Promise<EditorialPost[]> | undefined;
-
-export function loadPosts() {
-  postsPromise ??= client.posts
-    .list<EditorialPost>({ perPage: 6, orderBy: "date" })
-    .then(({ data }) => data);
-  return postsPromise;
-}
-
-export function plainText(html: string) {
-  return html
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&#8217;|&rsquo;/g, "’")
-    .replace(/&#8211;|&ndash;/g, "–")
-    .replace(/&amp;/g, "&")
+function plainText(html: string) {
+  // Keep only word boundaries. Inline formatting can split a single word.
+  const text = sanitizeHtml(html, {
+    allowedTags: [
+      "br", "hr", "p", "div", "blockquote", "pre", "address", "article", "section",
+      "h1", "h2", "h3", "h4", "h5", "h6", "figure", "figcaption",
+      "ol", "ul", "li", "dl", "dt", "dd", "table", "caption", "tr", "td", "th",
+    ],
+    allowedAttributes: {},
+  });
+  return decode(text.replace(/<[^>]+>/g, " "))
     .replace(/\s+/g, " ")
     .trim();
 }
 
-export function readableDate(value: string) {
-  return new Intl.DateTimeFormat("en", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(value));
+function story(post: EditorialPost) {
+  return {
+    slug: post.slug,
+    title: plainText(post.title.rendered),
+    excerpt: plainText(post.excerpt.rendered),
+    date: new Intl.DateTimeFormat("en", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    }).format(new Date(post.date)),
+    link: post.link?.startsWith("https://") ? post.link : undefined,
+    html: sanitizeHtml(post.content.rendered, {
+      allowedTags: [...sanitizeHtml.defaults.allowedTags, "img"],
+      allowedSchemes: ["https", "mailto"],
+    }),
+  };
+}
+
+// The homepage and getStaticPaths share one snapshot per build.
+let snapshot: Promise<ReturnType<typeof story>[]> | undefined;
+
+export function loadPosts() {
+  snapshot ??= client.posts
+    .list<EditorialPost>({ perPage: 6, orderBy: "date" })
+    .then(({ data }) => data.map(story));
+  return snapshot;
 }

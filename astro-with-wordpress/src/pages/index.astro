@@ -1,6 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import { loadPosts, plainText, readableDate } from "../lib/posts";
+import { loadPosts } from "../lib/posts";
 
 const posts = await loadPosts();
 const [lead, ...rest] = posts;
@@ -13,25 +13,25 @@ const [lead, ...rest] = posts;
     <p>Fresh WordPress writing, composed into a static Astro publication.</p>
   </section>
 
-  {lead && (
+  {lead ? (
     <article class="lead">
-      <p class="meta">Lead story · {readableDate(lead.date)}</p>
-      <h2><a href={`/posts/${lead.slug}/`} set:html={lead.title.rendered} /></h2>
-      <p>{plainText(lead.excerpt.rendered)}</p>
+      <p class="meta">Lead story · {lead.date}</p>
+      <h2><a href={`/posts/${lead.slug}/`}>{lead.title}</a></h2>
+      <p>{lead.excerpt}</p>
       <a class="read" href={`/posts/${lead.slug}/`}>Read dispatch <span aria-hidden="true">↗</span></a>
     </article>
-  )}
+  ) : <p>No posts have been published yet.</p>}
 
-  <section class="latest" aria-labelledby="latest-title">
-    <div class="section-head"><h2 id="latest-title">Latest dispatches</h2><span>{posts.length} stories</span></div>
+  {rest.length > 0 && <section class="latest" aria-labelledby="latest-title">
+    <div class="section-head"><h2 id="latest-title">More dispatches</h2><span>{rest.length} {rest.length === 1 ? "story" : "stories"}</span></div>
     <div class="cards">
       {rest.map((post, index) => (
         <article>
-          <p class="meta">{String(index + 2).padStart(2, "0")} · {readableDate(post.date)}</p>
-          <h3><a href={`/posts/${post.slug}/`} set:html={post.title.rendered} /></h3>
-          <p>{plainText(post.excerpt.rendered)}</p>
+          <p class="meta">{String(index + 2).padStart(2, "0")} · {post.date}</p>
+          <h3><a href={`/posts/${post.slug}/`}>{post.title}</a></h3>
+          <p>{post.excerpt}</p>
         </article>
       ))}
     </div>
-  </section>
+  </section>}
 </Layout>

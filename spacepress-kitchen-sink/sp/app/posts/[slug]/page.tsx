@@ -2,6 +2,9 @@ import { Comments, Content, notFound, useFormState, type PageProps } from "space
 import { walks } from "../../../walks";
 import { reportTide } from "../../../observations";
 
+// An explicit access rule keeps the form's submission ID out of shared caches.
+export const access = "anyone";
+
 export function metadata({ params }: PageProps<"posts/[slug]">) {
   const walk = walks.find((item) => item.slug === params.slug);
   if (!walk) return { title: "Walk unavailable" };
@@ -41,6 +44,11 @@ export default async function Walk({ params, db }: PageProps<"posts/[slug]">) {
         </p>
         <form action={reportTide}>
           <input type="hidden" name="slug" value={walk.slug} />
+          <input
+            type="hidden"
+            name="submissionId"
+            value={report.values.submissionId || crypto.randomUUID()}
+          />
           <label htmlFor="tide">What did you see on this walk?</label>
           <div className="controls">
             <select id="tide" name="tide" required>

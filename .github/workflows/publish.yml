@@ -16,7 +16,8 @@ permissions:
 
 concurrency:
   group: examples-${{ github.ref }}
-  cancel-in-progress: false
+  # Every push owns a different range of recipe changes.
+  queue: ${{ github.event_name == 'pull_request' && 'single' || 'max' }}
 
 jobs:
   examples:
@@ -128,8 +129,10 @@ jobs:
           path: dist
 
   deploy-manifest:
-    needs: manifest
-    if: github.event_name != 'pull_request'
+    needs: [manifest, discover-recipes]
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' && needs.discover-recipes.outputs.feed_changed == 'true')
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -146,6 +149,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       slugs: ${{ steps.list.outputs.slugs }}
+      feed_changed: ${{ steps.list.outputs.feed_changed }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -166,16 +170,25 @@ jobs:
               | sed 's#^recipes/##' | sort | jq -R -s -c 'split("\n") | map(select(length > 0))'
           }
 
-          if [ "${{ github.event_name }}" = "pull_request" ] \
-            || [ "${{ github.event_name }}" = "workflow_dispatch" ] \
-            || [ -z "$BEFORE" ] \
-            || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+          if [ "$GITHUB_EVENT_NAME" != "push" ]; then
             echo "slugs=$(all_slugs)" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            echo "Missing push base. Run the workflow manually to publish recipes." >&2
+            exit 1
+          fi
+
+          # A moved or deleted prompt or metadata file also changes the public feed.
+          feed_files=$(git diff --name-only --no-renames "$BEFORE" "$GITHUB_SHA" -- \
+            scripts/build-manifest.mjs ':(glob)recipes/*/meta.json' ':(glob)recipes/*/prompt.md')
+          if [ -n "$feed_files" ]; then
+            echo 'feed_changed=true' >> "$GITHUB_OUTPUT"
+          fi
+
           # A pure rename (R100) moves a file without changing what it serves.
-          changed=$(git diff --name-status -M "$BEFORE" "${{ github.sha }}" \
+          changed=$(git diff --name-status -M "$BEFORE" "$GITHUB_SHA" \
             | awk -F'\t' '$1 != "R100" {print $NF}')
           slugs=$(printf '%s\n' "$changed" | sed -n 's#^recipes/\([^/]*\)/site/.*#\1#p' \
             | sort -u | jq -R -s -c 'split("\n") | map(select(length > 0))')

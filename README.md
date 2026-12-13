@@ -66,8 +66,10 @@ for new projects.
 
 [Recipes](./recipes/) contains the prompts, metadata and outputs for
 [spacefast.com/recipes](https://spacefast.com/recipes/). Keep each prompt in
-its recipe. GitHub Actions builds the [public feed](https://spacefast.github.io/examples/manifest.json)
-and publishes changed recipe outputs from the default branch.
+its recipe. GitHub Actions checks the [public feed](https://spacefast.github.io/examples/manifest.json)
+on every pull request. Changes to recipe metadata, prompts or the feed generator
+publish the feed from the default branch. A manual workflow run also publishes
+the feed. Changes to recipe sites publish the affected sites separately.
 
 Pull requests build the example apps, run handler and MCP tests, check the
 legacy projects with their original CLI and validate the recipes without

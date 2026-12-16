@@ -49,6 +49,9 @@ jobs:
           - migrate-from-cloudflare-pages
           - migrate-from-vercel
           - migrate-from-netlify
+        include:
+          - app: spacepress-changelog
+            cli: "0.19.0"
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -61,7 +64,7 @@ jobs:
           ruby-version: "3.3"
           bundler: "4.0.19"
       - name: Install Spacefast CLI
-        run: npm install -g spacefast@0.17.0
+        run: npm install -g spacefast@${{ matrix.cli || '0.17.0' }}
       - name: Run legacy app tests
         if: matrix.app == 'kitchen-sink'
         working-directory: kitchen-sink

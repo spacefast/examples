@@ -47,6 +47,7 @@ npx --yes spacefast@0.17.0 build
 
 | If you need | Start here | Try this |
 | --- | --- | --- |
+| A changelog with tag archives and RSS | [Workshop updates](./spacepress-changelog/) | Compare the [typed collection loop](./spacepress-changelog/sp/components/Updates.tsx) with the feed for each tag. |
 | A Worker that calls a Spacefast server action | [Field School bookings](./spacepress-workshop/) | Search published workshops and confirm a booking as its owner. The [permission test](./scripts/workshop/verify.mjs) exercises the built Worker and WordPress Ability. |
 | A Next.js site that works without JavaScript | [Static essays](./nextjs-static/) | Load an essay directly with scripting disabled. |
 | Request-time rendering, route handlers or cookies | [Next.js server](./nextjs/) | Choose **Remember this browser** and inspect the cookie on the next request. The build packages OpenNext. |

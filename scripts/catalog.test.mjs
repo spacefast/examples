@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { createHash } from "node:crypto";
 import path from "node:path";
+import { renderCatalog, validFilePath } from "./build-catalog.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const bun = process.execPath;
@@ -40,6 +42,53 @@ beforeAll(async () => {
 
 afterAll(() => {
   manifestBuild?.kill();
+});
+
+describe("CLI catalog", () => {
+  const catalog = Bun.file(path.join(root, "catalog.json"));
+
+  test("matches the authored projects after the gallery build", async () => {
+    expect(await catalog.text(), "Run bun scripts/build-catalog.mjs").toBe(await renderCatalog());
+  });
+
+  test("indexes every gallery site and keeps prompts and links in the gallery", async () => {
+    const { version, entries } = await catalog.json();
+    expect(version).toBe(1);
+    const gallery = await Bun.file(path.join(root, "dist/manifest.json")).json();
+    expect(entries.filter((item) => item.kind === "recipe").map((item) => item.directory)).toEqual(
+      gallery.map(({ slug }) => "recipes/" + slug + "/site").sort(),
+    );
+    for (const item of entries) {
+      const fields = ["kind", "slug", "title", "summary", "directory"];
+      if (item.kind === "starter" || item.kind === "addition") fields.push("files");
+      expect(Object.keys(item).sort(), item.directory).toEqual(fields.sort());
+    }
+  });
+
+  test("lists installable files in path order with SHA-256 of their raw bytes", async () => {
+    const { entries } = await catalog.json();
+    for (const { directory, files } of entries.filter((item) => item.files)) {
+      const paths = files.map((file) => file.path);
+      expect(paths, directory).toEqual(paths.toSorted());
+      for (const file of files) {
+        const bytes = await Bun.file(path.join(root, directory, file.path)).bytes();
+        expect(file).toEqual({
+          path: file.path,
+          sha256: createHash("sha256").update(bytes).digest("hex"),
+        });
+      }
+    }
+  });
+
+  test("allows dynamic routes and rejects unsafe or unsupported file names", () => {
+    expect(validFilePath("sp/app/shop/[...path]/page.tsx")).toBe(true);
+    for (const name of [
+      "/app.ts", "../app.ts", "sp/./a.ts", "app//logo.ts", "sp/.config.json",
+      "sp\\app.ts", "C:/app.ts", "bad\nname.ts", "file.exe", "x".repeat(198) + ".ts",
+    ]) {
+      expect(validFilePath(name), name).toBe(false);
+    }
+  });
 });
 
 describe("canonical recipe catalog", () => {

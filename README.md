@@ -1,7 +1,32 @@
 # Spacefast examples
 
-Each folder is an app you can run on its own. Start with a workflow, then
-follow the links to the SDK code that makes it work.
+Start a project from a [starter](./starters/), add a feature with an
+[addition](./additions/) or explore a complete example below. The
+[recipe gallery](./recipes/) pairs finished sites with prompts you can adapt.
+Hosted shops are in private beta.
+
+## Start from a folder
+
+Try a [notes app](./starters/app/), [shared board](./starters/kanban/),
+[Next.js app](./starters/next/), [Astro app](./starters/astro/) or
+[local shop](./starters/shop/). Each folder has its own `spacefast.config.ts`.
+
+```sh
+git clone --depth 1 --filter=blob:none --sparse https://github.com/spacefast/examples.git
+cd examples
+git sparse-checkout set starters/kanban
+cd starters/kanban
+sf check
+sf dev
+```
+
+Open the board in a second browser. Sign in as an editor in the first,
+add a card and move it. Both browsers should show the same column.
+For Next.js and Astro, run `npm install` in the starter directory before `sf dev`.
+
+Use `sf add form`, `sf add auth`, `sf add shop` or `sf add ai-route` inside
+an existing project. Run the command with `--dry-run` to see which files it
+would write. An addition needs a project around it.
 
 ## Choose a Spacefast app
 
@@ -90,3 +115,31 @@ Pull requests build the examples, run tests and check the
 publishing. [Recipe release rules](./recipes/README.md) cover changes on
 the default branch. The local integration tests in Screen Club, Sunday Soup
 Club, Window Seat and Field Notes write sample records to your development site.
+
+## Update the CLI catalog
+
+[The catalog](./catalog.json) lists projects by kind and slug. For example,
+the app starter creates a notes app and the app recipe shows a task board.
+Only starters and additions list files. Each path is relative to its project
+directory, with a SHA-256 digest of the original file bytes.
+
+1. Edit the source files under `starters/` or `additions/`, or add a runnable
+   example at the repository root. Add or update the title and task summary
+   in [the project descriptions](./scripts/catalog-projects.mjs).
+2. For a gallery recipe, follow [the recipe guide](./recipes/README.md).
+   The catalog takes its title and summary from `meta.json` and points to
+   the finished `site/` directory. Prompts and preview links stay in the
+   gallery feed.
+3. Run these commands from the repository root and commit the regenerated
+   `catalog.json` with the source changes.
+
+```sh
+bun scripts/build-catalog.mjs
+bun test scripts/catalog.test.mjs
+```
+
+The tests rebuild the gallery feed and check that the committed catalog
+matches the project files. Use lowercase letters, digits and hyphens in
+directory slugs. Keep descriptions short and free of links, code and
+personal information. Starter and addition files must be regular files
+with distinct paths even on case-insensitive systems.

@@ -16,9 +16,12 @@ Start with [`TEMPLATE.md`](./TEMPLATE.md) and
 [`meta.example.json`](./meta.example.json). The directory name, metadata slug,
 badge attribute, and default Spacefast space slug must agree.
 
-Run the catalog checks from the repository root:
+After changing a recipe title, summary or slug, rebuild the
+[CLI catalog](../catalog.json) and commit it with the recipe. Run the
+generator and tests from the repository root.
 
 ```sh
+bun scripts/build-catalog.mjs
 bun test scripts/catalog.test.mjs
 ```
 

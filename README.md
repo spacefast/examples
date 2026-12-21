@@ -9,7 +9,7 @@ follow the links to the SDK code that makes it work.
 | --- | --- | --- |
 | [Field School](./astro-with-spacepress/) · Astro | Plan a workshop day, spot clashes and export a calendar. Move a workshop in the editor and watch the agenda update. | [One content schema](./astro-with-spacepress/src/content.config.ts), [a live SDK subscription](./astro-with-spacepress/src/Schedule.tsx) and [Spacefast routing](./astro-with-spacepress/astro.config.mjs) |
 | [Screen Club](./nextjs-with-spacepress/) · Next.js | Pick Friday’s film, change your vote and print the standings. | [React mutation hook and typed client](./nextjs-with-spacepress/app/page.tsx), [private ballots and public totals](./nextjs-with-spacepress/sp/poll.ts) |
-| [Sunday Soup Club](./volunteer-roster/) | Fill the last lunch shift in one browser and try to take it in another. Volunteer names stay private. | [HTML form](./volunteer-roster/sp/app/page.tsx) and [server action with a unique slot](./volunteer-roster/sp/roster.ts) |
+| [Sunday Soup Club](./volunteer-roster/) | Claim a lunch shift, then check in a volunteer as an organizer. Only organizers see names. | [Signup form](./volunteer-roster/sp/app/page.tsx), [private check-in sheet](./volunteer-roster/sp/app/organizer/page.tsx) and [server actions](./volunteer-roster/sp/roster.ts) |
 | [Daywave Status](./status-page/) | Publish an incident, filter by service and follow recovery in HTML or JSON. | [Editor fields](./status-page/sp/schema.ts), [published updates](./status-page/sp/read.ts) and [status endpoint](./status-page/sp/app/api/status/route.ts) |
 | [Coffee Flight](./coffee-flight/) · Vite | Label cups, taste blind and print the results. Flights stay in this browser. | [Spacefast Vite plugin](./coffee-flight/vite.config.js) for reloadable flight URLs and [scoring](./coffee-flight/src/flight.js) |
 | [Window Seat](./spacepress-comments/) | Post a note in one tab and watch it appear in another. | [Server form](./spacepress-comments/sp/app/page.tsx) and [validated writes](./spacepress-comments/sp/comments.ts) |
@@ -18,7 +18,7 @@ follow the links to the SDK code that makes it work.
 Use [Collections](./status-page/sp/schema.ts) for content that editors publish
 and [Tables](./volunteer-roster/sp/roster.ts) for records your app writes.
 The `app` setting in [spacefast.config.ts](./astro-with-spacepress/spacefast.config.ts)
-enables server code in `sp/`. Spacefast manages SpacePress and WordPress.
+enables the Spacefast runtime for server code in `sp/`.
 The SDK imports in the frontend use the published package names
 `spacepress/client` and `spacepress/react`.
 

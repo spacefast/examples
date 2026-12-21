@@ -1,6 +1,8 @@
 import { f, mutation, table } from "spacepress";
 import { HttpError } from "spacepress/server";
 
+export const lunch = "Sunday 17 January 2027 · Market Hall";
+
 export const shifts = [
   {
     id: "veg",
@@ -41,13 +43,17 @@ export const shifts = [
 ];
 
 export const signups = table(
-  { slot: f.text().max(40).unique(), nickname: f.text().max(40) },
+  {
+    slot: f.text().max(40).unique(),
+    nickname: f.text().max(40),
+    checkedIn: f.boolean().default(false),
+  },
   { access: { read: "editor", create: false, update: false, delete: false } },
 );
 
 export const join = mutation(
   { access: "anyone", rateLimit: "8/min" },
-  async ({ db }, input: { slot: string; nickname: string }) => {
+  async (ctx, input: { slot: string; nickname: string; submissionId?: string }) => {
     const shift = shifts.find((item) => item.id === input.slot);
     if (!shift) throw new HttpError(422, "invalid_shift", "Pick a shift from the list.", "/slot");
     const nickname = input.nickname.trim();
@@ -55,11 +61,30 @@ export const join = mutation(
       throw new HttpError(422, "invalid_name", "Use a name of 1 to 40 characters.", "/nickname");
     }
 
-    // Give stale forms a useful message. The unique slot also covers simultaneous signups.
-    const taken = await db.system.signups.get({ slot: shift.id });
-    if (taken)
-      throw new HttpError(409, "shift_full", "That shift just filled. Pick another.", "/slot");
-    await db.system.signups.create({ slot: shift.id, nickname });
-    return { title: shift.title, time: shift.time };
+    // Older clients send only a name and a slot. The form reuses its ID on a retry.
+    const id = input.submissionId ?? crypto.randomUUID();
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(id)) {
+      throw new HttpError(422, "invalid_input", "Reload the roster and try again.", "/submissionId");
+    }
+    return await ctx.once(`join:${id}`, async () => {
+      // The unique slot also covers simultaneous signups from different forms.
+      const taken = await ctx.db.system.signups.get({ slot: shift.id });
+      if (taken)
+        throw new HttpError(409, "shift_full", "That shift just filled. Pick another.", "/slot");
+      await ctx.db.system.signups.create({ slot: shift.id, nickname });
+      return { title: shift.title, time: shift.time };
+    });
+  },
+);
+
+export const checkIn = mutation(
+  { access: "editor" },
+  async ({ db }, input: { slot: string }) => {
+    const shift = shifts.find((item) => item.id === input.slot);
+    if (!shift) throw new HttpError(422, "invalid_shift", "Pick a shift from the list.", "/slot");
+    const signup = await db.signups.get({ slot: shift.id });
+    if (!signup) throw new HttpError(409, "shift_open", "Nobody has claimed that shift.", "/slot");
+    if (!signup.checkedIn) await db.system.signups.update(signup.id, { checkedIn: true });
+    return { title: shift.title };
   },
 );

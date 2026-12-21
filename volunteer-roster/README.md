@@ -38,9 +38,11 @@ Each shift ID stands for one place.
 For a second person on the same job, give the extra place a distinct ID.
 Keep IDs stable after signups open and use new IDs for a new lunch.
 
-[The Spacefast config](spacefast.config.ts) enables the app. The [signup form](sp/app/page.tsx)
-sends a fresh `submissionId` with each new signup. The `join` action uses
-`ctx.once` to return the same confirmation if that submission is retried.
+[The Spacefast config](spacefast.config.ts) enables the app. Each time the
+[signup form](sp/app/page.tsx) renders, it gets a fresh `submissionId`, even
+after an error. Retrying the original request sends the same ID and fields,
+so `join` can return the same confirmation through `ctx.once`. If a volunteer
+tries again with different details, the new form has its own ID.
 A unique slot in the signups table keeps two people from claiming the same
 place, even when they submit different forms at once.
 
@@ -65,5 +67,5 @@ npm --prefix test test
 
 Set `PORT` to the local site port if it differs from 4173. The test needs an
 open shift and leaves it filled with a sample signup. It checks blank names,
-a retry, a stale signup, private check-in, signed-out access and the layout
-on a narrow phone.
+an identical retry, a changed request with a reused ID, a stale signup,
+private check-in, signed-out access and the layout on a narrow phone.

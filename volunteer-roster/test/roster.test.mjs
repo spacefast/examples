@@ -9,8 +9,20 @@ async function openRoster(browser, options) {
   await page.route("**/*", (route) =>
     new URL(route.request().url()).origin === origin ? route.continue() : route.abort(),
   );
-  await page.goto(origin);
+  const response = await page.goto(origin);
+  assert.match(response.headers()["cache-control"], /no-store/);
   return page;
+}
+
+async function replaySignup(page, form) {
+  const retry = await page.request.post(`${origin}/wp-json/spacepress/v1/actions/join`, {
+    form,
+    maxRedirects: 0,
+  });
+  assert.equal(retry.status(), 303);
+  const location = new URL(retry.headers().location, origin);
+  assert.equal(location.origin, origin);
+  await page.goto(location.href);
 }
 
 test("a private signup survives a retry and only organizers can check in a volunteer", async (t) => {
@@ -45,15 +57,12 @@ test("a private signup survives a retry and only organizers can check in a volun
   assert.match(confirmation, /on the roster/);
   assert.notEqual(await first.locator('[name="submissionId"]').inputValue(), submissionId);
 
-  const retry = await first.request.post(`${origin}/wp-json/spacepress/v1/actions/join`, {
-    form,
-    maxRedirects: 0,
-  });
-  assert.equal(retry.status(), 303);
-  const location = new URL(retry.headers().location, origin);
-  assert.equal(location.origin, origin);
-  await first.goto(location.href);
+  await replaySignup(first, form);
   assert.equal(await first.getByRole("status").innerText(), confirmation);
+
+  await replaySignup(first, { ...form, nickname: "Another helper" });
+  assert.match(await first.getByRole("alert").innerText(), /different request/);
+  assert.notEqual(await first.locator('[name="submissionId"]').inputValue(), submissionId);
 
   await second.getByRole("button", { name: "Take this shift" }).click();
   await second.getByRole("alert").filter({ hasText: "shift just filled" }).waitFor();

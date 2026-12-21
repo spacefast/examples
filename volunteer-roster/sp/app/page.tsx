@@ -45,7 +45,7 @@ export default async function Roster({ user }: PageProps<"">) {
         </p>
       )}
       <form action={join}>
-        <input type="hidden" name="submissionId" value={signup.values.submissionId || crypto.randomUUID()} />
+        <input type="hidden" name="submissionId" value={crypto.randomUUID()} />
         <fieldset>
           <legend>
             Kitchen shifts{" "}

@@ -22,9 +22,9 @@ Open the local address. Choose **Sign in to edit** in the development toolbar, t
 
 [The schema](./sp/schema.ts) sets the owner from the signed-in account. The owner, assignee and app administrators can read and edit a private task. Sharing gives every signed-in app user read and edit access. Only the owner and administrators can delete a task. Column and project names are shared. Keep private details on the task itself.
 
-[Server actions](./sp/server.ts) move tasks, check for stale checklist edits and schedule work. Set a date to move a task to its chosen column at 09:00 UTC. The job runs when the scheduler picks it up. Completing a repeating task creates its next occurrence. **Complete & stop recurring** ends the series.
+[Server actions](./sp/server.ts) move tasks, check for stale checklist edits and schedule work. Set a date to move a task to its chosen column at 09:00 UTC. The job runs when the scheduler picks it up. Completing a repeating task creates the next occurrence for its original owner. Completing a blocker also releases dependent tasks, even when they belong to someone else. The response omits their IDs and count. **Complete & stop recurring** ends the series.
 
-[The workspace](./sp/app/page.tsx) uses the same [filters and grouping rules](./sp/lib/todo.ts) in both views. The full [task page](./sp/app/tasks/%5Bslug%5D/page.tsx) reads through the same access rules, so copying a link doesn’t grant access.
+[The workspace](./sp/app/page.tsx) uses the same [filters and grouping rules](./sp/lib/todo.ts) in both views. The full [task page](./sp/app/tasks/%5Bid%5D/page.tsx) uses the task ID and the same access rules, so copying a link doesn’t grant access.
 
 Run the rules with Node.js 24 or newer.
 
@@ -42,4 +42,10 @@ With `sf dev` running, replace `PORT` with its local port. The test sets up an e
 pnpm --dir tests add -D @playwright/test
 pnpm --dir tests exec playwright install chromium
 node tests/smoke-todo.mjs PORT
+```
+
+For the cross-account check, use a disposable local Studio site. This command adds two subscribers with random passwords and leaves their test data on that site. It verifies that completing someone else’s shared task neither exposes their private dependent nor transfers ownership of their recurring task.
+
+```sh
+node tests/shared-tasks.mjs PORT
 ```

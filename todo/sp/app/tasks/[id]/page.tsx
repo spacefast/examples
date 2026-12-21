@@ -11,14 +11,14 @@ import { decodeWpText, userInitials } from "../../../lib/todo";
 import { completeAndStopRecurring, snoozeTask } from "../../../server";
 
 export const metadata = async ({ params, db }: PageProps) => {
-  const item = await db.tasks.get({ slug: params.slug });
+  const item = await db.tasks.get(Number(params.id));
   return {
     title: item ? item.title : "Task",
   };
 };
 
 export default async function TaskDetailPage({ params, db }: PageProps) {
-  const item = await db.tasks.get({ slug: params.slug });
+  const item = await db.tasks.get(Number(params.id));
   if (!item) notFound();
 
   const assignedBuckets =
@@ -95,7 +95,7 @@ export default async function TaskDetailPage({ params, db }: PageProps) {
 
         {blocker && (
           <p className="form-banner form-banner--error">
-            Blocked by <Link href={`/tasks/${blocker.slug}`}>{decodeWpText(blocker.title)}</Link>
+            Blocked by <Link href={`/tasks/${blocker.id}`}>{decodeWpText(blocker.title)}</Link>
           </p>
         )}
 
@@ -105,7 +105,7 @@ export default async function TaskDetailPage({ params, db }: PageProps) {
             <ul>
               {blocking.map((dep) => (
                 <li key={dep.id}>
-                  <Link href={`/tasks/${dep.slug}`}>{decodeWpText(dep.title)}</Link>
+                  <Link href={`/tasks/${dep.id}`}>{decodeWpText(dep.title)}</Link>
                 </li>
               ))}
             </ul>

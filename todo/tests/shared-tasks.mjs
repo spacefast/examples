@@ -1,0 +1,179 @@
+// Run only on a disposable local Studio site. Creates two subscribers and their tasks.
+import assert from "node:assert/strict";
+import { chromium } from "@playwright/test";
+import { randomUUID } from "node:crypto";
+const port = Number(process.argv[2]);
+if (!Number.isInteger(port) || port < 1 || port > 65535)
+  throw new Error("Provide the isolated local sf dev port");
+const origin = `http://localhost:${port}`;
+const browser = await chromium.launch();
+const stem = randomUUID().slice(0, 8);
+let step = "setup";
+const check = (condition, label) => {
+  if (!condition) throw new Error("test " + label);
+};
+async function page() {
+  const tab = await browser.newPage({ serviceWorkers: "block" });
+  tab.setDefaultTimeout(16000);
+  await tab.route("**/*", (route) =>
+    new URL(route.request().url()).origin === origin ? route.continue() : route.abort(),
+  );
+  return tab;
+}
+async function auth(tab) {
+  await tab.goto(origin);
+  const token = await tab.evaluate(() => {
+    const n = document.querySelector('input[name="_wpnonce"]')?.value;
+    const info = document.querySelector('script[id="wp-script-module-data-@spacepress/client"]');
+    return (info ? JSON.parse(info.textContent).nonce : null) ?? n;
+  });
+  check(!!token, "rendered nonce");
+  return async (kind, data, deny = false) => {
+    const path = kind === "users" ? "/wp-json/wp/v2/users" : "/wp-json/spacepress/v1/" + kind;
+    const reply = await tab.request.fetch(origin + path, {
+      method: data ? "POST" : "GET",
+      ...(data ? { data } : {}),
+      headers: { "X-WP-Nonce": token },
+      maxRedirects: 0,
+    });
+    const parsed = await reply.json().catch(() => ({}));
+    if (deny) {
+      check([403, 404].includes(reply.status()), "expected denial got " + reply.status());
+      return reply.status();
+    }
+
+    if (!reply.ok())
+      throw Error(
+        "test " +
+          kind +
+          " " +
+          reply.status() +
+          " " +
+          (/^[a-z0-9_]+$/.test(parsed.code) ? parsed.code : "none"),
+      );
+    return parsed.data ?? parsed;
+  };
+}
+async function create(admin, tag) {
+  step = "user " + tag;
+  const username = "fixture" + tag + stem,
+    password = randomUUID() + randomUUID();
+  const created = await admin("users", {
+    username,
+    password,
+    email: username + "@example.invalid",
+    roles: ["subscriber"],
+  });
+  const tab = await page();
+  await tab.request.get(origin + "/wp-login.php", { maxRedirects: 0 });
+  const login = await tab.request.post(origin + "/wp-login.php", {
+    form: {
+      log: username,
+      pwd: password,
+      "wp-submit": "Log In",
+      redirect_to: origin + "/",
+      testcookie: "1",
+    },
+    maxRedirects: 0,
+  });
+  check([302, 303].includes(login.status()), "sign-in " + login.status());
+  const request = await auth(tab);
+  const me = await request("me");
+  check(me.id === created.id && me.role !== "admin", "expected distinct non-admin user");
+  return { id: me.id, request, tab };
+}
+try {
+  const adminTab = await page();
+  await adminTab.goto(origin);
+  const button = adminTab.locator("sp-dev-bar").getByRole("link", { name: "Sign in to edit" });
+  const url = new URL(await button.getAttribute("href"), origin);
+  check(url.origin === origin, "isolated origin");
+  await adminTab.request.get(url.href, { maxRedirects: 0 });
+  const admin = await auth(adminTab);
+  const a = await create(admin, "a");
+  const b = await create(admin, "b");
+  check(a.id !== b.id, "two different members");
+  step = "board";
+  await a.request("actions/setupWorkspace", {});
+  const buckets = await a.request("buckets");
+  const now = buckets.find((x) => x.slug === "now").id;
+  const later = buckets.find((x) => x.slug === "later").id;
+  const sharedTitle = "Weekly catchup " + stem,
+    privateTitle = "Prepare agenda " + stem;
+  step = "A creates tasks";
+  const shared = await a.request("actions/createTask", {
+    title: sharedTitle,
+    visibility: "team",
+    recurringDays: 7,
+    statusBucket: "now",
+  });
+  const dep = await a.request("actions/createTask", {
+    title: privateTitle,
+    visibility: "private",
+    statusBucket: "later",
+  });
+  await a.request("actions/updateTask", {
+    id: dep.id,
+    title: privateTitle,
+    visibility: "private",
+    statusBucket: "later",
+    pendingBucket: "now",
+    blockedBy: shared.id,
+  });
+  const read = (who, id) => who.request("tasks/" + id);
+  step = "read starting state";
+  const start = await read(a, dep.id),
+    seed = await read(b, shared.id);
+  await b.request("tasks/" + dep.id, null, true);
+  check(
+    start.ownerId === a.id &&
+      seed.ownerId === a.id &&
+      start.blockedBy === shared.id &&
+      start.bucketIds.includes(later) &&
+      seed.recurringDays === 7,
+    "starting state",
+  );
+  step = "B completes";
+  const res = await b.request("actions/toggleTask", { id: shared.id });
+  assert.deepEqual(res, { id: shared.id, completed: true });
+  step = "read final state";
+  const after = await read(a, dep.id),
+    finished = await read(a, shared.id);
+  const list = await a.request("tasks");
+  const next = list.filter((t) => t.title === sharedTitle && t.id !== shared.id);
+  assert.equal(typeof finished.completedAt, "string");
+  assert.equal(after.ownerId, a.id);
+  assert.equal(after.visibility, "private");
+  assert.equal(after.blockedBy, null);
+  assert.equal(after.bucketIds.includes(now), true);
+  assert.equal(after.bucketIds.includes(later), false);
+  await b.request("tasks/" + dep.id, null, true);
+  assert.equal(next.length, 1);
+  assert.equal(next[0].ownerId, a.id);
+  assert.equal(next[0].recurringDays, 7);
+  assert.equal(typeof next[0].scheduledAt, "string");
+  assert.equal(next[0].completedAt, null);
+  step = "permalinks";
+  const aPerm = await a.tab.goto(origin + "/tasks/" + dep.id + "/");
+  const bPerm = await b.tab.goto(origin + "/tasks/" + dep.id + "/");
+  const ownHtml = await a.tab.content();
+  const deniedHtml = await b.tab.content();
+  const bTeam = await b.tab.goto(origin + "/tasks/" + shared.id + "/");
+
+  check(
+    aPerm.status() === 200 &&
+      bPerm.status() === 404 &&
+      bTeam.status() === 200 &&
+      ownHtml.includes(privateTitle) &&
+      !deniedHtml.includes(privateTitle) &&
+      !(await b.tab.content()).includes(privateTitle),
+    "permalink role visibility",
+  );
+  console.log("Private task access, blocker release and recurring ownership passed.");
+} catch (error) {
+  if (error instanceof assert.AssertionError) throw error;
+  console.log("failed at", step, error.message.startsWith("test ") ? error.message.slice(0, 90) : error.name);
+  process.exitCode = 1;
+} finally {
+  await browser.close();
+}

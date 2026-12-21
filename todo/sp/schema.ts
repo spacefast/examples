@@ -34,7 +34,6 @@ function memberScope(ctx: AccessCtx) {
 export const tasks: AnyCollection = collection(
   {
     title: f.text().min(1).max(240).ui({ label: "Task" }),
-    slug: f.slug({ source: "title" }).optional(),
     notes: f.text({ multiline: true }).max(600).optional().ui({ label: "Short notes" }),
     details: f.richText().optional().ui({ label: "Details" }),
     url: f.url().optional().ui({ label: "Action URL" }),
@@ -51,7 +50,7 @@ export const tasks: AnyCollection = collection(
     bucketIds: f.terms(buckets).reverse("tasks").ui({ label: "Buckets & tags" }),
     ownerId: f
       .integer()
-      .default(1)
+      .default(0)
       .access({ create: false, update: false })
       .ui({ label: "Owner", help: "Assigned automatically from your WordPress account." }),
     completedAt: f.timestamp().optional().ui({ label: "Completed at" }),
@@ -98,7 +97,9 @@ export const tasks: AnyCollection = collection(
         }
       }
     }
-    if (user && typeof user.id === "number") {
+    // Only a system write can supply an owner, for example when copying a recurring task.
+    if (!data.ownerId) {
+      if (!user) throw new HttpError(403, "forbidden", "Sign in to create a task.");
       data.ownerId = user.id;
     }
     if (typeof data.notes === "string") {

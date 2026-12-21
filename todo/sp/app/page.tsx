@@ -633,9 +633,9 @@ export default async function TodoWorkspacePage({ search: filters, db }: PagePro
         </form>
 
         {/* Feedback Banners */}
-        {toggleState.result && toggleState.result.unblockedCount > 0 && (
+        {toggleState.result && toggleState.result.completed && (
           <p role="status" className="form-banner form-banner--ok">
-            Completed task and automatically unblocked {toggleState.result.unblockedCount} waiting task(s).
+            Task completed.
           </p>
         )}
         {stopRecurringState.result && (
@@ -978,7 +978,7 @@ export default async function TodoWorkspacePage({ search: filters, db }: PagePro
             <div className="task-row__meta">
               <span className="chip">{selectedTask.completedAt ? "completed" : selectedStatus}</span>
               {selectedTask.visibility === "team" && <span className="chip chip--team">◈ Team</span>}
-              <Link href={`/tasks/${selectedTask.slug}`} className="chip chip--link">
+              <Link href={`/tasks/${selectedTask.id}`} className="chip chip--link">
                 Full page ↗
               </Link>
             </div>

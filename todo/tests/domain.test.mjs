@@ -50,7 +50,6 @@ const tasks = [
   {
     id: 101,
     title: "Ship todo package",
-    slug: "ship-todo-package",
     notes: "Verify build and studio dev",
     details: null,
     url: "https://example.com",
@@ -74,7 +73,6 @@ const tasks = [
   {
     id: 102,
     title: "Publish release notes",
-    slug: "publish-release-notes",
     notes: null,
     details: null,
     url: null,
@@ -95,7 +93,6 @@ const tasks = [
   {
     id: 103,
     title: "Already done",
-    slug: "already-done",
     notes: null,
     details: null,
     url: null,

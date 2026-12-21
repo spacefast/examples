@@ -28,7 +28,7 @@ export type TodoView =
 
 export type TodoChecklistItem = NonNullable<Task["checklist"]>[number];
 
-// The workspace normalizes a missing parent to 0, a missing slug to "" and a missing checklist to [].
+// The workspace normalizes a missing parent to 0 and a missing checklist to [].
 export type TodoBucket = Pick<Bucket, "id" | "name" | "slug" | "kind" | "color" | "sortOrder"> & {
   parent: number;
 };
@@ -51,7 +51,7 @@ export type TodoTask = Pick<
   | "recurringDays"
   | "createdAt"
   | "updatedAt"
-> & { slug: string; checklist: TodoChecklistItem[] };
+> & { checklist: TodoChecklistItem[] };
 
 export interface TodoViewCounts {
   now: number;
@@ -178,12 +178,11 @@ export function toTodoBucket(row: Bucket): TodoBucket {
   };
 }
 
-/** A task row as the workspace uses it: a missing slug is "", a missing checklist [], and the title is decoded. */
+/** A task row as the workspace uses it: a missing checklist is [] and the title is decoded. */
 export function toTodoTask(row: Task): TodoTask {
   return {
     id: row.id,
     title: decodeWpText(row.title),
-    slug: row.slug ?? "",
     notes: row.notes ?? null,
     details: row.details ?? null,
     url: row.url ?? null,

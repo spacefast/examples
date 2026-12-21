@@ -41,6 +41,7 @@ try {
   await editor.getByRole("button", { name: subtask, pressed: true, exact: true }).waitFor();
   await editor.getByRole("link", { name: "Full page" }).click();
   await editor.waitForURL("**/tasks/**");
+  assert.match(new URL(editor.url()).pathname, /^\/tasks\/\d+\/?$/);
   await editor.reload();
   await editor.getByRole("button", { name: subtask, pressed: true, exact: true }).waitFor();
 

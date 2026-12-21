@@ -140,10 +140,7 @@ async function enqueueScheduleIfNeeded(taskId: number, scheduledAt: string | nul
   );
 }
 
-async function runCompletionSideEffects(
-  task: Task,
-  allowRecurrence: boolean,
-): Promise<{ nextTaskId: number | null; unblockedIds: number[] }> {
+async function runCompletionSideEffects(task: Task, allowRecurrence: boolean): Promise<void> {
   const nowIso = new Date().toISOString();
   const allBuckets = await loadBuckets();
   const statusIds = statusBucketIds(allBuckets);
@@ -155,7 +152,6 @@ async function runCompletionSideEffects(
   });
 
   // 1. Spawn the next recurring occurrence when configured (kept out of active target status until due).
-  let nextTaskId: number | null = null;
   if (allowRecurrence && task.recurringDays > 0) {
     const destSlug = asStatusSlug(task.pendingBucket, "now");
     const destBucket = findBucketBySlug(allBuckets, destSlug);
@@ -169,7 +165,8 @@ async function runCompletionSideEffects(
       done: false,
     }));
     const nextScheduledAt = computeNextOccurrenceIso(nowIso, task.recurringDays);
-    const created = await db.tasks.create({
+    const created = await db.system.tasks.create({
+      ownerId: task.ownerId,
       title: task.title,
       notes: task.notes,
       details: task.details,
@@ -184,25 +181,25 @@ async function runCompletionSideEffects(
       recurringDays: task.recurringDays,
       status: "published",
     });
-    nextTaskId = created.id;
     await enqueueScheduleIfNeeded(created.id, nextScheduledAt);
   }
 
-  // 2. Release any open tasks blocked by this task and promote them to their pending destination.
-  const waiting = await db.tasks.list({
-    where: { blockedBy: task.id, completedAt: { isNull: true } },
-    limit: 100,
-  });
-  const unblockedIds: number[] = [];
-  for (const dep of waiting) {
-    await db.tasks.update(dep.id, {
-      blockedBy: null,
-      bucketIds: withStatus(dep.bucketIds, allBuckets, asStatusSlug(dep.pendingBucket, "now")),
+  // The scoped update above authorized this completion. Dependents can be private
+  // to other people. Release them without exposing their IDs or even their count.
+  for (;;) {
+    const waiting = await db.system.tasks.list({
+      where: { blockedBy: task.id, completedAt: { isNull: true } },
+      limit: 100,
     });
-    unblockedIds.push(dep.id);
+    for (const dep of waiting) {
+      await db.system.tasks.update(dep.id, {
+        blockedBy: null,
+        bucketIds: withStatus(dep.bucketIds, allBuckets, asStatusSlug(dep.pendingBucket, "now")),
+      });
+    }
+    // Each batch drops out of the filter as its links are cleared.
+    if (waiting.length < 100) break;
   }
-
-  return { nextTaskId, unblockedIds };
 }
 
 // HTML forms send strings. The client also sends numeric IDs and counts.
@@ -273,32 +270,27 @@ export const createTask = mutation(
     });
 
     await enqueueScheduleIfNeeded(created.id, scheduledAt);
-    return { id: created.id, slug: created.slug, title: created.title };
+    return { id: created.id, title: created.title };
   },
 );
 
 export const toggleTask = mutation({ access: "authenticated", input: taskIdInput }, async (_ctx, { id }) => {
   const task = await requireTask(id);
   if (task.completedAt === null) {
-    const effects = await runCompletionSideEffects(task, true);
-    return {
-      id: task.id,
-      completed: true,
-      nextTaskId: effects.nextTaskId,
-      unblockedCount: effects.unblockedIds.length,
-    };
+    await runCompletionSideEffects(task, true);
+    return { id: task.id, completed: true };
   }
 
   await db.tasks.update(task.id, { completedAt: null });
-  return { id: task.id, completed: false, nextTaskId: null, unblockedCount: 0 };
+  return { id: task.id, completed: false };
 });
 
 export const completeAndStopRecurring = mutation(
   { access: "authenticated", input: taskIdInput },
   async (_ctx, { id }) => {
     const task = await requireTask(id);
-    const effects = await runCompletionSideEffects(task, false);
-    return { id: task.id, completed: true, unblockedCount: effects.unblockedIds.length };
+    await runCompletionSideEffects(task, false);
+    return { id: task.id, completed: true };
   },
 );
 

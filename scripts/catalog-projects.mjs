@@ -1,4 +1,4 @@
-// The CLI searches these titles and summaries alongside each directory's slug.
+// The remote docs index searches these titles and summaries alongside each directory's slug.
 export const projects = {
   starter: {
     app: [
@@ -125,6 +125,10 @@ export const projects = {
     "status-page": [
       "Daywave Status",
       "Publish a status page with incident updates, service filters and a JSON endpoint.",
+    ],
+    todo: [
+      "Todo workspace",
+      "Organize private and shared tasks in a to-do list or Kanban board. Add checklists, blockers, schedules and recurring tasks.",
     ],
     "volunteer-roster": [
       "Sunday Soup Club",

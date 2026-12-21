@@ -72,7 +72,7 @@
         },
         {
           "path": "sp/components/Board.tsx",
-          "sha256": "fa5be22082b3ead05fdef3135cad3b78a56ca71f93f7b603e256303e4e334425"
+          "sha256": "fa108da9f79fd4cb6d6cb89fd2fc7463ee395a3af11ec65373506b659d68e03c"
         },
         {
           "path": "sp/schema.ts",
@@ -88,7 +88,7 @@
         },
         {
           "path": "tests/smoke-kanban.mjs",
-          "sha256": "753ee704ef588ce7c724374ce4019a6491e2aaaf4e70c9393e8c71d5668267cd"
+          "sha256": "f2711515434d3ff66cebf3afce5c44c46f652229c6388d80a146e33f6ff475ff"
         }
       ]
     },
@@ -395,6 +395,13 @@
       "title": "Daywave Status",
       "summary": "Publish a status page with incident updates, service filters and a JSON endpoint.",
       "directory": "status-page"
+    },
+    {
+      "kind": "example",
+      "slug": "todo",
+      "title": "Todo workspace",
+      "summary": "Organize private and shared tasks in a to-do list or Kanban board. Add checklists, blockers, schedules and recurring tasks.",
+      "directory": "todo"
     },
     {
       "kind": "example",

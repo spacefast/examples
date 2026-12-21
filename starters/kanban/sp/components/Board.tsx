@@ -149,10 +149,39 @@ export function Board({ editable }: { editable: boolean }) {
         board.removeAttribute("aria-busy");
       }
     };
-    const changeStage = (id: number, stage: string | undefined) => {
-      if (stage === "todo" || stage === "doing" || stage === "done") {
-        void persist(() => move.mutate({ id, stage }));
+    // Making the board inert blurs the control. Live can replace it before or after the write.
+    let pendingFocus: { selector: string; stage: string } | null = null;
+    const restoreFocus = () => {
+      if (!pendingFocus || board.inert) return;
+      const control = board.querySelector<HTMLElement>(pendingFocus.selector);
+      if (
+        !control ||
+        control.closest<HTMLElement>("[data-stage]")?.dataset.stage === pendingFocus.stage
+      ) {
+        pendingFocus = null;
       }
+      if (document.activeElement === document.body) control?.focus();
+    };
+    const observer = new window.MutationObserver(restoreFocus);
+    observer.observe(board, { childList: true, subtree: true });
+    document.addEventListener(
+      "focusin",
+      (event) => {
+        if (pendingFocus && event.target !== board.querySelector(pendingFocus.selector)) {
+          pendingFocus = null;
+        }
+      },
+      options,
+    );
+    const changeStage = async (id: number, stage: string | undefined, control?: HTMLElement) => {
+      if (board.inert || (stage !== "todo" && stage !== "doing" && stage !== "done")) return;
+      if (control && document.activeElement === control) {
+        const kind = control.matches(".toggle") ? ".toggle" : "select";
+        pendingFocus = { selector: `#task-${id} ${kind}`, stage };
+      }
+      const saved = await persist(() => move.mutate({ id, stage }));
+      restoreFocus();
+      if (!saved) pendingFocus = null;
     };
 
     cancel.addEventListener("click", reset, options);
@@ -191,8 +220,9 @@ export function Board({ editable }: { editable: boolean }) {
         const card = target.closest<HTMLElement>("[data-task]");
         if (!card) return;
         const id = Number(card.dataset.task);
-        if (target.closest(".toggle")) {
-          changeStage(id, card.closest('[data-stage="done"]') ? "todo" : "done");
+        const toggle = target.closest<HTMLElement>(".toggle");
+        if (toggle) {
+          void changeStage(id, card.closest('[data-stage="done"]') ? "todo" : "done", toggle);
         }
         if (target.closest(".title")) {
           if (editing) {
@@ -219,7 +249,7 @@ export function Board({ editable }: { editable: boolean }) {
         if (!card) return;
         const stage = select.value;
         select.value = card.closest<HTMLElement>("[data-stage]")?.dataset.stage ?? "";
-        changeStage(Number(card.dataset.task), stage);
+        void changeStage(Number(card.dataset.task), stage, select);
       },
       options,
     );
@@ -259,7 +289,7 @@ export function Board({ editable }: { editable: boolean }) {
         const column = event.target.closest<HTMLElement>("[data-stage]");
         if (!dragging || !column) return;
         event.preventDefault();
-        changeStage(dragging, column.dataset.stage);
+        void changeStage(dragging, column.dataset.stage);
         highlight(null);
         dragging = 0;
       },
@@ -273,7 +303,11 @@ export function Board({ editable }: { editable: boolean }) {
       },
       options,
     );
-    return () => controller.abort();
+    return () => {
+      pendingFocus = null;
+      observer.disconnect();
+      controller.abort();
+    };
   });
 
   return (

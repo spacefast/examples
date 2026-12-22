@@ -11,12 +11,12 @@ unconventional, magazine-style spreads** as a **plain HTML & CSS** site (one
 
 **Then build a complete, polished, responsive zine with:**
 
-- A **cover spread**: the zine's name set huge in a display face, an issue number, a tagline for the theme, and a "scroll to turn the page" cue. Treat it like a real magazine cover.
-- **4–6 art-directed spreads**, each filling the viewport and each visually distinct — for example: an editor's letter with a drop-cap, a photo essay in an asymmetric image mosaic, a full-bleed poem or pull-quote spread, an interview with Q&A and a pulled quote, and a "field notes" collage of cards.
-- **Custom type + texture**: pair a bold display font with a serif body and a monospace for captions (load from Google Fonts). Add a film-grain and halftone-dot overlay so it reads as printed, not flat. Allow deliberate "misregistration" — offset color shadows on the headlines.
-- A **colophon** spread: the fine print — who made it, what fonts and "inks" were used, contributors, and an **"issue-as-version"** note that frames each issue as a permanent, immutable version (it ties naturally to how Spacefast keeps every publish at its own URL).
-- A running header that doubles as a **version tag** (e.g. "№01 · v1.0") and a spread counter that updates as you scroll.
-- A small newsletter signup in the colophon that validates the email, shows a friendly confirmation, and remembers returning readers once the address is saved.
+- A **cover spread**: the issue title set as large as the window allows in a display face, the issue number, one plain sentence on what is inside, and a "Scroll to read" cue.
+- **4–6 art-directed spreads**, each filling the viewport and each visually distinct — for example: an editor's letter with a drop-cap, a photo essay in an asymmetric image mosaic, a full-bleed poem, an interview with Q&A and a pulled quote, and a "field notes" collage of cards.
+- **Custom type + texture**: pair a bold display font with a serif body and a monospace for captions (load from Google Fonts). Add a film-grain and halftone-dot overlay so it reads as printed, not flat. Print every headline twice, with the second ink slightly out of register, and use one ink per spread for it.
+- A **colophon** spread: who made it, the typefaces, the inks, the film, and the contributors.
+- A slim **running header** on solid ink with the issue number and a counter that follows the scroll ("Spread 2 of 6: After hours"), and a page number at the foot of each spread.
+- A small newsletter signup in the colophon that validates the email, shows a plain confirmation, and remembers returning readers once the address is saved.
 
 **Design & content notes:**
 
@@ -24,18 +24,20 @@ unconventional, magazine-style spreads** as a **plain HTML & CSS** site (one
   fluorescent spot inks (e.g. fluorescent pink, federal blue, sunshine yellow) over a
   near-black key plate. Big condensed display type, generous negative space, off-kilter
   layouts. If I picked brutalist or retro-web instead, lean into that mood instead.
-- Treat photos as **duotone riso prints**: desaturate them and tint each with a spot
-  color via CSS blend modes, with a halftone dot pattern on top, so random photos still
-  look like one cohesive printed issue.
+- Treat photos as **single-ink riso prints**: desaturate them and tint each with one
+  of the three spot colors via CSS blend modes, with a halftone dot pattern on top.
+- Keep every spread on the same columns. Put no small labels above headings, and set
+  captions and other small text at 14px or larger.
 - Use realistic content based on my answers — never "lorem ipsum". Write a real editor's
   letter, a real poem, a believable interview, real field notes.
-- Use real images. Pull free photos that fit — e.g. `https://picsum.photos/seed/zine-1/1200/800?grayscale`
-  (vary the seed per image) or direct Unsplash URLs matching `riso print texture colorful`
-  and `experimental editorial layout` — and add descriptive `alt` text.
+- Look at every photo before you use it. It must show what the spread talks about, and
+  its `alt` text must say what is in it. When no fitting photo turns up, draw the
+  picture as SVG in the same inks (a block of flats with a few lit windows, a neon
+  sign over a workbench).
 - **No build step** — a single `index.html` with the CSS in a `<style>` tag and a little
-  vanilla JS for the scroll progress, spread counter, reveal-on-scroll, and the signup.
+  vanilla JS for the scroll progress, the spread counter, and the signup.
 - Keep it accessible: semantic HTML, a labelled signup field, good contrast, and honor
-  `prefers-reduced-motion` (no bobbing arrows or pulsing dots for those readers).
+  `prefers-reduced-motion`.
 
 **Save every subscriber for real**
 

@@ -2,7 +2,7 @@
 
 An Astro blog where every post has live comments and emoji reactions, published as
 one Space. Astro renders the essays at build time. Server code in `site/sp/` keeps
-the conversation under them.
+the notes in the margin beside them. A reader's own notes and reactions are highlighted.
 
 Live: <https://astro-zero.view.fast/>
 
@@ -15,6 +15,7 @@ Live: <https://astro-zero.view.fast/>
 | [`site/sp/app/moderate/page.tsx`](site/sp/app/moderate/page.tsx) | The editor-only page at `/moderate` |
 | [`site/src/margin.ts`](site/src/margin.ts) | Calls the server and follows changes |
 | [`site/src/components/Margin.tsx`](site/src/components/Margin.tsx) | The comments and reactions on a post |
+| [`site/src/pages/index.astro`](site/src/pages/index.astro) | The index, with the newest note beside each post |
 | [`site/scripts/stage-app.mjs`](site/scripts/stage-app.mjs) | Copies the server code into `dist/` beside the pages |
 
 When you add a post, add its file name to `posts` in `sp/shared.ts`. The build stops

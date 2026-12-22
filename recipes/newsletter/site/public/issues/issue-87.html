@@ -4,52 +4,41 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>No. 87: The long undo, Offcuts</title>
-  <meta name="description" content="Keeping old drafts, the Kept diff viewer, and five links on revision. Offcuts Issue 87, 25 June 2026." />
+  <meta name="description" content="Keeping old drafts, the Kept diff viewer, and five links on revision. Offcuts Issue 87." />
+  <meta property="og:title" content="No. 87: The long undo, Offcuts" />
+  <meta property="og:description" content="Keeping old drafts, the Kept diff viewer, and five links on revision. Offcuts Issue 87." />
+  <meta property="og:type" content="website" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../styles.css" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="masthead">
-    <div class="masthead__inner">
-      <a class="brand" href="../index.html" aria-label="Offcuts home">
-        <span class="brand__mark">Offcuts</span>
-        <span class="brand__cut">Issue 87</span>
-      </a>
-      <nav class="nav" aria-label="Primary">
-        <a href="../index.html">Home</a>
-        <a href="../archive.html">Archive</a>
-        <a href="../about.html">About</a>
-        <a class="nav__sub" href="../subscribe.html">Subscribe</a>
-      </nav>
-    </div>
+    <a class="brand" href="../index.html" aria-label="Offcuts home"><span data-text="Offcuts">Offcuts</span></a>
+    <nav class="nav" aria-label="Primary">
+      <a href="../index.html">Latest issue</a>
+      <a href="../archive.html">All 87 issues</a>
+      <a href="../about.html">About</a>
+      <a href="../subscribe.html">Subscribe</a>
+    </nav>
   </header>
 
   <main id="main">
-    <div class="wrap">
-      <article>
-        <header class="issue-hero">
-          <div class="issue-hero__meta">
-            <span class="tag">No. 87</span>
-            <span class="mono">25 June 2026, 4 min read</span>
-          </div>
+    <article>
+        <header class="issue-head">
           <h1>The long undo</h1>
-          <p class="issue-hero__dek">
-            Why keeping rejected drafts makes revision easier than squashing
-            history clean.
-          </p>
+          <p class="dek">Why keeping rejected drafts makes revision easier than squashing history clean.</p>
+          <p class="when">No. 87, <time data-issue="87">25 June 2026</time>, 4 min read</p>
         </header>
 
-        <figure class="issue-figure">
-          <img src="https://picsum.photos/seed/offcuts-newsletter-1/1280/680"
-               alt="Notebook, pencil, eraser shavings, and a cup of coffee on a wooden desk" />
-          <figcaption>Notes and eraser shavings from this week's draft.</figcaption>
+        <figure class="art">
+          <svg viewBox="0 0 1600 360" preserveAspectRatio="xMidYMid slice" role="img" aria-label="One long strip of green paper folded back on itself again and again"><path fill="#6fa85d" d="M-38 342h86L160 14h-86z"/><path fill="#6fa85d" d="M186 339h86L384 34h-86z"/><path fill="#6fa85d" d="M410 316h86L608 45h-86z"/><path fill="#6fa85d" d="M634 324h86L832 23h-86z"/><path fill="#6fa85d" d="M858 345h86L1056 16h-86z"/><path fill="#6fa85d" d="M1082 333h86L1280 40h-86z"/><path fill="#6fa85d" d="M1306 314h86L1504 41h-86z"/><path fill="#6fa85d" d="M1530 331h86L1728 17h-86z"/><path fill="#9fd08c" d="M-150 30h86L48 342h-86z"/><path fill="#9fd08c" d="M74 14h86L272 339h-86z"/><path fill="#9fd08c" d="M298 34h86L496 316h-86z"/><path fill="#9fd08c" d="M522 45h86L720 324h-86z"/><path fill="#9fd08c" d="M746 23h86L944 345h-86z"/><path fill="#9fd08c" d="M970 16h86L1168 333h-86z"/><path fill="#9fd08c" d="M1194 40h86L1392 314h-86z"/><path fill="#9fd08c" d="M1418 41h86L1616 331h-86z"/><path fill="#9fd08c" d="M1642 17h86L1840 346h-86z"/></svg>
         </figure>
 
-        <div class="prose">
+        <div class="letter">
           <p>
             On Tuesday I watched a furniture maker plane a single ash board for
             almost an hour. He kept the shavings in a crate beside the bench.
@@ -61,6 +50,21 @@
             an error state, squash commit history to look neat, and overwrite
             working files so only the final frame survives.
           </p>
+        </div>
+
+        <section class="strip" aria-label="Subscribe">
+          <form class="strip__form" novalidate data-subscribe>
+            <label for="email-87">Get Thursday's issue by email</label>
+            <input id="email-87" type="email" name="email" required autocomplete="email" placeholder="you@example.com" />
+            <button type="submit">Subscribe</button>
+          </form>
+          <p class="strip__done" role="status" tabindex="-1" hidden>
+            <span>Subscribed <strong data-email></strong>. Saved to Mara's list for Issue 88.</span>
+            <button type="button" data-again>Use another address</button>
+          </p>
+        </section>
+
+        <div class="letter">
 
           <h2>Keep the steps you took</h2>
           <p>
@@ -81,100 +85,55 @@
           <h2>Five links</h2>
           <ul class="links">
             <li>
-              <p class="links__title">A brief history of the undo command <span class="links__src">Essay</span></p>
-              <p>How an editing feature for typists became standard across creative software, starting with NLS in 1968. <a href="https://example.com" rel="noopener">Read</a></p>
+              <a href="https://example.com" rel="noopener">A brief history of the undo command</a> <span>Essay</span>
+              <p>How an editing feature for typists became standard across creative software, starting with NLS in 1968.</p>
             </li>
             <li>
-              <p class="links__title">Kept, a local diff viewer <span class="links__src">Tool</span></p>
-              <p>Word-level diffs that stay readable on a narrow phone screen. Useful for checking prose edits. <a href="https://example.com" rel="noopener">Visit</a></p>
+              <a href="https://example.com" rel="noopener">Kept, a local diff viewer</a> <span>Tool</span>
+              <p>Word-level diffs that stay readable on a narrow phone screen. Useful for checking prose edits.</p>
             </li>
             <li>
-              <p class="links__title">The sketchbook tax <span class="links__src">Talk, 14 min</span></p>
-              <p>An illustrator walks through the messy preliminary pages behind finished book spreads. <a href="https://example.com" rel="noopener">Watch</a></p>
+              <a href="https://example.com" rel="noopener">The sketchbook tax</a> <span>Talk, 14 min</span>
+              <p>An illustrator walks through the messy preliminary pages behind finished book spreads.</p>
             </li>
             <li>
-              <p class="links__title">Naming files and versions <span class="links__src">Reference</span></p>
-              <p>Short rules for version names you can still understand six months later. <a href="https://example.com" rel="noopener">Read</a></p>
+              <a href="https://example.com" rel="noopener">Naming files and versions</a> <span>Reference</span>
+              <p>Short rules for version names you can still understand six months later.</p>
             </li>
             <li>
-              <p class="links__title">The wood-shavings box <span class="links__src">Photos</span></p>
-              <p>Photographs of workshop offcuts sorted by timber colour, with no captions. <a href="https://example.com" rel="noopener">View</a></p>
+              <a href="https://example.com" rel="noopener">The wood-shavings box</a> <span>Photos</span>
+              <p>Photographs of workshop offcuts sorted by timber colour, with no captions.</p>
             </li>
           </ul>
 
-          <aside class="tool">
-            <h3>Tool of the week: Kept</h3>
+          <section class="tool">
+            <h2>Tool of the week: Kept</h2>
             <p>
               A small local diff app with no account wall. I used it to compare
               two drafts of this issue side by side before cutting three
               paragraphs. It opens fast and does one job cleanly.
             </p>
-            <a class="btn" href="https://example.com" rel="noopener">Open Kept</a>
-          </aside>
+            <a href="https://example.com" rel="noopener">Open Kept</a>
+          </section>
 
           <p>
             If you have a habit for keeping old drafts without drowning in
             files, write to <a href="mailto:mara@offcuts.email">mara@offcuts.email</a>.
           </p>
-          <p style="font-family:'Fraunces',serif;font-style:italic;color:var(--accent)">Mara</p>
+          <p class="signature">Mara</p>
         </div>
 
-        <nav class="issue-nav" aria-label="Between issues">
-          <span>No. 88 publishes Thursday</span>
-          <a href="issue-86.html">No. 86: Soft edges</a>
+        <nav class="between" aria-label="Between issues">
+          <p>No. 88 publishes Thursday</p>
+          <p>Older <a href="issue-86.html">No. 86: Soft edges</a></p>
+          <p><a href="../archive.html">All 87 issues</a></p>
         </nav>
-      </article>
-
-      <div class="section">
-        <div class="subscribe subscribe--lg">
-          <h2>Get Thursday's issue</h2>
-          <p>Issue 88 goes out next Thursday.</p>
-          <form class="subscribe__form" novalidate>
-            <div class="subscribe__field">
-              <label for="email-i87">Email address</label>
-              <input id="email-i87" type="email" name="email" required
-                     autocomplete="email" placeholder="you@example.com" />
-            </div>
-            <button class="btn" type="submit">Subscribe</button>
-          </form>
-          <p class="subscribe__meta">Free, once a week. Saved to Mara's subscriber list.</p>
-          <p class="subscribe__ok">
-            <span class="check" aria-hidden="true">✓</span>
-            <span>Subscribed <strong class="subscribe__ok-name">your address</strong>. Mara adds new readers before Thursday's issue.</span>
-          </p>
-        </div>
-      </div>
-    </div>
+    </article>
   </main>
 
   <footer class="foot">
-    <div class="foot__inner">
-      <div class="foot__brand">
-        <span class="brand__mark">Offcuts</span>
-        <p>Weekly notes on design, print, and the web from Bristol, since 2023.</p>
-      </div>
-      <div>
-        <h4>Read</h4>
-        <ul>
-          <li><a href="../index.html">Latest issue</a></li>
-          <li><a href="../archive.html">Archive</a></li>
-          <li><a href="../about.html">About Mara</a></li>
-          <li><a href="../subscribe.html">Subscribe</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>Elsewhere</h4>
-        <ul>
-          <li><a href="https://example.com" rel="noopener">RSS feed</a></li>
-          <li><a href="https://example.com" rel="noopener">Mastodon</a></li>
-          <li><a href="https://example.com" rel="noopener">Bluesky</a></li>
-          <li><a href="mailto:mara@offcuts.email">mara@offcuts.email</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="foot__legal">
-      <span>© <span data-year>2026</span> Offcuts, Mara Ellison</span>
-    </div>
+    <span>© <span data-year>2026</span> Offcuts, Mara Ellison</span>
+    <a href="mailto:mara@offcuts.email">mara@offcuts.email</a>
   </footer>
 
   <script src="../save-reply.js"></script>

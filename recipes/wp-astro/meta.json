@@ -4,26 +4,22 @@
   "slug": "wp-astro",
   "vertical": "Developers & integrations",
   "tech": "Astro + @spacefast/wordpress",
-  "summary": "Turn public WordPress posts into a static Astro magazine using the Spacefast WordPress client. Each article includes a byline, categories and a reading time.",
+  "summary": "Turn public WordPress posts into a static newspaper front page with Astro and the Spacefast WordPress client: one lead story, text and picture columns, and a page for every article.",
   "order": 200,
   "live_url": "https://wp-astro.view.fast/",
   "setup_questions": [
     "Which public WordPress site should I read? Give me its HTTPS address.",
     "What should the blog be called?",
     "Which categories, authors, or content types should be featured or excluded?",
-    "What accent color and editorial style should I use?"
+    "What ink color should I use besides black, and which story should lead if not the newest?"
   ],
-  "photo_terms": [
-    "wordpress dashboard on laptop screen",
-    "developer writing code editor closeup",
-    "abstract content management network nodes"
-  ],
+  "photo_terms": [],
   "sections": [
-    "Header strip explaining 'Content from WordPress, rendered statically with Astro, hosted on Spacefast' with a source link",
-    "Blog index: full-width lead story plus a responsive grid of post cards (image, tags, title, excerpt, author, date, reading time)",
-    "Featured-image handling with a tasteful placeholder for posts that have none",
-    "Per-post static pages with title, byline, hero image, and the post's rendered HTML as editorial prose",
-    "Footer crediting the WordPress REST API source, Astro, and Spacefast"
+    "Full-width nameplate and an edition bar with the build date, tagline, and source link",
+    "Front page: a lead story with its opening text, text stories on the left, picture stories on the right, and the rest below the fold",
+    "Real featured images only; posts without one run as text",
+    "Per-post static pages with headline, byline, picture, the post's rendered HTML, and the other front-page stories beside it",
+    "One-line footer with the source"
   ],
   "based_on": "A real headless-CMS setup: WordPress as the editor, Astro as the static front end, pulling posts from the public WordPress REST API at build time (demo source: wordpress.org/news).",
   "why_good": "The Spacefast WordPress client loads posts and their embedded authors, images and categories together. The index and article pages use the same snapshot."

@@ -5,33 +5,27 @@ import { BLOG_TITLE, TAGLINE, ACCENT, WP_API_BASE } from '../config';
 interface Props {
   title?: string;
   description?: string;
+  /** The front page prints the nameplate at full size. */
+  front?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, front = false } = Astro.props;
 const pageTitle = title ? `${title} | ${BLOG_TITLE}` : BLOG_TITLE;
 const pageDesc = description ?? TAGLINE;
 
-// The site URL the API lives on, for the "view source" pill in the header.
+// The site URL the API lives on, for the credit in the edition bar.
 const wpSite = WP_API_BASE.replace(/\/wp-json.*$/, '');
 const wpHost = wpSite.replace(/^https?:\/\//, '');
-const initial = BLOG_TITLE.trim().charAt(0).toUpperCase() || 'W';
-
-// Pick black or white text for on-accent surfaces so the brand mark and buttons
-// stay readable whatever accent color the builder chose.
-function readableInk(hex: string): string {
-  const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex.trim());
-  if (!m) return '#ffffff';
-  const [r, g, b] = [m[1], m[2], m[3]].map((h) => parseInt(h, 16) / 255);
-  const lin = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-  const lum = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-  return lum > 0.45 ? '#1a1a17' : '#ffffff';
-}
-const accentInk = readableInk(ACCENT);
-const rootStyle = `--accent:${ACCENT};--accent-ink:${accentInk};`;
+const edition = new Date().toLocaleDateString('en-US', {
+  weekday: 'long',
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
 ---
 
 <!doctype html>
-<html lang="en" style={rootStyle}>
+<html lang="en" style={`--press:${ACCENT}`}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -45,38 +39,33 @@ const rootStyle = `--accent:${ACCENT};--accent-ink:${accentInk};`;
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Sans+3:wght@400;600&display=swap"
     />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <header class="site-header">
-      <div class="wrap site-header__bar">
-        <a class="brand" href="/" aria-label={BLOG_TITLE}>
-          <span class="brand__mark" aria-hidden="true">{initial}</span>
-          <span>
-            <span class="brand__name">{BLOG_TITLE}</span>
-          </span>
-        </a>
-        <a class="source-pill" href={wpSite} target="_blank" rel="noopener">
-          <span class="dot" aria-hidden="true"></span>
-          <span class="source-pill__text">Source:&nbsp;</span>{wpHost}
-        </a>
+    <header class={front ? 'plate plate--front' : 'plate'}>
+      {
+        front ? (
+          <h1><a href="/">{BLOG_TITLE}</a></h1>
+        ) : (
+          <a class="plate__name" href="/">{BLOG_TITLE}</a>
+        )
+      }
+      <div class="edition">
+        <span>Edition: {edition}</span>
+        <span class="edition__line">{TAGLINE}</span>
+        <a href={wpSite} target="_blank" rel="noopener">Source: {wpHost}</a>
       </div>
     </header>
 
-    <main id="main" class="flow">
+    <main id="main">
       <slot />
     </main>
 
     <footer class="site-footer">
-      <div class="wrap site-footer__inner">
-        <span>
-          © {new Date().getFullYear()} {BLOG_TITLE}. Source:{' '}
-          <a href={wpSite} target="_blank" rel="noopener">{wpHost}</a>.
-        </span>
-      </div>
+      © {new Date().getFullYear()} {BLOG_TITLE}. Source: <a href={wpSite} target="_blank" rel="noopener">{wpHost}</a>.
     </footer>
 
     <script src="https://spacefast.com/badge.js" data-example="wp-astro"></script>

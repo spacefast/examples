@@ -6,7 +6,6 @@ export default defineConfig({
   // Articles are files (`posts/the-slug.html`) but read as URLs (`/posts/the-slug`).
   cleanUrls: true,
 
-
   meta: {
     title: "Broadsheet",
     description: "Dispatches from the open web, with live reactions and search.",
@@ -14,9 +13,9 @@ export default defineConfig({
 
   theme: {
     name: "Broadsheet",
-    accent: "#d9410b",
-    background: "#faf7f2",
-    font: "Iowan Old Style, Palatino, Georgia, serif",
+    accent: "#a8321f",
+    background: "#ffffff",
+    font: "PT Serif, Georgia, serif",
   },
 
   // Runs the server code in sp/ beside the static pages.

@@ -33,7 +33,11 @@ export type Article = {
 
 type Embedded = {
   author?: { name?: string; avatar_urls?: Record<string, string> }[];
-  "wp:featuredmedia"?: { source_url?: string; alt_text?: string }[];
+  "wp:featuredmedia"?: {
+    source_url?: string;
+    alt_text?: string;
+    media_details?: { sizes?: Record<string, { source_url?: string }> };
+  }[];
   "wp:term"?: { taxonomy?: string; name?: string }[][];
 };
 
@@ -142,8 +146,10 @@ export function articleHtml(html: string, base?: string): string {
       }),
     },
     // `tag` is the original name, so an embed turned into a link still arrives as an iframe.
-    exclusiveFilter: ({ tag, attribs }) =>
-      (tag === "img" || tag === "iframe") && !attribs.src && !attribs.href,
+    // Slideshow arrows arrive as links with no address and no words.
+    exclusiveFilter: ({ tag, attribs, text }) =>
+      ((tag === "img" || tag === "iframe") && !attribs.src && !attribs.href) ||
+      (tag === "a" && !attribs.href && !attribs.id && !text.trim()),
   });
 
   // The sanitizer closes every tag, so these pairs always match up.
@@ -166,7 +172,7 @@ export function normalize(post: Post): Article {
   const content = post.content?.rendered ?? "";
   const plainText = plain(content);
   const sourceUrl = webUrl(post.link);
-  const imageUrl = webUrl(media?.source_url ?? post.jetpack_featured_media_url);
+  const imageUrl = webUrl(media?.media_details?.sizes?.large?.source_url ?? media?.source_url ?? post.jetpack_featured_media_url);
 
   return {
     // The slug names a file and a URL. Anything unusual falls back to the post ID.

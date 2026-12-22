@@ -4,7 +4,7 @@
   "slug": "wp-react",
   "vertical": "Developers & integrations",
   "tech": "Vite + React + @spacefast/wordpress",
-  "summary": "Read and search a WordPress publication with the Spacefast WordPress SDK. Page through the archive, open a story by URL and retry failed requests.",
+  "summary": "Read a WordPress publication as a queue beside the open story, with the Spacefast WordPress SDK. Search and page through the archive, open a story by URL, and keep your place.",
   "order": 201,
   "live_url": "https://wp-react.view.fast/",
   "setup_questions": [
@@ -15,12 +15,12 @@
   ],
   "photo_terms": [],
   "sections": [
-    "Post list — responsive card grid with featured image, title, excerpt, author, date, and reading time, led by a larger featured card",
-    "Post detail — title, author avatar + byline, hero image with caption, and the sanitized rendered article body",
-    "Client-side hash routing (#/ list, #/post/:id detail) so every post has a deep-linkable URL",
+    "Reading queue: title, author, date, and a bar sized to the reading time that fills as you read",
+    "Story pane: title, byline, featured image, and the sanitized article body, with the newest story open on arrival",
+    "Client-side hash routing (#/ queue, #/post/:id detail) so every post has a deep-linkable URL",
     "Debounced search with posts.list and embedded authors, categories and media",
     "Newer and Older buttons driven by pagination.totalPages",
-    "Loading skeletons, empty state, and a recoverable error panel with Try again",
+    "Skeletons in the shapes of the real rows and article, empty state, and a recoverable error panel with Try again",
     "Light/dark theme toggle persisted to localStorage",
     "SPA fallback (_redirects → /* /index.html 200) so deep links work on a static site"
   ],

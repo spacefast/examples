@@ -20,33 +20,28 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 
 const formatDate = (date: Date) =>
-  date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+  date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 ---
 
 <Base title={`${post.data.title}, Marginalia`} description={post.data.dek}>
-  <a class="back-link" href="/">All posts</a>
-
-  <article>
-    <header class="article-header">
-      <h1>{post.data.title}</h1>
-      <p class="article-dek">{post.data.dek}</p>
-      <p class="entry-meta">
-        <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-        {post.data.tags.length > 0 && <>, {post.data.tags.join(", ")}</>}
-      </p>
-    </header>
-
+  <article class="essay">
+    <h1>{post.data.title}</h1>
+    <p class="facts">
+      <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+      {post.data.tags.length > 0 && <span>{post.data.tags.join(", ")}</span>}
+    </p>
     <div class="prose">
+      <p class="dek">{post.data.dek}</p>
       <Content />
     </div>
   </article>
 
   <!--
-    Everything above this line was decided by `astro build`. Everything below it
-    is decided while you are looking at it. The two halves meet at the slug.
+    The essay was decided by `astro build`. The margin is decided while you are
+    looking at it. The two halves meet at the slug.
   -->
   <section class="margin" aria-labelledby="margin-heading">
-    <h2 class="margin-title" id="margin-heading">The margin</h2>
+    <h2 id="margin-heading">The margin</h2>
     <Margin post={post.id} client:only="preact" />
     <noscript>
       <p class="thread-state">

@@ -10,7 +10,6 @@ export const site = {
     role: 'Frontend engineer',
     bio: 'Frontend engineer in Lisbon working on design systems and web performance.',
     location: 'Lisbon, Portugal',
-    avatar: 'https://i.pravatar.cc/240?img=47',
   },
   nav: [
     { label: 'Writing', href: '/' },
@@ -35,6 +34,20 @@ export function formatDate(date: Date): string {
 
 export function isoDate(date: Date): string {
   return date.toISOString().slice(0, 10);
+}
+
+// Titles may contain `code`. Drop the backticks where markup isn't possible.
+export const plainTitle = (title: string): string => title.replace(/`/g, '');
+
+// The opening sentence of a post, shown in the margin of the contents page.
+export function firstLine(body: string): string {
+  const paragraph = body
+    .trim()
+    .split(/\n\s*\n/)[0]
+    .replace(/\s+/g, ' ')
+    .replace(/[`*_]/g, '')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');
+  return paragraph.match(/^.*?[.?!](?=\s|$)/)?.[0] ?? paragraph;
 }
 
 // A rough reading-time estimate from the raw markdown body. Good enough to

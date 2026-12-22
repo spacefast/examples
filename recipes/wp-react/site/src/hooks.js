@@ -12,12 +12,21 @@ export function parseHash(hash) {
   return { name: "list" };
 }
 
+// The queue and the story share the screen from this width up. Keep it in step with styles.css.
+export const WIDE = "(min-width: 60rem)";
+
 export function useHashRoute() {
   const [route, setRoute] = useState(() => parseHash(window.location.hash));
   useEffect(() => {
+    let queueTop = 0;
+    let current = parseHash(window.location.hash);
     const onChange = () => {
-      setRoute(parseHash(window.location.hash));
-      window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+      if (current.name === "list") queueTop = window.scrollY;
+      current = parseHash(window.location.hash);
+      setRoute(current);
+      // On a phone, going back lands where the reader left the queue.
+      const top = current.name === "list" && !window.matchMedia(WIDE).matches ? queueTop : 0;
+      requestAnimationFrame(() => window.scrollTo({ top, behavior: "instant" }));
     };
     window.addEventListener("hashchange", onChange);
     return () => window.removeEventListener("hashchange", onChange);
@@ -30,26 +39,63 @@ export function navigate(to) {
   window.location.hash = to;
 }
 
-// --- Theme -----------------------------------------------------------------
-// Persisted light/dark with a sensible default from the OS preference.
-const THEME_KEY = "reading-room-theme";
-
-function initialTheme() {
-  const saved = localStorage.getItem(THEME_KEY);
-  if (saved === "light" || saved === "dark") return saved;
-  return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
+// --- Storage ----------------------------------------------------------------
+// Storage can be blocked. The reader works without it and only forgets.
+function load(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
 }
 
+function save(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Nothing to do.
+  }
+}
+
+// --- Theme -----------------------------------------------------------------
+// index.html picks the first theme before the page paints.
 export function useTheme() {
-  const [theme, setTheme] = useState(initialTheme);
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem(THEME_KEY, theme);
-  }, [theme]);
-  const toggle = useCallback(() => setTheme((t) => (t === "dark" ? "light" : "dark")), []);
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme);
+  const toggle = useCallback(() => {
+    setTheme((current) => {
+      const next = current === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      save("reading-room-theme", next);
+      return next;
+    });
+  }, []);
   return { theme, toggle };
+}
+
+// --- Reading progress --------------------------------------------------------
+// How far down each story the reader has been, from 0 to 1, kept in this browser.
+const PROGRESS_KEY = "reading-room-progress";
+
+function loadProgress() {
+  try {
+    return JSON.parse(load(PROGRESS_KEY)) ?? {};
+  } catch {
+    return {};
+  }
+}
+
+export function useProgress() {
+  const [progress, setProgress] = useState(loadProgress);
+  const record = useCallback((id, fraction) => {
+    setProgress((all) => {
+      const reached = Math.min(1, Math.round(fraction * 100) / 100);
+      if (!(reached > (all[id] ?? 0))) return all;
+      const next = { ...all, [id]: reached };
+      save(PROGRESS_KEY, JSON.stringify(next));
+      return next;
+    });
+  }, []);
+  return { progress, record };
 }
 
 // --- Async data ------------------------------------------------------------

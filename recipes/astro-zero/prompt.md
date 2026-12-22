@@ -5,15 +5,17 @@ and emoji reactions**, published as one Spacefast Space.
 If I skip anything, choose a sensible default and tell me what you chose:**
 
 1. What's the blog called, and what's it about?
-2. What are the first three or four posts? Titles are enough — you'll write them.
+2. What are the first three or four posts? Titles are enough. You'll write them.
 3. Warm and editorial, or cool and technical?
 
 **Then build a complete, polished, responsive site with:**
 
 - An Astro site with static output and the posts as a Markdown content collection.
   An index page lists the posts, and each post has its own page.
-- Under each post, a comment form with an optional name, the comment thread and four
-  emoji reactions with counts. Nobody signs up to join in.
+- Beside each post, a real margin with four emoji reactions and their counts, a comment
+  form with an optional name, and the notes readers left, newest first. On a phone the
+  margin follows the post. Nobody signs up to join in.
+- The index uses the same margin: the newest note on each post sits beside its title.
 - A Preact island for the comments, mounted with `client:only="preact"`. The posts
   stay readable without JavaScript.
 - `@spacefast/astro` in `astro.config.mjs`, with at least one redirect and a couple of
@@ -21,13 +23,17 @@ If I skip anything, choose a sensible default and tell me what you chose:**
 
 **Design & content notes:**
 
-- Editorial and typographic: a real reading measure, a serif for headings, one
-  accent color, and a dark mode that follows the system.
-- Write the posts. Real paragraphs with a point of view, 500–800 words each —
+- One black rule runs the full height of every page. The post is on its left, readers are
+  on its right, and each note is tied to the rule by a short stroke. Date and tags sit at
+  the far left. No cards, no rounded boxes, no small labels above headings.
+- White page and near-black ink. Highlighter yellow is the only color, and it only marks
+  what this reader did: their own notes and reactions. Literata for posts and notes,
+  Instrument Sans for controls, and a dark mode that follows the system.
+- Write the posts. Real paragraphs with a point of view, 500–800 words each,
   never "lorem ipsum" and never an outline pretending to be an essay.
-- The comment thread is part of the page, not a widget bolted under it: same
-  measure, same type scale, visible focus states, a labeled input, and honest
-  empty, loading and error states.
+- The margin keeps its shape while it loads: the reactions and form show at once, and
+  placeholder lines stand in for notes. Give it visible focus states, labeled inputs, and
+  honest empty and error states.
 - Keep it accessible (semantic HTML, real labels, keyboard support, good
   contrast) and responsive down to 320px.
 

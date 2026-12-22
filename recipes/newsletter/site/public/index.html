@@ -6,167 +6,135 @@
   <title>Offcuts, weekly newsletter by Mara Ellison</title>
   <meta name="description" content="Offcuts is a weekly Thursday newsletter on design, print, and the web by Mara Ellison in Bristol." />
   <meta property="og:title" content="Offcuts, weekly newsletter by Mara Ellison" />
-  <meta property="og:description" content="A short Thursday letter on design, print, and the web by Mara Ellison." />
+  <meta property="og:description" content="Offcuts is a weekly Thursday newsletter on design, print, and the web by Mara Ellison in Bristol." />
   <meta property="og:type" content="website" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="masthead">
-    <div class="masthead__inner">
-      <a class="brand" href="index.html" aria-label="Offcuts home">
-        <span class="brand__mark">Offcuts</span>
-        <span class="brand__cut">Issue 87</span>
-      </a>
-      <nav class="nav" aria-label="Primary">
-        <a href="index.html" aria-current="page">Home</a>
-        <a href="archive.html">Archive</a>
-        <a href="about.html">About</a>
-        <a class="nav__sub" href="subscribe.html">Subscribe</a>
-      </nav>
-    </div>
+    <a class="brand" href="index.html" aria-label="Offcuts home"><span data-text="Offcuts">Offcuts</span></a>
+    <p class="masthead__note">Weekly notes on design, print, and the web, every Thursday from Bristol.</p>
+    <nav class="nav" aria-label="Primary">
+      <a href="index.html" aria-current="page">Latest issue</a>
+      <a href="archive.html">All 87 issues</a>
+      <a href="about.html">About</a>
+      <a href="subscribe.html">Subscribe</a>
+    </nav>
   </header>
 
   <main id="main">
-    <section class="hero">
-      <div class="wrap">
-        <h1>Weekly notes on design, print, and the web</h1>
-        <p class="hero__lede">
-          Every Thursday from Bristol: one short essay, five links I read in
-          full, and one tool I used that week.
-        </p>
+    <article>
+        <header class="issue-head">
+          <h1>The long undo</h1>
+          <p class="dek">Why keeping rejected drafts makes revision easier than squashing history clean.</p>
+          <p class="when">No. 87, <time data-issue="87">25 June 2026</time>, 4 min read</p>
+        </header>
 
-        <div class="subscribe" id="join">
-          <h2>Get Thursday's issue</h2>
-          <form class="subscribe__form" novalidate data-greet>
-            <div class="subscribe__field">
-              <label for="email-hero">Email address</label>
-              <input id="email-hero" type="email" name="email" required
-                     autocomplete="email" placeholder="you@example.com" />
-            </div>
-            <button class="btn" type="submit">Subscribe</button>
-          </form>
-          <p class="subscribe__meta">Free, once a week on Thursdays. Saved to Mara's subscriber list.</p>
-          <p class="subscribe__ok">
-            <span class="check" aria-hidden="true">✓</span>
-            <span>Subscribed <strong class="subscribe__ok-name">your address</strong>. Mara adds new readers before Issue 88 goes out on Thursday.</span>
+        <figure class="art">
+          <svg viewBox="0 0 1600 360" preserveAspectRatio="xMidYMid slice" role="img" aria-label="One long strip of green paper folded back on itself again and again"><path fill="#6fa85d" d="M-38 342h86L160 14h-86z"/><path fill="#6fa85d" d="M186 339h86L384 34h-86z"/><path fill="#6fa85d" d="M410 316h86L608 45h-86z"/><path fill="#6fa85d" d="M634 324h86L832 23h-86z"/><path fill="#6fa85d" d="M858 345h86L1056 16h-86z"/><path fill="#6fa85d" d="M1082 333h86L1280 40h-86z"/><path fill="#6fa85d" d="M1306 314h86L1504 41h-86z"/><path fill="#6fa85d" d="M1530 331h86L1728 17h-86z"/><path fill="#9fd08c" d="M-150 30h86L48 342h-86z"/><path fill="#9fd08c" d="M74 14h86L272 339h-86z"/><path fill="#9fd08c" d="M298 34h86L496 316h-86z"/><path fill="#9fd08c" d="M522 45h86L720 324h-86z"/><path fill="#9fd08c" d="M746 23h86L944 345h-86z"/><path fill="#9fd08c" d="M970 16h86L1168 333h-86z"/><path fill="#9fd08c" d="M1194 40h86L1392 314h-86z"/><path fill="#9fd08c" d="M1418 41h86L1616 331h-86z"/><path fill="#9fd08c" d="M1642 17h86L1840 346h-86z"/></svg>
+        </figure>
+
+        <div class="letter">
+          <p>
+            On Tuesday I watched a furniture maker plane a single ash board for
+            almost an hour. He kept the shavings in a crate beside the bench.
+            "That is the wood I decided against," he said, "but I like seeing
+            how much I took off."
+          </p>
+          <p>
+            Most design and code tools push us the other way. We treat undo as
+            an error state, squash commit history to look neat, and overwrite
+            working files so only the final frame survives.
           </p>
         </div>
-      </div>
-    </section>
 
-    <section class="section section--rule">
-      <div class="wrap">
-        <article class="sample">
-          <img class="sample__img"
-               src="https://picsum.photos/seed/offcuts-newsletter-1/1200/600"
-               alt="Notebook, pencil, and coffee on a wooden desk" />
-          <div class="sample__body">
-            <p class="mono"><span class="sample__no">No. 87</span>, 25 June 2026</p>
-            <h3>The long undo</h3>
+        <section class="strip" aria-label="Subscribe">
+          <form class="strip__form" novalidate data-subscribe>
+            <label for="email-home">Get Thursday's issue by email</label>
+            <input id="email-home" type="email" name="email" required autocomplete="email" placeholder="you@example.com" />
+            <button type="submit">Subscribe</button>
+          </form>
+          <p class="strip__done" role="status" tabindex="-1" hidden>
+            <span>Subscribed <strong data-email></strong>. Saved to Mara's list for Issue 88.</span>
+            <button type="button" data-again>Use another address</button>
+          </p>
+        </section>
+
+        <div class="letter">
+
+          <h2>Keep the steps you took</h2>
+          <p>
+            Good writing and clear layouts come from revision, not a lucky first
+            pass. When you keep dated copies instead of overwriting
+            "final-v3.fig", you can see what you already tried and why you moved
+            past it.
+          </p>
+          <blockquote>
+            "Keep the offcuts so you remember the shape of the decision."
+          </blockquote>
+          <p>
+            This week I stopped cleaning up my scratch artboards before closing
+            a job. Naming versions by date and intent takes ten seconds and
+            makes reverting painless a month later.
+          </p>
+
+          <h2>Five links</h2>
+          <ul class="links">
+            <li>
+              <a href="https://example.com" rel="noopener">A brief history of the undo command</a> <span>Essay</span>
+              <p>How an editing feature for typists became standard across creative software, starting with NLS in 1968.</p>
+            </li>
+            <li>
+              <a href="https://example.com" rel="noopener">Kept, a local diff viewer</a> <span>Tool</span>
+              <p>Word-level diffs that stay readable on a narrow phone screen. Useful for checking prose edits.</p>
+            </li>
+            <li>
+              <a href="https://example.com" rel="noopener">The sketchbook tax</a> <span>Talk, 14 min</span>
+              <p>An illustrator walks through the messy preliminary pages behind finished book spreads.</p>
+            </li>
+            <li>
+              <a href="https://example.com" rel="noopener">Naming files and versions</a> <span>Reference</span>
+              <p>Short rules for version names you can still understand six months later.</p>
+            </li>
+            <li>
+              <a href="https://example.com" rel="noopener">The wood-shavings box</a> <span>Photos</span>
+              <p>Photographs of workshop offcuts sorted by timber colour, with no captions.</p>
+            </li>
+          </ul>
+
+          <section class="tool">
+            <h2>Tool of the week: Kept</h2>
             <p>
-              Version history as a working tool, a local diff viewer called
-              Kept, and five links on revision and naming.
+              A small local diff app with no account wall. I used it to compare
+              two drafts of this issue side by side before cutting three
+              paragraphs. It opens fast and does one job cleanly.
             </p>
-            <a class="readmore" href="issues/issue-87.html">Read issue 87</a>
-          </div>
-        </article>
-      </div>
-    </section>
+            <a href="https://example.com" rel="noopener">Open Kept</a>
+          </section>
 
-    <section class="section">
-      <div class="wrap">
-        <h2>Inside each issue</h2>
-        <ul class="issue-list" style="margin-top:0">
-          <li>
-            <div class="issue-row" style="cursor:default">
-              <span class="issue-row__no">01</span>
-              <span>
-                <p class="issue-row__title">One workbench note</p>
-                <p class="issue-row__sum">A 400-word note on type, layout, or a small piece of client work.</p>
-              </span>
-            </div>
-          </li>
-          <li>
-            <div class="issue-row" style="cursor:default">
-              <span class="issue-row__no">02</span>
-              <span>
-                <p class="issue-row__title">Five links</p>
-                <p class="issue-row__sum">Articles, talks, or photo sets I read this week, with one sentence on each.</p>
-              </span>
-            </div>
-          </li>
-          <li>
-            <div class="issue-row" style="cursor:default">
-              <span class="issue-row__no">03</span>
-              <span>
-                <p class="issue-row__title">Tool of the week</p>
-                <p class="issue-row__sum">One app or physical tool I used on real work and what it did well.</p>
-              </span>
-            </div>
-          </li>
-        </ul>
-        <p style="margin-top:2rem">
-          <a class="readmore" href="archive.html">Read the archive</a>
-        </p>
-      </div>
-    </section>
-
-    <section class="section section--rule">
-      <div class="wrap">
-        <div class="subscribe subscribe--lg">
-          <h2>Start with Issue 88</h2>
-          <p>Four minutes to read every Thursday.</p>
-          <form class="subscribe__form" novalidate>
-            <div class="subscribe__field">
-              <label for="email-foot">Email address</label>
-              <input id="email-foot" type="email" name="email" required
-                     autocomplete="email" placeholder="you@example.com" />
-            </div>
-            <button class="btn" type="submit">Subscribe</button>
-          </form>
-          <p class="subscribe__meta">Free, once a week. Read <a href="issues/issue-87.html">Issue 87</a> first if you like.</p>
-          <p class="subscribe__ok">
-            <span class="check" aria-hidden="true">✓</span>
-            <span>Subscribed <strong class="subscribe__ok-name">your address</strong>. Mara adds new readers before Thursday's issue.</span>
+          <p>
+            If you have a habit for keeping old drafts without drowning in
+            files, write to <a href="mailto:mara@offcuts.email">mara@offcuts.email</a>.
           </p>
+          <p class="signature">Mara</p>
         </div>
-      </div>
-    </section>
+
+        <nav class="between" aria-label="Between issues">
+          <p>No. 88 publishes Thursday</p>
+          <p>Older <a href="issues/issue-86.html">No. 86: Soft edges</a></p>
+          <p><a href="archive.html">All 87 issues</a></p>
+        </nav>
+    </article>
   </main>
 
   <footer class="foot">
-    <div class="foot__inner">
-      <div class="foot__brand">
-        <span class="brand__mark">Offcuts</span>
-        <p>Weekly notes on design, print, and the web from Bristol, since 2023.</p>
-      </div>
-      <div>
-        <h4>Read</h4>
-        <ul>
-          <li><a href="index.html">Latest issue</a></li>
-          <li><a href="archive.html">Archive</a></li>
-          <li><a href="about.html">About Mara</a></li>
-          <li><a href="subscribe.html">Subscribe</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>Elsewhere</h4>
-        <ul>
-          <li><a href="https://example.com" rel="noopener">RSS feed</a></li>
-          <li><a href="https://example.com" rel="noopener">Mastodon</a></li>
-          <li><a href="https://example.com" rel="noopener">Bluesky</a></li>
-          <li><a href="mailto:mara@offcuts.email">mara@offcuts.email</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="foot__legal">
-      <span>© <span data-year>2026</span> Offcuts, Mara Ellison</span>
-    </div>
+    <span>© <span data-year>2026</span> Offcuts, Mara Ellison</span>
+    <a href="mailto:mara@offcuts.email">mara@offcuts.email</a>
   </footer>
 
   <script src="save-reply.js"></script>

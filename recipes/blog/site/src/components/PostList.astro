@@ -1,33 +1,46 @@
 ---
-import { formatDate, isoDate, readingTime } from '../lib/site';
-import type { CollectionEntry } from 'astro:content';
+import { render, type CollectionEntry } from 'astro:content';
+import Title from './Title.astro';
+import { firstLine, formatDate, isoDate, readingTime } from '../lib/site';
 
 interface Props {
   posts: CollectionEntry<'posts'>[];
 }
-const { posts } = Astro.props;
+
+// Each entry lists the post's own sections, the way a book's contents page does.
+const entries = await Promise.all(
+  Astro.props.posts.map(async (post) => ({
+    post,
+    sections: (await render(post)).headings.filter((h) => h.depth === 2),
+  }))
+);
 ---
 
-<ul class="posts">
+<ol class="contents">
   {
-    posts.map((post) => (
-      <li class="post-item">
-        <time datetime={isoDate(post.data.pubDate)}>
-          {formatDate(post.data.pubDate)}
-        </time>
-        <h2>
-          <a href={`/posts/${post.id}/`}>{post.data.title}</a>
-        </h2>
-        <p>{post.data.description}</p>
-        <div class="post-meta-row">
-          {post.data.tags.map((tag) => (
-            <a class="tag" href={`/tags/${tag}/`}>
-              #{tag}
-            </a>
-          ))}
-          <span class="read-min">{readingTime(post.body ?? '')} min read</span>
+    entries.map(({ post, sections }) => (
+      <li class="entry">
+        <h3>
+          <a href={`/posts/${post.id}/`}>
+            <Title text={post.data.title} />
+          </a>
+          <span class="leader" aria-hidden="true" />
+          <time datetime={isoDate(post.data.pubDate)}>
+            {formatDate(post.data.pubDate)}
+          </time>
+        </h3>
+        <div class="first-line">
+          <p>{firstLine(post.body ?? '')}</p>
+          <p class="mins">{readingTime(post.body ?? '')} min read</p>
         </div>
+        <ul>
+          {sections.map((s) => (
+            <li>
+              <a href={`/posts/${post.id}/#${s.slug}`}>{s.text}</a>
+            </li>
+          ))}
+        </ul>
       </li>
     ))
   }
-</ul>
+</ol>

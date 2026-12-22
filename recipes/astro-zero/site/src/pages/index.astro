@@ -8,35 +8,61 @@ const posts = (await getCollection("posts")).sort(
 );
 
 const formatDate = (date: Date) =>
-  date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+  date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 ---
 
 <Base
   title="Marginalia"
   description="Essays on web architecture, page speed, and reader comments."
+  home
 >
-  <div class="lede">
+  <header class="cover">
     <h1>Marginalia</h1>
     <p>
       Essays on page speed, interfaces, and reader comments. Open any piece to
       read or write in its margin.
     </p>
-  </div>
+  </header>
 
   <ul class="archive">
     {
       posts.map((post) => (
-        <li>
-          <a class="entry" href={`/posts/${post.id}/`}>
-            <span class="entry-meta">
-              <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-              {post.data.tags.length > 0 && <>, {post.data.tags.join(", ")}</>}
-            </span>
-            <h2 class="entry-title">{post.data.title}</h2>
-            <p class="entry-dek">{post.data.dek}</p>
-          </a>
+        <li data-post={post.id}>
+          <p class="facts">
+            <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+            {post.data.tags.length > 0 && <span>{post.data.tags.join(", ")}</span>}
+          </p>
+          <div class="entry">
+            <h2>
+              <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+            </h2>
+            <p>{post.data.dek}</p>
+          </div>
+          <div class="entry-margin" />
         </li>
       ))
     }
   </ul>
 </Base>
+
+<script>
+  // The newest note on each essay, in the margin beside it. Without a server the
+  // margin simply stays blank.
+  import { readThread } from "../margin";
+
+  for (const row of document.querySelectorAll<HTMLElement>("[data-post]")) {
+    const thread = await readThread(row.dataset.post!).catch(() => undefined);
+    const newest = thread?.comments.at(-1);
+    if (!thread || !newest) continue;
+    const note = document.createElement("div");
+    note.className = newest.mine ? "note note--mine" : "note";
+    const body = document.createElement("p");
+    body.className = "note-body";
+    body.append(Object.assign(document.createElement("span"), { textContent: newest.body }));
+    const by = document.createElement("p");
+    by.className = "note-by";
+    by.textContent = `${newest.name}, ${thread.total} ${thread.total === 1 ? "comment" : "comments"}`;
+    note.append(body, by);
+    row.querySelector(".entry-margin")!.append(note);
+  }
+</script>

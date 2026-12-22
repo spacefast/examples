@@ -5,25 +5,25 @@ Build me a **headless WordPress blog** on **Spacefast**. Use `@spacefast/wordpre
 1. What public WordPress site should I read? Give me its HTTPS address, or use `https://wordpress.org/news`.
 2. What should the blog be called (the title in the header and browser tab)?
 3. Which categories, authors, or content types should be featured or excluded?
-4. What's the accent color (a hex like `#0b6e4f`), and should the visual tone feel
-   like a newspaper, magazine, or personal blog?
+4. What's the one ink color besides black (a hex like `#b3121d`), and which story
+   should lead if not the newest?
 
 **Then build a complete, polished, responsive site with:**
 
 - Add `spacefastAstro()` from `@spacefast/astro` to the Astro integrations. In the build-time loader, use `createWordPressClient({ url })` from `@spacefast/wordpress` and call `client.posts.list({ perPage: 12, _embed: true })`. Share the result between the index and article pages. Use the embedded authors, images and categories, decode titles, and sanitize excerpts and article HTML.
-- A blog index: a full-width lead story followed by a responsive grid of post cards, each with featured image, category tags, title, excerpt, author + avatar, date, and reading time.
-- A static page per post (`/<slug>/`) generated with `getStaticPaths`: title, category tags, author + avatar, date, reading time, a featured-image banner, and the post's rendered HTML styled as clean editorial "prose" (headings, figures, blockquotes, lists, code).
-- A short header strip that explains: **"Content from WordPress, rendered statically with Astro, hosted on Spacefast."** plus a small "Source: <site>" link.
-- A footer crediting the WordPress REST API source, Astro, and Spacefast.
+- A **newspaper front page**: the name set as wide as the page, a bar in the ink color with today's edition date, the tagline and a source link, then three columns. The newest post leads in the middle with a large headline and its first three paragraphs in two columns. Posts without a picture run as text down the left, posts with one run down the right, and the rest fill a four-column lower half.
+- Every story prints its headline, writer, date and opening paragraph as real text. No cards, tags, avatars or excerpts that end in "[…]".
+- A static page per post (`/<slug>/`) generated with `getStaticPaths`: headline, writer, date, reading time and categories in one plain sentence, the featured picture unless the article already opens with it, and the post's rendered HTML as clean prose (headings, figures, galleries, tables, blockquotes, lists, code). List the other front-page stories beside it.
+- A one-line footer with the name and the source.
 
 **Design & content notes:**
 
-- Editorial-magazine feel: a serif display face for headings (a system serif stack is fine — no heavy web fonts needed), a clean sans for body, generous whitespace, warm off-white background, and the one accent color used for tags, links, and buttons.
+- White paper, black text, and the one ink color for the bar and links. Playfair Display for the name and headlines, Source Sans 3 for text. Thin vertical rules between columns and a double rule at the fold. No boxes, shadows or rounded corners.
 - Real content only — every post comes from the live WordPress API, never "lorem ipsum".
-- **Handle missing featured images** with a tasteful placeholder (a soft tinted panel with the post's first initial), not a broken image. Some WordPress posts have no featured image — prefer the `_embedded` featured media, fall back to `jetpack_featured_media_url` if present, otherwise show the placeholder.
+- **Real pictures or none.** Some posts have no featured image. Prefer the large size of the `_embedded` featured media, then its original, then `jetpack_featured_media_url`. Without one, print the story as text. Never draw a placeholder.
 - Keep WordPress's rendered HTML safe to drop in, and make sure images inside post content keep their aspect ratio (`height: auto`) so nothing stretches.
 - Use Astro's static output (`astro build` → `dist/`). No SSR adapter, no runtime fetch.
-- Keep it accessible: semantic HTML, a skip link, alt text on images, labelled landmarks, visible focus states, and good contrast (auto-pick black/white text on the accent).
+- Keep it accessible: semantic HTML, a skip link, alt text on images, labelled landmarks, visible focus states, and good contrast.
 
 **Add this exact line right before `</body>` so the site carries its badge:**
 

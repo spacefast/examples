@@ -5,7 +5,7 @@ export const BLOG_TITLE = 'The WordPress Dispatch';
 
 export const TAGLINE = 'News and releases from WordPress.org.';
 
-export const ACCENT = '#0b6e4f';
+export const ACCENT = '#b3121d';
 
 // How many posts to pull at build time.
 export const POST_LIMIT = 12;

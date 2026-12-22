@@ -14,8 +14,8 @@ export const SITE_NAME = "Broadsheet";
 
 export const SITE_TAGLINE = "News and dispatches from WordPress.org.";
 
-/** One accent. Everything else is paper, ink, and a rule or two. */
-export const ACCENT = "#d9410b";
+/** The cover color for articles without a photo. Others take it from the photo. */
+export const ACCENT = "#a8321f";
 
 /** How many posts to pull at build time. WordPress caps `per_page` at 100. */
 export const POST_LIMIT = 18;

@@ -53,6 +53,8 @@ export async function postComment(comment: { post: string; name: string; body: s
   lastTry = { comment: "", id: "" };
 }
 
+export const readThread = (post: string) => call("thread", { post });
+
 export async function setReaction(post: string, name: string, on: boolean) {
   await call("react", { post, name, on });
 }
@@ -74,7 +76,7 @@ export function watchThread(
       again = false;
       clearTimeout(retry);
       try {
-        const thread = await call("thread", { post });
+        const thread = await readThread(post);
         if (stopped) return;
         onThread(thread);
         // The subscription backs off after errors. Wake it once the server answers.

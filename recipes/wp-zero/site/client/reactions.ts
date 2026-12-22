@@ -43,13 +43,54 @@ async function call<Name extends "articleReactions" | "react">(
   return (await response.json()).data;
 }
 
+// Every reaction is stamped on the cover, up to a few of each so the photo stays visible.
+const layers = [...document.querySelectorAll<HTMLElement>("[data-stamps]")];
+const stampLimit = 6;
+
+/** Spreads numbers evenly between 0 and 1, the same way on every screen. */
+function spread(index: number, base: number) {
+  let [result, part] = [0, 1];
+  for (let rest = index; rest > 0; rest = Math.floor(rest / base)) {
+    part /= base;
+    result += part * (rest % base);
+  }
+  return result;
+}
+
+function stamp(tallies: Tally[], emoji: Map<string | undefined, string | undefined>, settled: boolean) {
+  for (const layer of layers) {
+    const wanted = new Set<string>();
+    tallies.forEach(({ name, count }, kind) => {
+      for (let i = 0; i < Math.min(count, stampLimit); i += 1) {
+        const key = `${name}-${i}`;
+        wanted.add(key);
+        if (layer.querySelector(`[data-stamp="${key}"]`)) continue;
+        const place = i * tallies.length + kind + 1;
+        const mark = document.createElement("span");
+        mark.dataset.stamp = key;
+        mark.className = settled ? "stamp stamp--new" : "stamp";
+        mark.textContent = emoji.get(name) ?? "";
+        mark.style.left = `${spread(place, 2) * 100}%`;
+        mark.style.top = `${spread(place, 3) * 100}%`;
+        mark.style.rotate = `${((place * 47) % 60) - 30}deg`;
+        layer.append(mark);
+      }
+    });
+    for (const mark of layer.querySelectorAll<HTMLElement>("[data-stamp]")) {
+      if (!wanted.has(mark.dataset.stamp ?? "")) mark.remove();
+    }
+  }
+}
+
 function mount(bar: HTMLElement, article: string) {
   const buttons = [...bar.querySelectorAll<HTMLButtonElement>("[data-reaction]")];
   const status = bar.querySelector<HTMLElement>("[data-status]");
+  const emoji = new Map(buttons.map((button) => [button.dataset.reaction, button.dataset.emoji]));
   const saving = new Set<string>();
   let tallies: Tally[] = [];
   let problem = "";
   let offline = false;
+  let settled = false;
 
   function summary() {
     if (problem) return problem;
@@ -74,6 +115,8 @@ function mount(bar: HTMLElement, article: string) {
       const count = button.querySelector("[data-count]");
       if (count) count.textContent = String(tally.count);
     }
+    stamp(tallies, emoji, settled);
+    settled ||= tallies.length > 0;
     // Rewriting the same words would make screen readers repeat them.
     const text = summary();
     if (status && status.textContent !== text) status.textContent = text;

@@ -1,31 +1,33 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import PostCard from '../components/PostCard.astro';
+import Story from '../components/Story.astro';
 import { getPosts } from '../lib/wp';
-import { TAGLINE } from '../config';
 
 const posts = await getPosts();
 const [lead, ...rest] = posts;
+
+// Text stories run left of the lead, picture stories right of it. When a source
+// has too few of one kind, the next newest stories fill the column.
+const take = (from: typeof rest, wanted: (post: (typeof rest)[number]) => boolean, count: number) =>
+  [...from.filter(wanted), ...from.filter((post) => !wanted(post))].slice(0, count);
+const right = take(rest, (post) => Boolean(post.image), 2);
+const left = take(rest.filter((post) => !right.includes(post)), (post) => !post.image, 3);
+const below = rest.filter((post) => !left.includes(post) && !right.includes(post));
 ---
 
-<Layout>
-  <section class="wrap masthead">
-    <h1>Front page</h1>
-    <p>{TAGLINE}</p>
-  </section>
-
-  <div class="wrap">
-    {
-      posts.length === 0 ? (
-        <p class="empty">No posts available right now.</p>
-      ) : (
-        <div class="grid">
-          {lead && <PostCard post={lead} lead />}
-          {rest.map((post) => (
-            <PostCard post={post} />
-          ))}
+<Layout front>
+  {
+    lead ? (
+      <>
+        <div class="fold">
+          <Story post={lead} lead />
+          <div class="fold__left">{left.map((post) => <Story post={post} />)}</div>
+          <div class="fold__right">{right.map((post) => <Story post={post} />)}</div>
         </div>
-      )
-    }
-  </div>
+        {below.length > 0 && <div class="below">{below.map((post) => <Story post={post} />)}</div>}
+      </>
+    ) : (
+      <p class="empty">No posts available right now.</p>
+    )
+  }
 </Layout>

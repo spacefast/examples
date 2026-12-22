@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { bodyMax, nameMax } from "../../sp/shared";
+import { bodyMax, nameMax, reactionNames } from "../../sp/shared";
 import { postComment, setReaction, watchThread, type Thread } from "../margin";
 
 const nameKey = "marginalia:name";
@@ -18,10 +18,10 @@ function Skeleton() {
   return (
     <ul class="skeleton" aria-hidden="true">
       {[0, 1].map((row) => (
-        <li key={row}>
-          <span class="s1" />
-          <span class="s2" />
-          <span class="s3" />
+        <li class="note" key={row}>
+          <span />
+          <span />
+          <span />
         </li>
       ))}
     </ul>
@@ -94,12 +94,15 @@ export default function Margin({ post }: { post: string }) {
   }
 
   const remaining = bodyMax - body.length;
-  const comments = thread?.comments ?? [];
+  // Newest first, so a note lands right under the form that sent it.
+  const notes = [...(thread?.comments ?? [])].reverse();
+  // The four buttons keep their places while the counts load.
+  const tallies = thread?.reactions ?? reactionNames.map((name) => ({ name, count: 0, mine: false }));
   return (
     <>
-      <fieldset class="reactions">
+      <fieldset class="reactions" disabled={!thread}>
         <legend class="visually-hidden">React to this post</legend>
-        {thread?.reactions.map((tally) => (
+        {tallies.map((tally) => (
           <button
             key={tally.name}
             type="button"
@@ -111,7 +114,7 @@ export default function Margin({ post }: { post: string }) {
             <span class="glyph" aria-hidden="true">
               {glyphs[tally.name]}
             </span>
-            <span class="tally">{tally.count}</span>
+            <span class="tally">{thread ? tally.count : "\u00a0"}</span>
           </button>
         ))}
         {reactError && (
@@ -121,8 +124,47 @@ export default function Margin({ post }: { post: string }) {
         )}
       </fieldset>
 
+      <form class="reply" onSubmit={(event) => void onSubmit(event)}>
+        <label for="reply-body">Leave a comment</label>
+        <textarea
+          id="reply-body"
+          name="body"
+          ref={bodyRef}
+          rows={3}
+          maxLength={bodyMax}
+          placeholder="Write a note"
+          readOnly={posting}
+          value={body}
+          onInput={(event) => setBody(event.currentTarget.value)}
+        />
+        <label for="reply-name">Name (optional)</label>
+        <input
+          id="reply-name"
+          name="name"
+          type="text"
+          autocomplete="nickname"
+          maxLength={nameMax}
+          placeholder="Anonymous"
+          value={name}
+          onInput={(event) => setName(event.currentTarget.value)}
+        />
+        <div class="reply-actions">
+          <button class="post-button" type="submit" disabled={!body.trim() || posting}>
+            {posting ? "Posting…" : "Post comment"}
+          </button>
+          <span class="counter" data-over={remaining < 60}>
+            {remaining} characters left
+          </span>
+        </div>
+        {postError && (
+          <p class="reply-error" role="alert">
+            {postError}
+          </p>
+        )}
+      </form>
+
       {/* This region stays mounted, so screen readers announce comments as they arrive. */}
-      <div aria-live="polite">
+      <div class="notes" aria-live="polite">
         {offline && (
           <p class="thread-state">
             {thread
@@ -131,76 +173,28 @@ export default function Margin({ post }: { post: string }) {
           </p>
         )}
         {!thread && !offline && <Skeleton />}
-        {thread && comments.length === 0 && (
+        {thread && notes.length === 0 && <p class="thread-state">No notes in the margin yet. Leave the first one.</p>}
+        {thread && thread.total > notes.length && (
           <p class="thread-state">
-            No notes in the margin yet. Leave the first one below.
+            Showing the newest {notes.length} of {thread.total} comments.
           </p>
         )}
-        {thread && thread.total > comments.length && (
-          <p class="thread-state">
-            Showing the newest {comments.length} of {thread.total} comments.
-          </p>
-        )}
-        {comments.length > 0 && (
+        {notes.length > 0 && (
           <ul class="thread">
-            {comments.map((comment) => (
-              <li class="comment" key={comment.id}>
-                <p class="comment-byline">
-                  <span class="comment-author">{comment.name}</span>
-                  <time datetime={comment.createdAt}>{formatWhen(comment.createdAt)}</time>
-                  {comment.mine && <span>you</span>}
+            {notes.map((comment) => (
+              <li class={comment.mine ? "note note--mine" : "note"} key={comment.id}>
+                <p class="note-body">
+                  <span>{comment.body}</span>
                 </p>
-                <p class="comment-body">{comment.body}</p>
+                <p class="note-by">
+                  {comment.name}, <time datetime={comment.createdAt}>{formatWhen(comment.createdAt)}</time>
+                  {comment.mine && <strong>Your note</strong>}
+                </p>
               </li>
             ))}
           </ul>
         )}
       </div>
-
-      <form class="reply" onSubmit={(event) => void onSubmit(event)}>
-        <div class="field">
-          <label for="reply-name">Name (optional)</label>
-          <input
-            id="reply-name"
-            name="name"
-            type="text"
-            autocomplete="nickname"
-            maxLength={nameMax}
-            placeholder="Anonymous"
-            value={name}
-            onInput={(event) => setName(event.currentTarget.value)}
-          />
-        </div>
-
-        <div class="field">
-          <label for="reply-body">Leave a comment</label>
-          <textarea
-            id="reply-body"
-            name="body"
-            ref={bodyRef}
-            maxLength={bodyMax}
-            placeholder="Write a note"
-            readOnly={posting}
-            value={body}
-            onInput={(event) => setBody(event.currentTarget.value)}
-          />
-        </div>
-
-        <div class="reply-actions">
-          <span class="counter" data-over={remaining < 60}>
-            {remaining} characters left
-          </span>
-          <button class="post-button" type="submit" disabled={!body.trim() || posting}>
-            {posting ? "Posting…" : "Post comment"}
-          </button>
-        </div>
-
-        {postError && (
-          <p class="reply-error" role="alert">
-            {postError}
-          </p>
-        )}
-      </form>
 
       <p class="identity">
         Guest commenting, no account required. Comments are public. This browser

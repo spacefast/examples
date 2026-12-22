@@ -4,22 +4,22 @@
   "slug": "wp-zero",
   "vertical": "Developers & integrations",
   "tech": "WordPress + SpacePress",
-  "summary": "A magazine whose articles come from a public WordPress REST API at build time and render to static pages, with live emoji reactions on every article and search that runs on the server.",
+  "summary": "A magazine whose articles come from a public WordPress REST API at build time. The lead story is a cover in its photo's own color, readers' emoji reactions are stamped on it live, and search runs on the server.",
   "order": 330,
   "live_url": "https://wp-zero.view.fast/",
   "setup_questions": [
     "Which WordPress site should the articles come from (any public site URL or /wp-json REST root, e.g. https://wordpress.org/news)?",
     "What should the publication be called?",
-    "What's the accent color (a hex like #d9410b)?"
+    "What color should a cover be when its article has no photo (a hex like #a8321f)?"
   ],
   "photo_terms": [],
   "sections": [
-    "Masthead with the publication name, a search box, and the WordPress source credited",
-    "Magazine index: a full-width lead story plus a responsive grid of article cards (featured image, categories, title, excerpt, author, date, reading time)",
-    "Static article pages with the post's own WordPress HTML, sanitized and styled as editorial prose, including images, embeds, quotes, tables and code",
-    "An emoji reaction bar on every article that updates while other people react, with no sign-in",
-    "Server-side search over an index written by the build",
-    "Footer that says which half of the page is static and which half is live"
+    "Magazine cover: the name across the page, the lead photo, a color taken from that photo, and live reaction stamps",
+    "More stories: articles with a photo in a wide column, articles without one in a narrow column",
+    "Static article pages with their own cover and the post's WordPress HTML, sanitized and styled, including images, embeds, quotes, tables and code",
+    "Emoji reactions on the cover and at the end of every article that update while other people react, with no sign-in",
+    "Server-side search over an index written by the build, from a box above every cover",
+    "Footer crediting the WordPress source"
   ],
   "based_on": "The setup a real team lands on when WordPress is the editor but the site should be static: posts pulled through the @spacefast/wordpress client at build time, rendered to flat HTML, with a little server code for the things a static file can't do.",
   "why_good": "Static WordPress articles, a private reactions table and server-side search live in one project and publish together.",

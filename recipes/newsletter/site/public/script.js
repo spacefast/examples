@@ -1,24 +1,19 @@
-// Offcuts — tiny progressive-enhancement helpers.
-// 1) Subscribe forms: validate + show a friendly success state, saved by sp/replies.ts.
-// 2) Remember a subscriber locally so the inline form greets returning readers.
-
+// Subscribe forms (saved by sp/replies.ts), the confirmation that replaces the
+// form, and dates that keep the sample issues weekly.
 (function () {
   "use strict";
 
   var STORE_KEY = "offcuts:saved";
 
-  function markSubscribed(email) {
+  function remember(email) {
     try {
-      localStorage.setItem(
-        STORE_KEY,
-        JSON.stringify({ email: email, at: new Date().toISOString() })
-      );
+      localStorage.setItem(STORE_KEY, JSON.stringify({ email: email, at: new Date().toISOString() }));
     } catch (e) {
-      /* private mode — fine, the form still confirms */
+      /* Private mode. The form still confirms. */
     }
   }
 
-  function getSubscriber() {
+  function subscriber() {
     try {
       return JSON.parse(localStorage.getItem(STORE_KEY) || "null");
     } catch (e) {
@@ -26,49 +21,55 @@
     }
   }
 
-  function wireForm(form) {
-    var box = form.closest(".subscribe");
-    var input = form.querySelector('input[type="email"]');
-    var okName = box ? box.querySelector(".subscribe__ok-name") : null;
+  document.querySelectorAll("[data-subscribe]").forEach(function (form) {
+    var done = form.parentElement.querySelector(".strip__done");
+    var input = form.elements.email;
 
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      if (!input.checkValidity()) {
-        input.reportValidity();
-        return;
-      }
-      var email = input.value.trim();
-      saveReply(form, { email: email }).then(function (saved) {
-        if (!saved) return;
-        markSubscribed(email);
-        if (okName) {
-          okName.textContent = email;
-        }
-        if (box) box.classList.add("is-done");
-      });
-    });
-  }
-
-  document.addEventListener("DOMContentLoaded", function () {
-    var forms = document.querySelectorAll(".subscribe__form");
-    Array.prototype.forEach.call(forms, wireForm);
-
-    // Greet returning readers on the inline home form.
-    var sub = getSubscriber();
-    if (sub && sub.email) {
-      var inline = document.querySelector("[data-greet]");
-      if (inline) {
-        var box = inline.closest(".subscribe");
-        var okName = box.querySelector(".subscribe__ok-name");
-        if (okName) okName.textContent = sub.email;
-        box.classList.add("is-done");
-      }
+    function confirm(email) {
+      done.querySelector("[data-email]").textContent = email;
+      form.hidden = true;
+      done.hidden = false;
     }
 
-    // Current year in footers.
-    var years = document.querySelectorAll("[data-year]");
-    Array.prototype.forEach.call(years, function (el) {
-      el.textContent = new Date().getFullYear();
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      var email = input.value.trim();
+      form.setAttribute("aria-busy", "true");
+      saveReply(form, { email: email }).then(function (saved) {
+        form.removeAttribute("aria-busy");
+        if (!saved) return;
+        remember(email);
+        confirm(email);
+        done.focus();
+      });
     });
+
+    done.querySelector("[data-again]").addEventListener("click", function () {
+      done.hidden = true;
+      form.hidden = false;
+      form.reset();
+      input.focus();
+    });
+
+    var known = subscriber();
+    if (known && known.email) confirm(known.email);
+  });
+
+  // Issue 87 is always last Thursday's and each earlier one a week before.
+  // Delete this block when you publish real issues with real dates.
+  var LATEST = 87;
+  var thursday = new Date();
+  thursday.setHours(12, 0, 0, 0);
+  thursday.setDate(thursday.getDate() - ((thursday.getDay() + 3) % 7));
+  document.querySelectorAll("time[data-issue]").forEach(function (time) {
+    var date = new Date(thursday);
+    date.setDate(date.getDate() - 7 * (LATEST - Number(time.dataset.issue)));
+    time.dateTime = [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+    time.textContent = date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  });
+
+  document.querySelectorAll("[data-year]").forEach(function (el) {
+    el.textContent = new Date().getFullYear();
   });
 })();

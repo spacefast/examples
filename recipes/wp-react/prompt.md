@@ -12,36 +12,38 @@ to `createWordPressClient({ url })`. Read the posts when the page opens.
 
 **Then build a complete, polished, responsive reading app with:**
 
-- A **post list** view: a responsive grid of cards, each with the post's title,
-  a short excerpt, the author, the date, an estimated reading time, and the
-  featured image (read from the `_embedded` data so it's one request, not many).
-  Lead with one larger "featured" card for the newest post.
-- A **post detail** view: the title, the author (avatar + name), the date and
-  reading time, the featured image with its caption, and the full rendered post
-  body. Render the post HTML with `dangerouslySetInnerHTML`, but **sanitize it
-  first** (use DOMPurify) so nothing in the feed can run script.
+- A **reading queue** on the left that stays put while you read: the app name, a theme
+  button, search, then each post's title, author, date and reading time. Under each title
+  draw a bar as long as the post takes to read, and fill it to where the reader stopped.
+  Remember progress in `localStorage`. The open post's row turns the color of the page.
+- The **story** on the right: title, one plain line with author, date, reading time and
+  categories, the featured image (from the `_embedded` data) unless the article already
+  opens with it, and the full rendered body. Open the newest post on arrival, and show
+  posts from the queue at once without a second request. Render the HTML with
+  `dangerouslySetInnerHTML`, but **sanitize it first** (use DOMPurify) and drop inline
+  styles, so nothing in the feed can run script or break the colors.
+- On phones show one at a time, with "Back to queue" returning to the same place.
 - **Client-side routing** so each post has its own URL. A hash router
-  (`#/` for the list, `#/post/:id` for a post) keeps deep links working on any
+  (`#/` for the queue, `#/post/:id` for a post) keeps deep links working on any
   static host. Back/forward and refresh must land on the right view.
 - Debounce the **search box** and call `posts.list` with `search`, `page`,
   `perPage` and `_embed: true`. Use `pagination.totalPages` to enable Newer
   and Older. Call `posts.get` for one story. Pass an abort signal to both
   methods and handle missing posts separately from connection errors.
-- Real **loading, empty, and error states**: skeleton cards while a request is in
-  flight, a friendly "no results" message, and a recoverable error panel with a
+- Real **loading, empty, and error states**: skeletons in the exact shapes of
+  the queue rows and the article while a request is in flight, a friendly "no results" message, and a recoverable error panel with a
   working "Try again" button for when the API is slow or down. The app must never
   show a blank white screen.
 
 **Design & content notes:**
 
-- A calm, editorial reading look: a serif face (Georgia / Iowan) for headlines and
-  article body for readability, a clean system sans for UI, generous line-height,
-  and one restrained accent color. Cards lift gently on hover; images fade in.
+- A solid plum queue beside a white page. Merriweather for titles and stories,
+  Merriweather Sans for controls. No cards, shadows, tags, avatars or fades.
 - Honor my light/dark choice. If I asked for a toggle, default to the OS preference
   and persist my pick in `localStorage`.
 - The content is real — it comes live from the WordPress REST API at runtime, so
-  there's no "lorem ipsum" to write. For any post without a featured image, show a
-  tasteful gradient placeholder instead of a broken image.
+  there's no "lorem ipsum" to write. A post without a featured image simply starts
+  with its text. Hide an image that fails to load.
 - Keep everything configurable from one small `src/config.js` (API base URL, app
   title, tagline, page size) so I can point it at a different WordPress site by
   changing one line.

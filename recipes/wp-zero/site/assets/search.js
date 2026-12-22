@@ -6,8 +6,9 @@ const input = form?.querySelector("input");
 const panel = document.getElementById("search-panel");
 const meta = document.getElementById("search-meta");
 const list = document.getElementById("search-results");
+const clear = document.getElementById("search-clear");
 
-if (form && input && panel && meta && list) {
+if (form && input && panel && meta && list && clear) {
   let timer;
   let latest = 0;
 
@@ -78,11 +79,17 @@ if (form && input && panel && meta && list) {
     if (query.length >= 2) void run(query);
   });
 
-  input.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      input.value = "";
-      latest++;
-      close();
-    }
-  });
+  const reset = () => {
+    clearTimeout(timer);
+    input.value = "";
+    latest++;
+    close();
+    input.focus();
+  };
+  clear.addEventListener("click", reset);
+  for (const place of [input, panel]) {
+    place.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") reset();
+    });
+  }
 }

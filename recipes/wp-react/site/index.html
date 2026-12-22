@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -10,6 +10,21 @@
     />
     <meta name="color-scheme" content="light dark" />
     <title>The Reading Room</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Merriweather+Sans:wght@400;600&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap"
+    />
+    <script>
+      // Pick the theme before anything paints.
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem("reading-room-theme");
+      } catch {}
+      if (!/^(light|dark)$/.test(document.documentElement.dataset.theme)) {
+        document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

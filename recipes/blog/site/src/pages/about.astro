@@ -5,28 +5,27 @@ import { site } from '../lib/site';
 
 const posts = await getCollection('posts', ({ data }) => !data.draft);
 const since = '2019';
+const follow = new Intl.ListFormat('en-US', { type: 'disjunction' }).format(
+  site.social.map((s) => `<a href="${s.href}">${s.label}</a>`)
+);
 ---
 
 <Layout title="About" description={site.author.bio} current="/about/">
-  <div class="wrap">
-    <section class="about-hero">
-      <img
-        class="avatar"
-        src={site.author.avatar}
-        alt={site.author.name}
-        width="128"
-        height="128"
-      />
-      <div>
-        <h1>{site.author.name}</h1>
-        <p class="role">{site.author.role}</p>
-        <p style="margin-top:1rem; color:var(--ink-soft); font-size:1.1rem;">
-          {site.author.bio}
-        </p>
-      </div>
-    </section>
+  <article class="page article">
+    <header class="page-head">
+      <h1>{site.author.name}</h1>
+      <p>{site.author.bio}</p>
+    </header>
 
-    <div class="prose" style="padding-top:2.5rem;">
+    <aside class="article-margin">
+      <dl>
+        <dt>Archive</dt><dd>{posts.length} posts since {since}</dd>
+        <dt>Work</dt><dd>Design systems and web performance</dd>
+        <dt>Location</dt><dd>{site.author.location}</dd>
+      </dl>
+    </aside>
+
+    <div class="prose">
       <p>
         I spend most of my work week on design systems and frontend performance.
         Margins is where I write down patterns I keep reusing so I stop looking
@@ -38,10 +37,10 @@ const since = '2019';
         keeping stylesheets readable after a framework swap.
       </p>
 
-      <figure class="about-figure">
+      <figure>
         <img
           src="https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=1200&q=80"
-          alt="A desk in morning light with a laptop, a cup of coffee, and an open notebook"
+          alt="A wooden desk by a window with an open laptop, a mug of black coffee, a phone, and a pen on a handwritten notepad"
           loading="lazy"
           width="1200"
           height="800"
@@ -49,24 +48,11 @@ const since = '2019';
         <figcaption>My desk in Lisbon.</figcaption>
       </figure>
 
-      <h2>Details</h2>
-      <ul class="about-list">
-        <li><b>Archive</b><span>{posts.length} posts since {since}</span></li>
-        <li><b>Work</b><span>Design systems and web performance</span></li>
-        <li><b>Location</b><span>{site.author.location}</span></li>
-      </ul>
-
       <h2>Follow</h2>
       <p>
         New posts go out once or twice a month via the <a href="/rss.xml">RSS feed</a>.
-        You can also reach me on
-        {site.social.map((s, i) => (
-          <>
-            {i > 0 ? (i === site.social.length - 1 ? ', or ' : ', ') : ' '}
-            <a href={s.href}>{s.label}</a>
-          </>
-        ))}.
+        You can also reach me on <Fragment set:html={follow} />.
       </p>
     </div>
-  </div>
+  </article>
 </Layout>

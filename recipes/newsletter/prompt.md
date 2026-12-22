@@ -1,7 +1,7 @@
 Build me a **typographic home and archive for my curated weekly newsletter** as a
 small set of plain HTML & CSS pages (no build step, no framework). It should list
 every numbered issue with a one-line blurb and render past issues as clean, readable
-web pages with a prominent subscribe form.
+web pages with a one-line subscribe form inside the letter.
 
 **Before you build, ask me these questions in one message and wait for my answers. If I skip anything, choose a sensible default and tell me what you chose:**
 
@@ -12,35 +12,43 @@ web pages with a prominent subscribe form.
 
 **Then build a complete, polished, responsive site with:**
 
-- A **home page**: a short "what it is" intro, a featured/sample issue card, and an
-  email subscribe form. Make the value obvious in one screen.
-- An **issue archive**: a reverse-chronological list of numbered issues, each with
-  its number, date, title, and a one-line summary. Make the rows feel like a real
-  back catalogue (a dozen or so), linking to the full issues you write out.
-- **Issue pages** (write out the recent ones in full): a numbered, dated header, a
-  short intro/essay, a "hand-picked links" list with a sentence on each, and a
-  "Tool of the week" callout. Add prev/next navigation between issues.
-- An **about page** with the author's photo, bio, the why-behind-the-letter, and a
-  couple of honest stats (issues sent, readers, cadence).
-- A **subscribe page** with the email capture front-and-centre plus a short, plain
-  "fine print" (cadence, privacy, how to leave).
+- A **home page that is the latest issue**, in full. A small masthead with the
+  name, one plain sentence about the letter and the links, then straight into the
+  issue. No landing-page hero and no feature list.
+- A **subscribe strip**: one line (prompt, email field, button) printed on a strip
+  of coloured paper that lies across the page after the opening paragraphs, with
+  one end cut at an angle. The confirmation replaces the form on the same strip.
+  Use the same strip on every page.
+- An **issue archive**: a reverse-chronological list of a dozen or so numbered
+  issues, each with its number, title, one-line summary and date. The issues you
+  can read in full sit on coloured strips; the rest are plain rows that don't
+  look clickable.
+- **Issue pages** (write out the recent ones in full): a very large title, a
+  one-sentence summary, number, date and reading time, a drawing, a short essay, a
+  "Five links" list with a sentence on each, and a "Tool of the week" section.
+  Add newer/older links between issues.
+- An **about page** with the bio, why the letter exists, and one drawing that
+  explains its name.
+- A **subscribe page** with the strip first, then plain answers on how often it
+  goes out, how the address is used, and how to leave.
 
 **Design & content notes:**
 
-- Editorial and typography-led: a warm paper background, near-black ink, one
-  restrained accent colour, a characterful serif for display (e.g. Fraunces or
-  Newsreader), a readable serif for body, and a small mono for labels and dates.
-  Think Dense Discovery / The Browser — generous whitespace, real reading hierarchy,
-  numbered issues, a drop cap on issue pages.
+- White page, near-black ink, and one paper colour (a soft green) used only for
+  the strips, the drawings and link underlines. One typeface, Newsreader: light and
+  huge for issue titles, regular for reading. No boxes, no small labels above
+  headings, no monospace.
+- Cut the wordmark once, as if it went through a guillotine, with the lower piece
+  slightly out of register.
 - Write real, specific copy from my answers — never "lorem ipsum". Invent believable
   issue titles, link blurbs, and a plausible issue number and dates.
-- Use real images. Pull free photos that fit, e.g. from Picsum
-  (`https://picsum.photos/seed/newsletter-issue-1/1200/800`, varying the seed), for the
-  sample issue, issue headers, and an author portrait — all with descriptive `alt`
-  text matching: minimal desk workspace flatlay, stack of design books on a table,
-  abstract textured paper background, author portrait at desk window light.
-- The subscribe form should save each address: validate the email and show a friendly,
-  personalised "You're on the list" success state once it is saved. Remember
+- Draw one wide SVG picture per issue from cut shapes in the paper colour, taken
+  from what that essay is about (a folded strip, a row of corners going round, index
+  cards on a desk). Give each a text alternative. Don't use stock photos.
+- Work out sample issue dates from today, so the newest issue is always last
+  Thursday's. Use fixed dates once real issues are published.
+- The subscribe form should save each address: validate the email and show a
+  confirmation naming the address once it is saved. Remember
   the subscriber so returning readers see the confirmed state.
 - Keep it accessible (semantic HTML, a skip link, labelled fields, keyboard support,
   good contrast).
@@ -55,7 +63,9 @@ web pages with a prominent subscribe form.
 - Give me an editor-only `/inbox` page and a CSV download.
 - Don't promise an email unless you have set up sending. [The private inbox
   guide](https://spacefast.com/docs/guides/request-inbox) has working code.
-- Test it with `npx --yes spacefast@0.19.0 dev`: submit once signed out, find the row
+- Test it with `npx --yes spacefast@0.19.0 dev`. Open `/index.html`, because this
+  version shows a WordPress page at `/` locally. The published Space serves the
+  homepage at `/`. Submit once signed out, find the row
   in `/inbox` as an editor, and check that a signed-out visitor can't open `/inbox`.
 
 **Add this exact line right before `</body>` so the site carries its badge:**

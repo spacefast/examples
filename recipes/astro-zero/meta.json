@@ -5,7 +5,7 @@
   "vertical": "Developers & integrations",
   "tech": "Astro + SpacePress",
   "runtime": "static",
-  "summary": "A prerendered Astro blog where every post has live comments and emoji reactions, with a page for editors to hide or delete comments, published as one Space.",
+  "summary": "A prerendered Astro blog where readers' live comments and emoji reactions sit in a real margin beside every post, with a page for editors to hide or delete comments, published as one Space.",
   "order": 320,
   "live_url": "https://astro-zero.view.fast/",
   "setup_questions": [
@@ -16,8 +16,9 @@
   "photo_terms": [],
   "sections": [
     "Prerendered Astro index and post pages from a content collection",
-    "Live comment thread on every post, saved in a private table",
+    "Live margin beside every post, saved in a private table, with the reader's own notes highlighted",
     "Emoji reactions, one of each per reader and post",
+    "Index with the newest reader note beside each post",
     "Guest commenting with no sign-up, plus an editor-only moderation page"
   ],
   "based_on": "The blog with a comment section that most static sites give up on: Astro renders the words, and server code in the same Space keeps the conversation.",

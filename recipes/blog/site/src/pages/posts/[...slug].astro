@@ -1,7 +1,8 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
-import { site, formatDate, isoDate, readingTime } from '../../lib/site';
+import Title from '../../components/Title.astro';
+import { site, formatDate, isoDate, plainTitle, readingTime } from '../../lib/site';
 
 export async function getStaticPaths() {
   const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
@@ -20,59 +21,58 @@ export async function getStaticPaths() {
 }
 
 const { post, newer, older } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+const sections = headings.filter((h) => h.depth === 2);
 const mins = readingTime(post.body ?? '');
 ---
 
-<Layout title={post.data.title} description={post.data.description} current="">
-  <article>
-    <div class="wrap">
-      <header class="article-header">
-        <a class="back" href="/">All writing</a>
-        <h1>{post.data.title}</h1>
-        <p class="dek">{post.data.description}</p>
-        <div class="byline">
-          <img src={site.author.avatar} alt={site.author.name} width="34" height="34" />
-          <span>{site.author.name}</span>
-          <time class="dot-sep" datetime={isoDate(post.data.pubDate)}>
-            {formatDate(post.data.pubDate)}
-          </time>
-          <span class="dot-sep">{mins} min read</span>
-        </div>
-      </header>
+<Layout title={plainTitle(post.data.title)} description={post.data.description} current="">
+  <article class="page article">
+    <header class="page-head">
+      <h1><Title text={post.data.title} /></h1>
+      <p>{post.data.description}</p>
+    </header>
 
-      <div class="prose">
-        <Content />
-      </div>
+    <aside class="article-margin">
+      <p>
+        {site.author.name}<br />
+        <time datetime={isoDate(post.data.pubDate)}>{formatDate(post.data.pubDate)}</time><br />
+        {mins} min read
+      </p>
+      <nav aria-label="Contents">
+        <ul>
+          {sections.map((s) => <li><a href={`#${s.slug}`}>{s.text}</a></li>)}
+        </ul>
+      </nav>
+    </aside>
 
-      <footer class="article-footer">
-        <div class="article-tags">
-          {post.data.tags.map((tag) => <a class="tag" href={`/tags/${tag}/`}>#{tag}</a>)}
-        </div>
-
-        <nav class="post-nav" aria-label="More posts">
-          {
-            older ? (
-              <a href={`/posts/${older.id}/`}>
-                <span class="dir">Older</span>
-                <span class="title">{older.data.title}</span>
-              </a>
-            ) : (
-              <span />
-            )
-          }
-          {
-            newer ? (
-              <a class="next" href={`/posts/${newer.id}/`}>
-                <span class="dir">Newer</span>
-                <span class="title">{newer.data.title}</span>
-              </a>
-            ) : (
-              <span />
-            )
-          }
-        </nav>
-      </footer>
+    <div class="prose">
+      <Content />
     </div>
+
+    <footer class="article-footer">
+      <p class="article-tags">
+        {post.data.tags.map((tag) => <a href={`/tags/${tag}/`}>#{tag}</a>)}
+      </p>
+      <nav class="post-nav" aria-label="More posts">
+        {
+          newer && (
+            <p>
+              <span>Newer</span>
+              <a href={`/posts/${newer.id}/`}><Title text={newer.data.title} /></a>
+            </p>
+          )
+        }
+        {
+          older && (
+            <p>
+              <span>Older</span>
+              <a href={`/posts/${older.id}/`}><Title text={older.data.title} /></a>
+            </p>
+          )
+        }
+        <p><a href="/">All writing</a></p>
+      </nav>
+    </footer>
   </article>
 </Layout>

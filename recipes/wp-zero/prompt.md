@@ -9,7 +9,7 @@ skip anything, choose a sensible default and tell me what you chose:**
 1. Which WordPress site should the articles come from? Any public HTTPS site URL or
    `/wp-json` REST root works. Default to `https://wordpress.org/news`.
 2. What should the publication be called?
-3. What's the accent color (a hex like `#d9410b`)?
+3. What color should a cover be when its article has no photo (a hex like `#a8321f`)?
 
 **At build time, turn WordPress into pages:**
 
@@ -23,9 +23,9 @@ skip anything, choose a sensible default and tell me what you chose:**
 - Sanitize the article HTML with an allowlist. Remove scripts, inline styles, forms, event
   handlers and `javascript:` links. Keep embeds only from video sites you name, and turn
   others into a link. Check the slug before using it as a file name.
-- Render an index (a lead story plus a card grid) and one page per post at
-  `/posts/<slug>`. Handle what a real editor ships: lazy images with captions, responsive
-  embeds, quotes, tables that scroll on a phone, and code blocks that stay in the column.
+- Render an index and one page per post at `/posts/<slug>`. Handle what a real editor
+  ships: lazy images with captions, responsive embeds, quotes, tables that scroll on a
+  phone, and code blocks that stay in the column.
 - Write a search index with every post's slug, title, excerpt, categories and plain text
   as a TypeScript module in `sp/`, so the server can search it.
 
@@ -59,13 +59,21 @@ skip anything, choose a sensible default and tell me what you chose:**
 
 **Design & content notes:**
 
-- Magazine, not blog template: a real masthead, a strong editorial serif for headlines, a
-  narrow measure for body copy, generous white space, one accent color used sparingly.
+- The index opens with a **magazine cover**: the name across the full width, the lead
+  story's photo overlapping it, and the headline and reaction buttons on a solid color
+  taken from that photo in the browser. Pick white or black text by contrast. Start in
+  black ink, and stay there if the photo can't be read.
+- **Reactions are stamped on the photo**, up to six of each emoji, and arrive while
+  others react. Taking one back removes its stamp.
+- Below the cover, stories with a photo run in a wide column and stories without one in a
+  narrow column. Never draw a placeholder. No cards, tags or avatars.
+- Each article opens with its own smaller cover and ends with a back cover that holds the
+  reactions. Leave out the article's first picture when the cover already shows it.
+- Abril Fatface for the name and headlines, PT Serif for text, and black on white inside.
 - Responsive and accessible: semantic landmarks, a labeled search input, visible focus
   rings, `aria-pressed` on the reaction buttons, a live region for the totals, and no
   sideways scrolling at 320 px.
 - The images and words are real and come from WordPress. Never invent post content.
-- Say plainly, in the footer, which half of each page is static and which half is live.
 
 **Test it before you publish**
 

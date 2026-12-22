@@ -1,8 +1,9 @@
 # Broadsheet
 
 A magazine whose articles come from WordPress when the site is built. Every page is a
-flat HTML file you can read without JavaScript. Two things on it are live: emoji
-reactions, which update while other people react, and a search box answered by the server.
+flat HTML file you can read without JavaScript. The lead story is a cover in a color taken
+from its own photo. Two things are live: emoji reactions, which are stamped on the cover
+while other people react, and a search box answered by the server.
 
 The pages and the server code publish together as one Space. For WordPress without the
 live parts, see [`wp-astro`](../wp-astro/).
@@ -32,7 +33,7 @@ npx --yes spacefast@0.19.0 publish dist --wait
 
 ## Use your own WordPress
 
-The site address, publication name, accent color and number of posts are in
+The site address, publication name, cover color for articles without a photo, and number of posts are in
 [`site/tools/config.ts`](site/tools/config.ts). To try another source for one build:
 
 ```sh
@@ -64,6 +65,8 @@ WordPress ─▶ sanitized articles ─▶ dist/index.html, dist/posts/*.html   
 - [`client/reactions.ts`](site/client/reactions.ts) subscribes to a public row that holds
   only a random stamp per article. The client
   checks it every few seconds and reads the counts again when it changes.
+- [`assets/cover.js`](site/assets/cover.js) reads a tiny copy of the cover photo and sets
+  the page color from it. The cover stays black if the image host doesn't allow that.
 
 **Who is a reader?** The browser makes a random key, keeps it in local storage and sends it
 with its own requests. The server stores a hash that differs from article to article and

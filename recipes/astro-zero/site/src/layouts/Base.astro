@@ -4,9 +4,10 @@ import "../styles/global.css";
 interface Props {
   title: string;
   description: string;
+  home?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, home = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
 ---
 
@@ -23,27 +24,34 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap"
+    />
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%E2%9C%8E%3C/text%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23fff' d='M0 0h32v32H0z'/%3E%3Cpath d='M20 0v32M3 8h13M3 15h13M3 22h13' stroke='%23161616' stroke-width='2.5'/%3E%3Cpath d='M23 11h7' stroke='%23ffe500' stroke-width='8'/%3E%3C/svg%3E"
     />
   </head>
   <body>
-    <header class="masthead">
-      <div class="wrap masthead-inner">
-        <a class="wordmark" href="/">Marginalia</a>
-      </div>
-    </header>
+    {
+      !home && (
+        <header class="masthead">
+          <a class="wordmark" href="/">Marginalia</a>
+          <a href="/">All posts</a>
+        </header>
+      )
+    }
 
-    <main class="wrap">
+    <main>
       <slot />
     </main>
 
     <footer class="site-footer">
-      <div class="wrap site-footer-inner">
-        <span>Marginalia</span>
-        <a href="/wp-json/spacepress/v1/actions/thread?post=emoji-are-punctuation-now">Read a thread as JSON</a>
-      </div>
+      <span>Marginalia</span>
+      <a href="/wp-json/spacepress/v1/actions/thread?post=emoji-are-punctuation-now">Read a thread as JSON</a>
     </footer>
 
     <script src="https://spacefast.com/badge.js" data-example="astro-zero"></script>

@@ -25,11 +25,14 @@ const { tag, posts } = Astro.props;
   description={`Posts tagged ${tag} on Margins.`}
   current="/tags/"
 >
-  <div class="wrap">
-    <h1 class="page-title">#{tag}</h1>
-    <p class="lede">
-      {posts.length} {posts.length === 1 ? 'post' : 'posts'}. <a href="/tags/" style="color:var(--accent)">All tags</a>
-    </p>
+  <div class="page">
+    <header class="page-head">
+      <h1>#{tag}</h1>
+      <p>
+        {posts.length} {posts.length === 1 ? 'post' : 'posts'}. <a href="/tags/">All tags</a>
+      </p>
+    </header>
+    <h2 class="contents-title">Contents</h2>
     <PostList posts={posts} />
   </div>
 </Layout>

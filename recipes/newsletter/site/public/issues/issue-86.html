@@ -4,58 +4,63 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>No. 86: Soft edges, Offcuts</title>
-  <meta name="description" content="Why interface corners got rounder, nested radii, and a CSS squircle generator. Offcuts Issue 86, 18 June 2026." />
+  <meta name="description" content="Why interface corners got rounder, nested radii, and a CSS squircle generator. Offcuts Issue 86." />
+  <meta property="og:title" content="No. 86: Soft edges, Offcuts" />
+  <meta property="og:description" content="Why interface corners got rounder, nested radii, and a CSS squircle generator. Offcuts Issue 86." />
+  <meta property="og:type" content="website" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../styles.css" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="masthead">
-    <div class="masthead__inner">
-      <a class="brand" href="../index.html" aria-label="Offcuts home">
-        <span class="brand__mark">Offcuts</span>
-        <span class="brand__cut">Issue 87</span>
-      </a>
-      <nav class="nav" aria-label="Primary">
-        <a href="../index.html">Home</a>
-        <a href="../archive.html">Archive</a>
-        <a href="../about.html">About</a>
-        <a class="nav__sub" href="../subscribe.html">Subscribe</a>
-      </nav>
-    </div>
+    <a class="brand" href="../index.html" aria-label="Offcuts home"><span data-text="Offcuts">Offcuts</span></a>
+    <nav class="nav" aria-label="Primary">
+      <a href="../index.html">Latest issue</a>
+      <a href="../archive.html">All 87 issues</a>
+      <a href="../about.html">About</a>
+      <a href="../subscribe.html">Subscribe</a>
+    </nav>
   </header>
 
   <main id="main">
-    <div class="wrap">
-      <article>
-        <header class="issue-hero">
-          <div class="issue-hero__meta">
-            <span class="tag">No. 86</span>
-            <span class="mono">18 June 2026, 4 min read</span>
-          </div>
+    <article>
+        <header class="issue-head">
           <h1>Soft edges</h1>
-          <p class="issue-hero__dek">
-            Why interfaces rounded every corner over the last decade, and when a
-            sharp edge reads more clearly.
-          </p>
+          <p class="dek">Why interfaces rounded every corner over the last decade, and when a sharp edge reads more clearly.</p>
+          <p class="when">No. 86, <time data-issue="86">18 June 2026</time>, 4 min read</p>
         </header>
 
-        <figure class="issue-figure">
-          <img src="https://picsum.photos/seed/offcuts-newsletter-2/1280/680"
-               alt="Stack of books on a wooden table in window light" />
+        <figure class="art">
+          <svg class="whole" viewBox="0 0 1600 360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Eight green squares in a row, the first with sharp corners and each one rounder until the last is a circle"><rect x="95" y="105" width="150" height="150" rx="0" fill="#9fd08c"/><rect x="275" y="105" width="150" height="150" rx="11" fill="#9fd08c"/><rect x="455" y="105" width="150" height="150" rx="21" fill="#9fd08c"/><rect x="635" y="105" width="150" height="150" rx="32" fill="#9fd08c"/><rect x="815" y="105" width="150" height="150" rx="43" fill="#9fd08c"/><rect x="995" y="105" width="150" height="150" rx="54" fill="#9fd08c"/><rect x="1175" y="105" width="150" height="150" rx="64" fill="#9fd08c"/><rect x="1355" y="105" width="150" height="150" rx="75" fill="#9fd08c"/></svg>
           <figcaption>A border radius sets the tone before a word is read.</figcaption>
         </figure>
 
-        <div class="prose">
+        <div class="letter">
           <p>
             Look at a web screenshot from 2011 and the corners give the date
             away first. Almost every box had sharp ninety-degree cuts. Look at
             software shipped this year and buttons, cards, inputs, and badges
             all carry a generous radius.
           </p>
+        </div>
+
+        <section class="strip" aria-label="Subscribe">
+          <form class="strip__form" novalidate data-subscribe>
+            <label for="email-86">Get Thursday's issue by email</label>
+            <input id="email-86" type="email" name="email" required autocomplete="email" placeholder="you@example.com" />
+            <button type="submit">Subscribe</button>
+          </form>
+          <p class="strip__done" role="status" tabindex="-1" hidden>
+            <span>Subscribed <strong data-email></strong>. Saved to Mara's list for Issue 88.</span>
+            <button type="button" data-again>Use another address</button>
+          </p>
+        </section>
+
+        <div class="letter">
 
           <h2>What a corner signals</h2>
           <p>
@@ -73,100 +78,55 @@
           <h2>Five links</h2>
           <ul class="links">
             <li>
-              <p class="links__title">The squircle, explained without the maths <span class="links__src">Essay</span></p>
-              <p>Why hardware corners are superellipses rather than circular arcs, and how to approximate them in CSS. <a href="https://example.com" rel="noopener">Read</a></p>
+              <a href="https://example.com" rel="noopener">The squircle, explained without the maths</a> <span>Essay</span>
+              <p>Why hardware corners are superellipses rather than circular arcs, and how to approximate them in CSS.</p>
             </li>
             <li>
-              <p class="links__title">A field guide to border-radius <span class="links__src">Reference</span></p>
-              <p>Nested radii and the inner-equals-outer-minus-padding rule, with visual examples. <a href="https://example.com" rel="noopener">Read</a></p>
+              <a href="https://example.com" rel="noopener">A field guide to border-radius</a> <span>Reference</span>
+              <p>Nested radii and the inner-equals-outer-minus-padding rule, with visual examples.</p>
             </li>
             <li>
-              <p class="links__title">Sharp-corner web archive <span class="links__src">Gallery</span></p>
-              <p>Contemporary sites built on strict right angles and hairline rules. <a href="https://example.com" rel="noopener">View</a></p>
+              <a href="https://example.com" rel="noopener">Sharp-corner web archive</a> <span>Gallery</span>
+              <p>Contemporary sites built on strict right angles and hairline rules.</p>
             </li>
             <li>
-              <p class="links__title">Why rounded cards lose hierarchy <span class="links__src">Notes</span></p>
-              <p>Before-and-after examples of tightening radius and increasing border contrast. <a href="https://example.com" rel="noopener">Read</a></p>
+              <a href="https://example.com" rel="noopener">Why rounded cards lose hierarchy</a> <span>Notes</span>
+              <p>Before-and-after examples of tightening radius and increasing border contrast.</p>
             </li>
             <li>
-              <p class="links__title">Corner smoothing playground <span class="links__src">Tool</span></p>
-              <p>Interactive comparison between a standard border radius and a continuous curve. <a href="https://example.com" rel="noopener">Open</a></p>
+              <a href="https://example.com" rel="noopener">Corner smoothing playground</a> <span>Tool</span>
+              <p>Interactive comparison between a standard border radius and a continuous curve.</p>
             </li>
           </ul>
 
-          <aside class="tool">
-            <h3>Tool of the week: Smoothie</h3>
+          <section class="tool">
+            <h2>Tool of the week: Smoothie</h2>
             <p>
               A single-purpose CSS generator for superellipse corner smoothing.
               I used it on a client's pricing cards this week and tightened the
               outer radius to match the inner padding.
             </p>
-            <a class="btn" href="https://example.com" rel="noopener">Open Smoothie</a>
-          </aside>
+            <a href="https://example.com" rel="noopener">Open Smoothie</a>
+          </section>
 
           <p>
             Still using sharp corners on your own projects? Write to
             <a href="mailto:mara@offcuts.email">mara@offcuts.email</a>.
           </p>
-          <p style="font-family:'Fraunces',serif;font-style:italic;color:var(--accent)">Mara</p>
+          <p class="signature">Mara</p>
         </div>
 
-        <nav class="issue-nav" aria-label="Between issues">
-          <a href="issue-87.html">No. 87: The long undo</a>
-          <a href="issue-85.html">No. 85: Paper brains</a>
+        <nav class="between" aria-label="Between issues">
+          <p>Newer <a href="issue-87.html">No. 87: The long undo</a></p>
+          <p>Older <a href="issue-85.html">No. 85: Paper brains</a></p>
+          <p><a href="../archive.html">All 87 issues</a></p>
         </nav>
-      </article>
-
-      <div class="section">
-        <div class="subscribe subscribe--lg">
-          <h2>Get Thursday's issue</h2>
-          <p>One issue every Thursday.</p>
-          <form class="subscribe__form" novalidate>
-            <div class="subscribe__field">
-              <label for="email-i86">Email address</label>
-              <input id="email-i86" type="email" name="email" required
-                     autocomplete="email" placeholder="you@example.com" />
-            </div>
-            <button class="btn" type="submit">Subscribe</button>
-          </form>
-          <p class="subscribe__meta">Free, once a week. Saved to Mara's subscriber list.</p>
-          <p class="subscribe__ok">
-            <span class="check" aria-hidden="true">✓</span>
-            <span>Subscribed <strong class="subscribe__ok-name">your address</strong>. Mara adds new readers before Thursday's issue.</span>
-          </p>
-        </div>
-      </div>
-    </div>
+    </article>
   </main>
 
   <footer class="foot">
-    <div class="foot__inner">
-      <div class="foot__brand">
-        <span class="brand__mark">Offcuts</span>
-        <p>Weekly notes on design, print, and the web from Bristol, since 2023.</p>
-      </div>
-      <div>
-        <h4>Read</h4>
-        <ul>
-          <li><a href="../index.html">Latest issue</a></li>
-          <li><a href="../archive.html">Archive</a></li>
-          <li><a href="../about.html">About Mara</a></li>
-          <li><a href="../subscribe.html">Subscribe</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>Elsewhere</h4>
-        <ul>
-          <li><a href="https://example.com" rel="noopener">RSS feed</a></li>
-          <li><a href="https://example.com" rel="noopener">Mastodon</a></li>
-          <li><a href="https://example.com" rel="noopener">Bluesky</a></li>
-          <li><a href="mailto:mara@offcuts.email">mara@offcuts.email</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="foot__legal">
-      <span>© <span data-year>2026</span> Offcuts, Mara Ellison</span>
-    </div>
+    <span>© <span data-year>2026</span> Offcuts, Mara Ellison</span>
+    <a href="mailto:mara@offcuts.email">mara@offcuts.email</a>
   </footer>
 
   <script src="../save-reply.js"></script>

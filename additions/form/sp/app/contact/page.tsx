@@ -31,7 +31,14 @@ export default function Contact() {
         </label>
         <button style={{ justifySelf: "start", padding: "0.6rem 1.25rem", font: "inherit" }}>Send message</button>
       </form>
-      {sent.error && <p role="alert">{sent.error.message}</p>}
+      {sent.error && (
+        <p role="alert">
+          {/* The first send was saved, but its reply never arrived and the text has changed since. */}
+          {sent.error.code === "idempotency_mismatch"
+            ? "Your first message was sent. Send this one too if you still need to."
+            : sent.error.message}
+        </p>
+      )}
       {sent.result && <p role="status">Message sent.</p>}
     </section>
   );

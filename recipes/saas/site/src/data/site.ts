@@ -2,7 +2,6 @@ export const site = {
   name: "Tideline",
   tagline: "Issue tracking for product and engineering teams",
   sub: "Manage issues, weekly cycles, and project roadmaps from the keyboard.",
-  domain: "tideline.app",
 };
 
 export const nav = [
@@ -21,8 +20,6 @@ export const features = [
       "Command bar to assign, label, move, and link issues",
       "Priority sorting for incoming triage",
     ],
-    mock: "issues",
-    align: "left",
   },
   {
     id: "cycles",
@@ -33,8 +30,6 @@ export const features = [
       "Live burndown and scope-change tracking",
       "Weekly, biweekly, or custom cadence per team",
     ],
-    mock: "cycle",
-    align: "right",
   },
   {
     id: "roadmap",
@@ -45,8 +40,6 @@ export const features = [
       "Quarter and initiative grouping",
       "Read-only share links for leadership and partners",
     ],
-    mock: "roadmap",
-    align: "left",
   },
   {
     id: "flow",
@@ -57,8 +50,6 @@ export const features = [
       "Keyboard navigation and bulk edits",
       "Offline-capable desktop app for Mac, Windows, and Linux",
     ],
-    mock: "flow",
-    align: "right",
   },
 ];
 
@@ -69,8 +60,6 @@ export const pricing = [
     cadence: "forever",
     blurb: "For small teams setting up their first workflow.",
     cta: "Request early access",
-    ctaStyle: "ghost",
-    featured: false,
     features: [
       "Up to 10 members",
       "Unlimited issues and 2 teams",
@@ -85,8 +74,6 @@ export const pricing = [
     cadence: "per user / month",
     blurb: "For growing product teams working across multiple streams.",
     cta: "Request early access",
-    ctaStyle: "grad",
-    featured: true,
     features: [
       "Everything in Free, plus:",
       "Unlimited teams and members",
@@ -102,8 +89,6 @@ export const pricing = [
     cadence: "annual billing",
     blurb: "For organizations with security and compliance requirements.",
     cta: "Request Enterprise access",
-    ctaStyle: "ghost",
-    featured: false,
     features: [
       "Everything in Team, plus:",
       "SAML SSO and SCIM provisioning",
@@ -138,26 +123,44 @@ export const faqs = [
   },
   {
     q: "How is data secured?",
-    a: "Tideline is SOC 2 Type II certified, encrypts data in transit and at rest, and includes SAML SSO, SCIM, audit logs, and optional EU data residency on Enterprise.",
+    a: "Tideline encrypts data in transit and at rest, and includes SAML SSO, SCIM, audit logs, and optional EU data residency on Enterprise.",
   },
 ];
 
-export const footer = {
-  columns: [
-    {
-      title: "Product",
-      links: [
-        { label: "Features", href: "#features" },
-        { label: "Pricing", href: "#pricing" },
-      ],
-    },
-    {
-      title: "Help",
-      links: [
-        { label: "FAQ", href: "#faq" },
-        { label: "Request early access", href: "#cta" },
-        { label: "Email us", href: "mailto:hello@tideline.example" },
-      ],
-    },
+// The issue list in the hero. People can move these around, but nothing is saved.
+export const statuses = [
+  { id: "progress", name: "In progress" },
+  { id: "todo", name: "Todo" },
+  { id: "done", name: "Done" },
+];
+export const priorities = ["Low", "Medium", "High", "Urgent"];
+export const issues = [
+  { id: "NOR-412", title: "Stream large file uploads to object storage", label: "infra", who: "Priya", status: "progress", priority: 2 },
+  { id: "NOR-418", title: "Debounce the search index on bulk edits", label: "perf", who: "Marcus", status: "progress", priority: 1 },
+  { id: "NOR-431", title: "Add keyboard shortcut to merge duplicate issues", label: "ux", who: "Hana", status: "todo", priority: 2 },
+  { id: "NOR-433", title: "Roadmap share links should respect SSO", label: "security", who: "Priya", status: "todo", priority: 3 },
+  { id: "NOR-440", title: "Empty-state illustration for new cycles", label: "design", who: "Marcus", status: "todo", priority: 0 },
+  { id: "NOR-402", title: "Keep the scroll position when an issue closes", label: "ux", who: "Hana", status: "done", priority: 1 },
+  { id: "NOR-397", title: "Import labels from CSV", label: "import", who: "Marcus", status: "done", priority: 1 },
+];
+
+// One week. `left` is the number of open issues at the end of each day.
+export const cycle = {
+  name: "Cycle 24",
+  state: "25 of 36 issues closed, 2 days left",
+  days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+  start: 34,
+  left: [30, 25, 23, 17, 11],
+  added: { day: 2, count: 2 },
+};
+
+// Start and end are positions in the quarter, from 0 to 3 months.
+export const roadmap = {
+  months: ["July", "August", "September"],
+  projects: [
+    { name: "Realtime sync v2", start: 0.1, end: 1.7, closed: 36, total: 50 },
+    { name: "Public roadmap sharing", start: 0.8, end: 2, closed: 12, total: 30 },
+    { name: "Insights and reporting", start: 0.4, end: 2.3, closed: 8, total: 32 },
+    { name: "Mobile app", start: 1.4, end: 2.9, closed: 3, total: 38 },
   ],
 };

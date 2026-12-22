@@ -1,0 +1,99 @@
+---
+// Open issues at the end of each day, drawn as a falling water level.
+import { cycle } from "../data/site";
+const W = 700;
+const H = 230;
+const top = cycle.start + cycle.added.count;
+const x = (day: number) => (day / cycle.days.length) * W;
+const y = (n: number) => 14 + (1 - n / top) * (H - 14);
+const points = [cycle.start, ...cycle.left].map((n, i) => [x(i), y(n)]);
+const line = points.map(([a, b], i) => `${i ? "L" : "M"}${a} ${b}`).join("");
+const [lastX, lastY] = points[points.length - 1];
+const summary = `${cycle.name}: ${cycle.state}. Open issues at the end of each day: ${cycle.left
+  .map((n, i) => `${cycle.days[i]} ${n}`)
+  .join(", ")}.`;
+---
+
+<figure>
+  <figcaption>
+    <b>{cycle.name}</b>
+    <span>{cycle.state}</span>
+  </figcaption>
+  <div class="plot" role="img" aria-label={summary}>
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
+      <path d={`${line}L${lastX} ${H}L0 ${H}Z`} fill="var(--water)"></path>
+      <path d={`M0 ${y(cycle.start)}L${W} ${H}`} class="plan"></path>
+      <path d={line} class="line"></path>
+    </svg>
+    {
+      cycle.left.map((n, i) => (
+        <span class="n" style={`left:${(x(i + 1) / W) * 100}%;top:${(y(n) / H) * 100}%`}>
+          {n}
+        </span>
+      ))
+    }
+  </div>
+  <div class="days" aria-hidden="true">
+    {cycle.days.map((d) => <span>{d}</span>)}
+  </div>
+  <p>{cycle.added.count} issues were added on {cycle.days[cycle.added.day]}. The dashed line is the plan.</p>
+</figure>
+
+<style>
+  figure {
+    margin: 0;
+  }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 1rem;
+    margin-bottom: 0.9rem;
+  }
+  figcaption span,
+  p,
+  .days {
+    color: var(--ink-2);
+    font-size: 0.95rem;
+  }
+  .plot {
+    position: relative;
+    border-bottom: 1px solid var(--ink);
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: clamp(170px, 22vw, 260px);
+  }
+  path {
+    vector-effect: non-scaling-stroke;
+  }
+  .line {
+    fill: none;
+    stroke: var(--tide);
+    stroke-width: 3;
+  }
+  .plan {
+    fill: none;
+    stroke: #587087;
+    stroke-width: 1.5;
+    stroke-dasharray: 5 5;
+  }
+  .n {
+    position: absolute;
+    transform: translate(-0.2rem, -1.75rem);
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    margin-top: 0.35rem;
+  }
+  .days span {
+    text-align: right;
+  }
+  p {
+    margin-top: 0.8rem;
+  }
+</style>

@@ -1,0 +1,212 @@
+---
+import { tasks, sampleTask, liveQuery } from '../data/site';
+import { createDb } from '../lib/ledger.js';
+import { sandboxHtml } from '../lib/sandbox';
+
+type Task = (typeof tasks)[number];
+// The first result is rendered at build time from the same query.
+const first: Task[] = createDb({ tasks })
+  .tasks.where((t: Task) => !t.done)
+  .sort('priority')
+  .limit(5)
+  .all();
+const text = (v: unknown) => (typeof v === 'string' ? `'${v}'` : String(v));
+---
+
+<section class="live" data-live data-tasks={JSON.stringify(tasks)} data-sample={JSON.stringify(sampleTask)}>
+  <div class="live__query">
+    <div class="live__head">
+      <label for="live-code">Live query</label>
+      <button type="button" class="btn" data-live-reset>Reset query</button>
+    </div>
+    <div class="editor">
+      <pre aria-hidden="true" data-live-ink>{liveQuery}</pre>
+      <textarea
+        id="live-code"
+        rows="5"
+        spellcheck="false"
+        autocapitalize="off"
+        autocomplete="off"
+        autocorrect="off"
+        aria-describedby="live-hint">{liveQuery}</textarea>
+    </div>
+    <p id="live-hint" class="live__hint">Edit the code or the records. The query runs again each time.</p>
+  </div>
+
+  <div class="live__result">
+    <div class="live__head">
+      <h2>Result</h2>
+      <p role="status" data-live-count>{first.length} matching records</p>
+    </div>
+    <p class="live__error" data-live-error role="alert" hidden></p>
+    <ol class="rows" data-live-rows>
+      {
+        first.map((row) => (
+          <li>
+            {Object.entries(row).map(([key, value]) => (
+              <span>
+                {key}: <b>{text(value)}</b>
+              </span>
+            ))}
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+
+  <div class="live__data">
+    <div class="live__head">
+      <h2><code>db.tasks</code></h2>
+      <button type="button" class="btn" data-live-insert>Insert sample task</button>
+    </div>
+    <ul class="records" data-live-tasks>
+      {
+        tasks.map((t) => (
+          <li>
+            <label>
+              <input type="checkbox" checked={t.done} data-id={t.id} />
+              <span class="visually-hidden">Toggle done: </span>
+              <span>{t.title}</span>
+              <code>{t.project}</code>
+              <code>{t.priority}</code>
+            </label>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <iframe hidden sandbox="allow-scripts" title="Query sandbox" data-live-frame data-html={sandboxHtml}></iframe>
+</section>
+
+<script>
+  type Cell = [key: string, kind: string, text: string];
+  type Task = { id: string; title: string; project: string; priority: number; done: boolean };
+
+  const root = document.querySelector<HTMLElement>('[data-live]');
+  if (root) {
+    const find = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-live-${name}]`)!;
+    const code = root.querySelector('textarea')!;
+    const ink = find('ink');
+    const rows = find('rows');
+    const count = find('count');
+    const error = find('error');
+    const list = find('tasks');
+    const frame = find<HTMLIFrameElement>('frame');
+    const original = code.defaultValue;
+    const tasks: Task[] = JSON.parse(root.dataset.tasks!);
+    const sample = JSON.parse(root.dataset.sample!);
+    let run = 0;
+    let ready = false;
+    let dirty = false; // something changed before the sandbox was ready
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let before = new Set([...rows.children].map((li) => li.textContent!.replace(/\s+/g, '')));
+
+    const el = (tag: string, text = '', cls = '') => {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      if (cls) node.className = cls;
+      return node;
+    };
+
+    // Values are violet, everything else is graphite. The textarea sits on top.
+    const colour = () => {
+      const parts = code.value.split(
+        /('(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`|\b\d+(?:\.\d+)?\b|\b(?:true|false|null)\b)/
+      );
+      ink.replaceChildren(...parts.map((p, i) => (i % 2 ? el('b', p) : document.createTextNode(p))), '\n');
+    };
+
+    const send = () => {
+      dirty = true;
+      if (!ready) {
+        fail('the sandbox has not started. Reload the page to try again.');
+        return;
+      }
+      run += 1;
+      frame.contentWindow!.postMessage({ run, code: code.value.trim().replace(/;+$/, ''), tasks }, '*');
+    };
+    const queue = () => {
+      clearTimeout(timer);
+      timer = setTimeout(send, 180);
+    };
+
+    const fail = (message: string) => {
+      error.textContent = `Query error: ${message}`;
+      error.hidden = false;
+      count.textContent = '';
+      rows.dataset.stale = '';
+    };
+    const show = (data: { total: number; isList: boolean; rows: Cell[][] }) => {
+      error.hidden = true;
+      delete rows.dataset.stale;
+      const next = new Set<string>();
+      rows.replaceChildren(
+        ...data.rows.map((cells) => {
+          const li = el('li');
+          for (const [key, kind, text] of cells) {
+            const cell = el('span', key ? `${key}: ` : '');
+            cell.append(el(kind === 'value' ? 'b' : 'span', text));
+            li.append(cell, ' ');
+          }
+          const id = li.textContent!.replace(/\s+/g, '');
+          next.add(id);
+          if (!before.has(id)) li.dataset.fresh = '';
+          return li;
+        })
+      );
+      before = next;
+      count.textContent = !data.isList
+        ? ''
+        : data.total === 0
+          ? 'No matching records'
+          : `${data.total} matching ${data.total === 1 ? 'record' : 'records'}`;
+    };
+
+    addEventListener('message', ({ source, data }) => {
+      if (source !== frame.contentWindow) return;
+      if (data.ready) {
+        ready = true;
+        if (dirty) send();
+      } else if (data.run === run) {
+        if (data.slow) fail('stopped after one second.');
+        else if (typeof data.error === 'string') fail(data.error);
+        else show(data);
+      }
+    });
+    frame.srcdoc = frame.dataset.html!;
+
+    code.addEventListener('input', () => {
+      colour();
+      queue();
+    });
+    find('reset').addEventListener('click', () => {
+      code.value = original;
+      colour();
+      send();
+    });
+    list.addEventListener('change', (e) => {
+      const box = e.target as HTMLInputElement;
+      const task = tasks.find((t) => t.id === box.dataset.id);
+      if (task) task.done = box.checked;
+      send();
+    });
+    find('insert').addEventListener('click', () => {
+      const task: Task = { id: `t${tasks.length + 1}`, ...sample };
+      tasks.push(task);
+      const li = list.children[1].cloneNode(true) as HTMLElement;
+      const box = li.querySelector('input')!;
+      box.dataset.id = task.id;
+      box.checked = false;
+      const [, title] = li.querySelectorAll('label > span');
+      const [project, priority] = li.querySelectorAll('code');
+      title.textContent = task.title;
+      project.textContent = task.project;
+      priority.textContent = String(task.priority);
+      list.append(li);
+      li.scrollIntoView({ block: 'nearest' });
+      send();
+    });
+    colour();
+  }
+</script>

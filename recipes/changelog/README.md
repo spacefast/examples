@@ -1,6 +1,19 @@
-# Plank — Changelog
+# Plank changelog
 
-A calm, dated product changelog in the Linear / Stripe / Clerk lineage, built as a self-contained static site (`index.html` + `styles.css` + `app.js` + `feed.xml`, no build step, no framework). It tells the story of **Plank**, a fictional local-first markdown notes app: a sticky header with the product name and Subscribe actions, a hero, and a two-column release timeline (date and version on the left, content on the right) running newest-first from the v2.0 editor rewrite up to the latest daily-notes release. Each entry carries a quiet **New / Improved / Fixed** badge, real release copy with bullet details, a permalink that copies a deep link with a toast, and — for the headline releases — crisp inline-SVG mockups of the editor, calendar, search palette, and backlinks panel so the screenshots read like real product shots. A labelled filter group (`aria-pressed`) narrows the timeline by category, persisting the choice to both the URL (`?filter=new`) and `localStorage` and showing a live "showing X of Y" count; "x days ago" stamps are computed in the browser; an email subscribe form shows a friendly personalized success state with no backend; and a hand-written, valid RSS 2.0 `feed.xml` (discoverable from `<head>`) mirrors every entry. A remembered light/dark toggle, semantic HTML, keyboard support, and good contrast in both themes round it out. See `prompt.md` to build your own version and `site/` for the finished example.
+A product changelog for **Plank**, a fictional local-first markdown notes app, built as a static
+site with no build step. A **ruler** from March to June 2026 stays at the top of the page with one
+mark per release at its true date. The marks are links, their height follows the version number,
+and the filters (All, New, Improved, Fixed) fade the ones that don't match. The page opens
+pre-filtered from `?filter=new`.
+
+Each release has its date, version, a large title and notes, and four of them have a full-width
+picture of the feature built in HTML. The version copies a deep link. There is a light/dark
+switch, a subscribe form that saves for real, and an RSS feed with the same entries. Hanken
+Grotesk on white, with green only for New.
+
+The releases live in [`site/public/index.html`](site/public/index.html) and the script draws the
+ruler from them. Update [`site/public/feed.xml`](site/public/feed.xml) when you add one.
+[`prompt.md`](./prompt.md) builds your own version.
 
 ## Read the replies
 

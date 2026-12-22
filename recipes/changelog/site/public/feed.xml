@@ -2,8 +2,8 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>Plank Changelog</title>
-    <link>https://plank.app/changelog/</link>
-    <atom:link href="https://plank.app/changelog/feed.xml" rel="self" type="application/rss+xml" />
+    <link>https://changelog.view.fast/</link>
+    <atom:link href="https://changelog.view.fast/feed.xml" rel="self" type="application/rss+xml" />
     <description>Release notes for Plank, a local-first markdown notes app. New features, improvements, and bug fixes.</description>
     <language>en-us</language>
     <lastBuildDate>Wed, 24 Jun 2026 17:00:00 GMT</lastBuildDate>
@@ -12,7 +12,7 @@
 
     <item>
       <title>New: Daily notes and a calendar in the sidebar (v2.4.0)</title>
-      <link>https://plank.app/changelog/#v2-4-0</link>
+      <link>https://changelog.view.fast/#v2-4-0</link>
       <guid isPermaLink="false">plank-changelog-v2-4-0</guid>
       <category>New</category>
       <pubDate>Wed, 24 Jun 2026 17:00:00 GMT</pubDate>
@@ -21,7 +21,7 @@
 
     <item>
       <title>Fixed: Sync conflicts on large vaults (v2.3.2)</title>
-      <link>https://plank.app/changelog/#v2-3-2</link>
+      <link>https://changelog.view.fast/#v2-3-2</link>
       <guid isPermaLink="false">plank-changelog-v2-3-2</guid>
       <category>Fixed</category>
       <pubDate>Fri, 12 Jun 2026 17:00:00 GMT</pubDate>
@@ -30,16 +30,16 @@
 
     <item>
       <title>Improved: Rebuilt full-text search (v2.3.0)</title>
-      <link>https://plank.app/changelog/#v2-3-0</link>
+      <link>https://changelog.view.fast/#v2-3-0</link>
       <guid isPermaLink="false">plank-changelog-v2-3-0</guid>
       <category>Improved</category>
-      <pubDate>Wed, 28 May 2026 17:00:00 GMT</pubDate>
+      <pubDate>Thu, 28 May 2026 17:00:00 GMT</pubDate>
       <description><![CDATA[Search now runs on a new on-disk index that streams results as you type across large vaults. Adds tag:#idea, path:journal/, and "exact phrase" operators, recent and saved searches, and recency ranking.]]></description>
     </item>
 
     <item>
       <title>New: Wikilinks and a live backlinks panel (v2.2.0)</title>
-      <link>https://plank.app/changelog/#v2-2-0</link>
+      <link>https://changelog.view.fast/#v2-2-0</link>
       <guid isPermaLink="false">plank-changelog-v2-2-0</guid>
       <category>New</category>
       <pubDate>Sat, 09 May 2026 17:00:00 GMT</pubDate>
@@ -48,7 +48,7 @@
 
     <item>
       <title>Fixed: Pasted code blocks keep their indentation (v2.1.1)</title>
-      <link>https://plank.app/changelog/#v2-1-1</link>
+      <link>https://changelog.view.fast/#v2-1-1</link>
       <guid isPermaLink="false">plank-changelog-v2-1-1</guid>
       <category>Fixed</category>
       <pubDate>Wed, 22 Apr 2026 17:00:00 GMT</pubDate>
@@ -57,7 +57,7 @@
 
     <item>
       <title>Improved: Fuzzy ranking in the command palette (v2.1.0)</title>
-      <link>https://plank.app/changelog/#v2-1-0</link>
+      <link>https://changelog.view.fast/#v2-1-0</link>
       <guid isPermaLink="false">plank-changelog-v2-1-0</guid>
       <category>Improved</category>
       <pubDate>Fri, 03 Apr 2026 17:00:00 GMT</pubDate>
@@ -66,7 +66,7 @@
 
     <item>
       <title>New: Plank 2.0 editor core (v2.0.0)</title>
-      <link>https://plank.app/changelog/#v2-0-0</link>
+      <link>https://changelog.view.fast/#v2-0-0</link>
       <guid isPermaLink="false">plank-changelog-v2-0-0</guid>
       <category>New</category>
       <pubDate>Sat, 14 Mar 2026 17:00:00 GMT</pubDate>

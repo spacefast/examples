@@ -1,12 +1,9 @@
 import { defineConfig } from 'astro/config';
 
 // A fully static, multi-page documentation site. Code blocks are
-// syntax-highlighted at build time with Shiki — nothing runs at request
-// time beyond `astro build`.
+// syntax-highlighted at build time with Shiki. Only the overview's live query,
+// the search box and a few controls run in the browser.
 export default defineConfig({
-  site: 'https://ledger-docs.spacefast.app',
+  site: 'https://docs.view.fast',
   compressHTML: true,
-  markdown: {
-    shikiConfig: { theme: 'github-dark-default' },
-  },
 });

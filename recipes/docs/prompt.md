@@ -5,14 +5,24 @@ Build me a **multi-page documentation site for an open-source software library**
 
 1. What's the library/product and a one-line description of what it does?
 2. What are the top 4–5 doc sections (e.g. Getting started, Guides, API reference, Changelog)?
-3. Give me one real code example to feature on the landing page.
-4. (Optional) What's the brand accent color, and the GitHub / npm links?
+3. Give me one real code example to run live on the overview page.
+4. (Optional) What color should code values use, and what are the GitHub / npm links?
 
 **Then build a complete, polished, responsive docs site with:**
 
-- A **landing page** with a hero (name, tagline, install command with copy button),
-  a feature grid, a couple of "quick look" code panels, headline stats, and
-  "next steps" cards that link into the docs.
+- An **Overview** page inside the docs shell, not a separate marketing page. After the
+  title, one sentence and the install command with a copy button, give the width to a
+  **live query**: my code example in an editable field, its result beside it, and the
+  records it reads below. Editing the code, ticking a record or pressing "Insert sample
+  task" runs the query again and marks the rows that changed. Include "Reset query", a
+  count of matching records, a "No matching records" state and a readable error state.
+- The live query must **really run what the reader types, safely**. Run it in an
+  `<iframe sandbox="allow-scripts">` whose content policy is `default-src 'none'` plus
+  only what scripts and a blob worker need. Start a fresh Web Worker for each run, stop it
+  after one second, and send back plain text. Never evaluate the code in the page itself,
+  and only ever insert results as text. Render the first result at build time.
+- Below it: two short code examples, a plain two-column list of capabilities, and a list
+  of links to the guides.
 - A persistent **docs shell**: a left **sidebar** with grouped navigation
   (Introduction / Guides / Reference), the article in the middle, and an
   **"On this page"** table of contents on the right that highlights the section
@@ -24,8 +34,8 @@ Build me a **multi-page documentation site for an open-source software library**
 - An **API reference** page with function signatures, options tables, and
   copy-paste examples, with anchor links per method.
 - A **Changelog** page with versioned release notes.
-- **Syntax-highlighted code blocks** (build-time highlighting) with a filename bar,
-  a language label, and a working **Copy** button.
+- **Syntax-highlighted code blocks** (build-time highlighting) with a filename or
+  language label and a working **Copy** button.
 - A **version dropdown** in the header that switches the displayed version and shows
   a "you're viewing older docs" banner for non-latest versions.
 - A **search** modal (open with the button or ⌘K / `/`) that filters a static index
@@ -35,17 +45,15 @@ Build me a **multi-page documentation site for an open-source software library**
 
 **Design & content notes:**
 
-- Clean, modern, **dark documentation** aesthetic: a near-black base, an
-  emerald→sky gradient brand accent, a geometric display face (e.g. Space Grotesk)
-  for headings, Inter for body, and a monospace (e.g. JetBrains Mono) for code.
-  Generous reading measure, calm spacing, crisp borders.
+- White page, graphite text, and one rule about colour: **violet is used only for literal
+  values in code** (strings, numbers, booleans). Links, buttons and the current page are
+  graphite. Use a matching light theme for the highlighted code.
+- Geist for text and Geist Mono for code. No hero image, feature cards, statistics row,
+  gradients or icon tiles.
 - Write **realistic technical content** for the library based on my answers — real
   API names, believable code, real release notes. Never "lorem ipsum"; invent
   plausible details if I leave gaps.
-- Use real images where they help (e.g. a code-editor screenshot on the landing
-  hero). Pull free photos that fit, e.g.
-  `https://picsum.photos/seed/docs-1/1200/800` (vary the seed), and add descriptive `alt` text.
-- Use **Astro**: a layout per page type (`Base` + `Docs`), small components for the
+- Use **Astro**: two layouts (`Base` for the page, `Docs` for the shell), small components for the
   nav, sidebar, search, TOC, and a `CodeBlock` wrapper around Astro's built-in
   `<Code>` component so highlighting happens at build time. Keep all nav and the
   search index in one `src/data/site.ts` file. Static output — `astro build` only.

@@ -43,7 +43,7 @@ interface LiveQuery<T> {
 const stop = db.users.where((u) => u.active).live().subscribe(render);
 stop(); // unsubscribe`;
 
-const reactSig = `import { useQuery } from 'ledger/react';
+const reactSig = `import { useQuery } from '@example/ledger/react';
 
 function useQuery<T>(factory: () => LiveQuery<T>, deps?: unknown[]): T[];
 
@@ -59,8 +59,8 @@ const admins = useQuery(() => db.users.where((u) => u.role === 'admin').live());
   <h1>API reference</h1>
   <p class="lead">
     The complete public surface of Ledger <strong>v2.4</strong>. Everything is exported from the
-    package root except framework bindings, which live in <code>ledger/react</code>,
-    <code>ledger/vue</code>, and <code>ledger/svelte</code>.
+    package root except framework bindings, which live in <code>@example/ledger/react</code>,
+    <code>@example/ledger/vue</code>, and <code>@example/ledger/svelte</code>.
   </p>
 
   <h2 id="createledger">createLedger()</h2>

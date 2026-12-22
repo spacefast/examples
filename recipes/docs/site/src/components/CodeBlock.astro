@@ -1,21 +1,48 @@
 ---
 import { Code } from 'astro:components';
+import type { ComponentProps } from 'astro/types';
 
 interface Props {
   code: string;
-  lang?: string;
+  lang?: ComponentProps<typeof Code>['lang'];
   file?: string;
 }
 const { code, lang = 'ts', file } = Astro.props;
-const trimmed = code.replace(/^\n+/, '').replace(/\n+$/, '');
-const langLabel = lang === 'ts' ? 'typescript' : lang === 'js' ? 'javascript' : lang;
+const names: Record<string, string> = { ts: 'TypeScript', tsx: 'TSX', bash: 'Shell' };
+
+// Graphite, with violet for literal values only: strings, numbers and booleans.
+const theme = {
+  name: 'ledger',
+  type: 'light' as const,
+  colors: { 'editor.background': '#f5f5f6', 'editor.foreground': '#1d1f23' },
+  tokenColors: [
+    { scope: ['comment', 'punctuation.definition.comment'], settings: { foreground: '#5c616b' } },
+    { scope: ['keyword', 'storage'], settings: { fontStyle: 'bold' } },
+    { scope: ['keyword.operator', 'storage.type.function.arrow'], settings: { fontStyle: '' } },
+    {
+      scope: ['string', 'constant.numeric', 'constant.language'],
+      settings: { foreground: '#6d28d9' },
+    },
+    { scope: ['meta.embedded', 'string meta.template.expression'], settings: { foreground: '#1d1f23' } },
+  ],
+};
 ---
 
 <figure class="codeblock">
-  <figcaption class="codeblock__bar">
-    {file && <span class="codeblock__file">{file}</span>}
-    <span class="codeblock__lang">{langLabel}</span>
-    <button class="codeblock__copy" type="button" data-copy aria-label="Copy code">Copy</button>
+  <figcaption>
+    <span>{file ?? names[String(lang)] ?? String(lang)}</span>
+    <button type="button" class="btn" data-copy aria-label="Copy code">Copy</button>
   </figcaption>
-  <Code code={trimmed} lang={lang as any} theme="github-dark-default" />
+  <Code code={code.trim()} lang={lang} theme={theme} />
 </figure>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const code = btn.closest('.codeblock')?.querySelector('pre')?.innerText ?? '';
+      await navigator.clipboard.writeText(code);
+      btn.textContent = 'Copied';
+      setTimeout(() => (btn.textContent = 'Copy'), 1400);
+    });
+  });
+</script>

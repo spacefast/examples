@@ -12,15 +12,15 @@ const headings = [
 ];
 
 const install = `# npm
-npm install ledger
+npm install @example/ledger
 
 # pnpm
-pnpm add ledger
+pnpm add @example/ledger
 
 # bun
-bun add ledger`;
+bun add @example/ledger`;
 
-const store = `import { createLedger, collection } from 'ledger';
+const store = `import { createLedger, collection } from '@example/ledger';
 
 type Note = {
   id: string;
@@ -59,7 +59,7 @@ const stop = pinned.subscribe((notes) => {
 // Later, when you're done:
 stop();`;
 
-const react = `import { useQuery } from 'ledger/react';
+const react = `import { useQuery } from '@example/ledger/react';
 import { db } from './db';
 
 export function PinnedNotes() {
@@ -120,12 +120,12 @@ export function PinnedNotes() {
 
   <h2 id="wire-up-react">Wire up React</h2>
   <p>
-    The <code>ledger/react</code> binding provides <code>useQuery</code>. Pass a function
+    The <code>@example/ledger/react</code> binding provides <code>useQuery</code>. Pass a function
     that returns a live query; the component re-renders on updates and unsubscribes on unmount.
   </p>
   <CodeBlock code={react} lang="tsx" file="PinnedNotes.tsx" />
   <p>
-    Vue and Svelte bindings (<code>ledger/vue</code>, <code>ledger/svelte</code>) follow the same shape.
+    Vue and Svelte bindings (<code>@example/ledger/vue</code>, <code>@example/ledger/svelte</code>) follow the same shape.
   </p>
 
   <h2 id="next-steps">Next steps</h2>

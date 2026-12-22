@@ -4,27 +4,22 @@
   "slug": "changelog",
   "vertical": "Data, internal & startup",
   "tech": "Vanilla JS",
-  "summary": "A calm product changelog in the Linear / Stripe style — dated New/Improved/Fixed entries, live tag filtering, inline screenshots, and an RSS feed.",
+  "summary": "A product changelog with a sticky timeline ruler that marks every release at its date, New/Improved/Fixed filters, full-width feature pictures, and an RSS feed.",
   "order": 1,
   "live_url": "https://changelog.view.fast/",
   "setup_questions": [
     "What's the product name and a one-line description of what it does?",
     "Give me 3-4 recent release notes — version, date, category, and what changed.",
-    "What's your brand accent color?",
+    "What color should mark something new?",
     "Where should \"subscribe to updates\" point (email signup URL or just RSS)?"
   ],
-  "photo_terms": [
-    "macbook on minimal desk workspace",
-    "app interface ui mockup screenshot",
-    "abstract gradient background soft",
-    "clean product screenshot on laptop"
-  ],
+  "photo_terms": [],
   "sections": [
-    "Header — product name, one-liner, and Subscribe (RSS + email) actions",
-    "Filter bar — toggle by New / Improved / Fixed",
-    "Release timeline — dated entries with version, badge, title, description, and optional screenshot",
-    "Per-entry permalink anchors",
-    "Footer subscribe block and RSS link"
+    "Header with RSS, Subscribe and a light/dark switch",
+    "Timeline ruler with one linked mark per release, and filters",
+    "Releases: date, version, category, title, notes and feature pictures",
+    "Permalinks that copy a deep link",
+    "Subscribe form and RSS feed"
   ],
-  "based_on": "A SaaS product changelog in the Linear / Stripe / Clerk style — dated entries, New/Improved/Fixed category badges, tag filtering, and an RSS feed."
+  "based_on": "SaaS product changelogs, with a ruler in place of the usual list of badges."
 }

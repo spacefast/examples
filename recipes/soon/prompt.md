@@ -1,5 +1,5 @@
 Build me a **single-screen "coming soon" teaser page** as a vanilla-JS app
-(a single `index.html` plus a small CSS and JS file — no framework, no build step).
+(a single `index.html` plus a small CSS and JS file, with no framework and no build step).
 
 **Before you build, ask me these questions in one message and wait for my answers. If I skip anything, choose a sensible default and tell me what you chose:**
 
@@ -8,41 +8,33 @@ Build me a **single-screen "coming soon" teaser page** as a vanilla-JS app
    looser season/month?
 3. Where should signups go, and what consent or privacy note belongs beside the
    form? (By default they are saved in a private list you can export.)
-4. Which contact and social links should appear, if any?
+4. Which contact address should appear, and do you have social links of your own to add?
 
 **Then build a complete, polished, responsive single screen with:**
 
-- A small logo mark + product name, a confident serif headline, and the
-  one-line promise underneath.
-- A **live launch countdown** to the target date — days / hours / minutes /
-  seconds, updating every second, with a tidy "Targeting <date>" line. When the
-  date passes it should flip to a "We're live" state instead of going negative.
-- An **email capture** with real validation (friendly inline errors for empty
-  and malformed addresses) that swaps to a warm "You're on the list" success
-  state on submit, and remembers a returning visitor so they
-  see the thank-you again instead of the form.
-- A subtle **waitlist counter** ("Join N builders already waiting") that ticks up
-  by one once you've joined.
-- A row of **social links** (X, GitHub, LinkedIn) plus a contact email.
+- A **mountain at dawn whose light depends on the launch date**. Months out it is night. As
+  the days run down the sky warms, the sun climbs behind the peak and the snow catches it. On
+  launch day it is full daylight. Draw it in inline SVG and drive every colour from one number.
+- The **days left** as the biggest thing on the page, set in the sky, with a smaller line of
+  hours, minutes and seconds and the target date.
+- On the dark ground below: the headline, the one-line promise, and an **email form** with a
+  visible label and inline errors for empty and malformed addresses. It changes to a saved
+  message on success and shows that again to a returning visitor.
+- A designed **launch state**: once the date passes, the count gives way to "Early access is
+  open." in daylight, and the form stays.
+- A one-line footer with the contact address, plus any social links I gave you.
 
 **Design & content notes:**
 
-- Calm, premium, pre-dawn mood: a near-black base with a soft animated
-  gradient "aurora" (amber → violet → rose) glowing up from the horizon, a
-  frosted-glass card, and a fine film grain. A serif display face (e.g. Fraunces)
-  for the headline and a clean sans (e.g. Inter) for everything else.
-- Use realistic content based on my answers — never "lorem ipsum". Invent a
-  believable promise and waitlist number if I leave gaps.
-- This page can stand entirely on its CSS gradient atmosphere — no hero photo
-  needed. If you do add imagery (e.g. an Open Graph preview), use real free
-  photos that fit, e.g. `https://picsum.photos/seed/soon-og/1200/630`, with
-  descriptive `alt` text.
-- No build step — a single `index.html` with a linked CSS and JS file that opens
-  straight in a browser. Drive the countdown from one editable `LAUNCH` date
-  constant; make the form validate and save each signup.
-- Keep it accessible (semantic HTML, a labelled email field, a skip link,
-  keyboard support, `aria-live` on the countdown and form status, good contrast,
-  and a `prefers-reduced-motion` fallback that stills the animation).
+- One typeface, Sora. The only colours are the sky's: night indigo through to morning peach,
+  and the ground. No cards, blur, grain, photos or invented waitlist counts.
+- Drive everything from one `LAUNCH` constant at the top of the script. Keep white text
+  readable against the sky at every stage, not only today's.
+- Let the sun climb once on load to where it belongs today, then hold still. With reduced
+  motion, start there.
+- No build step: one `index.html` with a linked CSS and JS file.
+- Keep it accessible: semantic HTML, a labelled field, a skip link, visible focus and AA
+  contrast. Don't put the ticking seconds in a live region.
 
 **Save every waitlist signup for real**
 
@@ -54,7 +46,9 @@ Build me a **single-screen "coming soon" teaser page** as a vanilla-JS app
 - Give me an editor-only `/inbox` page and a CSV download.
 - Don't promise an email unless you have set up sending. [The private inbox
   guide](https://spacefast.com/docs/guides/request-inbox) has working code.
-- Test it with `npx --yes spacefast@0.19.0 dev`: submit once signed out, find the row
+- Test it with `npx --yes spacefast@0.19.0 dev`. Open `/index.html`, because this
+  version shows a WordPress page at `/` locally. The published Space serves the
+  homepage at `/`. Submit once signed out, find the row
   in `/inbox` as an editor, and check that a signed-out visitor can't open `/inbox`.
 
 **Add this exact line right before `</body>` so the site carries its badge:**

@@ -1,0 +1,90 @@
+---
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+---
+
+<form class="signup" id={`${id}-form`} data-signup novalidate>
+  <label for={`${id}-email`}>Work email</label>
+  <div class="row">
+    <input
+      id={`${id}-email`}
+      name="email"
+      type="email"
+      autocomplete="email"
+      placeholder="you@company.com"
+      required
+    />
+    <button class="btn" type="submit">Request early access</button>
+  </div>
+  <p class="ok" data-ok role="status" hidden>
+    Early access request saved for <b data-ok-email>you</b>.
+  </p>
+</form>
+
+<style>
+  label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-weight: 600;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  input {
+    flex: 1 1 12rem;
+    min-width: 0;
+    height: 48px;
+    padding-inline: 0.9rem;
+    border: 1px solid #71869a;
+    border-radius: 8px;
+    background: #fff;
+  }
+  input::placeholder {
+    color: #5d7083;
+  }
+  input:disabled {
+    background: transparent;
+    color: var(--ink-2);
+  }
+  .ok {
+    margin-top: 0.6rem;
+    overflow-wrap: anywhere;
+  }
+  .signup :global([data-save-error]:not(:empty)) {
+    margin-top: 0.6rem;
+    color: #a3152b;
+    font-weight: 600;
+  }
+  @media (max-width: 480px) {
+    .btn {
+      flex: 1 1 auto;
+    }
+  }
+</style>
+
+<script>
+  import { saveReply } from "../lib/save-reply.js";
+
+  // Both signup forms save to the list in sp/replies.ts.
+  document.querySelectorAll<HTMLFormElement>("[data-signup]").forEach((form) => {
+    const input = form.querySelector<HTMLInputElement>("input")!;
+    const button = form.querySelector("button")!;
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!input.checkValidity()) {
+        input.reportValidity();
+        return;
+      }
+      if (!(await saveReply(form, { email: input.value }))) return;
+      form.querySelector("[data-ok-email]")!.textContent = input.value;
+      form.querySelector<HTMLElement>("[data-ok]")!.hidden = false;
+      input.disabled = true;
+      button.disabled = true;
+      button.textContent = "Request saved";
+    });
+  });
+</script>

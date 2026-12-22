@@ -1,15 +1,15 @@
 # Soon by Northpeak
 
-A single-screen "coming soon" teaser for a fictional analytics startup, built as a
-no-build-step vanilla-JS app (`site/public/index.html` plus a CSS and JS file). It pairs a
-calm pre-dawn aesthetic — animated amber/violet/rose aurora, frosted-glass card,
-fine film grain — with a confident serif headline and promise, a **live launch
-countdown** that updates every second and flips to a "we're live" state when the
-date passes, a **validating email capture** that swaps to a friendly "You're on the
-list" confirmation and remembers returning visitors, a waitlist
-counter that ticks up once you've joined, and a row of social links. Everything runs
-with server code in `site/sp/`. `prompt.md` is the copy-paste prompt that recreates the
-site from a few answers and publishes it live to Spacefast.
+A single-screen "coming soon" page for a fictional metrics tool, built as a no-build-step
+vanilla-JS app. A mountain stands in front of a sky that depends on the launch date: night
+months out, dawn as the days run down, daylight on launch day. The days left are the largest
+thing on the page. Below them are the headline and an early-access form that validates, saves
+for real and remembers a returning visitor.
+
+One date in [`site/public/assets/app.js`](site/public/assets/app.js) drives the count, the sky
+and the sun. The example always counts to the next March 16 so it never goes stale; the comment
+beside it shows how to set a fixed date. The type is Sora and the drawing is inline SVG.
+[`prompt.md`](./prompt.md) recreates the page from a few answers.
 
 ## Read the replies
 

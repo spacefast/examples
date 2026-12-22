@@ -6,15 +6,16 @@ export const site = {
   tagline: 'Type-safe reactive store for TypeScript',
   blurb:
     'Define typed collections, subscribe to reactive queries, and persist to IndexedDB in 4 kB with zero dependencies.',
-  repo: 'https://github.com/ledger-js/ledger',
-  npm: 'https://www.npmjs.com/package/ledger',
+  // Ledger is fictional, so its outside links go to example.com. Put your own here.
+  repo: 'https://example.com/#ledger-github',
+  npm: 'https://example.com/#ledger-npm',
   currentVersion: 'v2.4',
 };
 
 export const versions = [
-  { label: 'v2.4', note: 'latest', current: true },
-  { label: 'v2.3', note: 'stable' },
-  { label: 'v1.x', note: 'legacy' },
+  { label: 'v2.4', current: true },
+  { label: 'v2.3' },
+  { label: 'v1.x' },
 ];
 
 export type NavLink = { title: string; href: string };
@@ -116,3 +117,19 @@ export const searchIndex: SearchDoc[] = [
     text: 'Release notes for Ledger v2.4, v2.3, v2.0, and v1.x.',
   },
 ];
+
+// Records and starting query for the live query on the overview page.
+export const tasks = [
+  { id: 't1', title: 'Write the quickstart', project: 'docs', priority: 2, done: true },
+  { id: 't2', title: 'Document offset()', project: 'docs', priority: 1, done: false },
+  { id: 't3', title: 'Fix hydration order', project: 'core', priority: 1, done: false },
+  { id: 't4', title: 'Add Svelte example', project: 'docs', priority: 3, done: false },
+  { id: 't5', title: 'Drop the v1 shim', project: 'core', priority: 3, done: true },
+  { id: 't6', title: 'Test Safari quota errors', project: 'core', priority: 2, done: false },
+];
+export const sampleTask = { title: 'Proofread the API page', project: 'docs', priority: 1, done: false };
+export const liveQuery = `db.tasks
+  .where((t) => !t.done)
+  .sort('priority')
+  .limit(5)
+  .live()`;

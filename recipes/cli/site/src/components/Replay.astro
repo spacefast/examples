@@ -1,0 +1,314 @@
+---
+import { Code } from 'astro:components';
+import {
+  schemaDiff,
+  migrationDiff,
+  replaySteps,
+  replayDone,
+  type DiffFile,
+  type LineKind,
+} from '../data/site';
+
+// Ink only: colour in this panel is reserved for added and removed lines.
+const theme = {
+  name: 'drift-ink',
+  type: 'light' as const,
+  colors: { 'editor.background': '#ffffff', 'editor.foreground': '#14181c' },
+  tokenColors: [
+    { scope: ['comment', 'punctuation.definition.comment'], settings: { foreground: '#4b545d' } },
+    {
+      scope: ['keyword', 'storage', 'support.type', 'constant.language'],
+      settings: { foreground: '#14181c', fontStyle: 'bold' },
+    },
+    { scope: ['string'], settings: { foreground: '#3d5a80' } },
+  ],
+};
+
+const stepOf: Record<LineKind, number> = { same: 1, add: 2, sql: 3, down: 3 };
+
+// Shiki calls this once per line at build time, so the finished diff is in the HTML.
+const mark = (file: DiffFile) => ({
+  line(node: { properties: Record<string, unknown> }, n: number) {
+    const [kind] = file.lines[n - 1];
+    node.properties['data-kind'] = kind;
+    node.properties['data-step'] = stepOf[kind];
+    node.properties['data-n'] = n;
+  },
+});
+const files = [schemaDiff, migrationDiff];
+---
+
+<section class="replay wrap" id="how" aria-label="How it works" data-replay data-steps={JSON.stringify(replaySteps)}>
+  <div class="term">
+    <p class="term__cmd"><code>$ drift generate add_orders_table</code></p>
+
+    <div class="panes">
+      {
+        files.map((f) => (
+          <figure class="pane">
+            <figcaption>
+              <code>{f.file}</code>
+              <span>{f.title}</span>
+            </figcaption>
+            <div class="pane__code" tabindex="0" role="region" aria-label={f.file}>
+              <Code
+                code={f.lines.map(([, text]) => text).join('\n')}
+                lang={f.lang}
+                theme={theme}
+                transformers={[mark(f)]}
+              />
+            </div>
+          </figure>
+        ))
+      }
+    </div>
+
+    <div class="term__foot">
+      <div class="term__state">
+        <progress max="3" value="3" data-bar aria-hidden="true"></progress>
+        <p data-status role="status">{replayDone.summary}</p>
+        <p class="term__next" data-next>{replayDone.next}</p>
+      </div>
+      <div class="term__ctl" data-controls hidden>
+        <button class="btn" type="button" data-play>Replay migration</button>
+        <button class="btn btn--plain" type="button" data-step-btn>Next step</button>
+        <button class="btn btn--plain" type="button" data-reset>Reset</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .term {
+    border: 1px solid var(--ink);
+    border-radius: 6px;
+    background: #fff;
+    overflow: hidden;
+  }
+  .term__cmd {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--ink);
+    font-size: clamp(0.72rem, 3.1vw, 0.9rem);
+  }
+  .panes {
+    display: grid;
+  }
+  .pane {
+    margin: 0;
+    min-width: 0;
+  }
+  .pane + .pane {
+    border-top: 1px solid var(--line);
+  }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.1rem 1rem;
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.92rem;
+    color: var(--ink-2);
+  }
+  figcaption code {
+    font-weight: 700;
+    color: var(--ink);
+    font-size: 0.85rem;
+    line-height: 1.7;
+  }
+  .pane__code {
+    overflow-x: auto;
+  }
+  .pane__code:focus-visible {
+    outline-offset: -3px;
+  }
+  .pane :global(pre.astro-code) {
+    margin: 0;
+    width: max-content;
+    min-width: 100%;
+    overflow: visible !important;
+    background: none !important;
+    font: 400 0.8125rem / 1.5rem var(--mono);
+    font-stretch: 75%;
+  }
+  .pane :global(code) {
+    display: grid;
+    font-stretch: inherit;
+  }
+  .pane :global(.line) {
+    display: block;
+    height: 1.5rem;
+    padding-right: 1rem;
+    margin-bottom: 0;
+  }
+  .pane :global(.line)::before {
+    content: attr(data-n) '  ';
+    display: inline-block;
+    width: 3.5rem;
+    padding-right: 0.55rem;
+    margin-right: 0.6rem;
+    text-align: right;
+    white-space: pre;
+    color: var(--ink-2);
+    background: #f1f3f1;
+  }
+  .pane :global(.line[data-kind='add']),
+  .pane :global(.line[data-kind='sql']) {
+    background: var(--add-fill);
+  }
+  .pane :global(.line[data-kind='add'])::before,
+  .pane :global(.line[data-kind='sql'])::before {
+    content: attr(data-n) ' +';
+    background: var(--add-gutter);
+    color: #06492a;
+  }
+  .pane :global(.line[data-kind='down']) {
+    background: var(--del-fill);
+  }
+  .pane :global(.line[data-kind='down'])::before {
+    content: attr(data-n) ' \2212';
+    background: var(--del-gutter);
+    color: #7d1610;
+  }
+  /* Lines wipe in from the gutter; hidden ones keep their space so nothing jumps. */
+  .pane :global(.line) {
+    clip-path: inset(-1px 0);
+    transition: clip-path 0.28s ease-out;
+  }
+  .replay :global(.line[data-off]) {
+    clip-path: inset(-1px 100% -1px 0);
+    transition: none;
+  }
+
+  .term__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding: 0.9rem 1rem;
+    border-top: 1px solid var(--ink);
+  }
+  .term__state {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 0.9rem;
+    min-height: 3.2rem;
+  }
+  .term__state p {
+    grid-column: 2;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .term__state .term__next {
+    font-weight: 400;
+    color: var(--ink-2);
+  }
+  progress {
+    grid-row: span 2;
+    appearance: none;
+    width: 3.6rem;
+    height: 0.8rem;
+    border: 0;
+    background: var(--del-gutter);
+  }
+  progress::-webkit-progress-bar {
+    background: #e3e7e4;
+  }
+  progress::-webkit-progress-value {
+    background: var(--add);
+    transition: inline-size 0.3s;
+  }
+  progress::-moz-progress-bar {
+    background: var(--add);
+  }
+  .term__ctl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .term__ctl .btn[data-play] {
+    min-width: 10.5rem;
+  }
+  @media (min-width: 1000px) {
+    .panes {
+      grid-template-columns: 1fr 1fr;
+    }
+    .pane + .pane {
+      border-top: 0;
+      border-left: 1px solid var(--line);
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-replay]');
+  if (root) {
+    const steps: string[] = JSON.parse(root.dataset.steps ?? '[]');
+    const lines = [...root.querySelectorAll<HTMLElement>('.line')];
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const next = root.querySelector<HTMLElement>('[data-next]')!;
+    const bar = root.querySelector<HTMLProgressElement>('[data-bar]')!;
+    const play = root.querySelector<HTMLButtonElement>('[data-play]')!;
+    const stepBtn = root.querySelector<HTMLButtonElement>('[data-step-btn]')!;
+    const done = status.textContent ?? '';
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const LINE = 90;
+    const REST = 900;
+
+    let shown = lines.length; // how many lines are visible
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const stepOf = (i: number) => Number(lines[i].dataset.step);
+
+    const paint = () => {
+      lines.forEach((l, i) => l.toggleAttribute('data-off', i >= shown));
+      const finished = shown === lines.length;
+      const step = finished ? 3 : stepOf(Math.max(shown, 0));
+      const text = finished ? done : steps[step - 1];
+      if (status.textContent !== text) status.textContent = text;
+      next.style.visibility = finished ? 'visible' : 'hidden';
+      bar.value = finished ? 3 : step - 1;
+      stepBtn.disabled = finished;
+    };
+    const stop = () => {
+      clearTimeout(timer);
+      timer = undefined;
+      play.textContent = 'Replay migration';
+    };
+    const tick = () => {
+      shown += 1;
+      paint();
+      if (shown >= lines.length) return stop();
+      const turn = stepOf(shown) !== stepOf(shown - 1);
+      timer = setTimeout(tick, turn ? REST : LINE);
+    };
+
+    play.addEventListener('click', () => {
+      if (timer) return stop();
+      if (shown === lines.length) shown = 0;
+      paint();
+      if (still.matches) {
+        shown = lines.length;
+        return paint();
+      }
+      play.textContent = 'Pause';
+      timer = setTimeout(tick, 400);
+    });
+    stepBtn.addEventListener('click', () => {
+      stop();
+      const step = stepOf(shown);
+      while (shown < lines.length && stepOf(shown) === step) shown += 1;
+      paint();
+    });
+    root.querySelector('[data-reset]')!.addEventListener('click', () => {
+      stop();
+      shown = 0;
+      paint();
+    });
+
+    root.querySelector<HTMLElement>('[data-controls]')!.hidden = false;
+    paint();
+    if (!still.matches) play.click();
+  }
+</script>

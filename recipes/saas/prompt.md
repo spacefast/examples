@@ -1,5 +1,5 @@
-Build me a **marketing site for a B2B SaaS product** (a Linear-style dark-mode
-landing page) as an **Astro site** (static, no SSR — just `astro build` to plain
+Build me a **marketing site for a B2B SaaS product** (a light landing page whose
+main picture is the working product) as an **Astro site** (static, no SSR — just `astro build` to plain
 HTML/CSS).
 
 **Before you build, ask me these questions in one message and wait for my answers. If I skip anything, choose a sensible default and tell me what you chose:**
@@ -7,28 +7,38 @@ HTML/CSS).
 1. What's the product name and the one-sentence outcome it delivers (e.g. "plan, track, and ship product work in one place")?
 2. Who is the target customer — what kind of team or role?
 3. What are your 3–4 core features to highlight?
-4. Do you have customer or company names to use as social proof, or should I use realistic placeholders?
+4. What should someone be able to try right on the page, and which keyboard shortcuts does it use?
 
 **Then build a complete, polished, responsive site with:**
 
-- A sticky nav with product / pricing / customers / docs links and a "Start free" CTA.
-- A hero: a one-line outcome headline, a sub-headline, an email-only signup, and a hero product screenshot.
-- A logo cloud / "trusted by" social-proof strip.
-- Three or four feature deep-dives, alternating image + copy (e.g. issues, sprints/cycles, roadmap, keyboard-driven workflow), each with a short bulleted list of specifics.
-- A metric / stat band ("Ship 30% faster") with three or four big numbers.
-- Customer testimonial quotes with avatars, names, and companies.
-- A pricing table — Free / Team / Enterprise — with a featured plan and a feature list per tier.
-- An FAQ accordion (use native `<details>`).
-- A footer CTA card plus a sitemap footer.
+- A quiet sticky nav: logo, product, pricing, FAQ and a "Request early access" link.
+- A compact hero: a one-line headline and a sentence on the left, an email signup with a
+  visible label on the right.
+- Straight below, at full page width, a **working issue list**, not a picture of one. It is
+  grouped into In progress, Todo and Done. `J` and `K` move, `S` changes status, `P` cycles
+  priority and `/` searches. Clicking works for all of it too. Filter by status, slide a row
+  to its new group when it moves, and design the empty state with "Show all issues".
+- **Features**, with short ruled lists of specifics: two side by side as text, then a cycle
+  burndown and a quarter roadmap, each drawn from numbers in the data file.
+- **Plans**: Free, Team and Enterprise as three ruled columns whose rows line up, each with
+  its price, who it's for and what it includes.
+- An FAQ with native `<details>`, then the signup again and a one-line footer.
 
 **Design & content notes:**
 
-- Restrained, modern dark mode — near-black background, a single violet→cyan accent gradient, clean sans (Inter), tight letter-spacing on headings, generous whitespace. Think Linear / Vercel / Height.
-- For the product "screenshots", build a stylised app UI mock in HTML/CSS (a window with a sidebar, an issues board, a burndown chart, a roadmap, a command menu) rather than a stock photo — it looks far sharper and stays fast. Use real avatar photos for testimonials.
-- Use realistic content based on my answers — never "lorem ipsum". Invent believable issue titles, company names, testimonials, and pricing.
-- Use real images where photos make sense (testimonial avatars, any team shots). Pull free photos that fit, e.g. from Unsplash (`https://images.unsplash.com/...`) or `https://picsum.photos/seed/yourseed/96/96`, and add descriptive `alt` text.
-- Put copy in an Astro data module and loop over it in the page; split the product mock into its own component.
-- Keep it accessible (semantic HTML, a labelled email field, keyboard support, good contrast) and mobile-first (sidebar hides on small screens, plans stack, the featured plan floats to the top).
+- Light, calm and blue. Pale blue-white page, deep blue-grey ink, one tide-line blue. One
+  typeface, Instrument Sans.
+- The name gives you the one flourish: a **tide line**, a single row of waves. In the list,
+  finished issues sit in the water below it, so the water rises as people close issues. Use
+  it once more where the page ends. No gradients, badges, icon tiles or floating cards.
+- Keep the shortcut keys from firing while someone types in a field. Move focus with the
+  selected row, and announce changes in a live region.
+- Use realistic content based on my answers, with believable issue titles and numbers that
+  add up. Don't invent customers, logos, quotes, ratings or certifications.
+- Put copy and chart numbers in one data file and split the list, charts and signup into
+  their own components.
+- Keep it accessible: labelled fields, visible focus, AA contrast, 44 px targets, reduced
+  motion, and a layout that works at 320 px.
 
 **Save every signup for real**
 
@@ -40,7 +50,9 @@ HTML/CSS).
 - Give me an editor-only `/inbox` page and a CSV download.
 - Don't promise an email unless you have set up sending. [The private inbox
   guide](https://spacefast.com/docs/guides/request-inbox) has working code.
-- Test it with `npx --yes spacefast@0.19.0 dev`: submit once signed out, find the row
+- Test it with `npx --yes spacefast@0.19.0 dev`. Open `/index.html`, because this
+  version shows a WordPress page at `/` locally. The published Space serves the
+  homepage at `/`. Submit once signed out, find the row
   in `/inbox` as an editor, and check that a signed-out visitor can't open `/inbox`.
 
 **Add this exact line right before `</body>` so the site carries its badge:**

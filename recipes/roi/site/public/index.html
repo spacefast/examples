@@ -1,246 +1,144 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Beacon ROI Calculator: Estimate support automation savings</title>
   <meta name="description" content="Estimate annual support savings, reclaimed agent hours, and payback period with Beacon based on your team size, monthly spend, and ticket volume." />
+  <meta name="theme-color" content="#ffffff" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400..800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/styles.css" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M16 6l3 7 7 .6-5.3 4.6 1.7 7L16 27.5 9.6 31.2l1.7-7L6 19.6 13 19z' fill='%23ffffff' opacity='.0'/%3E%3Ccircle cx='16' cy='16' r='4.5' fill='%23fff'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23fff' stroke-width='1.6' opacity='.55'/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%235b16d0'/%3E%3Cpath d='M8 13h16M8 20h16' stroke='%23fff' stroke-width='3.5'/%3E%3C/svg%3E" />
 </head>
 <body>
-  <header class="site-nav" aria-label="Primary">
-    <div class="wrap nav-inner">
-      <a class="brand" href="#top" aria-label="Beacon home">
-        <span class="brand-mark" aria-hidden="true"></span>
-        <span class="brand-name">Beacon</span>
-      </a>
-      <nav class="nav-links">
-        <a href="#calculator">Calculator</a>
-        <a href="#how">How it works</a>
-      </nav>
-      <a class="btn btn-ghost" href="#report">Request ROI breakdown</a>
-    </div>
-  </header>
-
+  <a class="skip-link" href="#how">Skip to how the estimate works</a>
   <main id="top">
-    <!-- HERO -->
-    <section class="hero">
-      <div class="wrap hero-grid">
-        <div class="hero-copy">
+    <section class="calc" id="calculator">
+      <form class="ask" id="calc-form" novalidate>
+        <header>
+          <a class="brand" href="#top">Beacon</a>
+          <nav aria-label="Primary">
+            <a href="#how">How it works</a>
+            <a class="wide" href="#report">Request ROI breakdown</a>
+          </nav>
+        </header>
+
+        <div>
           <h1>Estimate what AI support automation saves your team</h1>
-          <p class="lede">
-            Enter your team size, monthly spend, and ticket volume below to model
-            projected annual savings, reclaimed agent hours, and payback time with Beacon.
-          </p>
-          <div class="hero-stats" role="list">
-            <div role="listitem"><strong>42%</strong><span>assumed auto-resolution</span></div>
-            <div role="listitem"><strong>9&nbsp;min</strong><span>assumed per deflected ticket</span></div>
-            <div role="listitem"><strong>$49</strong><span>per agent / month</span></div>
-          </div>
-          <a class="btn btn-primary hero-cta" href="#calculator">Calculate savings</a>
+          <p class="sentence">With <input id="team" inputmode="numeric" autocomplete="off" value="8" aria-label="Support agents on the team" /> agents, <span class="keep"><input id="spend" inputmode="numeric" autocomplete="off" value="$32,000" aria-label="Current monthly support spend in dollars" />/month</span> in support spend, and <input id="tickets" inputmode="numeric" autocomplete="off" value="4,200" aria-label="Support tickets per month" /> tickets/month<span id="r-lead">, Beacon saves an estimated</span></p>
         </div>
-        <figure class="hero-figure">
-          <img
-            src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1100&q=80"
-            alt="Analytics charts on a laptop screen"
-            loading="eager"
-            width="1100" height="733"
-            onerror="this.onerror=null;this.src='https://picsum.photos/seed/roi-hero/1100/733';"
-          />
-        </figure>
+
+        <div class="sliders">
+          <div>
+            <label for="team-range">Support agents</label>
+            <input type="range" id="team-range" min="1" max="120" step="1" value="8" />
+          </div>
+          <div>
+            <label for="spend-range">Monthly support spend</label>
+            <input type="range" id="spend-range" min="0" max="400000" step="1000" value="32000" />
+          </div>
+          <div>
+            <label for="tickets-range">Tickets per month</label>
+            <input type="range" id="tickets-range" min="0" max="100000" step="100" value="4200" />
+          </div>
+          <p>Modeled at 42% auto-resolution, 9 minutes saved per ticket, and $49/agent/month. <button type="button" id="reset-btn">Reset to defaults</button></p>
+        </div>
+      </form>
+
+      <div class="answer">
+        <div class="yes" id="r-yes">
+          <p class="amount" id="r-annual">$156,576</p>
+          <p class="after">a year after its <b id="r-cost">$392</b>/month subscription.</p>
+        </div>
+        <p class="no" id="r-no" hidden></p>
+        <dl>
+          <div><dt>Net savings / month</dt><dd id="r-monthly">$13,048</dd></div>
+          <div><dt>Agent hours reclaimed / month</dt><dd id="r-hours">265</dd></div>
+          <div><dt>Payback on monthly fee</dt><dd id="r-payback">1 day</dd></div>
+          <div><dt>Return on Beacon spend</dt><dd id="r-roi">34×</dd></div>
+        </dl>
       </div>
+      <p class="sr" id="r-live" role="status"></p>
     </section>
 
-    <!-- CALCULATOR -->
-    <section id="calculator" class="calc">
-      <div class="wrap">
-        <div class="section-head">
-          <h2>Support ROI calculator</h2>
-          <p>Adjust the three inputs to update your projected annual savings and charts.</p>
-        </div>
-
-        <div class="calc-grid">
-          <!-- INPUTS -->
-          <form class="card inputs" id="calc-form" novalidate aria-describedby="calc-help">
-            <p class="card-kicker">Your support desk</p>
-
-            <div class="field">
-              <label for="team">Support agents on the team</label>
-              <div class="field-row">
-                <input type="range" id="team-range" min="1" max="120" step="1" value="8" aria-hidden="true" tabindex="-1" />
-                <div class="num">
-                  <span class="num-prefix" aria-hidden="true"></span>
-                  <input type="number" id="team" inputmode="numeric" min="1" max="120" step="1" value="8" aria-label="Number of support agents" />
-                </div>
-              </div>
-            </div>
-
-            <div class="field">
-              <label for="spend">Current monthly support spend</label>
-              <p class="field-hint">Agent salaries, contractors, and tooling.</p>
-              <div class="field-row">
-                <input type="range" id="spend-range" min="2000" max="400000" step="1000" value="32000" aria-hidden="true" tabindex="-1" />
-                <div class="num">
-                  <span class="num-prefix">$</span>
-                  <input type="number" id="spend" inputmode="numeric" min="0" step="500" value="32000" aria-label="Current monthly support spend in dollars" />
-                </div>
-              </div>
-            </div>
-
-            <div class="field">
-              <label for="tickets">Support tickets per month</label>
-              <div class="field-row">
-                <input type="range" id="tickets-range" min="100" max="100000" step="100" value="4200" aria-hidden="true" tabindex="-1" />
-                <div class="num">
-                  <span class="num-prefix" aria-hidden="true"></span>
-                  <input type="number" id="tickets" inputmode="numeric" min="0" step="50" value="4200" aria-label="Support tickets per month" />
-                </div>
-              </div>
-            </div>
-
-            <p id="calc-help" class="card-foot">
-              Model assumptions: 42% auto-resolution, 9 minutes per ticket, and $49 per agent / month.
-              <button type="button" class="link-btn" id="reset-btn">Reset to defaults</button>
-            </p>
-          </form>
-
-          <!-- RESULTS -->
-          <div class="card results" aria-live="polite">
-            <p class="card-kicker">Projected savings</p>
-            <div class="headline">
-              <span class="headline-label">Net savings, year one</span>
-              <span class="headline-value" id="r-annual">$156,576</span>
-              <span class="headline-sub" id="r-annual-sub">after Beacon's subscription</span>
-            </div>
-
-            <div class="stat-grid">
-              <div class="stat">
-                <span class="stat-value" id="r-monthly">$13,048</span>
-                <span class="stat-label">Net savings / month</span>
-              </div>
-              <div class="stat">
-                <span class="stat-value" id="r-hours">265</span>
-                <span class="stat-label">Agent hours reclaimed / month</span>
-              </div>
-              <div class="stat">
-                <span class="stat-value" id="r-payback">3 days</span>
-                <span class="stat-label">Payback on monthly fee</span>
-              </div>
-              <div class="stat">
-                <span class="stat-value" id="r-roi">34×</span>
-                <span class="stat-label">Return on Beacon spend</span>
-              </div>
-            </div>
-
-            <div class="chart">
-              <div class="chart-head">
-                <h3>Monthly support cost</h3>
-                <div class="legend">
-                  <span class="key key-now"></span> Today
-                  <span class="key key-beacon"></span> With Beacon
-                </div>
-              </div>
-              <svg id="bar-chart" viewBox="0 0 520 220" role="img" aria-label="Bar chart comparing your monthly support cost today versus with Beacon">
-                <!-- bars injected by JS -->
-              </svg>
-            </div>
-          </div>
-        </div>
-
-        <!-- CUMULATIVE -->
-        <div class="card cumulative">
-          <div class="chart-head">
-            <h3>Cumulative net savings over 12 months</h3>
-            <p class="trend-total" id="r-cumulative">$156,576 by month 12</p>
-          </div>
-          <svg id="area-chart" viewBox="0 0 1000 320" role="img" aria-label="Area chart showing cumulative net savings across twelve months">
-            <!-- area injected by JS -->
-          </svg>
-        </div>
-      </div>
+    <section class="wrap how" id="how">
+      <h2>How the estimate works</h2>
+      <ol class="steps">
+        <li>
+          <h3>Triage every incoming ticket</h3>
+          <p>Incoming messages are classified against your help center, past resolutions, and product data.</p>
+        </li>
+        <li>
+          <h3>Resolve repetitive requests</h3>
+          <p>Password resets, order status, plan changes, and refund checks are handled automatically, modeled at 42% of ticket volume.</p>
+        </li>
+        <li>
+          <h3>Route complex threads to agents</h3>
+          <p>Agents receive tickets with full context, saving an assumed 9 minutes for each deflected ticket.</p>
+        </li>
+      </ol>
+      <table class="sum">
+        <caption class="sr">The calculation with your numbers</caption>
+        <tbody>
+          <tr><th scope="row">Tickets resolved automatically<span id="w-resolved"></span></th><td id="v-resolved"></td></tr>
+          <tr><th scope="row">Cost per ticket<span id="w-each"></span></th><td id="v-each"></td></tr>
+          <tr><th scope="row">Support cost removed / month<span id="w-gross"></span></th><td id="v-gross"></td></tr>
+          <tr><th scope="row">Beacon subscription / month<span id="w-fee"></span></th><td id="v-fee"></td></tr>
+          <tr class="total"><th scope="row">Net savings / month</th><td id="v-net"></td></tr>
+          <tr class="total"><th scope="row">Net savings, year one<span>12 months</span></th><td id="v-year"></td></tr>
+        </tbody>
+      </table>
     </section>
 
-    <!-- HOW IT WORKS -->
-    <section id="how" class="how">
-      <div class="wrap">
-        <div class="section-head">
-          <h2>How the estimate works</h2>
-        </div>
-        <ol class="steps">
-          <li>
-            <span class="step-n">1</span>
-            <h3>Triage every incoming ticket</h3>
-            <p>Incoming messages are classified against your help center, past resolutions, and product data.</p>
-          </li>
-          <li>
-            <span class="step-n">2</span>
-            <h3>Resolve repetitive requests</h3>
-            <p>Password resets, order status, plan changes, and refund checks are handled automatically, modeled at 42% of ticket volume.</p>
-          </li>
-          <li>
-            <span class="step-n">3</span>
-            <h3>Route complex threads to agents</h3>
-            <p>Agents receive tickets with full context, saving an assumed 9 minutes for each deflected ticket.</p>
-          </li>
-        </ol>
-      </div>
+    <section class="wrap charts" aria-label="Charts">
+      <figure>
+        <figcaption>Monthly support cost</figcaption>
+        <div class="bars" id="bar-chart" role="img"></div>
+      </figure>
+      <figure>
+        <figcaption>Cumulative net savings over 12 months</figcaption>
+        <div class="months" id="area-chart" role="img"></div>
+      </figure>
     </section>
 
-    <!-- GATED REPORT CTA -->
-    <section id="report" class="report">
-      <div class="wrap report-grid">
-        <div class="report-copy">
-          <h2>Request the full ROI breakdown</h2>
-          <p>
-            Save your estimate to request a three-year projection, assumptions sheet,
-            and side-by-side cost comparison.
-          </p>
-          <ul class="report-list">
-            <li>Three-year cumulative savings model</li>
-            <li>Per-agent workload breakdown</li>
-            <li>Implementation timeline and payback curve</li>
-          </ul>
-        </div>
-
-        <form class="card report-form" id="lead-form" novalidate>
+    <section class="wrap report" id="report">
+      <div>
+        <h2>Request the full ROI breakdown</h2>
+        <p>Save your estimate to request a three-year projection, assumptions sheet, and side-by-side cost comparison.</p>
+      </div>
+      <div>
+        <form id="lead-form" novalidate>
           <div class="field">
             <label for="lead-name">Name</label>
-            <input type="text" id="lead-name" name="name" autocomplete="name" required placeholder="Jordan Avery" />
+            <input type="text" id="lead-name" name="name" autocomplete="name" maxlength="120" required placeholder="Jordan Avery" aria-describedby="name-error" />
+            <p class="error" id="name-error" role="alert" hidden>Enter your name.</p>
           </div>
           <div class="field">
             <label for="lead-email">Work email</label>
-            <input type="email" id="lead-email" name="email" autocomplete="email" required placeholder="jordan@company.com" />
-            <span class="error" id="email-error" role="alert" hidden>Enter a valid email address.</span>
+            <input type="email" id="lead-email" name="email" autocomplete="email" maxlength="191" required placeholder="jordan@company.com" aria-describedby="email-error" />
+            <p class="error" id="email-error" role="alert" hidden>Enter a valid email address.</p>
           </div>
           <div class="field">
-            <label for="lead-company">Company</label>
-            <input type="text" id="lead-company" name="company" autocomplete="organization" placeholder="Acme Inc." />
+            <label for="lead-company">Company (optional)</label>
+            <input type="text" id="lead-company" name="company" autocomplete="organization" maxlength="160" />
           </div>
-          <button type="submit" class="btn btn-primary btn-block">Request ROI breakdown</button>
-          <p class="form-fine">Current estimate: <strong id="lead-summary">$156,576 / year</strong>.</p>
-
-          <div class="success" id="lead-success" hidden>
-            <h3>ROI breakdown requested</h3>
-            <p id="success-line">Your estimate has been saved.</p>
-            <button type="button" class="link-btn" id="lead-reset">Run another scenario</button>
-          </div>
+          <p>Current estimate: <strong id="lead-summary">$156,576 / year</strong>.</p>
+          <button type="submit">Request ROI breakdown</button>
         </form>
+        <div class="success" id="lead-success" role="status" tabindex="-1" hidden>
+          <h3>ROI breakdown requested</h3>
+          <p id="success-line"></p>
+          <button type="button" id="lead-reset">Run another scenario</button>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true"></span>
-        <span class="brand-name">Beacon</span>
-      </div>
-      <p class="footer-fine">Illustrative ROI model.</p>
-    </div>
+  <footer class="wrap">
+    <p>© <span id="year">2026</span> Beacon</p>
+    <p>Illustrative ROI model.</p>
   </footer>
 
   <script src="save-reply.js"></script>

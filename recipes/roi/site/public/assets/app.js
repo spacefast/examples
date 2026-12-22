@@ -1,317 +1,243 @@
-/* Beacon ROI calculator — live computation, animated SVG charts, gated lead form */
+/* Beacon ROI calculator: one model feeds the sentence, the sum, the charts and the form. */
 (function () {
   "use strict";
 
-  // ---- Model assumptions -------------------------------------------------
-  const DEFLECTION = 0.42;       // share of tickets Beacon auto-resolves
-  const PRICE_PER_SEAT = 49;     // Beacon $/agent/month
-  const MIN_PER_TICKET = 9;      // agent minutes saved per deflected ticket
+  /* ---- The model ------------------------------------------------------- */
+  const DEFLECTION = 0.42; // share of tickets Beacon resolves on its own
+  const PRICE_PER_SEAT = 49; // dollars per agent per month
+  const MIN_PER_TICKET = 9; // agent minutes saved per resolved ticket
 
-  const DEFAULTS = { team: 8, spend: 32000, tickets: 4200 };
-  const LIMITS = {
-    team:    { min: 1, max: 120 },
-    spend:   { min: 0, max: 400000 },
-    tickets: { min: 0, max: 100000 },
+  const INPUTS = {
+    team: { start: 8, min: 1, max: 120 },
+    spend: { start: 32000, min: 0, max: 400000, money: true },
+    tickets: { start: 4200, min: 0, max: 100000 },
   };
 
-  const $ = (id) => document.getElementById(id);
-
-  // ---- Formatting --------------------------------------------------------
-  const usd0 = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
-  const num0 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
-
-  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
-
-  // ---- Core computation --------------------------------------------------
-  function compute(input) {
-    const team = clamp(Math.round(input.team) || 0, LIMITS.team.min, LIMITS.team.max);
-    const spend = clamp(Math.round(input.spend) || 0, LIMITS.spend.min, LIMITS.spend.max);
-    const tickets = clamp(Math.round(input.tickets) || 0, LIMITS.tickets.min, LIMITS.tickets.max);
-
+  function compute({ team, spend, tickets }) {
+    const resolved = tickets * DEFLECTION;
     const costPerTicket = tickets > 0 ? spend / tickets : 0;
-    const deflected = tickets * DEFLECTION;
-    const grossMonthly = deflected * costPerTicket;          // labour Beacon removes
-    const beaconCost = team * PRICE_PER_SEAT;                // what Beacon costs
-    const netMonthly = grossMonthly - beaconCost;
-    const annual = netMonthly * 12;
-    const hours = (deflected * MIN_PER_TICKET) / 60;
-    const newMonthlyCost = Math.max(0, spend - grossMonthly + beaconCost);
-    const roiMultiple = beaconCost > 0 ? grossMonthly / beaconCost : 0;
-
-    // payback: days for the gross savings to cover one month of Beacon
-    let paybackDays = null;
-    if (grossMonthly > 0) paybackDays = Math.max(1, Math.round(beaconCost / (grossMonthly / 30)));
-
+    const gross = resolved * costPerTicket;
+    const fee = team * PRICE_PER_SEAT;
+    const net = gross - fee;
     return {
-      team, spend, tickets,
-      grossMonthly, beaconCost, netMonthly, annual, hours,
-      newMonthlyCost, roiMultiple, paybackDays,
+      team, spend, tickets, resolved, costPerTicket, gross, fee, net,
+      annual: net * 12,
+      hours: (resolved * MIN_PER_TICKET) / 60,
+      newCost: spend - gross + fee,
+      multiple: gross / fee,
+      // Days until the savings cover one month of Beacon.
+      payback: gross > 0 ? Math.max(1, Math.round(fee / (gross / 30))) : null,
     };
   }
 
-  // ---- Number tween ------------------------------------------------------
-  const tweens = new WeakMap();
-  function animateValue(el, to, render) {
-    const from = tweens.get(el) ?? to;
-    tweens.set(el, to);
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches || from === to) {
-      el.textContent = render(to);
-      return;
-    }
-    const start = performance.now();
-    const dur = 480;
-    function frame(now) {
-      const t = Math.min(1, (now - start) / dur);
-      const eased = 1 - Math.pow(1 - t, 3);
-      el.textContent = render(from + (to - from) * eased);
-      if (t < 1) requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
-  }
-
-  function paybackText(days) {
-    if (days == null) return "N/A";
-    if (days < 1) return "same day";
+  /* ---- Helpers --------------------------------------------------------- */
+  const $ = (id) => document.getElementById(id);
+  const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+  const cents = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+  const num = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+  const clamp = (v, { min, max }) => Math.min(max, Math.max(min, v));
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const node = (tag, text, className) => {
+    const n = document.createElement(tag);
+    if (text !== undefined) n.textContent = text;
+    if (className) n.className = className;
+    return n;
+  };
+  const paybackText = (days) => {
+    if (days === null) return "N/A";
     if (days < 14) return days + (days === 1 ? " day" : " days");
     const weeks = Math.round(days / 7);
-    return weeks + (weeks === 1 ? " week" : " weeks");
-  }
+    return num.format(weeks) + (weeks === 1 ? " week" : " weeks");
+  };
 
-  // ---- Render results ----------------------------------------------------
-  function renderResults(r) {
-    animateValue($("r-annual"), Math.max(0, r.annual), (v) => usd0.format(v));
-    animateValue($("r-monthly"), Math.max(0, r.netMonthly), (v) => usd0.format(v));
-    animateValue($("r-hours"), r.hours, (v) => num0.format(v));
-    animateValue($("r-cumulative"), Math.max(0, r.annual), (v) => usd0.format(v) + " by month 12");
-    $("r-payback").textContent = paybackText(r.paybackDays);
-
-    if (r.roiMultiple >= 1) {
-      $("r-roi").textContent = (r.roiMultiple >= 10 ? Math.round(r.roiMultiple) : r.roiMultiple.toFixed(1)) + "×";
-    } else {
-      $("r-roi").textContent = Math.round(r.roiMultiple * 100) + "%";
-    }
-
-    const sub = $("r-annual-sub");
-    if (r.netMonthly <= 0) {
-      sub.textContent = "Beacon's fee outweighs savings at this volume";
-    } else {
-      sub.textContent = "after Beacon's $" + r.beaconCost.toLocaleString() + "/mo subscription";
-    }
-
-    const leadSummary = $("lead-summary");
-    if (leadSummary) leadSummary.textContent = usd0.format(Math.max(0, r.annual)) + " / year";
-
-    drawBars(r);
-    drawArea(r);
-  }
-
-  // ---- Bar chart (today vs with Beacon) ----------------------------------
-  const SVGNS = "http://www.w3.org/2000/svg";
-  function el(name, attrs) {
-    const node = document.createElementNS(SVGNS, name);
-    for (const k in attrs) node.setAttribute(k, attrs[k]);
-    return node;
-  }
-
-  function drawBars(r) {
-    const svg = $("bar-chart");
-    if (!svg) return;
-    const W = 520, H = 220, base = 180, top = 24;
-    const max = Math.max(r.spend, r.newMonthlyCost, 1);
-    const slots = [
-      { label: "Today", value: r.spend, fill: "#c4c9d8", text: "#42485c" },
-      { label: "With Beacon", value: r.newMonthlyCost, fill: "#0ea968", text: "#08643f" },
-    ];
-    svg.textContent = "";
-    // baseline
-    svg.appendChild(el("line", { x1: 40, y1: base, x2: W - 20, y2: base, stroke: "#e6e8f0", "stroke-width": 1 }));
-
-    const barW = 150, gap = 70;
-    const startX = (W - (barW * 2 + gap)) / 2;
-    slots.forEach((s, i) => {
-      const h = ((s.value / max) * (base - top));
-      const x = startX + i * (barW + gap);
-      const y = base - h;
-      const rect = el("rect", {
-        x, y: base, width: barW, height: 0, rx: 8, fill: s.fill, class: "bar",
-      });
-      svg.appendChild(rect);
-      // force layout then animate
-      requestAnimationFrame(() => {
-        rect.setAttribute("y", y);
-        rect.setAttribute("height", Math.max(0, h));
-      });
-      const val = el("text", { x: x + barW / 2, y: y - 10, "text-anchor": "middle", fill: s.text, "font-size": 16, "font-weight": 700, "font-family": "Sora, sans-serif" });
-      val.textContent = usd0.format(s.value);
-      svg.appendChild(val);
-      const lab = el("text", { x: x + barW / 2, y: base + 24, "text-anchor": "middle", fill: "#5b6577", "font-size": 13 });
-      lab.textContent = s.label;
-      svg.appendChild(lab);
-    });
-  }
-
-  // ---- Cumulative savings area chart -------------------------------------
-  function drawArea(r) {
-    const svg = $("area-chart");
-    if (!svg) return;
-    const W = 1000, H = 320, padL = 70, padR = 24, padT = 24, padB = 48;
-    const months = 12;
-    const perMonth = Math.max(0, r.netMonthly);
-    const pts = [];
-    for (let m = 0; m <= months; m++) pts.push(perMonth * m);
-    const maxY = Math.max(pts[months], 1);
-
-    const x = (m) => padL + (m / months) * (W - padL - padR);
-    const y = (v) => H - padB - (v / maxY) * (H - padT - padB);
-
-    svg.textContent = "";
-
-    // gridlines + y labels (4 steps)
-    for (let i = 0; i <= 4; i++) {
-      const v = (maxY / 4) * i;
-      const gy = y(v);
-      svg.appendChild(el("line", { x1: padL, y1: gy, x2: W - padR, y2: gy, stroke: "#eef0f6", "stroke-width": 1 }));
-      const t = el("text", { x: padL - 12, y: gy + 4, "text-anchor": "end", fill: "#98a0b3", "font-size": 13 });
-      t.textContent = usd0.format(v);
-      svg.appendChild(t);
-    }
-
-    // gradient
-    const defs = el("defs", {});
-    const grad = el("linearGradient", { id: "areaGrad", x1: 0, y1: 0, x2: 0, y2: 1 });
-    grad.appendChild(el("stop", { offset: "0%", "stop-color": "#0ea968", "stop-opacity": 0.28 }));
-    grad.appendChild(el("stop", { offset: "100%", "stop-color": "#0ea968", "stop-opacity": 0.02 }));
-    defs.appendChild(grad);
-    svg.appendChild(defs);
-
-    // area + line paths
-    let line = "";
-    pts.forEach((v, m) => { line += (m === 0 ? "M" : "L") + x(m).toFixed(1) + " " + y(v).toFixed(1) + " "; });
-    const area = "M" + x(0) + " " + y(0) + " " + line.slice(1) + "L" + x(months) + " " + y(0) + " Z";
-
-    svg.appendChild(el("path", { d: area, fill: "url(#areaGrad)" }));
-    const path = el("path", { d: line.trim(), fill: "none", stroke: "#0ea968", "stroke-width": 3, "stroke-linecap": "round", "stroke-linejoin": "round" });
-    svg.appendChild(path);
-
-    // animate line draw
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const len = path.getTotalLength();
-      path.style.strokeDasharray = len;
-      path.style.strokeDashoffset = len;
-      requestAnimationFrame(() => {
-        path.style.transition = "stroke-dashoffset .9s ease-out";
-        path.style.strokeDashoffset = 0;
-      });
-    }
-
-    // x axis month labels (every 2 months) + end dot
-    for (let m = 0; m <= months; m += 2) {
-      const t = el("text", { x: x(m), y: H - padB + 24, "text-anchor": "middle", fill: "#98a0b3", "font-size": 13 });
-      t.textContent = m === 0 ? "Now" : "M" + m;
-      svg.appendChild(t);
-    }
-    svg.appendChild(el("circle", { cx: x(months), cy: y(pts[months]), r: 6, fill: "#0ea968", stroke: "#fff", "stroke-width": 2 }));
-  }
-
-  // ---- Inputs wiring -----------------------------------------------------
-  function readInputs() {
-    return {
-      team: parseFloat($("team").value),
-      spend: parseFloat($("spend").value),
-      tickets: parseFloat($("tickets").value),
+  // Count to a new value. A newer change takes over from wherever this one got to.
+  const showing = new Map();
+  function count(id, to, format) {
+    const el = $(id);
+    const from = showing.get(id)?.value ?? to;
+    const run = { value: from };
+    showing.set(id, run);
+    const start = performance.now();
+    const step = (now) => {
+      if (showing.get(id) !== run) return;
+      const t = still.matches || from === to ? 1 : Math.min(1, Math.max(0, (now - start) / 420));
+      run.value = t === 1 ? to : from + (to - from) * (1 - Math.pow(1 - t, 3));
+      el.textContent = format.format(run.value);
+      if (t < 1) requestAnimationFrame(step);
     };
+    step(start);
   }
 
-  function syncRange(key) {
+  /* ---- The three inputs, each a field in the sentence and a slider ----- */
+  const values = {};
+  const text = (key) => (INPUTS[key].money ? usd : num).format(values[key]);
+  // Each field is exactly as wide as its number.
+  const pen = document.createElement("canvas").getContext("2d");
+  const fit = (field) => {
+    pen.font = "700 100px Onest, sans-serif";
+    const letters = Math.max(1, field.value.length);
+    const width = Math.max(0.6, pen.measureText(field.value).width / 100 - letters * 0.045);
+    field.style.width = (width + 0.24).toFixed(3) + "em";
+  };
+  document.fonts.ready.then(() => Object.keys(INPUTS).forEach((key) => fit($(key))));
+  function set(key, value, keepText) {
+    const field = $(key);
     const range = $(key + "-range");
-    const number = $(key);
-    if (range) range.value = clamp(parseFloat(number.value) || 0, LIMITS[key].min, LIMITS[key].max);
+    values[key] = clamp(Math.round(value) || 0, INPUTS[key]);
+    if (!keepText) field.value = text(key);
+    fit(field);
+    range.value = values[key];
+    range.setAttribute("aria-valuetext", text(key));
+    const { min, max } = INPUTS[key];
+    range.style.setProperty("--fill", (100 * (values[key] - min)) / (max - min) + "%");
   }
-
-  function recalc() {
-    const r = compute(readInputs());
-    ["team", "spend", "tickets"].forEach(syncRange);
-    renderResults(r);
-  }
-
-  function bindPair(key) {
-    const range = $(key + "-range");
-    const number = $(key);
-    if (range) {
-      range.addEventListener("input", () => { number.value = range.value; recalc(); });
-    }
-    number.addEventListener("input", recalc);
-    number.addEventListener("blur", () => {
-      let v = clamp(parseFloat(number.value) || LIMITS[key].min, LIMITS[key].min, LIMITS[key].max);
-      number.value = v;
-      recalc();
+  for (const key of Object.keys(INPUTS)) {
+    const field = $(key);
+    field.addEventListener("input", () => {
+      set(key, Number(field.value.replace(/[^\d.]/g, "")), true);
+      render();
+    });
+    field.addEventListener("focus", () => field.select());
+    field.addEventListener("blur", () => set(key, values[key]));
+    $(key + "-range").addEventListener("input", (e) => {
+      set(key, Number(e.target.value));
+      render();
     });
   }
-
-  ["team", "spend", "tickets"].forEach(bindPair);
-
-  $("reset-btn").addEventListener("click", () => {
-    $("team").value = DEFAULTS.team;
-    $("spend").value = DEFAULTS.spend;
-    $("tickets").value = DEFAULTS.tickets;
-    recalc();
-  });
-
-  // ---- Lead form ---------------------------------------------------------
-  const leadForm = $("lead-form");
-  const emailInput = $("lead-email");
-  const emailError = $("email-error");
-
-  function validEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); }
-
-  leadForm.addEventListener("submit", (e) => {
+  const defaults = () => {
+    for (const key of Object.keys(INPUTS)) set(key, INPUTS[key].start);
+    render();
+  };
+  $("reset-btn").addEventListener("click", defaults);
+  $("calc-form").addEventListener("submit", (e) => {
     e.preventDefault();
-    const ok = validEmail(emailInput.value);
-    emailError.hidden = ok;
-    emailInput.classList.toggle("invalid", !ok);
-    if (!$("lead-name").value.trim()) {
-      $("lead-name").classList.add("invalid");
-    } else {
-      $("lead-name").classList.remove("invalid");
-    }
-    if (!ok || !$("lead-name").value.trim()) {
-      (ok ? $("lead-name") : emailInput).focus();
-      return;
-    }
+    document.activeElement.blur();
+  });
 
-    const r = compute(readInputs());
-    const savings = usd0.format(Math.max(0, r.annual)) + " / year";
-    saveReply(leadForm, {
-      name: $("lead-name").value,
-      email: emailInput.value,
-      company: $("lead-company").value,
-      savings,
-    }).then((saved) => {
-      if (!saved) return;
-      const name = $("lead-name").value.trim().split(/\s+/)[0];
-      $("success-line").textContent =
-        "Saved your estimate of " + savings + " for " + name + " (" + emailInput.value.trim() + ").";
+  /* ---- Everything that follows from them -------------------------------- */
+  let speak;
+  function render() {
+    const r = compute(values);
+    const saves = r.net > 0;
+    const no = "At " + num.format(r.tickets) + " tickets/month and " + usd.format(r.spend) + "/month in spend, Beacon's " +
+      usd.format(r.fee) + "/month fee exceeds modeled deflection savings.";
 
-      // hide the fields, show success
-      Array.from(leadForm.querySelectorAll(".field, .btn-block, .form-fine")).forEach((n) => (n.hidden = true));
-      $("lead-success").hidden = false;
+    $("r-yes").hidden = !saves;
+    $("r-lead").textContent = saves ? ", Beacon saves an estimated" : ".";
+    $("r-no").hidden = saves;
+    $("r-no").textContent = no;
+    $("r-annual").style.setProperty("--chars", Math.max(8, usd.format(r.annual).length));
+    count("r-annual", Math.max(0, r.annual), usd);
+    $("r-cost").textContent = usd.format(r.fee);
+    count("r-monthly", r.net, usd);
+    count("r-hours", r.hours, num);
+    $("r-payback").textContent = paybackText(r.payback);
+    $("r-roi").textContent = r.multiple >= 10 ? num.format(r.multiple) + "×" : r.multiple >= 1 ? r.multiple.toFixed(1) + "×" : Math.round(r.multiple * 100) + "%";
+
+    const lines = {
+      resolved: [num.format(r.tickets) + " tickets × 42%", num.format(r.resolved)],
+      each: [usd.format(r.spend) + " ÷ " + num.format(r.tickets) + " tickets", cents.format(r.costPerTicket)],
+      gross: ["42% of " + usd.format(r.spend), usd.format(r.gross)],
+      fee: [r.team + (r.team === 1 ? " agent" : " agents") + " × " + usd.format(PRICE_PER_SEAT), usd.format(-r.fee)],
+    };
+    for (const [key, [how, value]] of Object.entries(lines)) {
+      $("w-" + key).textContent = how;
+      $("v-" + key).textContent = value;
+    }
+    $("v-net").textContent = usd.format(r.net);
+    $("v-year").textContent = usd.format(r.annual);
+    $("lead-summary").textContent = usd.format(Math.max(0, r.annual)) + " / year";
+    drawCost(r);
+    drawMonths(r);
+
+    clearTimeout(speak);
+    speak = setTimeout(() => {
+      $("r-live").textContent = saves
+        ? "Beacon saves an estimated " + usd.format(r.annual) + " a year after its " + usd.format(r.fee) + "/month subscription."
+        : no;
+    }, 900);
+  }
+
+  /* ---- Charts ----------------------------------------------------------- */
+  const bars = ["Today", "With Beacon"].map((name, i) => {
+    const row = node("div", undefined, i ? "new" : "");
+    const line = node("p");
+    const value = node("b");
+    const bar = node("i");
+    line.append(node("span", name), value);
+    row.append(line, bar);
+    $("bar-chart").append(row);
+    return { name, value, bar };
+  });
+  function drawCost(r) {
+    const costs = [r.spend, r.newCost];
+    const top = Math.max(...costs, 1);
+    bars.forEach(({ value, bar }, i) => {
+      value.textContent = usd.format(costs[i]);
+      bar.style.setProperty("--size", (100 * costs[i]) / top + "%");
     });
-  });
+    $("bar-chart").setAttribute("aria-label", bars.map((b, i) => b.name + ": " + usd.format(costs[i]) + " a month").join(". "));
+  }
 
-  emailInput.addEventListener("input", () => {
-    if (validEmail(emailInput.value)) { emailError.hidden = true; emailInput.classList.remove("invalid"); }
+  const months = Array.from({ length: 12 }, (_, i) => {
+    const month = node("div");
+    const label = i === 11 ? node("b") : null;
+    if (label) month.append(label);
+    month.append(node("i"), node("span", String(i + 1)));
+    month.style.setProperty("--size", 0);
+    $("area-chart").append(month);
+    return { month, label };
   });
+  function drawMonths(r) {
+    const net = Math.max(0, r.net);
+    months.forEach(({ month, label }, i) => {
+      month.style.setProperty("--size", net ? (i + 1) / 12 : 0);
+      if (label) label.textContent = usd.format(net * 12);
+    });
+    $("area-chart").setAttribute("aria-label", "Month 1: " + usd.format(net) + ". " + usd.format(net * 12) + " by month 12.");
+  }
 
+  /* ---- Lead form -------------------------------------------------------- */
+  const form = $("lead-form");
+  const name = $("lead-name");
+  const email = $("lead-email");
+  const checks = [
+    [name, $("name-error"), (v) => v !== ""],
+    [email, $("email-error"), (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)],
+  ];
+  const mark = (input, error, ok) => {
+    error.hidden = ok;
+    if (ok) input.removeAttribute("aria-invalid");
+    else input.setAttribute("aria-invalid", "true");
+  };
+  checks.forEach(([input, error]) => input.addEventListener("input", () => mark(input, error, true)));
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const wrong = checks.filter(([input, error, valid]) => {
+      const ok = valid(input.value.trim());
+      mark(input, error, ok);
+      return !ok;
+    });
+    if (wrong.length) return wrong[0][0].focus();
+
+    const savings = $("lead-summary").textContent;
+    const reply = { name: name.value.trim(), email: email.value.trim(), company: $("lead-company").value.trim(), savings };
+    if (!(await saveReply(form, reply))) return;
+    $("success-line").textContent = "Saved your estimate of " + savings + " for " + reply.name + " (" + reply.email + ").";
+    form.hidden = true;
+    $("lead-success").hidden = false;
+    $("lead-success").focus({ preventScroll: true });
+  });
   $("lead-reset").addEventListener("click", () => {
-    leadForm.reset();
-    Array.from(leadForm.querySelectorAll(".field, .btn-block, .form-fine")).forEach((n) => (n.hidden = false));
+    form.reset();
+    form.hidden = false;
     $("lead-success").hidden = true;
-    emailInput.classList.remove("invalid");
-    $("lead-name").classList.remove("invalid");
-    recalc();
-    document.getElementById("calculator").scrollIntoView({ behavior: "smooth" });
+    defaults();
+    $("calculator").scrollIntoView();
+    $("team").focus({ preventScroll: true });
   });
 
-  // ---- Boot --------------------------------------------------------------
-  recalc();
+  $("year").textContent = new Date().getFullYear();
+  defaults();
 })();

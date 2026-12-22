@@ -1,267 +1,164 @@
 (function () {
   "use strict";
 
-  /* ---------- Component data ----------
-     status: "up" | "degraded" | "down" | "maint"
-     The 90-day history is generated deterministically per component so the bars
-     are stable across reloads (a real status page reads this from monitoring). */
-  var COMPONENTS = [
-    {
-      name: "API",
-      desc: "REST and GraphQL endpoints (api.northwindapi.com)",
-      status: "up",
-      seed: 7,
-      // sparse real-feeling incidents on specific days (0 = today, counting back)
-      events: { 7: "down" }
-    },
-    {
-      name: "Dashboard",
-      desc: "Web console (app.northwindapi.com)",
-      status: "up",
-      seed: 19,
-      events: { 19: "degraded" }
-    },
-    {
-      name: "Webhooks",
-      desc: "Event delivery to your endpoints",
-      status: "degraded",
-      seed: 3,
-      events: { 0: "degraded" }
-    },
-    {
-      name: "CDN",
-      desc: "Static assets and file downloads",
-      status: "up",
-      seed: 31,
-      events: {}
-    },
-    {
-      name: "Database",
-      desc: "Primary Postgres cluster (us-east-1)",
-      status: "up",
-      seed: 11,
-      events: { 32: "maint" }
-    }
+  /* The services. status is "up", "degraded", "down" or "maint".
+     history lists the last 90 days: how many days ago, what it was, how many
+     minutes it lasted and the report it belongs to. A real page reads this from
+     monitoring. Keep the dates in index.html in step with it. */
+  const COMPONENTS = [
+    { name: "API", about: "REST and GraphQL endpoints", status: "up",
+      history: [{ ago: 7, state: "down", minutes: 14, report: "incident-api" }] },
+    { name: "Dashboard", about: "Web console", status: "up",
+      history: [{ ago: 19, state: "degraded", minutes: 38, report: "incident-dashboard" }] },
+    { name: "Webhooks", about: "Event delivery to your endpoints", status: "degraded",
+      answer: "Webhooks in eu-central-1 are degraded.",
+      history: [{ ago: 0, state: "degraded", minutes: 62, report: "active-incident" }] },
+    { name: "CDN", about: "Static assets and file downloads", status: "up", history: [] },
+    { name: "Database", about: "Primary Postgres cluster (us-east-1)", status: "up",
+      history: [{ ago: 32, state: "maint", minutes: 52, report: "incident-database" }] },
   ];
+  const DAYS = 90;
+  const LABEL = { up: "Operational", degraded: "Degraded performance", down: "Partial outage", maint: "Under maintenance" };
+  const DAY = 86400000;
+  const loaded = new Date();
 
-  var DAYS = 90;
-
-  var STATUS_LABEL = {
-    up: "Operational",
-    degraded: "Degraded performance",
-    down: "Partial outage",
-    maint: "Under maintenance"
-  };
-  var STATUS_CLASS = {
-    up: "status-up",
-    degraded: "status-degraded",
-    down: "status-down",
-    maint: "status-maint"
-  };
-  var DOT_CLASS = {
-    up: "dot-up",
-    degraded: "dot-degraded",
-    down: "dot-down",
-    maint: "dot-maint"
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
   };
 
-  // Tiny deterministic PRNG so bars are stable but look organic.
-  function mulberry(a) {
-    return function () {
-      a |= 0; a = (a + 0x6d2b79f5) | 0;
-      var t = Math.imul(a ^ (a >>> 15), 1 | a);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
+  /* ---------- Dates. Everything is counted from today, in UTC. ---------- */
+  const format = (options) => new Intl.DateTimeFormat("en-US", { timeZone: "UTC", ...options });
+  const day = format({ month: "short", day: "numeric" });
+  const longDay = format({ month: "long", day: "numeric", year: "numeric" });
+  const clock = format({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  const pacific = format({ timeZone: "America/Los_Angeles", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  const daysAgo = (n, at) => {
+    const [h, m] = (at || "00:00").split(":").map(Number);
+    return new Date(Date.UTC(loaded.getUTCFullYear(), loaded.getUTCMonth(), loaded.getUTCDate() - n, h, m));
+  };
+  document.querySelectorAll("time[data-days], time[data-minutes-ago]").forEach((time) => {
+    const { days, at, minutesAgo, date } = time.dataset;
+    const when = minutesAgo ? new Date(loaded - minutesAgo * 60000) : daysAgo(Number(days), at);
+    time.dateTime = when.toISOString();
+    time.textContent = date !== undefined ? longDay.format(when) : day.format(when) + ", " + clock.format(when) + " UTC";
+  });
+  document.querySelectorAll("[data-window]").forEach((p) => {
+    const start = daysAgo(Number(p.dataset.days), p.dataset.at);
+    const end = new Date(start.getTime() + p.dataset.length * 60000);
+    p.textContent = "Window: " + clock.format(start) + " to " + clock.format(end) + " UTC (" +
+      pacific.format(start) + " to " + pacific.format(end) + " PT)";
+  });
+  document.querySelector("[data-year]").textContent = loaded.getUTCFullYear();
 
-  function buildHistory(comp) {
-    var rand = mulberry(comp.seed * 2654435761);
-    var cells = [];
-    var downDays = 0, degradedDays = 0, maintDays = 0;
-    for (var i = DAYS - 1; i >= 0; i--) {
-      var state = "up";
-      if (comp.events[i]) {
-        state = comp.events[i];
-      } else {
-        var r = rand();
-        // very rare blips for realism
-        if (r > 0.992) state = "degraded";
-      }
-      if (state === "down") downDays++;
-      else if (state === "degraded") degradedDays += 0.4;
-      else if (state === "maint") maintDays += 0.15;
-      cells.push({ ago: i, state: state });
+  /* ---------- One line per service ---------- */
+  const uptime = (c) => {
+    const lost = c.history.reduce((sum, e) => sum + (e.state === "maint" ? 0 : e.minutes), 0);
+    return 100 * (1 - lost / (DAYS * 1440));
+  };
+  const list = $("component-list");
+  COMPONENTS.forEach((c) => {
+    const row = el("li", "service");
+    row.append(el("h3", "", c.name), el("p", "about", c.about));
+    const state = el("p", "state");
+    state.append(el("b", "is-" + c.status, LABEL[c.status]), el("span", "", uptime(c).toFixed(2) + "% uptime"));
+    const days = el("div", "days");
+    days.setAttribute("role", "group");
+    days.setAttribute("aria-label", c.name + ": " + LABEL[c.status] + ", " + uptime(c).toFixed(2) + "% uptime over 90 days");
+    c.history.forEach((e) => {
+      const mark = el("a", "mark m-" + e.state + (e.ago === 0 ? " is-today" : ""));
+      mark.href = "#" + e.report;
+      mark.style.left = 100 * (1 - (e.ago + 0.5) / DAYS) + "%";
+      const what = { maint: "Maintenance", down: "Major outage" }[e.state] || LABEL[e.state];
+      mark.setAttribute("aria-label", c.name + ", " + day.format(daysAgo(e.ago)) + ": " + what + " for " + e.minutes + " minutes");
+      days.append(mark);
+    });
+    row.append(state, days);
+    list.append(row);
+  });
+  const average = COMPONENTS.reduce((sum, c) => sum + uptime(c), 0) / COMPONENTS.length;
+  document.querySelector("[data-overall]").textContent = average.toFixed(2) + "% uptime over 90 days";
+
+  /* A cursor across all five lines, so two services can be compared on one day. */
+  const lines = $("lines");
+  const cursor = document.querySelector("[data-cursor]");
+  const label = cursor.firstElementChild;
+  lines.addEventListener("pointermove", (e) => {
+    const box = lines.querySelector(".days").getBoundingClientRect();
+    const at = (e.clientX - box.left) / box.width;
+    cursor.hidden = at < 0 || at > 1;
+    if (cursor.hidden) return;
+    const ago = DAYS - 1 - Math.min(DAYS - 1, Math.floor(at * DAYS));
+    label.textContent = ago ? day.format(daysAgo(ago)) : "Today";
+    const edge = lines.getBoundingClientRect();
+    const x = e.clientX - edge.left;
+    cursor.style.left = x + "px";
+    const half = label.offsetWidth / 2;
+    label.style.marginLeft = Math.max(half - x, 0) + Math.min(edge.width - x - half, 0) + "px";
+  });
+  lines.addEventListener("pointerleave", () => (cursor.hidden = true));
+
+  /* ---------- Yes or no ---------- */
+  const order = ["up", "maint", "degraded", "down"];
+  const worst = COMPONENTS.reduce((a, c) => (order.indexOf(c.status) > order.indexOf(a.status) ? c : a));
+  const answers = {
+    up: ["Yes.", "All systems are operational."],
+    maint: ["Planned.", "Scheduled maintenance is in progress."],
+    degraded: ["No.", worst.answer || worst.name + " is degraded."],
+    down: ["No.", "Some systems are experiencing an outage."],
+  };
+  const banner = $("overall-banner");
+  banner.dataset.state = worst.status;
+  banner.querySelector("[data-word]").textContent = answers[worst.status][0];
+  // Region names such as eu-central-1 must not break at their hyphens.
+  banner.querySelector("[data-why]").replaceChildren(...answers[worst.status][1].split(/(\S+-\S+)/).map((part, i) =>
+    i % 2 ? el("span", "nb", part) : part));
+  $("active-incident").hidden = !COMPONENTS.some((c) => c.status !== "up" && c.history.some((e) => e.report === "active-incident"));
+
+  /* ---------- Last updated ---------- */
+  const updated = $("last-updated");
+  const tick = () => {
+    const minutes = Math.round((Date.now() - loaded) / 60000);
+    updated.dateTime = loaded.toISOString();
+    updated.textContent = minutes < 1 ? "just now" : minutes === 1 ? "a minute ago"
+      : minutes < 60 ? minutes + " minutes ago" : day.format(loaded) + ", " + clock.format(loaded) + " UTC";
+  };
+  tick();
+  setInterval(tick, 30000);
+
+  /* ---------- Subscribe ---------- */
+  const STORAGE_KEY = "northwind-status-saved";
+  const form = $("subscribe-form");
+  const input = $("email");
+  const error = $("email-error");
+  const showSaved = (email) => {
+    $("success-email").textContent = email;
+    form.hidden = true;
+    $("subscribe-success").hidden = false;
+  };
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) showSaved(saved);
+  } catch { /* Storage can be blocked. The form then shows again next time. */ }
+
+  input.addEventListener("input", () => {
+    input.removeAttribute("aria-invalid");
+    error.hidden = true;
+  });
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = input.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      input.setAttribute("aria-invalid", "true");
+      error.hidden = false;
+      input.focus();
+      return;
     }
-    var badDays = downDays + degradedDays + maintDays;
-    var pct = ((DAYS - badDays) / DAYS) * 100;
-    return { cells: cells, pct: pct };
-  }
-
-  function dayLabel(ago) {
-    var d = new Date();
-    d.setUTCDate(d.getUTCDate() - ago);
-    return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
-  }
-
-  function el(tag, cls, attrs) {
-    var n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (attrs) for (var k in attrs) n.setAttribute(k, attrs[k]);
-    return n;
-  }
-
-  function renderComponents() {
-    var list = document.getElementById("component-list");
-    if (!list) return;
-    list.innerHTML = "";
-
-    COMPONENTS.forEach(function (comp) {
-      var hist = buildHistory(comp);
-
-      var row = el("li", "component-row");
-
-      var top = el("div", "component-top");
-      var name = el("div", "component-name");
-      name.appendChild(el("span", "dot " + DOT_CLASS[comp.status]));
-      var nameText = el("span");
-      nameText.appendChild(document.createTextNode(comp.name));
-      var desc = el("span", "component-desc");
-      desc.textContent = comp.desc;
-      nameText.appendChild(desc);
-      name.appendChild(nameText);
-
-      var status = el("span", "component-status " + STATUS_CLASS[comp.status]);
-      status.textContent = STATUS_LABEL[comp.status];
-
-      top.appendChild(name);
-      top.appendChild(status);
-      row.appendChild(top);
-
-      var bar = el("div", "uptime-bar", { role: "img", "aria-label": comp.name + " uptime over the last 90 days: " + hist.pct.toFixed(2) + " percent" });
-      hist.cells.forEach(function (c) {
-        var cell = el("span", "uptime-cell c-" + c.state);
-        var label = c.state === "up"
-          ? dayLabel(c.ago) + ": operational"
-          : dayLabel(c.ago) + ": " + STATUS_LABEL[c.state].toLowerCase();
-        cell.title = label;
-        bar.appendChild(cell);
-      });
-      row.appendChild(bar);
-
-      var foot = el("div", "uptime-foot");
-      var leftLbl = el("span"); leftLbl.textContent = "90 days ago";
-      var pct = el("span", "uptime-pct"); pct.textContent = hist.pct.toFixed(2) + "% uptime";
-      var rightLbl = el("span"); rightLbl.textContent = "Today";
-      foot.appendChild(leftLbl);
-      foot.appendChild(pct);
-      foot.appendChild(rightLbl);
-      row.appendChild(foot);
-
-      list.appendChild(row);
-    });
-  }
-
-  /* ---------- Overall banner from component states ---------- */
-  function refreshBanner() {
-    var worst = "up";
-    var order = { up: 0, maint: 1, degraded: 2, down: 3 };
-    COMPONENTS.forEach(function (c) {
-      if (order[c.status] > order[worst]) worst = c.status;
-    });
-
-    var banner = document.getElementById("overall-banner");
-    var title = banner && banner.querySelector(".banner-title");
-    if (!banner || !title) return;
-
-    banner.classList.remove("banner--ok", "banner--degraded", "banner--down");
-    if (worst === "up") {
-      banner.classList.add("banner--ok");
-      title.textContent = "All systems operational";
-    } else if (worst === "down") {
-      banner.classList.add("banner--down");
-      title.textContent = "Partial system outage";
-    } else {
-      banner.classList.add("banner--degraded");
-      title.textContent = "Some systems degraded";
-    }
-  }
-
-  /* ---------- Last-updated timestamp ---------- */
-  function relativeTime(date) {
-    var s = Math.round((Date.now() - date) / 1000);
-    if (s < 45) return "just now";
-    if (s < 90) return "a minute ago";
-    var m = Math.round(s / 60);
-    if (m < 60) return m + " minutes ago";
-    var h = Math.round(m / 60);
-    if (h < 24) return h + (h === 1 ? " hour ago" : " hours ago");
-    return date.toLocaleString();
-  }
-
-  var pageLoadedAt = new Date();
-  function tickTimestamp() {
-    var t = document.getElementById("last-updated");
-    if (!t) return;
-    t.textContent = relativeTime(pageLoadedAt);
-    t.setAttribute("datetime", pageLoadedAt.toISOString());
-  }
-
-  /* ---------- Subscribe form ---------- */
-  var STORAGE_KEY = "northwind-status-saved";
-
-  function showSuccess(email) {
-    var form = document.getElementById("subscribe-form");
-    var success = document.getElementById("subscribe-success");
-    var successEmail = document.getElementById("success-email");
-    if (!form || !success) return;
-    successEmail.textContent = email;
-    success.hidden = false;
-    var fields = form.querySelectorAll(".field, .field-note");
-    fields.forEach(function (f) { f.style.display = "none"; });
-  }
-
-  function initForm() {
-    var form = document.getElementById("subscribe-form");
-    if (!form) return;
-    var input = document.getElementById("email");
-    var error = document.getElementById("email-error");
-
-    // Restore previous subscription if present.
-    try {
-      var saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) showSuccess(saved);
-    } catch (e) { /* storage blocked — fine */ }
-
-    input.addEventListener("input", function () {
-      input.removeAttribute("aria-invalid");
-      error.hidden = true;
-    });
-
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var value = input.value.trim();
-      var valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-      if (!valid) {
-        input.setAttribute("aria-invalid", "true");
-        error.hidden = false;
-        input.focus();
-        return;
-      }
-      saveReply(form, { email: value }).then(function (saved) {
-        if (!saved) return;
-        try { localStorage.setItem(STORAGE_KEY, value); } catch (e2) {}
-        showSuccess(value);
-      });
-    });
-  }
-
-  /* ---------- Boot ---------- */
-  document.addEventListener("DOMContentLoaded", function () {
-    renderComponents();
-    refreshBanner();
-    tickTimestamp();
-    setInterval(tickTimestamp, 30000);
-    initForm();
+    if (!(await saveReply(form, { email }))) return;
+    try { localStorage.setItem(STORAGE_KEY, email); } catch { /* See above. */ }
+    showSaved(email);
   });
 })();

@@ -1,0 +1,463 @@
+---
+// A working issue list. Finished issues sink below the tide line.
+import { issues, statuses, priorities } from "../data/site";
+const total = issues.length;
+const done = issues.filter((i) => i.status === "done").length;
+const nameOf = (id: string) => statuses.find((s) => s.id === id)!.name;
+---
+
+<section class="app" aria-label="Issues" data-app data-priorities={JSON.stringify(priorities)}>
+  <div class="bar">
+    <div class="filters" role="group" aria-label="Filter">
+      <button type="button" data-filter="all" aria-pressed="true">All issues</button>
+      {
+        statuses.map((s) => (
+          <button type="button" data-filter={s.id} aria-pressed="false">
+            {s.name}
+          </button>
+        ))
+      }
+    </div>
+    <label class="search">
+      <span class="sr">Search issues</span>
+      <input type="search" placeholder="Search issues" data-search aria-keyshortcuts="/" />
+    </label>
+  </div>
+
+  <div class="list" data-list>
+    {
+      statuses.map((s) => (
+        <div class={`group group-${s.id}`} data-group={s.id}>
+          <h2>
+            {s.name}
+            {s.id === "done" && (
+              <span data-level>
+                {done} of {total}
+              </span>
+            )}
+          </h2>
+          <ul aria-label={s.name}>
+            {issues
+              .filter((i) => i.status === s.id)
+              .map((i) => (
+                <li tabindex="-1" data-id={i.id} data-title={i.title} data-priority={i.priority}>
+                  <button type="button" class="status" data-act="status" aria-label={`Toggle status: ${nameOf(i.status)}`}>
+                    <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+                      <circle cx="10" cy="10" r="8" />
+                      <path class="half" d="M10 5a5 5 0 0 1 0 10z" />
+                      <path class="tick" d="m6 10.3 2.7 2.7L14 7.6" />
+                    </svg>
+                  </button>
+                  <span class="id">{i.id}</span>
+                  <span class="title">{i.title}</span>
+                  <span class="label">{i.label}</span>
+                  <span class="who">{i.who}</span>
+                  <button type="button" class="priority" data-act="priority" aria-label={`Cycle priority: ${priorities[i.priority]}`}>
+                    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                      <path d="M1 12h2.5v3H1z" />
+                      <path d="M5 9h2.5v6H5z" />
+                      <path d="M9 5.5h2.5V15H9z" />
+                      <path d="M13 1.5h2.5V15H13z" />
+                    </svg>
+                    <span data-priority-name>{priorities[i.priority]}</span>
+                  </button>
+                </li>
+              ))}
+          </ul>
+        </div>
+      ))
+    }
+    <div class="empty" data-empty hidden>
+      <p>No issues match this filter.</p>
+      <button type="button" class="btn" data-show-all>Show all issues</button>
+    </div>
+  </div>
+
+  <ul class="keys" aria-label="Keyboard shortcuts">
+    <li>Navigate <kbd>J</kbd> <kbd>K</kbd></li>
+    <li>Toggle status <kbd>S</kbd></li>
+    <li>Cycle priority <kbd>P</kbd></li>
+    <li>Search <kbd>/</kbd></li>
+  </ul>
+  <p class="sr" role="status" data-say></p>
+</section>
+
+<style>
+  .app {
+    border: 1px solid var(--ink);
+    border-radius: 12px;
+    background: #fff;
+    overflow: hidden;
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 1rem;
+    padding-inline: 0.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .filters button {
+    min-height: 48px;
+    padding: 0 0.75rem;
+    border: 0;
+    background: none;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .filters button:hover {
+    color: var(--ink);
+  }
+  .filters button[aria-pressed="true"] {
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: inset 0 -3px var(--tide);
+  }
+  .filters button:focus-visible,
+  .search input:focus-visible {
+    outline-offset: -3px;
+  }
+  .search {
+    flex: 0 1 16rem;
+  }
+  .search input {
+    width: 100%;
+    height: 48px;
+    padding-inline: 0.75rem;
+    border: 0;
+    background: none;
+  }
+  .search input::placeholder {
+    color: var(--ink-2);
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    min-height: 32rem;
+  }
+  .group h2 {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.8rem 1.25rem 0.3rem;
+    font-size: 0.95rem;
+    letter-spacing: 0;
+  }
+  .group-done {
+    flex: 1;
+    margin-top: auto;
+    padding-bottom: 0.5rem;
+    background: linear-gradient(var(--water), var(--water)) 0 12px no-repeat, var(--wave) 0 0 / 56px 12px repeat-x;
+  }
+  .group-done h2 {
+    padding-top: 1.3rem;
+    color: var(--tide);
+  }
+  li[data-id] {
+    display: grid;
+    grid-template-columns: 44px 5rem minmax(0, 1fr) 5rem 5rem 7rem;
+    align-items: center;
+    min-height: 46px;
+    padding-inline: 0.5rem 0.75rem;
+    outline: 0;
+  }
+  li[data-id]:hover {
+    background: rgb(11 95 184 / 0.06);
+  }
+  li[aria-current] {
+    background: #eaf1f7;
+    box-shadow: inset 4px 0 var(--tide);
+  }
+  .group-done li[aria-current] {
+    background: #bfdcf3;
+  }
+  li[data-id]:focus-visible {
+    outline: 3px solid var(--tide);
+    outline-offset: -3px;
+  }
+  .id,
+  .label,
+  .who {
+    color: var(--ink-2);
+    font-size: 0.95rem;
+  }
+  .id {
+    font-variant-numeric: tabular-nums;
+  }
+  .title {
+    overflow-wrap: break-word;
+    line-height: 1.35;
+  }
+  li button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    font-size: 0.95rem;
+  }
+  li button:focus-visible {
+    outline-offset: -3px;
+  }
+  .status {
+    justify-content: center;
+  }
+  .status circle {
+    fill: none;
+    stroke: #587087;
+    stroke-width: 2;
+  }
+  .status .half,
+  .status .tick {
+    display: none;
+  }
+  .group-progress .status circle {
+    stroke: var(--tide);
+  }
+  .group-progress .status .half {
+    display: block;
+    fill: var(--tide);
+  }
+  .group-done .status circle {
+    fill: var(--tide);
+    stroke: var(--tide);
+  }
+  .group-done .status .tick {
+    display: block;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2;
+  }
+  .priority path {
+    fill: #b4c2cf;
+  }
+  .priority path:nth-child(1),
+  [data-priority="1"] .priority path:nth-child(-n + 2),
+  [data-priority="2"] .priority path:nth-child(-n + 3),
+  [data-priority="3"] .priority path {
+    fill: var(--ink);
+  }
+  [data-priority="3"] .priority {
+    font-weight: 700;
+  }
+
+  .empty {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 1rem;
+    flex: 1;
+    padding: 2rem 1rem;
+  }
+  .keys {
+    display: none;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.75rem;
+    padding: 0.7rem 1.25rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.95rem;
+    color: var(--ink-2);
+  }
+  kbd {
+    display: inline-block;
+    min-width: 1.6rem;
+    padding: 0.05rem 0.35rem;
+    border: 1px solid #8fa2b3;
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    color: var(--ink);
+    font: 600 0.9rem/1.4 "Instrument Sans", sans-serif;
+    text-align: center;
+  }
+  @media (hover: hover) and (min-width: 700px) {
+    .keys {
+      display: flex;
+    }
+  }
+  @media (max-width: 760px) {
+    li[data-id] {
+      grid-template-columns: 44px minmax(0, 1fr) 44px;
+      min-height: 60px;
+      padding-inline: 0.25rem;
+    }
+    .id,
+    .label,
+    .who,
+    .priority span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    li button {
+      justify-content: center;
+    }
+    .group h2 {
+      padding-inline: 1rem;
+    }
+    .filters {
+      width: 100%;
+      justify-content: space-between;
+    }
+    .filters button {
+      padding-inline: 0.3rem;
+      font-size: clamp(0.87rem, 4vw, 1rem);
+    }
+    .search {
+      flex: 1;
+      border-top: 1px solid var(--line);
+      margin-inline: -0.5rem;
+    }
+    .search input {
+      padding-inline: 1rem;
+    }
+  }
+</style>
+
+<script>
+  const app = document.querySelector<HTMLElement>("[data-app]")!;
+  const list = app.querySelector<HTMLElement>("[data-list]")!;
+  const say = app.querySelector<HTMLElement>("[data-say]")!;
+  const search = app.querySelector<HTMLInputElement>("[data-search]")!;
+  const empty = app.querySelector<HTMLElement>("[data-empty]")!;
+  const level = app.querySelector<HTMLElement>("[data-level]")!;
+  const filters = [...app.querySelectorAll<HTMLButtonElement>("[data-filter]")];
+  const groups = [...app.querySelectorAll<HTMLElement>("[data-group]")];
+  const rows = [...app.querySelectorAll<HTMLElement>("li[data-id]")];
+  const priorities: string[] = JSON.parse(app.dataset.priorities!);
+  const order = ["todo", "progress", "done"];
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  let filter = "all";
+  let selected = rows[0];
+
+  const names = Object.fromEntries(filters.map((b) => [b.dataset.filter!, b.textContent!.trim()]));
+  const statusOf = (row: HTMLElement) => row.closest<HTMLElement>("[data-group]")!.dataset.group!;
+  const visible = () => [...list.querySelectorAll<HTMLElement>("li[data-id]:not([hidden])")];
+
+  const select = (row: HTMLElement, focus = false) => {
+    selected = row;
+    for (const r of rows) {
+      r.toggleAttribute("aria-current", r === row);
+      if (r === row) r.setAttribute("aria-current", "true");
+      r.tabIndex = r === row ? 0 : -1;
+    }
+    if (focus) row.focus({ preventScroll: true });
+  };
+
+  const refresh = () => {
+    const words = search.value.trim().toLowerCase();
+    for (const row of rows) {
+      const text = `${row.dataset.id} ${row.textContent}`.toLowerCase();
+      row.hidden = (filter !== "all" && statusOf(row) !== filter) || !text.includes(words);
+    }
+    for (const g of groups) g.hidden = !g.querySelector("li:not([hidden])");
+    const shown = visible();
+    empty.hidden = shown.length > 0;
+    level.textContent = `${rows.filter((r) => statusOf(r) === "done").length} of ${rows.length}`;
+    for (const b of filters) b.setAttribute("aria-pressed", String(b.dataset.filter === filter));
+    if (shown.length && !shown.includes(selected)) select(shown[0]);
+  };
+
+  // Move the issue, then slide every row from where it was to where it is now.
+  const glide = (change: () => void) => {
+    const before = new Map(rows.map((r) => [r, r.getBoundingClientRect().top]));
+    change();
+    if (still.matches) return;
+    for (const r of rows) {
+      const dy = before.get(r)! - r.getBoundingClientRect().top;
+      if (dy && !r.hidden) {
+        r.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], {
+          duration: 380,
+          easing: "cubic-bezier(.3,.8,.3,1)",
+        });
+      }
+    }
+  };
+
+  const toggleStatus = (row: HTMLElement) => {
+    const next = order[(order.indexOf(statusOf(row)) + 1) % order.length];
+    const focused = document.activeElement as HTMLElement | null;
+    const had = row.contains(focused);
+    const at = visible().indexOf(row);
+    glide(() => {
+      groups.find((g) => g.dataset.group === next)!.querySelector("ul")!.prepend(row);
+      row.querySelector(".status")!.setAttribute("aria-label", `Toggle status: ${names[next]}`);
+      refresh();
+    });
+    if (had && !row.hidden) focused?.focus({ preventScroll: true });
+    else if (had) {
+      const rest = visible();
+      if (rest.length) select(rest[Math.min(at, rest.length - 1)], true);
+    }
+    say.textContent = `Moved ${row.dataset.id} to ${names[next]}`;
+  };
+  const cyclePriority = (row: HTMLElement) => {
+    const next = (Number(row.dataset.priority) + 1) % priorities.length;
+    row.dataset.priority = String(next);
+    row.querySelector("[data-priority-name]")!.textContent = priorities[next];
+    row.querySelector(".priority")!.setAttribute("aria-label", `Cycle priority: ${priorities[next]}`);
+    say.textContent = `${row.dataset.id}: ${priorities[next]}`;
+  };
+
+  list.addEventListener("click", (e) => {
+    const target = e.target as HTMLElement;
+    const row = target.closest<HTMLElement>("li[data-id]");
+    if (!row) return;
+    const act = target.closest<HTMLElement>("[data-act]")?.dataset.act;
+    select(row, !act);
+    if (act === "status") toggleStatus(row);
+    if (act === "priority") cyclePriority(row);
+  });
+  const setFilter = (id: string) => {
+    filter = id;
+    refresh();
+  };
+  filters.forEach((b) => b.addEventListener("click", () => setFilter(b.dataset.filter!)));
+  search.addEventListener("input", refresh);
+  search.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") search.value = "";
+    else if (e.key !== "Enter") return;
+    e.preventDefault();
+    refresh();
+    if (visible().length) select(selected, true);
+  });
+  app.querySelector("[data-show-all]")!.addEventListener("click", () => {
+    search.value = "";
+    setFilter("all");
+    select(selected, true);
+  });
+
+  // The letters work while the list has focus, or when nothing else does.
+  document.addEventListener("keydown", (e) => {
+    const active = document.activeElement;
+    const inList = active !== null && list.contains(active);
+    if (e.metaKey || e.ctrlKey || e.altKey || (active !== document.body && !inList)) return;
+    const box = app.getBoundingClientRect();
+    if (box.bottom < 0 || box.top > innerHeight) return;
+    const shown = visible();
+    const at = shown.indexOf(selected);
+    const key = e.key.toLowerCase();
+    if (key === "/") search.focus();
+    else if (!shown.length) return;
+    else if (key === "j" || key === "k" || (inList && (key === "arrowdown" || key === "arrowup"))) {
+      const step = key === "j" || key === "arrowdown" ? 1 : -1;
+      const row = shown[Math.max(0, Math.min(shown.length - 1, at + step))];
+      select(row, true);
+      row.scrollIntoView({ block: "nearest" });
+      say.textContent = `Selected ${row.dataset.id}: ${row.dataset.title}`;
+    } else if (key === "s") toggleStatus(selected);
+    else if (key === "p") cyclePriority(selected);
+    else return;
+    e.preventDefault();
+  });
+
+  select(selected);
+</script>

@@ -1,6 +1,14 @@
-# Northwind API — System Status
+# Northwind Status
 
-A public status page for a developer API product, built as a self-contained static site (`index.html` + `styles.css` + `app.js`, no build step). It opens with an overall-status banner whose color and wording are derived in JavaScript from the worst component state, alongside a live "last updated" timestamp and a 90-day uptime headline. A components list (API, Dashboard, Webhooks, CDN, Database) renders a colored status pill and a 90-day uptime bar for each subsystem — 90 deterministic, tooltipped cells with a computed uptime percentage — and an active-incident block walks a newest-first update timeline through the standard Investigating → Identified → Monitoring → Resolved lifecycle. Below it sit scheduled-maintenance windows, a date-grouped past-incident history with severity pills and durations, and a subscribe box that validates the email, shows an inline error, and swaps to a persisted "you're subscribed" confirmation. The look is a calm dark-navy NOC dashboard with a green operational accent (amber/red/indigo for the other states), Inter for text and JetBrains Mono for figures, fully responsive and accessible. See `prompt.md` to build your own version and `site/` for the finished example.
+A public status page for a fictional developer API, built as a static site with no build step.
+It answers one question first: a very large "Yes." or "No.", worked out from the worst service,
+followed by the sentence that says why. Below it are the active incident as a UTC log, one line
+per service on a shared 90-day scale, scheduled maintenance, incident history, and a subscribe
+form that saves for real. Each mark on a line links to its report.
+
+White page, black Inter Tight, and green, amber and red used only for status. The services and
+their history are at the top of [`site/public/app.js`](site/public/app.js), and dates count
+back from today. See [`prompt.md`](./prompt.md) to build your own version.
 
 ## Read the replies
 

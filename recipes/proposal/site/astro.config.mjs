@@ -9,6 +9,8 @@ const localApp = process.env.SPACE_URL;
 // powers tier selection and the accept/sign interaction.
 export default defineConfig({
   site: 'https://proposal-for-acme-co.spacefast.app',
+  // Pages go in public/, next to the server code that scripts/stage-app.mjs adds.
+  outDir: 'dist/public',
   compressHTML: true,
   vite: {
     server: {

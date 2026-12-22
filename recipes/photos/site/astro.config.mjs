@@ -7,6 +7,8 @@ const localApp = process.env.SPACE_URL;
 // `astro build` emits a plain dist/ you can publish anywhere.
 export default defineConfig({
   site: 'https://eliot-vance-photography.spacefast.app',
+  // Pages go in public/, next to the server code that scripts/stage-app.mjs adds.
+  outDir: 'dist/public',
   compressHTML: true,
   vite: {
     server: {

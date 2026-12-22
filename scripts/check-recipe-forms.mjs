@@ -58,15 +58,9 @@ async function check(slug, port, browser) {
     const install = existsSync(path.join(site, "package-lock.json")) ? ["npm", "ci"] : ["bun", "install"];
     await run(install[0], install.slice(1), { cwd: site });
     await run("npm", ["run", "build"], { cwd: site });
-    // Serve the built pages. Beside an app, sf dev reads static files from public/.
+    // Serve what gets published, away from the framework project around it.
     served = await mkdtemp(path.join(tmpdir(), `built-${slug}-`));
-    await cp(path.join(site, "dist"), path.join(served, "public"), {
-      recursive: true,
-      filter: (source) => !/\/dist\/(sp|spacefast\.config\.ts)(\/|$)/.test(source),
-    });
-    for (const entry of ["sp", "spacefast.config.ts"]) {
-      await cp(path.join(site, "dist", entry), path.join(served, entry), { recursive: true });
-    }
+    await cp(path.join(site, "dist"), served, { recursive: true });
   }
   const dev = spawn(cli[0], [...cli.slice(1), "dev", "--port", String(port)], { cwd: served, detached: true });
   let log = "";

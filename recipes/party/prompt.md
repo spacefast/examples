@@ -68,7 +68,7 @@ just `astro build` to a `dist/` folder).
 
 **Publish the finished site to Spacefast**
 
-Build the pages into `./dist` and copy `sp/` and `spacefast.config.ts` beside them.
+Build the pages into `./dist/public`, then copy `sp/` and `spacefast.config.ts` into `./dist`.
 Publish `./dist`, so the pages and the form's server code go live together.
 Check the files for private data and leave out credentials and local state.
 

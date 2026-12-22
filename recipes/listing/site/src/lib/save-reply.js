@@ -6,14 +6,18 @@ export async function postReply(answers) {
   const key = JSON.stringify(answers);
   if (lastTry.answers !== key) lastTry = { answers: key, id: crypto.randomUUID() };
   const offline = "We couldn't save that. Check your connection and try again.";
-  const response = await fetch("/wp-json/spacepress/v1/actions/saveReply", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ...answers, submissionId: lastTry.id }),
-    signal: AbortSignal.timeout(15000),
-  }).catch(() => {
-    throw new Error(offline);
-  });
+  const send = () =>
+    fetch("/wp-json/spacepress/v1/actions/saveReply", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...answers, submissionId: lastTry.id }),
+      signal: AbortSignal.timeout(15000),
+    }).catch(() => {
+      throw new Error(offline);
+    });
+  let response = await send();
+  // Two visitors can save the same new address or bed at once. The second try finds the first one's row.
+  if (response.status === 409) response = await send();
   if (response.ok) {
     const { data } = await response.json();
     lastTry = { answers: "", id: "" };

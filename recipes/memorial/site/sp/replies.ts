@@ -12,14 +12,20 @@ export const replies = table(
   { agents: false, access: { read: "editor", create: false, update: false, delete: false } },
 );
 
-export const wall = query({ access: "anyone", agents: false }, async (ctx) =>
-  ctx.db.system.replies.list({
-    where: { approved: true },
-    columns: { name: true, message: true },
-    orderBy: { id: "desc" },
-    limit: 100,
-  }),
-);
+export const wall = query({ access: "anyone", agents: false }, async (ctx) => {
+  const memories = [];
+  for (let offset = 0; ; offset += 100) {
+    const rows = await ctx.db.system.replies.list({
+      where: { approved: true },
+      columns: { name: true, message: true },
+      orderBy: { id: "desc" },
+      limit: 100,
+      offset,
+    });
+    for (const row of rows) memories.push(row);
+    if (rows.length < 100) return memories;
+  }
+});
 
 export const saveReply = mutation(
   { access: "anyone", rateLimit: "10/min", agents: false },

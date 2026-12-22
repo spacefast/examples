@@ -22,5 +22,5 @@
     "Guest commenting with no sign-up, plus an editor-only moderation page"
   ],
   "based_on": "The blog with a comment section that most static sites give up on: Astro renders the words, and server code in the same Space keeps the conversation.",
-  "notes": "Astro builds into site/dist/, and scripts/stage-app.mjs copies sp/ and spacefast.config.ts beside the pages. CI installs with bun, runs `bun run build` and publishes site/dist. The slug is historical and keeps the live address."
+  "notes": "Astro builds into site/dist/public/, and scripts/stage-app.mjs copies sp/ and spacefast.config.ts into site/dist/. CI installs with bun, runs `bun run build` and publishes site/dist. The slug is historical and keeps the live address."
 }

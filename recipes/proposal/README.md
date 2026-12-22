@@ -9,7 +9,7 @@ The prices live in [`site/sp/tiers.ts`](site/sp/tiers.ts), which the page and th
 ```bash
 cd site
 bun install
-bun run build      # emits site/dist/ — fully static, no SSR or adapters
+bun run build      # builds the pages and copies in the server code
 ```
 
 The copy-paste prompt that reproduces this site (personalized by your own answers) lives in

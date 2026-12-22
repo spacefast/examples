@@ -74,3 +74,40 @@ body {
   .club label span:nth-of-type(2) { grid-row: 2; grid-column: 2 / 4; }
   .club legend span { display: block; margin: .5rem 0 0; }
 }
+
+.club-link { display: inline-block; margin: 1rem 0 0; color: inherit; font-weight: 700; text-underline-offset: .2em; }
+.organizer { max-width: 59rem; }
+.organizer .club-link { margin: 0 0 1rem; }
+.organizer header { padding: clamp(1.25rem, 3.5vw, 2rem); }
+.organizer header p { max-width: none; }
+.organizer h1 { font-size: clamp(2.6rem, 6vw, 4.5rem); line-height: 1; }
+.organizer header img { width: 23%; }
+.crew-heading, .roll form { display: flex; align-items: center; gap: .75rem; }
+.crew-heading { margin: 2rem 0 1.25rem; justify-content: space-between; flex-wrap: wrap; }
+.crew-heading span { font-weight: 650; }
+.roll { list-style: none; margin: 0; padding: 0; }
+.roll li {
+  border-top: 1px solid #9396a8;
+  display: grid;
+  grid-template-columns: 7rem 1fr 1fr 13rem;
+  gap: 1rem;
+  align-items: center;
+  min-height: 3rem;
+  padding: .8rem .5rem;
+}
+.roll li > span:first-child { font-variant-numeric: tabular-nums; }
+.roll .volunteer { overflow-wrap: anywhere; }
+.roll li > :last-child { font-weight: 700; }
+.roll form { margin: 0; justify-content: space-between; }
+.roll button { padding: .65rem 1rem; width: auto; }
+.arrived { color: #285d2e; }
+.arrived::before { content: "✓ "; }
+.vacancy { color: #606175; }
+@media (max-width: 48rem) {
+  .organizer header { display: flex; }
+  .organizer header img { display: none; }
+  .roll li { grid-template-columns: minmax(0, 1fr) auto; gap: .2rem .7rem; }
+  .roll li > :last-child { grid-column: 2; grid-row: 1 / 4; }
+  .roll form { flex-direction: column; gap: .4rem; }
+  .roll strong, .volunteer { grid-column: 1; }
+}

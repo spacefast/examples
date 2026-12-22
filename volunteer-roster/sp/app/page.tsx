@@ -1,6 +1,6 @@
-import { useFormState } from "spacepress/app";
+import { useFormState, type PageProps } from "spacepress/app";
 import { db } from "spacepress/server";
-import { join, shifts } from "../roster";
+import { join, lunch, shifts } from "../roster";
 import "./club.css";
 
 export const template = "blank";
@@ -10,7 +10,7 @@ export const metadata = {
   description: "Help cook, serve or clean up at the neighborhood lunch.",
 };
 
-export default async function Roster() {
+export default async function Roster({ user }: PageProps<"">) {
   const claimed = await db.system.signups.list({
     where: { slot: { in: shifts.map((shift) => shift.id) } },
     columns: { slot: true },
@@ -23,7 +23,7 @@ export default async function Roster() {
     <main className="club">
       <header>
         <div>
-          <p>Sunday 17 January 2027 · Market Hall</p>
+          <p>{lunch}</p>
           <h1>
             Sunday
             <br />
@@ -35,6 +35,9 @@ export default async function Roster() {
         </div>
         <img src="/soup.svg" alt="" width="360" height="270" />
       </header>
+      {(user?.role === "editor" || user?.role === "admin") && (
+        <a className="club-link" href="/organizer/">Volunteer check-in</a>
+      )}
       {signup.result && (
         <p role="status">
           You’re on the roster for {signup.result.title}, {signup.result.time}. Check in at the
@@ -42,6 +45,7 @@ export default async function Roster() {
         </p>
       )}
       <form action={join}>
+        <input type="hidden" name="submissionId" value={crypto.randomUUID()} />
         <fieldset>
           <legend>
             Kitchen shifts{" "}

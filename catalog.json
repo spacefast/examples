@@ -1,0 +1,792 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "kind": "starter",
+      "slug": "app",
+      "title": "Notes app",
+      "summary": "Start a Spacefast app with an editable notes collection, a page and a form that calls a server action.",
+      "directory": "starters/app",
+      "files": [
+        {
+          "path": "sp/actions.ts",
+          "sha256": "b0088abce8c73da2af8d48310e3ae6f7609896348375a02c1a0f8a790fae9543"
+        },
+        {
+          "path": "sp/app/page.tsx",
+          "sha256": "d911ff6b7ae108ffdfa6aa9653e3ac65ae91f0ab1b0dfed654bc64a2b77bb8df"
+        },
+        {
+          "path": "sp/schema.ts",
+          "sha256": "6cec9dd60cab8f1996541d040535c5dfe3f830fbf0e97db631b45c80a0f417a8"
+        },
+        {
+          "path": "spacefast.config.ts",
+          "sha256": "57cfd37bdaa0b976d47e15141ae20f8afc6bef1711c95b6861270cb45f8e197c"
+        }
+      ]
+    },
+    {
+      "kind": "starter",
+      "slug": "astro",
+      "title": "Astro app",
+      "summary": "Build an Astro frontend with a notes collection in the Spacefast runtime.",
+      "directory": "starters/astro",
+      "files": [
+        {
+          "path": "astro.config.mjs",
+          "sha256": "119b6b81d073419a4fc0a34c8843dab6f6e4607b9fbbf120b59e8dad7100a0c3"
+        },
+        {
+          "path": "package.json",
+          "sha256": "be1ca6d6c67f06e6cd2965cbb46e530e1887042d46203cbced8d03100b91ffea"
+        },
+        {
+          "path": "sp/schema.ts",
+          "sha256": "6cec9dd60cab8f1996541d040535c5dfe3f830fbf0e97db631b45c80a0f417a8"
+        },
+        {
+          "path": "spacefast.config.ts",
+          "sha256": "57cfd37bdaa0b976d47e15141ae20f8afc6bef1711c95b6861270cb45f8e197c"
+        },
+        {
+          "path": "src/pages/index.astro",
+          "sha256": "7d705d4b347b6a9bcc70949976af70a767ca485a37c4c8dde1ae9b3830cd1988"
+        }
+      ]
+    },
+    {
+      "kind": "starter",
+      "slug": "kanban",
+      "title": "Shared Kanban board",
+      "summary": "Track tasks on a live board with drag and drop, editor permissions, browser tools for agents and a browser test.",
+      "directory": "starters/kanban",
+      "files": [
+        {
+          "path": "sp/app/board.css",
+          "sha256": "f60581064ce3f1d3118dbf400d68ff72c019a27998786ea26737ddd14312d238"
+        },
+        {
+          "path": "sp/app/page.tsx",
+          "sha256": "ae210c22468f1a7785a87b305cbc7b5ae295d9ad7a34a44510266d159e05a299"
+        },
+        {
+          "path": "sp/components/Board.tsx",
+          "sha256": "fa108da9f79fd4cb6d6cb89fd2fc7463ee395a3af11ec65373506b659d68e03c"
+        },
+        {
+          "path": "sp/schema.ts",
+          "sha256": "071675f58385b3a7962c6ec272a04236f46fb284af8623588627aa2d06cb6466"
+        },
+        {
+          "path": "sp/tasks.ts",
+          "sha256": "dda9f56b46984b7543e7f2a8e626cd123c66e5a1a96f0b85aa73494930a44eca"
+        },
+        {
+          "path": "spacefast.config.ts",
+          "sha256": "57cfd37bdaa0b976d47e15141ae20f8afc6bef1711c95b6861270cb45f8e197c"
+        },
+        {
+          "path": "tests/smoke-kanban.mjs",
+          "sha256": "f2711515434d3ff66cebf3afce5c44c46f652229c6388d80a146e33f6ff475ff"
+        }
+      ]
+    },
+    {
+      "kind": "starter",
+      "slug": "next",
+      "title": "Next.js app",
+      "summary": "Build a Next.js frontend with React, TypeScript and a notes collection in the Spacefast runtime.",
+      "directory": "starters/next",
+      "files": [
+        {
+          "path": "app/layout.tsx",
+          "sha256": "c79c98feb15fa09a635478bf74de475c4a20391479718cb8c507c729e5c99bd3"
+        },
+        {
+          "path": "app/page.tsx",
+          "sha256": "7169658f8f1f93f4051cd862d8b0bd073cd539a8b211b17c2c21c2b3a0f50a4d"
+        },
+        {
+          "path": "next.config.mjs",
+          "sha256": "a68faa4e89c57d4676620817bf76da892201d58775c2a337739677920018d9d6"
+        },
+        {
+          "path": "package.json",
+          "sha256": "5dc6b57822ec7d7f06076139a443390b3d16c4c4df50421ce9a18dad516b492a"
+        },
+        {
+          "path": "sp/schema.ts",
+          "sha256": "6cec9dd60cab8f1996541d040535c5dfe3f830fbf0e97db631b45c80a0f417a8"
+        },
+        {
+          "path": "spacefast.config.ts",
+          "sha256": "57cfd37bdaa0b976d47e15141ae20f8afc6bef1711c95b6861270cb45f8e197c"
+        },
+        {
+          "path": "tsconfig.json",
+          "sha256": "cfe14ce5f369db8f7e655e150e8b84cbedf10383c6b951004cc10457f82af3c3"
+        }
+      ]
+    },
+    {
+      "kind": "starter",
+      "slug": "shop",
+      "title": "Local shop",
+      "summary": "Start a WooCommerce store with a product catalog, cart and checkout. Hosted shops are in private beta.",
+      "directory": "starters/shop",
+      "files": [
+        {
+          "path": "content/products/starter-tee.md",
+          "sha256": "4eced5f2ca484c9318d295d782e434649f197cb4e4c89c13752d9d6459406deb"
+        },
+        {
+          "path": "sp/app/checkout/page.md",
+          "sha256": "59ce3abcc5f8ffd56a5debb661ecda57433d4cbb48dba6992b0ded65a64adae3"
+        },
+        {
+          "path": "sp/app/page.tsx",
+          "sha256": "5face3d9382442829d5422e5ba2e8b381f0d79716f076177103d2de54b0bf1d2"
+        },
+        {
+          "path": "sp/app/products/[slug]/page.tsx",
+          "sha256": "90b8271a8ccca719823db5ac4d619354f4d68df95b759c26d00bc05f131d6513"
+        },
+        {
+          "path": "sp/schema.ts",
+          "sha256": "07fc214ff35450c412d5f4728890e68f2497f78a13c61437126b2e154a7b1f28"
+        },
+        {
+          "path": "spacefast.config.ts",
+          "sha256": "57cfd37bdaa0b976d47e15141ae20f8afc6bef1711c95b6861270cb45f8e197c"
+        }
+      ]
+    },
+    {
+      "kind": "addition",
+      "slug": "ai-route",
+      "title": "Streaming AI route",
+      "summary": "Add a chat endpoint that streams an OpenAI response through a Spacefast Function.",
+      "directory": "additions/ai-route",
+      "files": [
+        {
+          "path": "functions/api/chat.ts",
+          "sha256": "7c93002f28d7a7c9b60449272f828ab39904dc54cd91b5d3ea6850c09134d2f2"
+        }
+      ]
+    },
+    {
+      "kind": "addition",
+      "slug": "auth",
+      "title": "Sign-in and account pages",
+      "summary": "Add Spacefast sign-in, a local login form and a private account page.",
+      "directory": "additions/auth",
+      "files": [
+        {
+          "path": "sp/app/account/page.tsx",
+          "sha256": "15cc7b0df331590e6e2d6d0491b39be7deeaa0f1e771819a35467f66715cb717"
+        },
+        {
+          "path": "sp/app/login.tsx",
+          "sha256": "4f72d555d2e17f54f5b5582b4a127bbf2d6a46ba23119053da0a49ba25520cec"
+        }
+      ]
+    },
+    {
+      "kind": "addition",
+      "slug": "form",
+      "title": "Contact form",
+      "summary": "Validate contact messages, save them in an admin-only table and send email notifications.",
+      "directory": "additions/form",
+      "files": [
+        {
+          "path": "sp/app/contact/page.tsx",
+          "sha256": "fd55a22416cdc8708f6a23193e0271c2fcdc1e247470609017c6c614f5ce7966"
+        },
+        {
+          "path": "sp/contact.ts",
+          "sha256": "85dedc9a285fb174cd0ad4702080fd7f56b5d25d47e3bedb689b05aa553e7e60"
+        }
+      ]
+    },
+    {
+      "kind": "addition",
+      "slug": "shop",
+      "title": "Shop pages",
+      "summary": "Add a WooCommerce storefront, product categories and checkout to an existing app. Hosted shops are in private beta.",
+      "directory": "additions/shop",
+      "files": [
+        {
+          "path": "content/product-categories/home.md",
+          "sha256": "b376853354a0cfad69c4edcf1c3f6deb11c8c266f123c9cde66eb4182da8e2ac"
+        },
+        {
+          "path": "content/products/ceramic-mug.md",
+          "sha256": "3921a7754fe26f9e8b6a033dec226076f0db82ac5485277bd94c959e0d5ffd11"
+        },
+        {
+          "path": "sp/app/checkout/page.md",
+          "sha256": "f09c3af7bd97ca5cde46fee766d87e3d5706c1281ba1d7dab66a64ed6dabd345"
+        },
+        {
+          "path": "sp/app/products/[slug]/page.tsx",
+          "sha256": "43c44d68b1e63bf43d561d8fc1b9b026b29f749c1c4119fc94105a4c1876cc7b"
+        },
+        {
+          "path": "sp/app/shop/[...path]/page.tsx",
+          "sha256": "8e7ecab001f09c94fb5cf92dcfe66af5c2fb074c7d7e8cc3a5f0056d30e392fb"
+        },
+        {
+          "path": "sp/shop.ts",
+          "sha256": "1673d12d7cb0a5790efed5774164b3cc314a91686494be7608318b8d1b992a94"
+        }
+      ]
+    },
+    {
+      "kind": "example",
+      "slug": "astro",
+      "title": "Early Birds",
+      "summary": "Generate a static Astro field guide with illustrated bird entries and a page for each species.",
+      "directory": "astro"
+    },
+    {
+      "kind": "example",
+      "slug": "astro-with-spacepress",
+      "title": "Field School",
+      "summary": "Plan an Astro workshop schedule with live updates, clash detection and calendar export.",
+      "directory": "astro-with-spacepress"
+    },
+    {
+      "kind": "example",
+      "slug": "astro-with-wordpress",
+      "title": "Open Press",
+      "summary": "Publish a static Astro magazine using articles from an existing WordPress site.",
+      "directory": "astro-with-wordpress"
+    },
+    {
+      "kind": "example",
+      "slug": "blog-with-custom-templates",
+      "title": "Custom blog templates",
+      "summary": "Style error and sign-in pages to match a blog with custom layouts and themes.",
+      "directory": "blog-with-custom-templates"
+    },
+    {
+      "kind": "example",
+      "slug": "coffee-flight",
+      "title": "Coffee Flight",
+      "summary": "Run a blind coffee tasting in Vite, save scores in the browser and print the results.",
+      "directory": "coffee-flight"
+    },
+    {
+      "kind": "example",
+      "slug": "functions-php",
+      "title": "PHP Functions migration",
+      "summary": "Move PHP handlers to JavaScript Workers and read the verified visitor session.",
+      "directory": "functions-php"
+    },
+    {
+      "kind": "example",
+      "slug": "gatsby",
+      "title": "Gatsby site",
+      "summary": "Build a static React site with Gatsby and publish the generated pages.",
+      "directory": "gatsby"
+    },
+    {
+      "kind": "example",
+      "slug": "jekyll",
+      "title": "Jekyll blog",
+      "summary": "Turn Markdown posts and Liquid layouts into a static blog.",
+      "directory": "jekyll"
+    },
+    {
+      "kind": "example",
+      "slug": "kitchen-sink",
+      "title": "Legacy Zero blog",
+      "summary": "Reference for existing Zero 0.8 apps with drafts, reactions and comments. For new apps see Field Notes.",
+      "directory": "kitchen-sink"
+    },
+    {
+      "kind": "example",
+      "slug": "live-dashboard",
+      "title": "Live dashboard",
+      "summary": "Show exchange rates using a team connection and restricted Connector tools.",
+      "directory": "live-dashboard"
+    },
+    {
+      "kind": "example",
+      "slug": "mcp-tool-explorer",
+      "title": "MCP tool explorer",
+      "summary": "Inspect Hosted and On-Device MCP tools and validate calls offline.",
+      "directory": "mcp-tool-explorer"
+    },
+    {
+      "kind": "example",
+      "slug": "migrate-from-cloudflare-pages",
+      "title": "Cloudflare Pages migration",
+      "summary": "Import a static Pages project with Wrangler settings, redirects and headers.",
+      "directory": "migrate-from-cloudflare-pages"
+    },
+    {
+      "kind": "example",
+      "slug": "migrate-from-netlify",
+      "title": "Netlify migration",
+      "summary": "Move a Netlify site and adapt its Functions, forms and plugins.",
+      "directory": "migrate-from-netlify"
+    },
+    {
+      "kind": "example",
+      "slug": "migrate-from-vercel",
+      "title": "Vercel migration",
+      "summary": "Bring over build settings, redirects, rewrites, headers and scheduled tasks.",
+      "directory": "migrate-from-vercel"
+    },
+    {
+      "kind": "example",
+      "slug": "nextjs",
+      "title": "Signal Desk",
+      "summary": "Render Next.js pages on request, handle routes and remember a visitor with cookies.",
+      "directory": "nextjs"
+    },
+    {
+      "kind": "example",
+      "slug": "nextjs-static",
+      "title": "Static essays",
+      "summary": "Export a Next.js publication that readers can navigate without JavaScript.",
+      "directory": "nextjs-static"
+    },
+    {
+      "kind": "example",
+      "slug": "nextjs-with-spacepress",
+      "title": "Screen Club",
+      "summary": "Run a film club vote in Next.js with private ballots, public totals and printable standings.",
+      "directory": "nextjs-with-spacepress"
+    },
+    {
+      "kind": "example",
+      "slug": "spacepress-changelog",
+      "title": "Workshop updates",
+      "summary": "Publish a changelog with tag archives and a separate RSS feed for each tag.",
+      "directory": "spacepress-changelog"
+    },
+    {
+      "kind": "example",
+      "slug": "spacepress-comments",
+      "title": "Window Seat",
+      "summary": "Build a live guestbook with a server form, validated comments and updates across tabs.",
+      "directory": "spacepress-comments"
+    },
+    {
+      "kind": "example",
+      "slug": "spacepress-kitchen-sink",
+      "title": "Field Notes",
+      "summary": "Combine editor-managed walks with reader tide reports, retry-safe submissions and a JSON feed.",
+      "directory": "spacepress-kitchen-sink"
+    },
+    {
+      "kind": "example",
+      "slug": "spacepress-workshop",
+      "title": "Field School bookings",
+      "summary": "Search workshops and confirm a booking through a Worker or an Ability with the same permission checks.",
+      "directory": "spacepress-workshop"
+    },
+    {
+      "kind": "example",
+      "slug": "status-page",
+      "title": "Daywave Status",
+      "summary": "Publish a status page with incident updates, service filters and a JSON endpoint.",
+      "directory": "status-page"
+    },
+    {
+      "kind": "example",
+      "slug": "todo",
+      "title": "Todo workspace",
+      "summary": "Organize private and shared tasks in a to-do list or Kanban board. Add checklists, blockers, schedules and recurring tasks.",
+      "directory": "todo"
+    },
+    {
+      "kind": "example",
+      "slug": "volunteer-roster",
+      "title": "Sunday Soup Club",
+      "summary": "Organize shift signups and private volunteer check-in with retry-safe forms and an editor-only roster.",
+      "directory": "volunteer-roster"
+    },
+    {
+      "kind": "example",
+      "slug": "zero",
+      "title": "Legacy Zero comments",
+      "summary": "Reference for existing Zero 0.8 apps with live comments. For new apps see Window Seat.",
+      "directory": "zero"
+    },
+    {
+      "kind": "recipe",
+      "slug": "2048",
+      "title": "2048",
+      "summary": "The classic 2048 sliding-tile puzzle — arrow-key and swipe controls, smooth merge animations, score and persistent best score, and a win/lose overlay with restart and undo.",
+      "directory": "recipes/2048/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "app",
+      "title": "App prototype",
+      "summary": "A multi-view task app prototype — a draggable kanban board, a sortable list view, and a task detail drawer with subtasks, comments, filters, and search, all saved on your device.",
+      "directory": "recipes/app/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "arcade",
+      "title": "Arcade",
+      "summary": "A neon barcade site whose hero is a playable retro brick-breaker game, wrapped around a real cabinets list, draft beer menu, events, and hours.",
+      "directory": "recipes/arcade/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "astro-zero",
+      "title": "Legacy · Astro blog with live comments",
+      "summary": "A prerendered Astro blog whose every post carries realtime comments and emoji reactions from a Spacefast Zero capsule, published as one space.",
+      "directory": "recipes/astro-zero/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "band",
+      "title": "Band site",
+      "summary": "A bold one-page band site with a working sticky audio player, tour dates, a merch shelf, and a mailing-list signup.",
+      "directory": "recipes/band/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "barber",
+      "title": "Barbershop",
+      "summary": "A sharp, masculine single-page barbershop site — services and prices, barber profiles, a cuts gallery, and hours with a prominent book-now button.",
+      "directory": "recipes/barber/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "blog",
+      "title": "Blog",
+      "summary": "A writing and dev blog — a tagged post index, reading-first article pages with code highlighting, per-tag archives, an about page, light/dark themes, and an RSS feed, all static Astro.",
+      "directory": "recipes/blog/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "calories",
+      "title": "Calorie tracker",
+      "summary": "A browser-only daily macro tracker — log meals, watch calorie and protein/carb/fat rings fill toward your goals, and keep quick-add favorites, all saved locally.",
+      "directory": "recipes/calories/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "changelog",
+      "title": "Changelog",
+      "summary": "A calm product changelog in the Linear / Stripe style — dated New/Improved/Fixed entries, live tag filtering, inline screenshots, and an RSS feed.",
+      "directory": "recipes/changelog/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "cli",
+      "title": "Dev-tool landing",
+      "summary": "A homepage for an open-source database-migration CLI, built for developers: a hero with a one-line install command and copy button, GitHub star count, a syntax-highlighted code example, feature grid, and links to docs and Discord.",
+      "directory": "recipes/cli/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "conference",
+      "title": "Conference site",
+      "summary": "A one-day, single-track web-dev conference site — hero with live countdown, speaker lineup, hour-by-hour schedule, ticket tiers, venue, and sponsors.",
+      "directory": "recipes/conference/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "dashboard",
+      "title": "Growth dashboard",
+      "summary": "A single-screen, auto-refreshing growth dashboard for an online store — live KPI tiles with sparklines, a revenue trend, traffic sources, top products, and a channel leaderboard.",
+      "directory": "recipes/dashboard/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "deck",
+      "title": "Pitch deck",
+      "summary": "A presentable, browser-native reveal.js pitch deck with keyboard nav, speaker notes, PDF export, and bespoke data slides — TAM/SAM/SOM rings, an MRR chart, and use-of-funds bars.",
+      "directory": "recipes/deck/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "docs",
+      "title": "Docs site",
+      "summary": "A multi-page documentation site for an open-source library — grouped sidebar nav, getting-started and guides, an API reference, build-time syntax-highlighted code, a working ⌘K search, and a version dropdown.",
+      "directory": "recipes/docs/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "foodtruck",
+      "title": "Food truck",
+      "summary": "A mobile-first food-truck site whose centerpiece is a weekly schedule that auto-highlights where the truck is parked today, with one-tap map directions and a live \"we're here now\" banner.",
+      "directory": "recipes/foodtruck/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "fundraiser",
+      "title": "Fundraiser",
+      "summary": "A one-page community-fundraiser site with an animated goal thermometer, a working donate button and modal, and a live donor wall that grows as people give.",
+      "directory": "recipes/fundraiser/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "game",
+      "title": "Brick-breaker game",
+      "summary": "A fully playable neon-synthwave brick-breaker — bounce a glowing ball to smash brick walls across five levels, catching falling power-ups.",
+      "directory": "recipes/game/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "garden",
+      "title": "Community garden",
+      "summary": "A welcoming one-pager for a neighborhood community garden — plots and pricing, a waitlist signup, volunteer workdays, rules, and seasonal events.",
+      "directory": "recipes/garden/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "generative-art",
+      "title": "Generative art",
+      "summary": "A generative art toy — particles drift through a noise flow field painting ever-evolving line art, with live palette, density and speed controls, reseed, and one-click PNG export.",
+      "directory": "recipes/generative-art/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "habits",
+      "title": "Habit tracker",
+      "summary": "A habit tracker with GitHub-style year heatmaps, one-tap daily check-offs, and streak stats — all saved in your browser.",
+      "directory": "recipes/habits/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "hackathon",
+      "title": "Hackathon",
+      "summary": "An energetic landing site for a 36-hour student hackathon — a live countdown to kickoff, a Saturday/Sunday schedule toggle, prize tracks, tiered sponsors, and an FAQ.",
+      "directory": "recipes/hackathon/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "invitation",
+      "title": "Wedding invite",
+      "summary": "An elegant multi-section wedding site — live countdown, our story, details, travel, gallery, registry, a validating RSVP form, and an FAQ.",
+      "directory": "recipes/invitation/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "links",
+      "title": "Link-in-bio",
+      "summary": "A mobile-first link-in-bio page for a food creator — avatar and bio, a highlighted primary CTA, a stack of link buttons, a featured video, and social icons.",
+      "directory": "recipes/links/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "listing",
+      "title": "Real-estate listing",
+      "summary": "An interactive single-listing site for one home — a photo gallery with lightbox, key stats, a live mortgage estimator, floor plan, and a tour-request form.",
+      "directory": "recipes/listing/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "memorial",
+      "title": "Memorial",
+      "summary": "A quiet, dignified tribute page — a framed portrait with dates and epitaph, a life story and timeline, a black-and-white photo gallery with a lightbox, service details, and a working memory wall that saves visitors' messages.",
+      "directory": "recipes/memorial/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "menu",
+      "title": "Restaurant menu",
+      "summary": "A single-page site for a neighborhood ramen shop — a photographed menu, the broth story, hours, and a map that makes you hungry on first scroll.",
+      "directory": "recipes/menu/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "newsletter",
+      "title": "Newsletter",
+      "summary": "A typographic home and archive for a curated weekly newsletter — featured issue, a full back catalogue, readable issue pages, and a working subscribe form.",
+      "directory": "recipes/newsletter/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "notes",
+      "title": "Digital garden",
+      "summary": "A warm, greenhouse-themed digital garden built with Astro — Markdown notes that link with wiki links, an automatic backlinks panel, a build-time link graph, instant search, and planted/growing/evergreen growth tags.",
+      "directory": "recipes/notes/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "party",
+      "title": "Party invite",
+      "summary": "A themed birthday-party invite with a live countdown, an embedded map and directions, a dress-code callout, and a validating RSVP form with guest count, a conditional +1, dietary needs, and a \"can't make it\" path.",
+      "directory": "recipes/party/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "photos",
+      "title": "Photo portfolio",
+      "summary": "A calm, image-first portfolio for a landscape and travel photographer, with named photo series, a full-screen lightbox, an about page, and a contact form.",
+      "directory": "recipes/photos/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "portfolio",
+      "title": "Portfolio",
+      "summary": "An explorable pixel-art portfolio — walk a little avatar around a cozy room and step up to the desk, bookshelf, poster, and mailbox to reveal projects, an about, a resume, and contact links.",
+      "directory": "recipes/portfolio/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "proposal",
+      "title": "Sales proposal",
+      "summary": "A personalized \"prepared for Acme Co.\" sales proposal — scope, a gated timeline, three selectable pricing tiers, and a working accept/sign CTA that recomputes the agreement and remembers the acceptance.",
+      "directory": "recipes/proposal/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "qr",
+      "title": "QR landing",
+      "summary": "A mobile-first landing a printed QR code points to — a brand header, one featured product with a tap-to-copy promo code, a single primary call-to-action, secondary links, and a QR code the page renders itself.",
+      "directory": "recipes/qr/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "recipes",
+      "title": "Recipe blog",
+      "summary": "A weeknight recipe blog with a searchable, filterable index and recipe pages that scale servings and print a clean card.",
+      "directory": "recipes/recipes/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "report",
+      "title": "Annual report",
+      "summary": "A long-form annual community survey report — methodology, demographic charts, tool rankings, sentiment scales, and an editor's takeaways.",
+      "directory": "recipes/report/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "resume",
+      "title": "Résumé",
+      "summary": "A clean single-page web resume with a contact header, an experience timeline, a skills sidebar with animated proficiency meters, and a print-to-PDF stylesheet behind a Download PDF button.",
+      "directory": "recipes/resume/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "revenue-review",
+      "title": "Revenue analysis",
+      "summary": "An interactive year-end SaaS revenue review — an executive KPI strip, an ARR bridge waterfall that sums, MRR movement, cohort retention, revenue mix, churn, and a base/bull/bear forecast.",
+      "directory": "recipes/revenue-review/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "roi",
+      "title": "ROI calculator",
+      "summary": "A B2B ROI / lead-gen calculator — enter your support spend, team size, and ticket volume and watch projected savings, payback, and reclaimed hours compute live with animated SVG charts, behind a gated \"email me the report\" CTA.",
+      "directory": "recipes/roi/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "saas",
+      "title": "SaaS landing",
+      "summary": "A dark-mode B2B SaaS landing page for an issue tracker — hero screenshot, logo cloud, feature deep-dives, testimonials, pricing, and FAQ.",
+      "directory": "recipes/saas/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "savings",
+      "title": "Savings calculator",
+      "summary": "A savings-goal calculator — set a target and a deadline, and it solves your monthly contribution and charts the compound growth toward the goal.",
+      "directory": "recipes/savings/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "soon",
+      "title": "Coming-soon",
+      "summary": "A single-screen coming-soon teaser with a live launch countdown, a validating email capture that confirms and remembers you, a waitlist counter, and social links.",
+      "directory": "recipes/soon/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "status",
+      "title": "Status page",
+      "summary": "A public status page for an API product — overall-status banner, per-component 90-day uptime bars, an incident timeline, scheduled maintenance, and a subscribe box.",
+      "directory": "recipes/status/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "studio",
+      "title": "Design studio",
+      "summary": "A work-first portfolio for a brand & web design studio — statement hero, a JS-filtered project grid, a before/after case study, and a contact form.",
+      "directory": "recipes/studio/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "technical-plan",
+      "title": "Technical planning",
+      "summary": "A decision-ready technical plan for a cross-platform offline sync initiative — problem and scope, system architecture, milestones, risks, decisions, and open questions.",
+      "directory": "recipes/technical-plan/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "tip",
+      "title": "Tip splitter",
+      "summary": "A fast bill-and-tip splitter — enter the bill, tap a tip, set the people, and get a clean per-person amount with tip figured on the pre-tax total.",
+      "directory": "recipes/tip/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "trailhead",
+      "title": "Hiking trail guide",
+      "summary": "A photo-led hiking guide built with the Next.js App Router, exported to flat HTML and served with accelerated images, redirects, and security headers.",
+      "directory": "recipes/trailhead/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "unfurl",
+      "title": "Link preview inspector",
+      "summary": "Paste any URL and the server fetches it, parses its OpenGraph and Twitter-card metadata, and renders the social preview card — a Next.js Route Handler plus an SSR page running on the Spacefast Functions runtime.",
+      "directory": "recipes/unfurl/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "word-game",
+      "title": "Word game",
+      "summary": "A daily five-letter word game — six guesses, green/yellow/gray tiles, streak stats, and a shareable emoji grid.",
+      "directory": "recipes/word-game/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "wp-astro",
+      "title": "WordPress + Astro",
+      "summary": "Turn public WordPress posts into a static Astro magazine using the Spacefast WordPress client. Each article includes a byline, categories and a reading time.",
+      "directory": "recipes/wp-astro/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "wp-react",
+      "title": "WordPress + React",
+      "summary": "Read and search a WordPress publication with the Spacefast WordPress SDK. Page through the archive, open a story by URL and retry failed requests.",
+      "directory": "recipes/wp-react/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "wp-zero",
+      "title": "Legacy · WordPress + Zero",
+      "summary": "A magazine whose articles come from a public WordPress REST API at build time and render to static pages, with a Spacefast Zero server behind them for realtime emoji reactions and server-side search over a build-time index.",
+      "directory": "recipes/wp-zero/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "zero-perfect",
+      "title": "Legacy · Realtime Zero app",
+      "summary": "A minimal full-stack todo app with database-backed queries and mutations, guest and Gravatar auth, Cast realtime, routes, and an HTTP endpoint.",
+      "directory": "recipes/zero-perfect/site"
+    },
+    {
+      "kind": "recipe",
+      "slug": "zine",
+      "title": "Web zine",
+      "summary": "A scrollable, art-directed riso web zine — seven full-viewport magazine spreads with custom display type, live film-grain and halftone texture, duotoned photos, and an \"issue-as-version\" colophon.",
+      "directory": "recipes/zine/site"
+    }
+  ]
+}

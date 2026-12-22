@@ -170,7 +170,7 @@ h1 { font-size: 1.25rem; font-weight: 800; line-height: 1; }
 
 /* ---- wide: the board takes the full height ---- */
 @media (min-aspect-ratio: 1/1) and (min-width: 600px) {
-  :root { --board: min(100dvh - 144px, 100vw - 300px); }
+  :root { --board: min(100dvh - 144px, 100vw - 228px - clamp(28px, 5vw, 88px)); }
   .table {
     align-content: center;
     padding: 24px 24px 64px; /* room for the Spacefast badge */
@@ -192,7 +192,7 @@ h1 { font-size: 1.25rem; font-weight: 800; line-height: 1; }
   .row-moves { display: flex; }
 }
 @media (min-aspect-ratio: 1/1) and (min-width: 600px) and (max-height: 560px) {
-  :root { --board: calc(100dvh - 88px); }
+  :root { --board: min(100dvh - 88px, 100vw - 260px); }
   .play { margin-top: 12px; }
   .table { padding: 12px 24px 64px; gap: 10px 32px; }
   .ledger { gap: 4px; }
@@ -204,6 +204,7 @@ h1 { font-size: 1.25rem; font-weight: 800; line-height: 1; }
 
 /* the sample pile: how far this game has climbed */
 @media (min-width: 1100px) and (min-aspect-ratio: 5/4) and (min-height: 561px) {
+  :root { --board: min(100dvh - 144px, 100vw - 370px - 2 * clamp(28px, 5vw, 88px)); }
   .table { grid-template-columns: 230px var(--board) 92px; grid-template-areas: "ledger play pile" "controls play pile" "notes play pile"; }
   .pile { grid-area: pile; align-self: end; display: flex; flex-direction: column-reverse; padding: 0; list-style: none; }
   .pile li {

@@ -27,7 +27,8 @@ page with scope, timeline, pricing tiers, and a working accept/sign button — a
   name, work email, **one signature line** where the typed name appears in italics and
   must match the full name, and a checkbox for the terms.
 - Once the acceptance is saved, replace the form with the signature, a red "Accepted"
-  stamp with the date, a summary and the reference number. Keep it after a refresh.
+  stamp with the date, a summary and the reference number. Keep it after a refresh, with the price, payments
+  and dates it was signed with, even if I edit the proposal later.
 - After the valid-until date, replace the form with who to contact for an updated proposal.
 
 **Design & content notes:**
@@ -43,7 +44,8 @@ page with scope, timeline, pricing tiers, and a working accept/sign button — a
   imported by both the page and the server.
 - It's a real Astro project: `bun install && bun run build` must produce a `dist/`.
   No SSR and no adapters. A small script handles the options and signing,
-  and the server decides the price from the selected option.
+  and the server decides the price from the selected option. If the page showed a
+  different price, refuse the signature and ask the client to reload.
 - Mark the page `noindex` (a proposal isn't for search engines), and pair it with
   Spacefast's space password so only your client can open it.
 - Keep it accessible (semantic HTML, labelled form fields, keyboard support, good

@@ -5,8 +5,10 @@
 
   // The bar closes as late as 2 AM, so its day runs until 3 AM in Philadelphia.
   function showToday() {
-    var name = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short" }).format(Date.now() - 3 * 3600 * 1000);
-    var day = String(["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(name));
+    var zone = { timeZone: "America/New_York" };
+    var date = new Date().toLocaleDateString("en-CA", zone);
+    var hour = Number(new Date().toLocaleTimeString("en-GB", zone).slice(0, 2));
+    var day = String((new Date(date).getUTCDay() + (hour < 3 ? 6 : 7)) % 7);
     document.querySelectorAll("[data-days]").forEach(function (row) {
       row.classList.toggle("is-today", row.dataset.days.split(",").includes(day));
     });
@@ -16,7 +18,7 @@
     var event = document.querySelector(".week .is-today");
     document.querySelector("#today h2").textContent = "Today: " + event.querySelector("th").firstChild.textContent;
     document.querySelector("#today p").textContent = "Starts at " + event.children[2].textContent + ". " + event.children[3].textContent + ".";
-    document.getElementById("bookForm").elements.date.min = new Date().toLocaleDateString("en-CA");
+    document.getElementById("bookForm").elements.date.min = date;
   }
   showToday();
   setInterval(showToday, 60000);

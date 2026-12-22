@@ -13,6 +13,7 @@ const when = dates();
 </div>
 
 <form data-rsvp novalidate>
+  <p class="error" role="alert" data-moved></p>
   <fieldset data-attendance>
     <legend>Will you join us?</legend>
     <div class="choices">
@@ -67,8 +68,8 @@ const when = dates();
 </div>
 
 <script>
-  import { dates } from '../data/wedding';
   import { saveReply } from '../lib/save-reply.js';
+  import { checkDate, onMove, when } from '../lib/when';
 
   const form = document.querySelector<HTMLFormElement>('[data-rsvp]')!;
   const conditional = form.querySelector<HTMLElement>('[data-conditional]')!;
@@ -76,13 +77,14 @@ const when = dates();
   const success = document.querySelector<HTMLElement>('[data-success]')!;
   const title = success.querySelector<HTMLElement>('[data-success-title]')!;
   const body = success.querySelector<HTMLElement>('[data-success-body]')!;
-  const { over, short } = dates();
 
   // After the wedding the same form takes notes, with nothing to accept or decline.
-  if (over) {
-    attendanceField.hidden = attendanceField.disabled = true;
-    form.querySelector('.send')!.textContent = 'Send note';
-  }
+  const sync = () => {
+    attendanceField.hidden = attendanceField.disabled = when.over;
+    form.querySelector('.send')!.textContent = when.over ? 'Send note' : 'Send reply';
+    conditional.hidden = new FormData(form).get('attendance') !== 'accept';
+  };
+  sync();
 
   const showError = (name: string, bad: boolean) => {
     form.querySelector<HTMLElement>(`[data-error-for="${name}"]`)!.hidden = !bad;
@@ -91,12 +93,27 @@ const when = dates();
   };
 
   attendanceField.addEventListener('change', () => {
-    conditional.hidden = new FormData(form).get('attendance') !== 'accept';
+    sync();
     showError('attendance', false);
+  });
+
+  // The date changed under an open form. Keep what was typed, but an answer was for the old date.
+  const moved = form.querySelector<HTMLElement>('[data-moved]')!;
+  onMove(() => {
+    const started = form.querySelector<HTMLInputElement>('[name="name"]')!.value || form.querySelector(':checked[name="attendance"]');
+    form.querySelectorAll<HTMLInputElement>('[name="attendance"]').forEach((choice) => (choice.checked = false));
+    moved.textContent = !started
+      ? ''
+      : when.over
+        ? 'Our wedding has passed, so RSVPs are closed. Select "Send note" to leave us a message.'
+        : `The reply deadline has passed, so this form is now for ${when.long}. Choose accept or decline for the new date.`;
+    sync();
   });
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (checkDate()) return form.querySelector<HTMLElement>('input:not(:disabled)')!.focus();
+    const { over, short, day } = when; // the date can change while this is being saved
     const data = new FormData(form);
     const text = (name: string) => String(data.get(name) ?? '').trim();
     const attendance = over ? 'note' : text('attendance');
@@ -110,6 +127,7 @@ const when = dates();
     const accepting = attendance === 'accept';
     const guests = text('guests');
     const saved = await saveReply(form, {
+      wedding: day,
       name: text('name'),
       email: text('email'),
       attendance,
@@ -134,7 +152,9 @@ const when = dates();
 
   success.querySelector('[data-reset]')!.addEventListener('click', () => {
     form.reset();
-    conditional.hidden = true;
+    moved.textContent = '';
+    checkDate();
+    sync();
     success.hidden = true;
     form.hidden = false;
     form.querySelector<HTMLElement>('input:not(:disabled)')!.focus();

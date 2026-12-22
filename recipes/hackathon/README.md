@@ -9,8 +9,9 @@ All sponsors are made up.
 
 Set `DATE` at the top of [`app.js`](site/public/app.js) to your own Saturday and `ZONE` to
 the venue's time zone. While it is empty, the example uses the next third Saturday in
-October. During the event the dial shows the time until hacking begins and then until
-submissions close, and afterwards the form becomes a waitlist.
+October, and moves on to the next year on Sunday at 8:00 PM. During the event the dial shows
+the time until hacking begins and then until submissions close. With your own `DATE`, the form
+becomes a waitlist afterwards. The inbox shows the year and which list each person joined.
 
 ## Read the replies
 

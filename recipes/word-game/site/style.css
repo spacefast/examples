@@ -54,6 +54,13 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; align-item
 .intro li { display: flex; align-items: center; gap: 10px; }
 .intro i { width: 20px; height: 20px; background: var(--blue); }
 .intro i.present { background: var(--orange); border-radius: 50%; }
+@container (max-height: 170px) { /* a short phone */
+  .intro { gap: 6px; }
+  .intro p { max-width: none; font-size: 1.0625rem; }
+  .intro ul { gap: 0; }
+}
+@container (max-height: 96px) { .intro ul { display: none; } }
+@container (max-height: 48px) { .intro { display: none; } }
 #guesses { display: grid; gap: 5px; }
 /* six rows of five always fit the space left above the big row */
 .guess { display: flex; gap: 5px; --size: min(62px, (100cqh - 25px) / 6, (100cqw - 28px) / 5); }

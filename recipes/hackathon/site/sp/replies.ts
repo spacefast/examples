@@ -8,6 +8,8 @@ export const replies = table(
     email: f.email().max(191),
     school: f.text().max(160),
     experience: f.text().max(80),
+    event: f.text().max(4), // its year
+    list: f.select(["registration", "waitlist"]),
     createdAt: f.timestamp().defaultNow(),
   },
   { agents: false, access: { read: "editor", create: false, update: false, delete: false } },
@@ -15,13 +17,18 @@ export const replies = table(
 
 export const saveReply = mutation(
   { access: "anyone", rateLimit: "10/min", agents: false },
-  async (ctx, input: { name: string; email: string; school: string; experience: string; submissionId: string }) => {
+  async (ctx, input: { name: string; email: string; school: string; experience: string; event: string; list: "registration" | "waitlist"; submissionId: string }) => {
     const reply = {
       name: input.name.trim(),
       email: input.email.trim().toLowerCase(),
       school: input.school.trim(),
       experience: input.experience.trim(),
+      event: input.event,
+      list: input.list,
     };
+    if (!/^\d{4}$/.test(reply.event) || !["registration", "waitlist"].includes(reply.list)) {
+      throw new HttpError(422, "invalid_input", "Reload the page and try again.");
+    }
     if (!reply.name) throw new HttpError(422, "invalid_input", "Enter your name.", "/name");
     if (reply.name.length > 120) {
       throw new HttpError(422, "invalid_input", "Use 120 characters or fewer.", "/name");

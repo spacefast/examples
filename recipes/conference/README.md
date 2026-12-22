@@ -10,8 +10,8 @@ the venue are made up.
 
 The content lives in [`src/data/conf.ts`](site/src/data/conf.ts). Set `DATE` there to your own
 day and `ZONE` to the venue's time zone. While it is empty, the example uses the next third
-Friday in October. On the day the page shows who is on stage, and afterwards it closes tickets
-and points to the signup.
+Friday in October, and moves on to the next year after the day. On the day the page shows who
+is on stage. With your own `DATE`, it closes tickets afterwards and points to the signup.
 
 ## Read the replies
 

@@ -26,7 +26,9 @@ small components, no SSR adapter — that builds to static files with `astro bui
   questions that open one at a time.
 - A single row of links at the top to the reply and each insert.
 - After the wedding day, the card says "Married" with the date and thanks the guests, and
-  the reply becomes a short form for leaving a note.
+  the reply becomes a short form for leaving a note. Check the date again before sending.
+  If it changed while the page was open, keep what was typed, say what changed and ask for
+  the answer again. Save the wedding's date with each reply.
 
 **Design and content notes:**
 

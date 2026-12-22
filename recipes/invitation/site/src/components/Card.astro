@@ -34,22 +34,22 @@ const when = dates();
 <p class="fold"><button type="button" class="quiet" data-fold hidden>Close invitation</button></p>
 
 <script>
-  import { dates } from '../data/wedding';
+  import { checkDate, onMove, when } from '../lib/when';
 
-  // The page may have been built long ago, so work the dates out again for today.
-  const when = dates();
-  document.querySelectorAll<HTMLElement>('[data-date]').forEach((node) => {
-    node.textContent = String(when[node.dataset.date as keyof typeof when]);
-  });
-  document.querySelectorAll<HTMLElement>('[data-before]').forEach((node) => (node.hidden = when.over));
-  document.querySelectorAll<HTMLElement>('[data-after]').forEach((node) => (node.hidden = !when.over));
-
-  // Left open overnight, start again unless a reply is being written.
-  const name = document.querySelector<HTMLInputElement>('#rsvp-name')!;
+  // The page may have been built long ago, so write the dates again for today.
+  function draw() {
+    document.querySelectorAll<HTMLElement>('[data-date]').forEach((node) => {
+      node.textContent = String(when[node.dataset.date as keyof typeof when]);
+    });
+    document.querySelectorAll<HTMLElement>('[data-before]').forEach((node) => (node.hidden = when.over));
+    document.querySelectorAll<HTMLElement>('[data-after]').forEach((node) => (node.hidden = !when.over));
+  }
+  draw();
+  onMove(draw);
   setInterval(() => {
-    const now = dates();
-    if ((now.over !== when.over || now.countdown !== when.countdown) && !name.value) location.reload();
-  }, 60000);
+    checkDate();
+    draw(); // the days to go change every night
+  }, 10000);
 
   const card = document.querySelector<HTMLElement>('[data-card]')!;
   const fold = document.querySelector<HTMLButtonElement>('[data-fold]')!;

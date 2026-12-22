@@ -8,9 +8,10 @@ hour by hour, the dress code and food, and directions with a drawing of the buil
 
 The content lives in [`src/data/party.ts`](site/src/data/party.ts). Set `DATE` there to your
 own day and `ZONE` to the venue's time zone. While it is empty, the example uses the next
-fourth Saturday in July that guests can still reply to. After the day, the page thanks
-everyone and the form takes notes. `prompt.md` is the copy-paste prompt that recreates the
-site.
+fourth Saturday in July that guests can still reply to, and moves on to the next year when
+replies close. With your own `DATE`, the page thanks everyone after the day and the form takes
+notes. An open page follows these changes and asks the guest to answer again. `prompt.md` is
+the copy-paste prompt that recreates the site.
 
 ## Read the replies
 

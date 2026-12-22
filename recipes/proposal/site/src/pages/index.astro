@@ -35,7 +35,7 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
               <input type="radio" name="tier" value={tier.id} data-name={tier.name} data-price={tier.price} checked={tier === chosen} />
               <span class="option__name">{tier.name}</span>
               <span class="option__price">
-                {money(tier.price)}
+                <span data-tier-price>{money(tier.price)}</span>
                 <svg viewBox="0 0 300 110" preserveAspectRatio="none" aria-hidden="true">
                   <path pathLength="1" d="M196 9C118-3 20 14 9 53c-9 34 74 52 152 49 76-3 136-24 131-55C287 16 176 4 92 17" />
                 </svg>
@@ -161,7 +161,8 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
     import { saveReply } from '../lib/save-reply.js';
 
     type Signed = { reference: string; tier: string; price: number };
-    type Acceptance = Signed & { name: string; signature: string; date: string };
+    // What was signed, kept as it read that day even if the proposal is edited later.
+    type Acceptance = Signed & { name: string; signature: string; date: string; sent: string; until: string };
 
     const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
     const main = byId('top');
@@ -186,14 +187,17 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
 
     /* ---------- The agreement follows the circled option ---------- */
     const picked = () => options.find((option) => option.checked) ?? options[0];
-    const fill = () => {
-      const { name = '', price = '0' } = picked().dataset;
+    const priceOf = (option: HTMLInputElement) => Number(option.dataset.price);
+    const label = (option: HTMLInputElement, price: number) =>
+      (option.closest('label')!.querySelector('[data-tier-price]')!.textContent = money(price));
+    const agree = (name: string, price: number) => {
       write('name', name);
-      write('total', money(Number(price)));
+      write('total', money(price));
       document.querySelectorAll<HTMLElement>('[data-share]').forEach((node) => {
-        node.textContent = money(Math.round(Number(price) * Number(node.dataset.share)));
+        node.textContent = money(Math.round(price * Number(node.dataset.share)));
       });
     };
+    const fill = () => agree(picked().dataset.name ?? '', priceOf(picked()));
     options.forEach((option) => option.addEventListener('change', fill));
     fill(); // browsers restore a changed choice after a reload
 
@@ -214,9 +218,13 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
 
     const show = (record: Acceptance) => {
       // The circle may have moved while the reply was being saved, so go back to what was signed.
-      const option = options.find((item) => item.dataset.name === record.tier);
-      if (option) option.checked = true;
-      fill();
+      options.forEach((option) => {
+        option.checked = option.dataset.name === record.tier;
+        label(option, option.checked ? record.price : priceOf(option));
+      });
+      agree(record.tier, record.price);
+      write('sent', record.sent);
+      write('until', record.until);
       byId('signed').textContent = record.signature;
       byId('stamp').querySelector('span')!.textContent = record.date;
       byId('accepted-body').textContent =
@@ -239,7 +247,7 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
         form.querySelector<HTMLElement>('[aria-invalid]')!.focus();
         return;
       }
-      const answers = { name: value('name-input'), email: value('email-input'), signature: value('sign-input'), tier: picked().value };
+      const answers = { name: value('name-input'), email: value('email-input'), signature: value('sign-input'), tier: picked().value, price: priceOf(picked()) };
       const signed: Signed | null = await saveReply(form, answers);
       if (!signed) return;
       const record: Acceptance = {
@@ -249,6 +257,8 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
         name: answers.name,
         signature: answers.signature,
         date: longDate(new Date()),
+        sent: longDate(sent),
+        until: longDate(until),
       };
       try { localStorage.setItem(KEY, JSON.stringify(record)); } catch {}
       show(record);
@@ -260,7 +270,14 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
       try { localStorage.removeItem(KEY); } catch {}
       accepted.hidden = true;
       accepted.classList.remove('is-new');
-      options.forEach((option) => (option.disabled = false));
+      options.forEach((option) => {
+        option.disabled = false;
+        option.checked = option.defaultChecked;
+        label(option, priceOf(option));
+      });
+      fill();
+      write('sent', longDate(sent));
+      write('until', longDate(until));
       form.reset();
       open();
       byId('accept').scrollIntoView();

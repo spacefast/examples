@@ -104,7 +104,7 @@ form h2 { font-size: clamp(2.3rem, 1.6rem + 2.4vw, 3.5rem); }
 .field ::placeholder { color: #5c5c5c; opacity: 1; }
 [aria-invalid="true"] { border-color: #b3170b !important; }
 .error, [data-save-error] { margin: 0; color: #b3170b; font-weight: 700; }
-[data-save-error]:empty { display: none; }
+.error:empty, [data-save-error]:empty { display: none; }
 form .btn { min-height: 64px; font-size: 2rem; }
 .printed { display: grid; gap: 14px; text-align: center; container-type: inline-size; }
 .printed-name { font: 400 min(calc(190cqi / var(--letters, 5)), 15rem)/0.86 var(--display); overflow-wrap: anywhere; }

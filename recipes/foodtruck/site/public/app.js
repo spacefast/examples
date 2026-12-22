@@ -153,7 +153,7 @@
   /* Catering form */
   var form = document.getElementById("catering-form");
   var saved = document.getElementById("form-status");
-  function inRange(field) { return !field.validity.rangeUnderflow && !field.validity.badInput; }
+  function inRange(field) { return !field.validity.rangeUnderflow && !field.validity.badInput && !field.validity.stepMismatch; }
   var checks = {
     name: function (field) { return field.value.trim() !== ""; },
     email: function (field) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field.value.trim()); },

@@ -52,7 +52,9 @@ just `astro build` to a `dist/` folder).
   calls and saves one row per submission ID.
 - Post the form to `/wp-json/spacepress/v1/actions/<mutation>`. Show success only
   after a 200. On an error, keep what the visitor typed and say what went wrong.
-- Save the party's date with each reply.
+- Save the party's date with each reply. Check the date again before sending. If the party
+  or the deadline passed while the page was open, keep what was typed, say what changed and
+  ask for the answer again.
 - Add one public query for the dance floor. It returns the number of guests coming to that party and
   nothing else: no names, emails, songs or notes.
 - Give me an editor-only `/inbox` page and a CSV download.

@@ -30,27 +30,36 @@
     const first = new Date(Date.UTC(year, 9, 1)).getUTCDay();
     return Date.UTC(year, 9, 1 + ((6 - first + 7) % 7) + 14, 8);
   }
-  const thisYear = new Date().getUTCFullYear();
-  const start = DATE
-    ? Date.parse(DATE) + 8 * HOUR
-    : [doors(thisYear), doors(thisYear + 1)].find((time) => time + HOURS * HOUR > clock(Date.now()));
+  let start, saturday, sunday, year, over;
   const show = (time, options) => new Date(time).toLocaleDateString("en-US", { ...options, timeZone: "UTC" });
-  const saturday = show(start, { month: "long", day: "numeric" });
-  const sunday = show(start + 24 * HOUR, { month: "long", day: "numeric" });
-  const year = Number(show(start, { year: "numeric" }));
   const sofar = () => (clock(Date.now()) - start) / HOUR; // hours since the doors opened
   const until = (hour) => duration(moment(start + hour * HOUR) - Date.now());
-  const over = sofar() >= HOURS;
 
-  all("[data-sat]").forEach((node) => (node.textContent = saturday));
-  all("[data-sun]").forEach((node) => (node.textContent = sunday));
-  all("[data-year]").forEach((node) => (node.textContent = year));
-  if (over) {
-    all("[data-cta]").forEach((node) => (node.textContent = node.closest("nav") ? "Waitlist" : `Join the ${year + 1} waitlist`));
-    $("register-title").textContent = `Join the RamHacks ${year + 1} waitlist`;
-    $("register-lede").textContent = "Registration opens next fall.";
-    $("submit").textContent = "Join waitlist";
+  // Works out which weekend the page is about. A page left open can outlive it, so this runs
+  // again on a timer and before the form is sent. Returns whether anything changed.
+  function checkDate() {
+    const thisYear = new Date().getUTCFullYear();
+    const next = DATE
+      ? Date.parse(DATE) + 8 * HOUR
+      : [doors(thisYear), doors(thisYear + 1)].find((time) => time + HOURS * HOUR > clock(Date.now()));
+    const ended = clock(Date.now()) - next >= HOURS * HOUR;
+    if (next === start && ended === over) return false;
+    [start, over] = [next, ended];
+    saturday = show(start, { month: "long", day: "numeric" });
+    sunday = show(start + 24 * HOUR, { month: "long", day: "numeric" });
+    year = Number(show(start, { year: "numeric" }));
+    all("[data-sat]").forEach((node) => (node.textContent = saturday));
+    all("[data-sun]").forEach((node) => (node.textContent = sunday));
+    all("[data-year]").forEach((node) => (node.textContent = year));
+    if (over) {
+      all("[data-cta]").forEach((node) => (node.textContent = node.closest("nav") ? "Waitlist" : `Join the ${year + 1} waitlist`));
+      $("register-title").textContent = `Join the RamHacks ${year + 1} waitlist`;
+      $("register-lede").textContent = "Registration opens next fall.";
+      $("submit").textContent = "Join waitlist";
+    }
+    return true;
   }
+  checkDate();
 
   /* ---- dial ---- */
   const dial = $("dial");
@@ -161,13 +170,19 @@
   document.fonts.ready.then(leaders);
   draw();
   setInterval(() => {
-    // Left open past the end, start again unless someone is filling in the form.
-    if (!over && sofar() >= HOURS && !$("rf-name").value) location.reload();
-    else draw();
+    if (checkDate()) explain();
+    draw();
   }, 10000);
 
   /* ---- registration ---- */
   const form = $("register-form");
+  // The weekend ended under an open form. Keep what was typed and say what the button does now.
+  function explain() {
+    if (!form.elements.name.value) return;
+    $("moved").textContent = over
+      ? `This hackathon has ended, and only the ${year + 1} waitlist is open. Check your details and select "Join waitlist".`
+      : `This hackathon has ended, so this form now registers you for ${saturday}, ${year}. Check your details and select "Register".`;
+  }
   const check = (field, good) => {
     $(`${field.id}-error`).hidden = good;
     field.setAttribute("aria-invalid", String(!good));
@@ -175,20 +190,25 @@
   };
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (checkDate()) {
+      draw();
+      return explain();
+    }
     const { name, email, school, experience } = form.elements;
     const goodName = check(name, name.value.trim() !== "");
     const goodEmail = check(email, /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()));
     if (!goodName) return name.focus();
     if (!goodEmail) return email.focus();
-    const answers = { name: name.value, email: email.value, school: school.value, experience: experience.value };
+    const answers = { name: name.value, email: email.value, school: school.value, experience: experience.value, event: String(over ? year + 1 : year), list: over ? "waitlist" : "registration" };
+    // The weekend can end while this is being saved.
+    const message = over ? "Waitlist entry saved, " : "Registration saved, ";
+    const after = over ? "." : `. See you ${saturday} at the Engineering Commons.`;
     if (!(await saveReply(form, answers))) return;
     const first = answers.name.trim().split(/\s+/)[0];
     $("printed-name").textContent = first;
     $("printed-name").style.setProperty("--letters", Math.max(4, first.length));
     $("printed-school").textContent = answers.school.trim();
-    $("form-status").textContent = over
-      ? `Waitlist entry saved, ${first}.`
-      : `Registration saved, ${first}. See you ${saturday} at the Engineering Commons.`;
+    $("form-status").textContent = message + first + after;
     form.hidden = true;
     $("printed").hidden = false;
     $("form-status").focus();

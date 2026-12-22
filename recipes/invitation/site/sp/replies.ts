@@ -4,6 +4,7 @@ import { HttpError } from "spacepress/server";
 // Editors read replies at /inbox. Visitors can only add one through saveReply.
 export const replies = table(
   {
+    wedding: f.text().max(10), // its date
     name: f.text().max(120),
     email: f.email().max(191),
     attendance: f.text().max(20),
@@ -18,8 +19,9 @@ export const replies = table(
 
 export const saveReply = mutation(
   { access: "anyone", rateLimit: "10/min", agents: false },
-  async (ctx, input: { name: string; email: string; attendance: string; guests: string; meal: string; song: string; note: string; submissionId: string }) => {
+  async (ctx, input: { wedding: string; name: string; email: string; attendance: string; guests: string; meal: string; song: string; note: string; submissionId: string }) => {
     const reply = {
+      wedding: input.wedding,
       name: input.name.trim(),
       email: input.email.trim().toLowerCase(),
       attendance: input.attendance.trim(),
@@ -28,6 +30,9 @@ export const saveReply = mutation(
       song: input.song.trim(),
       note: input.note.trim(),
     };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(reply.wedding)) {
+      throw new HttpError(422, "invalid_input", "Reload the page and try again.");
+    }
     if (!reply.name) throw new HttpError(422, "invalid_input", "Enter your name.", "/name");
     if (reply.name.length > 120) {
       throw new HttpError(422, "invalid_input", "Use 120 characters or fewer.", "/name");

@@ -258,10 +258,12 @@
     const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
     const s = Math.floor((next - now) / 1000);
     $("cd-time").textContent = [s / 3600, (s % 3600) / 60, s % 60].map((n) => String(Math.floor(n)).padStart(2, "0")).join(":");
-    if (todayIndex() === day) return;
+    const newDay = todayIndex() !== day;
     day = todayIndex();
-    // a new day deals a new word, but never in the middle of a round
-    if (!practice && !busy && (state.status !== "playing" || !state.guesses.length)) dealToday();
+    if (practice || busy || state.index === day) return;
+    // A new day deals a new word, but never in the middle of a round or a typed guess.
+    // A round finished after midnight stays up until the player moves on.
+    if (state.status === "playing" ? !state.guesses.length && !typed : newDay) dealToday();
   }
 
   function dealToday() {

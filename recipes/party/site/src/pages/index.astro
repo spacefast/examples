@@ -57,19 +57,23 @@ const description = `${party.hostFull} is turning 30. ${party.timeRange} at ${pa
 </Layout>
 
 <script>
-  import { dates } from '../data/party';
+  import { checkDate, onMove, when } from '../lib/when';
 
-  // The page may have been built long ago, so work the dates out again for today.
-  const when = dates();
-  document.querySelectorAll<HTMLElement>('[data-date]').forEach((node) => {
-    node.textContent = String(when[node.dataset.date as keyof typeof when]);
-  });
-  document.querySelectorAll<HTMLElement>('[data-before]').forEach((node) => (node.hidden = when.over));
-  document.querySelectorAll<HTMLElement>('[data-after]').forEach((node) => (node.hidden = !when.over));
+  // The page may have been built long ago, so write the dates again for today.
+  function draw() {
+    document.querySelectorAll<HTMLElement>('[data-date]').forEach((node) => {
+      node.textContent = String(when[node.dataset.date as keyof typeof when]);
+    });
+    document.querySelectorAll<HTMLElement>('[data-before]').forEach((node) => (node.hidden = when.over));
+    document.querySelectorAll<HTMLElement>('[data-after]').forEach((node) => (node.hidden = !when.over));
+  }
+  draw();
+  onMove(draw);
 
   const clock = document.querySelector<HTMLElement>('[data-countdown]')!;
   const many = (count: number, unit: string) => `${count} ${unit}${count === 1 ? '' : 's'}`;
   function tick() {
+    checkDate();
     const minutes = Math.floor((when.start - Date.now()) / 60000);
     clock.textContent = minutes > 0
       ? `Doors in ${many(Math.floor(minutes / 1440), 'day')}, ${many(Math.floor(minutes / 60) % 24, 'hour')}, ${many(minutes % 60, 'minute')}`
@@ -77,11 +81,4 @@ const description = `${party.hostFull} is turning 30. ${party.timeRange} at ${pa
   }
   tick();
   setInterval(tick, 10000);
-
-  // Left open past the reply deadline or the party, start again unless a reply is being written.
-  const name = document.querySelector<HTMLInputElement>('#rsvp-name')!;
-  setInterval(() => {
-    const now = dates();
-    if ((now.over !== when.over || now.full !== when.full) && !name.value) location.reload();
-  }, 60000);
 </script>

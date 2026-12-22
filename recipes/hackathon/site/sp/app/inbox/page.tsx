@@ -25,6 +25,7 @@ export default async function Inbox() {
                 <div><dt>Email</dt><dd>{row.email}</dd></div>
                 {row.school && <div><dt>School</dt><dd>{row.school}</dd></div>}
                 {row.experience && <div><dt>Experience</dt><dd>{row.experience}</dd></div>}
+                <div><dt>List</dt><dd>{row.event} {row.list}</dd></div>
                 <div><dt>Received</dt><dd>{row.createdAt} UTC</dd></div>
               </dl>
             </li>

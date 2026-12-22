@@ -34,8 +34,8 @@ export const saveReply = mutation(
     if (reply.date.length > 40) {
       throw new HttpError(422, "invalid_input", "Keep the date under 40 characters.", "/date");
     }
-    if (reply.guests.length > 20) {
-      throw new HttpError(422, "invalid_input", "Keep the guest count under 20 characters.", "/guests");
+    if (reply.guests && (!/^\d{1,6}$/.test(reply.guests) || Number(reply.guests) < 30)) {
+      throw new HttpError(422, "invalid_input", "Enter a whole number of at least 30.", "/guests");
     }
     if (reply.message.length > 2000) {
       throw new HttpError(422, "invalid_input", "Keep the message under 2,000 characters.", "/message");

@@ -28,6 +28,7 @@ const all = readdirSync(path.join(root, "recipes")).filter((slug) =>
 const slugs = process.argv.length > 2 ? process.argv.slice(2) : all;
 const basePort = Number(process.env.PORT ?? 4500);
 const action = "**/actions/saveReply";
+const nextMonth = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10); // forms refuse past dates
 
 async function fill(form, email) {
   for (const field of await form.locator("input, select, textarea").all()) {
@@ -39,7 +40,7 @@ async function fill(form, email) {
       const values = await field.locator("option:not([disabled])").evaluateAll((all) => all.map((o) => o.value));
       await field.selectOption(values.find(Boolean));
     } else if (type === "email") await field.fill(email);
-    else if (type === "date") await field.fill("2027-03-14");
+    else if (type === "date") await field.fill(nextMonth);
     else if (type === "number") await field.fill((await field.getAttribute("min")) ?? "4");
     else if (type === "tel") await field.fill("212 555 0148");
     else if (type === "checkbox") await field.check();

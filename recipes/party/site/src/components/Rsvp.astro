@@ -11,6 +11,7 @@ const when = dates();
   </div>
 
   <form data-rsvp novalidate>
+    <p class="error" role="alert" data-moved></p>
     <fieldset data-attendance>
       <legend>Can you make it?</legend>
       <div class="choices">
@@ -77,13 +78,12 @@ const when = dates();
 </section>
 
 <script>
-  import { dates } from '../data/party';
   import { saveReply } from '../lib/save-reply.js';
+  import { checkDate, onMove, when } from '../lib/when';
 
   type Reply = Record<'party' | 'name' | 'email' | 'attendance' | 'guests' | 'plusone' | 'meal' | 'song' | 'message', string>;
-  const { over, short, day } = dates();
   // A saved answer belongs to one party, and an RSVP is not a note.
-  const STORE_KEY = `mia30-${over ? 'note' : 'rsvp'}-${day}`;
+  const storeKey = ({ over, day }: typeof when) => `mia30-${over ? 'note' : 'rsvp'}-${day}`;
   const form = document.querySelector<HTMLFormElement>('[data-rsvp]')!;
   const success = document.querySelector<HTMLElement>('[data-success]')!;
   const attendanceField = form.querySelector<HTMLFieldSetElement>('[data-attendance]')!;
@@ -92,15 +92,12 @@ const when = dates();
 
   // Show only the questions that go with the answer.
   const sync = () => {
-    const choice = over ? 'decline' : String(new FormData(form).get('attendance') ?? '');
+    attendanceField.hidden = attendanceField.disabled = when.over;
+    form.querySelector('[data-send]')!.textContent = when.over ? 'Send note' : 'Send reply';
+    const choice = when.over ? 'decline' : String(new FormData(form).get('attendance') ?? '');
     form.querySelectorAll<HTMLElement>('[data-when]').forEach((node) => (node.hidden = node.dataset.when !== choice));
     form.querySelector<HTMLElement>('[data-plus-one]')!.hidden = Number(guests.value) < 2;
   };
-  if (over) {
-    attendanceField.hidden = attendanceField.disabled = true;
-    form.querySelector('[data-send]')!.textContent = 'Send note';
-  }
-
   const showError = (name: string, bad: boolean) => {
     form.querySelector<HTMLElement>(`[data-error-for="${name}"]`)!.hidden = !bad;
     form.querySelectorAll(`[name="${name}"]`).forEach((field) => field.setAttribute('aria-invalid', String(bad)));
@@ -112,7 +109,21 @@ const when = dates();
   });
   guests.addEventListener('change', sync);
 
-  const showSaved = (reply: Reply) => {
+  // The date changed under an open form. Keep what was typed, but an answer was for the old date.
+  const moved = form.querySelector<HTMLElement>('[data-moved]')!;
+  onMove(() => {
+    const started = form.querySelector<HTMLInputElement>('[name="name"]')!.value || form.querySelector(':checked[name="attendance"]');
+    form.querySelectorAll<HTMLInputElement>('[name="attendance"]').forEach((choice) => (choice.checked = false));
+    moved.textContent = !started
+      ? ''
+      : when.over
+        ? 'The party already happened, so RSVPs are closed. Select "Send note" to leave Mia a message.'
+        : `The reply deadline passed, so this form is now for ${when.long}. Choose whether you're coming for the new date.`;
+    success.querySelector<HTMLElement>('[data-success-count]')!.hidden = true; // it counts the new party now
+    sync();
+  });
+
+  const showSaved = (reply: Reply, { over, short, day } = when) => {
     const coming = reply.attendance === 'accept';
     const count = Number(reply.guests) || 1;
     title.textContent = `${over ? 'Note' : 'Reply'} saved, ${reply.name.split(' ')[0]}.`;
@@ -122,16 +133,18 @@ const when = dates();
         ? 'Thanks for the note.'
         : `${reply.message ? 'Thanks for the note.' : 'Thanks for letting us know.'} We'll miss seeing you on ${short}.`;
     success.querySelector('[data-tiles]')!.innerHTML = coming ? '<i></i>'.repeat(count) : '';
-    success.querySelector<HTMLElement>('[data-success-count]')!.hidden = !coming;
+    success.querySelector<HTMLElement>('[data-success-count]')!.hidden = !coming || day !== when.day;
     form.hidden = true;
     success.hidden = false;
   };
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (checkDate()) return form.querySelector<HTMLElement>('input:not(:disabled)')!.focus();
+    const sent = when; // the date can change while this is being saved
     const data = new FormData(form);
     const text = (name: string) => String(data.get(name) ?? '').trim();
-    const attendance = over ? 'note' : text('attendance');
+    const attendance = sent.over ? 'note' : text('attendance');
     const wrong = [
       showError('attendance', !attendance),
       showError('name', !text('name')),
@@ -141,7 +154,7 @@ const when = dates();
 
     const coming = attendance === 'accept';
     const reply: Reply = {
-      party: day,
+      party: sent.day,
       name: text('name'),
       email: text('email'),
       attendance,
@@ -153,17 +166,19 @@ const when = dates();
     };
     if (!(await saveReply(form, reply))) return;
     try {
-      localStorage.setItem(STORE_KEY, JSON.stringify(reply));
+      localStorage.setItem(storeKey(sent), JSON.stringify(reply));
     } catch {
       /* storage is off */
     }
     document.dispatchEvent(new Event('party:reply'));
-    showSaved(reply);
+    showSaved(reply, sent);
     title.focus();
   });
 
   success.querySelector('[data-reset]')!.addEventListener('click', () => {
     form.reset();
+    moved.textContent = '';
+    checkDate();
     sync();
     success.hidden = true;
     form.hidden = false;
@@ -172,7 +187,7 @@ const when = dates();
 
   // If they already replied on this device, show the saved answer.
   try {
-    const saved = localStorage.getItem(STORE_KEY);
+    const saved = localStorage.getItem(storeKey(when));
     if (saved) showSaved(JSON.parse(saved));
   } catch {
     /* storage is off */

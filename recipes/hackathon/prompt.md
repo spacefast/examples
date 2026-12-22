@@ -39,6 +39,8 @@ Build me an **energetic landing page for a student hackathon** as a vanilla-JS a
   not real companies.
 - Keep the date in one constant and work everything else out from it in the event's own
   time zone. If I give no date, use a yearly one, so the page never shows an expired event.
+  Check the date again before sending the form. If the event ended while the page was open,
+  keep what was typed and say what the button does now. Save the event's year and the list.
 - No build step: `index.html`, `styles.css` and `app.js`. Without JavaScript the schedule,
   prizes and questions must still read.
 - Make the schedule real buttons, label the fields, keep AA contrast and visible focus, and

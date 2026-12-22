@@ -17,10 +17,10 @@ export const replies = table(
 
 export const saveReply = mutation(
   { access: "anyone", rateLimit: "10/min", agents: false },
-  async (ctx, input: { name: string; email: string; signature: string; tier: string; submissionId: string }) => {
+  async (ctx, input: { name: string; email: string; signature: string; tier: string; price: number; submissionId: string }) => {
     const tier = tiers.find((item) => item.id === input.tier);
     if (!tier) throw new HttpError(422, "invalid_input", "Select one of the options.", "/tier");
-    // The price comes from tiers.ts, so a changed page can't change what was agreed.
+    // The price comes from tiers.ts, so a changed page can't change what is agreed.
     const reply = {
       name: input.name.trim(),
       email: input.email.trim().toLowerCase(),
@@ -42,6 +42,14 @@ export const saveReply = mutation(
     }
     // A retry of the same submission returns the first result instead of a second row.
     return await ctx.once(`reply:${input.submissionId}`, async () => {
+      if (input.price !== tier.price) {
+        throw new HttpError(
+          422,
+          "price_changed",
+          "The price for the option you chose changed after you opened the page, so nothing was signed. Reload the page to see the new price.",
+          "/price",
+        );
+      }
       const row = await ctx.db.system.replies.create(reply);
       return { reference: `ACME-${String(row.id).padStart(4, "0")}`, tier: tier.name, price: tier.price };
     });

@@ -71,7 +71,7 @@ legend, .field label { padding: 0; font-weight: 800; }
 .reply .btn--line { background: none; color: var(--night); }
 .reply .btn--line:hover { background: #fff; }
 .error, [data-save-error] { color: #8d0f3a; font-weight: 800; }
-[data-save-error]:empty { display: none; }
+.error:empty, [data-save-error]:empty { display: none; }
 [aria-invalid='true'] { border-color: #8d0f3a !important; }
 [aria-invalid='true'] + span { border-color: #8d0f3a; }
 .saved { display: grid; justify-items: start; gap: 14px; }

@@ -161,17 +161,18 @@
     }
 
     const step = niceStep(p.top / (small ? 3 : 5));
+    const goalY = y(p.target);
+    const goalLabel = Math.min(goalY, h - 20); // a tiny goal still fits above the edge
     let ruler = "";
     for (let v = 0; v <= p.top + 1; v += step / 5) {
       const major = Math.round(v / (step / 5)) % 5 === 0;
       const ty = y(v);
       if (ty < jar.top - 1) break;
       ruler += `<path d="M${left - (major ? 20 : 13)} ${ty}h${major ? 14 : 7}" stroke="var(--ink)" stroke-width="${major ? 2 : 1}"/>`;
-      if (major && Math.abs(ty - y(p.target)) > 24) ruler += `<text x="${left - 25}" y="${Math.min(ty + 5, h - 2)}" text-anchor="end">${compact(v)}</text>`;
+      if (major && Math.abs(ty - goalLabel) > 24) ruler += `<text x="${left - 25}" y="${Math.min(ty + 5, h - 2)}" text-anchor="end">${compact(v)}</text>`;
     }
-    const goalY = y(p.target);
     if (p.target > 0) {
-      ruler += `<path d="M${left - 20} ${goalY}H${right}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 5"/><text class="goal-text" x="${left - 25}" y="${goalY - 1}" text-anchor="end">Goal</text><text class="goal-text" x="${left - 25}" y="${goalY + 15}" text-anchor="end">${compact(p.target)}</text>`;
+      ruler += `<path d="M${left - 20} ${goalY}H${right}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 5"/><text class="goal-text" x="${left - 25}" y="${goalLabel - 1}" text-anchor="end">Goal</text><text class="goal-text" x="${left - 25}" y="${goalLabel + 15}" text-anchor="end">${compact(p.target)}</text>`;
     }
 
     $("jarArt").setAttribute("viewBox", `0 0 ${w} ${h}`);
@@ -188,7 +189,6 @@
     handle.style.cssText = `left:${left}px;width:${right - left + 26}px;top:${levelY}px`;
     const input = $("level");
     input.max = String(p.most);
-    input.step = String(Math.max(1, niceStep(p.most / 200)));
     input.value = String(p.monthly);
     input.setAttribute("aria-valuetext", sentence(p));
 
@@ -233,10 +233,19 @@
     render();
   });
   $("jarArt").addEventListener("click", (event) => pull(event.clientY));
-  $("level").addEventListener("input", (event) => {
-    state.monthly = Number(event.target.value);
+  const setMonthly = (amount) => {
+    state.monthly = amount;
     $("dragHint").hidden = true;
     render();
+  };
+  $("level").addEventListener("input", (event) => setMonthly(Number(event.target.value)));
+  // Arrow keys move by a round amount from wherever the plan is, so up then down comes back.
+  $("level").addEventListener("keydown", (event) => {
+    const way = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[event.key];
+    if (!way) return;
+    event.preventDefault();
+    const { monthly, most } = plan();
+    setMonthly(Math.min(most, Math.max(0, monthly + way * Math.max(1, niceStep(most / 200)))));
   });
 
   /* ----------------------------- words ----------------------------- */
@@ -340,8 +349,11 @@
       .join("");
   }
 
+  let shown; // the plan on the page, which is also the one that gets copied
+  let month;
   function render() {
-    const p = plan();
+    month = monthValue(0);
+    const p = (shown = plan());
     drawJar(p);
     renderWords(p);
     renderTime(p);
@@ -415,7 +427,8 @@
   });
 
   $("copyBtn").addEventListener("click", async () => {
-    const p = plan();
+    freshen();
+    const p = shown;
     const text = [
       `Savings plan: ${name()}`,
       `Target: ${money(p.target)} by ${longMonth(p.n)}`,
@@ -442,10 +455,10 @@
   render();
   new ResizeObserver(render).observe($("stage"));
   document.fonts.ready.then(render);
-  let month = monthValue(0);
-  document.addEventListener("visibilitychange", () => {
-    if (month === monthValue(0)) return;
-    month = monthValue(0); // a tab opened last month
-    render();
-  });
+  // A page left open into a new month has one month less to save in.
+  function freshen() {
+    if (month !== monthValue(0)) render();
+  }
+  document.addEventListener("visibilitychange", freshen);
+  setInterval(freshen, 1000);
 })();

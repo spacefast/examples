@@ -24,6 +24,7 @@ export function dates(now = new Date()) {
   const days = Math.max(0, Math.round((wedding - today) / DAY));
   return {
     over: today > wedding,
+    day: new Date(wedding).toISOString().slice(0, 10),
     countdown: days === 0 ? 'Today' : days === 1 ? '1 day to go' : `${days} days to go`,
     long: show(wedding, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }),
     full: show(wedding, { month: 'long', day: 'numeric', year: 'numeric' }),

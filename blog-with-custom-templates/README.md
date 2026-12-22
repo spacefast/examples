@@ -14,7 +14,9 @@ sf dev
 
 Open these paths on the local server. The previews use sample data, so you
 can test the access page even though [`spacefast.config.ts`](./spacefast.config.ts) declares public
-access. The `/latest` rule redirects to the newest essay with HTTP 302.
+access. The `/latest` rule redirects to the newest essay with HTTP 302
+on a published Space. `sf dev` returns 404 for it here, so check the rule with
+`sf routing inspect`.
 
 | Preview path | What to check |
 | --- | --- |

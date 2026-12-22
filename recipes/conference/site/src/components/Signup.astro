@@ -14,12 +14,14 @@ const when = dates();
       <input id="signup-email" type="email" name="email" autocomplete="email" maxlength="191" required aria-describedby="signup-error" />
       <button class="btn" type="submit"><span>Join the <span data-date="next">{when.next}</span> list</span></button>
     </div>
+    <example-notice></example-notice>
     <p class="error" id="signup-error" data-error hidden>Enter a valid email address.</p>
     <p class="ok" data-ok role="status" tabindex="-1" hidden>Saved. You're on the <span data-date="next">{when.next}</span> notify list.</p>
   </form>
 </section>
 
 <script>
+  import '../lib/example-notice.js';
   import { saveReply } from '../lib/save-reply.js';
 
   const form = document.querySelector<HTMLFormElement>('[data-signup]')!;

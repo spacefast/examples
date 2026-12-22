@@ -89,6 +89,8 @@ async function check(slug, port, browser) {
       .filter({ has: page.locator("[type=email], [type=tel], textarea") })
       .first();
     await form.scrollIntoViewIfNeeded();
+    // These sites are public, so the form says that it saves what people enter.
+    await form.getByText("This is an example site.").waitFor();
     // A success message that shows before anyone submits is a false receipt.
     const shown = await page.locator("[hidden]").evaluateAll((all) =>
       all

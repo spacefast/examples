@@ -19,6 +19,7 @@ the copy-paste prompt that recreates the site.
 Sign in to the Space as an editor and open `/inbox` to read them or download a CSV.
 The floor reads the `floor` query, which returns the number of guests for this party's date and nothing about them.
 The form sends no email. [Queue a notification](https://spacefast.com/docs/jobs) if you want one.
+Delete the `<example-notice>` element from the form before using this example for a real site.
 
 ```sh
 cd site

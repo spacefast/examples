@@ -1,5 +1,6 @@
 // Sends answers to the saveReply mutation in sp/replies.ts.
-// Trying again with the same answers reuses the ID, so a lost response never saves twice.
+// Trying again with the same answers reuses the ID, so a lost response never saves twice. A page
+// that keeps its own submissionId sends it with the answers and handles a conflict itself.
 let lastTry = { answers: "", id: "" };
 
 export async function postReply(answers) {
@@ -10,14 +11,14 @@ export async function postReply(answers) {
     fetch("/wp-json/spacepress/v1/actions/saveReply", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...answers, submissionId: lastTry.id }),
+      body: JSON.stringify({ submissionId: lastTry.id, ...answers }),
       signal: AbortSignal.timeout(15000),
     }).catch(() => {
       throw new Error(offline);
     });
   let response = await send();
   // Two visitors can save the same new address or bed at once. The second try finds the first one's row.
-  if (response.status === 409) response = await send();
+  if (response.status === 409 && !answers.submissionId) response = await send();
   if (response.ok) {
     const { data } = await response.json();
     lastTry = { answers: "", id: "" };
@@ -29,7 +30,7 @@ export async function postReply(answers) {
 }
 
 // Returns the stored result, or null after showing the reason under the form.
-export async function saveReply(form, answers) {
+export async function saveReply(form, answers, send = postReply) {
   const button = form.querySelector("[type=submit]");
   let note = form.querySelector("[data-save-error]");
   if (!note) {
@@ -42,7 +43,7 @@ export async function saveReply(form, answers) {
   note.textContent = "";
   button.disabled = true;
   try {
-    return await postReply(answers);
+    return await send(answers);
   } catch (error) {
     note.textContent = error.message;
     return null;

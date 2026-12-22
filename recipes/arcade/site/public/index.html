@@ -174,6 +174,7 @@
             <div class="field"><label for="bf-date">Preferred date</label><input id="bf-date" name="date" type="date" required aria-describedby="bf-date-error" /><p class="field-error" id="bf-date-error" hidden>Pick today or a later date.</p></div>
             <div class="field"><label for="bf-guests">Guests</label><input id="bf-guests" name="guests" type="number" inputmode="numeric" min="8" max="60" value="20" required aria-describedby="bf-guests-error" /><p class="field-error" id="bf-guests-error" hidden>Enter 8 to 60 guests.</p></div>
             <div class="field wide"><label for="bf-notes">Occasion and notes</label><textarea id="bf-notes" name="notes" rows="3" maxlength="2000" placeholder="Birthday party for 25, hoping to run a Galaga bracket"></textarea></div>
+            <example-notice></example-notice>
             <button class="btn" type="submit">Request the back room</button>
           </form>
           <div class="saved" id="bookSuccess" role="status" tabindex="-1" hidden>
@@ -192,6 +193,7 @@
 
   <script src="./game.js" defer></script>
   <script src="save-reply.js" defer></script>
+  <script src="example-notice.js" defer></script>
   <script src="./ui.js" defer></script>
   <script src="https://spacefast.com/badge.js" data-example="arcade"></script>
 </body>

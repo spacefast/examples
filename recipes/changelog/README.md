@@ -20,6 +20,7 @@ ruler from them. Update [`site/public/feed.xml`](site/public/feed.xml) when you 
 [`site/sp/replies.ts`](site/sp/replies.ts) stores each subscriber in a private table.
 Sign in to the Space as an editor and open `/inbox` to read them or download a CSV.
 The form sends no email. [Queue a notification](https://spacefast.com/docs/jobs) if you want one.
+Delete the `<example-notice>` element from the form before using this example for a real site.
 
 ```sh
 cd site

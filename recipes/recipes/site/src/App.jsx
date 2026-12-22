@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Dish from "./Dish.jsx";
 import { categories, cook, cuisines, diets, findRecipe, recipes } from "./data.js";
 import { formatQty, pluralizeUnit } from "./format.js";
+import "./lib/example-notice.js";
 import { postReply } from "./lib/save-reply.js";
 
 function useHashRoute() {
@@ -101,6 +102,7 @@ function Newsletter() {
             />
           </div>
           <button type="submit" className="btn" disabled={state === "sending"}>Join the recipe list</button>
+          <example-notice />
           {error && <p id="nl-error" className="form-error" role="alert">{error}</p>}
         </form>
       )}

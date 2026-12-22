@@ -9,10 +9,3 @@
 .inbox dt { color: #62615b; }
 .inbox dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
 @media (max-width: 30rem) { .inbox dl div { grid-template-columns: minmax(0, 1fr); gap: 0; } }
-.inbox form { margin-top: 0.75rem; }
-.inbox .bed-form { display: flex; flex-wrap: wrap; align-items: end; gap: 0.75rem; margin-top: 1.5rem; padding: 1rem; background: #f2f5e6; }
-.inbox h2, .inbox .bed-form p { flex-basis: 100%; margin: 0; font-size: 1.1rem; }
-.inbox .bed-form p { font-size: 1rem; }
-.inbox label { display: grid; gap: 0.25rem; }
-.inbox input, .inbox select, .inbox button { min-height: 44px; padding: 0 0.75rem; border: 1px solid #62615b; border-radius: 4px; font: inherit; background: #fff; color: inherit; }
-.inbox button { background: #2f4a12; border-color: #2f4a12; color: #fff; cursor: pointer; }

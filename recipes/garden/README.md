@@ -17,6 +17,7 @@ Sign in to the Space as an editor and open `/inbox` to read them, download a CSV
 mark a bed taken, open or seasonal on the public plan. The plan reads the `bedChanges`
 query, which returns bed numbers and statuses and nothing about the people asking.
 The form sends no email. [Queue a notification](https://spacefast.com/docs/jobs) if you want one.
+Delete the `<example-notice>` element from the form before using this example for a real site.
 
 ```sh
 cd site

@@ -134,7 +134,7 @@ footer a { display: inline-block; padding: 9px 0; }
 @media print {
   body { font-size: 9.6pt; line-height: 1.45; }
   main { max-width: none; padding: 0; }
-  .screen, .letterhead button, form button, .aside, #reset, #check, .option input, .error { display: none !important; }
+  .screen, .letterhead button, form button, .aside, example-notice, #reset, #check, .option input, .error { display: none !important; }
   .paper { display: block; }
   section { padding-top: 9mm; }
   h1 { font-size: 30pt; } h2 { font-size: 16pt; break-after: avoid; } h3 { font-size: 9.6pt; break-after: avoid; }

@@ -15,6 +15,7 @@ static Astro project in Instrument Sans, light with one blue. Copy and numbers l
 [`site/sp/replies.ts`](site/sp/replies.ts) stores each signup in a private table.
 Sign in to the Space as an editor and open `/inbox` to read them or download a CSV.
 The form sends no email. [Queue a notification](https://spacefast.com/docs/jobs) if you want one.
+Delete the `<example-notice>` element from the form before using this example for a real site.
 
 ```sh
 cd site

@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { renderCatalog, validFilePath } from "./build-catalog.mjs";
+import { sharedCopies } from "./sync-shared.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const bun = process.execPath;
@@ -87,6 +88,14 @@ describe("CLI catalog", () => {
       "sp\\app.ts", "C:/app.ts", "bad\nname.ts", "file.exe", "x".repeat(198) + ".ts",
     ]) {
       expect(validFilePath(name), name).toBe(false);
+    }
+  });
+});
+
+describe("shared recipe code", () => {
+  test("is the same in every recipe that uses it", async () => {
+    for (const [file, text] of await sharedCopies()) {
+      expect(await Bun.file(path.join(root, file)).text(), `${file}: run bun scripts/sync-shared.mjs`).toBe(text);
     }
   });
 });

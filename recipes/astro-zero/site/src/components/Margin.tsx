@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "preact/hooks";
+import "../lib/example-notice.js";
 import { bodyMax, nameMax, reactionNames } from "../../sp/shared";
 import { postComment, setReaction, watchThread, type Thread } from "../margin";
 
@@ -148,6 +149,7 @@ export default function Margin({ post }: { post: string }) {
           value={name}
           onInput={(event) => setName(event.currentTarget.value)}
         />
+        <example-notice />
         <div class="reply-actions">
           <button class="post-button" type="submit" disabled={!body.trim() || posting}>
             {posting ? "Posting…" : "Post comment"}

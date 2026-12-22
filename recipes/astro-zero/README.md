@@ -40,6 +40,7 @@ if you forget.
 
 Comments appear right away. Sign in to the Space as an editor and open `/moderate` to
 hide, show or delete them.
+Delete the `<example-notice>` element from the form before using this example for a real site.
 
 ## Run it
 

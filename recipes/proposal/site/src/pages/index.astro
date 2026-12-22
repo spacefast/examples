@@ -136,6 +136,7 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
           <label for="agree-input">I have read and agree to the scope, timeline, and terms of this proposal on behalf of {meta.preparedFor}</label>
           <span class="error" id="agree-input-error"></span>
         </p>
+        <example-notice></example-notice>
         <button type="submit">Accept proposal (<span data-show="total">{money(chosen.price)}</span>)</button>
         <p class="aside">Your acceptance is saved directly to {meta.preparedBy}'s private inbox.</p>
       </form>
@@ -167,6 +168,7 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
   </main>
 
   <script>
+    import '../lib/example-notice.js';
     import { postReply, saveReply } from '../lib/save-reply.js';
 
     // What the server saved. `sent` and `until` are the dates on the letter that was signed.
@@ -295,7 +297,7 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
         return;
       }
       const answers = { name: value('name-input'), email: value('email-input'), signature: value('sign-input'), tier: picked().value, price: priceOf(picked()) };
-      const record: Signed | null = await saveReply(form, () => inTurn(async () => {
+      const record: Signed | null = await saveReply(form, answers, () => inTurn(async () => {
         const before = await earlier();
         if (before || expired()) return before;
         // The ID stays the same until a signature is confirmed, even if the answers change. If the

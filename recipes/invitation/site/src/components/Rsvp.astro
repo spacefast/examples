@@ -57,6 +57,7 @@ const when = dates();
     <label for="rsvp-note">Note (optional)</label>
     <textarea id="rsvp-note" name="note" rows="2" maxlength="2000" placeholder="Dietary needs or a short note"></textarea>
   </div>
+  <example-notice></example-notice>
   <button class="send" type="submit">Send reply</button>
 </form>
 
@@ -68,6 +69,7 @@ const when = dates();
 </div>
 
 <script>
+  import '../lib/example-notice.js';
   import { saveReply } from '../lib/save-reply.js';
   import { checkDate, onMove, when } from '../lib/when';
 

@@ -34,6 +34,7 @@ const { tone }: { tone: string } = Astro.props;
         <textarea id="cf-message" name="message" rows="4" required maxlength="5000" placeholder="Project details, print title and size, or timeline"></textarea>
       </p>
       <p id="cf-error" role="alert" hidden></p>
+      <example-notice></example-notice>
       <button type="submit">Send message</button>
     </form>
     <div id="cf-success" role="status" tabindex="-1" hidden>
@@ -44,6 +45,7 @@ const { tone }: { tone: string } = Astro.props;
 </Tone>
 
 <script>
+  import '../lib/example-notice.js';
   import { saveReply } from '../lib/save-reply.js';
 
   const form = document.querySelector<HTMLFormElement>('#contact-form')!;

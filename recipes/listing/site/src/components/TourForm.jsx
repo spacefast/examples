@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { property, agent } from "../data.js";
+import "../lib/example-notice.js";
 import { postReply } from "../lib/save-reply.js";
 
 const isoDay = (d) =>
@@ -123,6 +124,7 @@ export default function TourForm() {
                   placeholder="Questions or rooms you want to focus on"
                 />
               </label>
+              <example-notice />
               <button type="submit" className="btn" disabled={sending}>
                 {sending ? "Sending request..." : "Request a tour"}
               </button>

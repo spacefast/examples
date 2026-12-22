@@ -3,6 +3,7 @@ import { Live, useFormState, type PageProps } from "spacepress/app";
 import { db } from "spacepress/server";
 import { reviewReply } from "../../replies";
 import "./inbox.css";
+import "./actions.css";
 
 export const search = { page: f.integer().default(1) };
 export const template = "blank";

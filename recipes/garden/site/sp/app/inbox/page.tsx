@@ -2,6 +2,7 @@ import { Live, useFormState } from "spacepress/app";
 import { db } from "spacepress/server";
 import { setBed } from "../../replies";
 import "./inbox.css";
+import "./actions.css";
 
 export const template = "blank";
 export const access = "editor";

@@ -1,10 +1,17 @@
 import type { LayoutProps } from "spacepress/app";
 import { home_url, wp_login_url } from "spacepress/server/wp";
+import { SignOut } from "../components/SignOut";
 
 export const template = "blank";
 export const metadata = {
   title: { default: "Pitch In", template: "%s | Pitch In" },
-  links: [{ rel: "stylesheet", href: "/pitch-in.css" }],
+  links: [
+    {
+      rel: "stylesheet",
+      href: "https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Mukta:wght@400;600;800&display=swap",
+    },
+    { rel: "stylesheet", href: "/pitch-in.css" },
+  ],
 };
 
 // Plain links load a full page, which is when a <Live> region starts listening for changes.
@@ -18,10 +25,10 @@ export default function Layout({ children, user }: LayoutProps) {
           <a href="/status/">Status</a>
         </nav>
         {user ? (
-          <p className="account">
+          <div className="account">
             <span>{user.name}</span>{" "}
-            <a href="/wp-login.php?action=logout&redirect_to=%2Flist%2F">Sign out</a>
-          </p>
+            <SignOut />
+          </div>
         ) : (
           <p className="account">
             <a href={wp_login_url(home_url("/list/"))}>Sign in</a>

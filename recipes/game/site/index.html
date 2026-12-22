@@ -2,139 +2,93 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0a0118" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
   <title>Prism Breaker</title>
   <meta name="description" content="Five-level brick-breaker. Clear the wall, catch power-ups, and beat your best score." />
-
-  <!-- Open Graph -->
   <meta property="og:title" content="Prism Breaker" />
   <meta property="og:description" content="Five-level brick-breaker. Clear the wall, catch power-ups, and beat your best score." />
   <meta property="og:type" content="website" />
-
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
-
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0118'/%3E%3Ccircle cx='16' cy='13' r='4' fill='%2300f0ff'/%3E%3Crect x='8' y='22' width='16' height='4' rx='2' fill='%23ff2e97'/%3E%3C/svg%3E" />
+  <link href="https://fonts.googleapis.com/css2?family=Tektur:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32'/%3E%3Cpath d='M3 6h12v6H3z' fill='%23ff4d3d'/%3E%3Cpath d='M17 6h12v6H17z' fill='%2318c8ff'/%3E%3Ccircle cx='16' cy='21' r='5' fill='%23fff'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <!-- Animated synthwave backdrop -->
-  <div class="backdrop" aria-hidden="true">
-    <div class="backdrop__sun"></div>
-    <div class="backdrop__grid"></div>
-    <div class="backdrop__scanlines"></div>
-  </div>
+  <main class="room">
+    <h1 class="sr">Prism Breaker</h1>
 
-  <main class="stage" id="stage">
-    <header class="topbar">
-      <div class="logo">
-        <span class="logo__mark" aria-hidden="true"></span>
-        <span class="logo__word">Prism<em>Breaker</em></span>
-      </div>
-      <button class="iconbtn" id="muteBtn" type="button" aria-pressed="false" aria-label="Toggle sound">
-        <span class="iconbtn__on">Sound on</span>
-        <span class="iconbtn__off">Sound off</span>
-      </button>
-    </header>
-
-    <!-- HUD -->
     <section class="hud" aria-label="Game status">
-      <div class="hud__item">
-        <span class="hud__label">Score</span>
-        <span class="hud__value" id="scoreVal">0</span>
-      </div>
-      <div class="hud__item hud__item--lives">
-        <span class="hud__label">Lives</span>
-        <span class="hud__value" id="livesVal" aria-label="Lives remaining"></span>
-      </div>
-      <div class="hud__item">
-        <span class="hud__label">Level</span>
-        <span class="hud__value" id="levelVal">1</span>
-      </div>
-      <div class="hud__item hud__item--best">
-        <span class="hud__label">Best</span>
-        <span class="hud__value" id="bestVal">0</span>
-      </div>
+      <dl>
+        <div><dt>Score</dt><dd id="scoreVal">0</dd></div>
+        <div><dt>Lives</dt><dd id="livesVal" class="lives"></dd></div>
+        <div><dt>Level</dt><dd id="levelVal">1</dd></div>
+        <div><dt>Best</dt><dd id="bestVal">0</dd></div>
+      </dl>
+      <button id="muteBtn" type="button">Sound on</button>
+      <button id="pauseBtn" type="button" hidden>Pause</button>
     </section>
 
-    <!-- Playfield -->
-    <div class="playfield">
-      <canvas id="game" width="800" height="600" aria-label="Prism Breaker game board" role="img"></canvas>
+    <div class="field" id="field">
+      <canvas id="game" role="img" aria-label="Prism Breaker game board"></canvas>
 
-      <!-- Title / start overlay -->
-      <div class="overlay overlay--title is-active" id="titleScreen" role="dialog" aria-label="Start screen">
-        <h1 class="overlay__title">Prism<span>Breaker</span></h1>
-        <div class="overlay__actions">
-          <button class="btn btn--primary" id="playBtn" type="button">Play</button>
-          <button class="btn btn--ghost" id="howBtn" type="button">How to play</button>
+      <section class="panel panel--title" id="titleScreen" aria-label="Start screen">
+        <div class="actions">
+          <button class="btn btn--lit" id="playBtn" type="button">Play</button>
+          <button class="btn" id="howBtn" type="button">How to play</button>
         </div>
-        <p class="overlay__best" id="titleBest"></p>
-      </div>
+      </section>
 
-      <!-- Mid-run message overlay (level clear / game over / win) -->
-      <div class="overlay overlay--message" id="messageScreen" role="dialog" aria-label="Game message" aria-hidden="true">
-        <p class="overlay__kicker" id="msgKicker"></p>
-        <h2 class="overlay__heading" id="msgHeading">Level cleared</h2>
-        <dl class="scoreboard" id="msgScores">
+      <section class="panel" id="messageScreen" aria-labelledby="msgHeading" hidden>
+        <h2 id="msgHeading">Level 1 cleared</h2>
+        <dl class="scores">
           <div><dt>Score</dt><dd id="msgScore">0</dd></div>
           <div><dt>Best</dt><dd id="msgBest">0</dd></div>
         </dl>
-        <div class="overlay__actions">
-          <button class="btn btn--primary" id="msgBtn" type="button">Next level</button>
-        </div>
-      </div>
+        <button class="btn btn--lit" id="msgBtn" type="button">Next level</button>
+      </section>
 
-      <!-- Pause overlay -->
-      <div class="overlay overlay--pause" id="pauseScreen" role="dialog" aria-label="Paused" aria-hidden="true">
-        <h2 class="overlay__heading">Paused</h2>
-        <p class="overlay__lede">Press <kbd>P</kbd> to resume.</p>
-        <button class="btn btn--primary" id="resumeBtn" type="button">Resume</button>
-      </div>
+      <section class="panel" id="pauseScreen" aria-labelledby="pauseHeading" hidden>
+        <h2 id="pauseHeading">Paused</h2>
+        <button class="btn btn--lit" id="resumeBtn" type="button">Resume</button>
+      </section>
 
-      <!-- Launch hint -->
-      <p class="launch-hint" id="launchHint" aria-hidden="true">
-        <kbd>Space</kbd> or tap to launch
-      </p>
+      <p class="hint" id="launchHint" hidden>Press Space or tap to launch</p>
     </div>
 
-    <!-- Touch / on-screen controls (mobile) -->
-    <div class="touchpad" id="touchpad" aria-hidden="true">
-      <button class="touchpad__btn" id="touchLeft" type="button" aria-label="Move paddle left">◀</button>
-      <button class="touchpad__btn touchpad__btn--launch" id="touchLaunch" type="button" aria-label="Launch ball / fire">●</button>
-      <button class="touchpad__btn" id="touchRight" type="button" aria-label="Move paddle right">▶</button>
+    <div class="touch" id="touchpad">
+      <button id="touchLeft" type="button" aria-label="Move paddle left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4 6 12l10 8z" /></svg></button>
+      <button id="touchLaunch" type="button" aria-label="Launch ball or fire"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" /></svg></button>
+      <button id="touchRight" type="button" aria-label="Move paddle right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4 10 8-10 8z" /></svg></button>
     </div>
 
-    <footer class="legend">
-      <span><kbd>←</kbd><kbd>→</kbd> or mouse to move</span>
+    <p class="legend">
+      <span><kbd>←</kbd> <kbd>→</kbd> or mouse to move</span>
       <span><kbd>Space</kbd> to launch or fire</span>
       <span><kbd>P</kbd> to pause</span>
-    </footer>
+      <span><kbd>M</kbd> to mute</span>
+    </p>
   </main>
 
-  <!-- How-to-play modal -->
-  <div class="modal" id="howModal" role="dialog" aria-modal="true" aria-labelledby="howTitle" aria-hidden="true">
-    <div class="modal__panel">
-      <button class="modal__close" id="howClose" type="button" aria-label="Close">✕</button>
-      <h2 class="modal__title" id="howTitle">How to play</h2>
-      <ol class="howlist">
-        <li><strong>Move</strong> with <kbd>←</kbd> <kbd>→</kbd>, <kbd>A</kbd>/<kbd>D</kbd>, mouse, or touch drag.</li>
-        <li><strong>Launch</strong> with <kbd>Space</kbd> or tap. Where the ball hits the paddle sets its angle.</li>
-        <li><strong>Clear all bricks</strong> to advance. Multi-hit bricks crack before breaking.</li>
-        <li><strong>Catch power-ups:</strong></li>
-      </ol>
-      <ul class="powerkey">
-        <li><span class="chip chip--multi">M</span> <b>Multi-ball</b>: splits into three balls.</li>
-        <li><span class="chip chip--wide">W</span> <b>Wide paddle</b>: wider paddle for 12 seconds.</li>
-        <li><span class="chip chip--slow">S</span> <b>Slow</b>: slows the ball for 8 seconds.</li>
-        <li><span class="chip chip--laser">L</span> <b>Laser</b>: press <kbd>Space</kbd> to fire for 10 seconds.</li>
-        <li><span class="chip chip--life">+</span> <b>Extra life</b>: adds one life, up to 6.</li>
-      </ul>
-      <p class="howlist__foot">5 levels, 3 lives. Speed rises each level.</p>
-    </div>
-    <div class="modal__scrim" id="howScrim"></div>
-  </div>
+  <dialog class="how" id="howModal" tabindex="-1" aria-labelledby="howTitle">
+    <h2 id="howTitle">How to play</h2>
+    <ul>
+      <li><b>Move</b> with <kbd>←</kbd> <kbd>→</kbd>, <kbd>A</kbd> and <kbd>D</kbd>, mouse, or touch drag.</li>
+      <li><b>Launch</b> with <kbd>Space</kbd> or tap. Where the ball hits the paddle sets its angle.</li>
+      <li><b>Clear all bricks</b> to advance. The bars on a brick show how many hits it needs.</li>
+    </ul>
+    <h3>Catch power-ups</h3>
+    <dl class="powers">
+      <div><dt>M</dt><dd><b>Multi-ball</b> splits into three balls.</dd></div>
+      <div><dt>W</dt><dd><b>Wide paddle</b> for 12 seconds.</dd></div>
+      <div><dt>S</dt><dd><b>Slow</b> ball for 8 seconds.</dd></div>
+      <div><dt>L</dt><dd><b>Laser</b> for 10 seconds. Press <kbd>Space</kbd> or tap to fire.</dd></div>
+      <div><dt>+</dt><dd><b>Extra life</b>, up to 6.</dd></div>
+    </dl>
+    <p>5 levels, 3 lives. Speed rises each level.</p>
+    <form method="dialog"><button class="btn btn--lit">Close</button></form>
+  </dialog>
 
   <script src="./audio.js" defer></script>
   <script src="./game.js" defer></script>

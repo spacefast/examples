@@ -1,32 +1,15 @@
-// A small, fixed palette of accent "vibes". Each is a single hex; the heatmap
-// derives its intensity levels by blending the accent toward the empty-cell
-// color, so a habit's grid reads as one coherent gradient.
-
+// One ink per habit. `light` prints on white and carries white text; `dark` is for
+// the dark theme and carries black text.
 export const PALETTE = [
-  { id: "green", label: "Green", hex: "#26a641" },
-  { id: "sunset", label: "Sunset", hex: "#f97316" },
-  { id: "ocean", label: "Ocean", hex: "#0ea5e9" },
-  { id: "violet", label: "Violet", hex: "#8b5cf6" },
-  { id: "rose", label: "Rose", hex: "#f43f5e" },
-  { id: "amber", label: "Amber", hex: "#eab308" },
+  { id: "green", label: "Green", light: "#157a3c", dark: "#4fd07f" },
+  { id: "sunset", label: "Sunset", light: "#c8450c", dark: "#ff8f57" },
+  { id: "ocean", label: "Ocean", light: "#0b6fb8", dark: "#56b6f7" },
+  { id: "violet", label: "Violet", light: "#6b3fd1", dark: "#ac90ff" },
+  { id: "rose", label: "Rose", light: "#c81e54", dark: "#ff7a9e" },
+  { id: "amber", label: "Amber", light: "#8f6200", dark: "#f0bf45" },
 ];
 
-export function paletteHex(id) {
-  return (PALETTE.find((p) => p.id === id) || PALETTE[0]).hex;
-}
+const byId = (id) => PALETTE.find((p) => p.id === id) || PALETTE[0];
 
-function hexToRgb(hex) {
-  const h = hex.replace("#", "");
-  return {
-    r: parseInt(h.slice(0, 2), 16),
-    g: parseInt(h.slice(2, 4), 16),
-    b: parseInt(h.slice(4, 6), 16),
-  };
-}
-
-// level: 1..4 (0 handled by CSS as the empty cell). 4 is the full accent.
-export function levelColor(hex, level) {
-  const { r, g, b } = hexToRgb(hex);
-  const alpha = { 1: 0.26, 2: 0.48, 3: 0.72, 4: 1 }[level] || 1;
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-}
+// Used as `style`, so the stylesheet picks the right one for the theme.
+export const ink = (id) => ({ "--light": byId(id).light, "--dark": byId(id).dark });

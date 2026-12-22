@@ -6,7 +6,9 @@ export const items = table(
   {
     title: f.text().min(1).max(160),
     done: f.boolean().default(false),
-    ownerId: f.integer(),
+    // The public API at /wp-json/spacepress/v1/items leaves both of these out for visitors.
+    ownerId: f.integer().access({ read: "authenticated" }),
+    author: f.integer().optional().access({ read: false }),
   },
   { access: { read: "anyone", create: false, update: false, delete: false } },
 );

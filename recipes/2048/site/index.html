@@ -2,78 +2,65 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#faf8ef" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d3b2c" />
   <title>2048</title>
   <meta name="description" content="Slide and merge matching numbers on a 4x4 board to reach the 2048 tile." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="app">
-    <header class="masthead">
-      <div class="title-block">
-        <h1 class="logo">2048</h1>
-      </div>
-
-      <div class="scores" aria-live="polite">
-        <div class="score-box">
-          <span class="score-label">Score</span>
-          <span class="score-value" id="score">0</span>
-          <span class="score-add" id="scoreAdd" aria-hidden="true"></span>
+  <main class="table">
+    <header class="ledger">
+      <h1>2048</h1>
+      <dl class="scores">
+        <div class="row row-score">
+          <dt>Score</dt>
+          <dd><span id="score">0</span><span class="score-add" id="scoreAdd" aria-hidden="true"></span></dd>
         </div>
-        <div class="score-box">
-          <span class="score-label">Best</span>
-          <span class="score-value" id="best">0</span>
-        </div>
-      </div>
+        <div class="row row-best"><dt>Best</dt><dd id="best">0</dd></div>
+        <div class="row row-highest"><dt>Highest tile</dt><dd id="highest">2</dd></div>
+        <div class="row row-moves"><dt>Moves</dt><dd id="moves">0</dd></div>
+      </dl>
     </header>
 
-    <section class="controls">
-      <p class="how-to">
-        <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> or swipe to slide tiles. Matching numbers merge.
-      </p>
-      <button class="btn btn-primary" id="newGame" type="button">New game</button>
-    </section>
-
-    <section class="board-wrap" aria-label="Game board">
-      <div class="board" id="board" role="grid" tabindex="0" aria-label="2048 grid, use arrow keys to play">
-        <!-- background cells -->
-        <div class="grid-bg" id="gridBg" aria-hidden="true"></div>
-        <!-- moving tiles get injected here -->
+    <section class="play" aria-label="Game board">
+      <div class="board" id="board" role="group" tabindex="0" aria-label="2048 grid, use arrow keys to play">
+        <div class="wells" id="gridBg" aria-hidden="true"></div>
         <div class="tiles" id="tiles"></div>
+      </div>
 
-        <!-- win / lose overlay -->
-        <div class="overlay" id="overlay" hidden>
-          <div class="overlay-card">
-            <h2 class="overlay-title" id="overlayTitle">You reached 2048</h2>
-            <p class="overlay-text" id="overlayText">Keep playing for a higher score, or start a new game.</p>
-            <div class="overlay-actions">
-              <button class="btn btn-ghost" id="keepGoing" type="button">Keep going</button>
-              <button class="btn btn-primary" id="tryAgain" type="button">New game</button>
-            </div>
+      <div class="overlay" id="overlay" role="dialog" aria-labelledby="overlayTitle" aria-describedby="overlayText" hidden>
+        <div class="overlay-card">
+          <h2 id="overlayTitle">You reached 2048</h2>
+          <p id="overlayText">Keep playing for a higher score, or start a new game.</p>
+          <div class="overlay-actions">
+            <button class="btn btn-solid" id="keepGoing" type="button">Keep going</button>
+            <button class="btn" id="tryAgain" type="button">New game</button>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="meta">
-      <div class="meta-row">
-        <button class="btn btn-link" id="undoBtn" type="button" disabled>Undo</button>
-        <span class="meta-stat">Moves: <strong id="moves">0</strong></span>
-        <span class="meta-stat">Goal: <strong id="goalLabel">2048</strong></span>
-      </div>
-      <p class="credit">
-        Based on <em>2048</em> by Gabriele Cirulli.
-      </p>
-    </section>
+    <!-- one plate per doubling, from 2 up to the goal -->
+    <ol class="pile" id="pile" aria-hidden="true"></ol>
+
+    <div class="controls">
+      <button class="btn btn-solid" id="newGame" type="button">New game</button>
+      <button class="btn" id="undoBtn" type="button" disabled>Undo</button>
+    </div>
+
+    <footer class="notes">
+      <p class="for-keys">Arrow keys or WASD to slide. U to undo, R for a new game.</p>
+      <p class="for-touch">Swipe to slide tiles. Matching numbers merge.</p>
+      <p>Your game and best score are saved in this browser.</p>
+      <p>Based on <em>2048</em> by Gabriele Cirulli.</p>
+    </footer>
   </main>
 
-  <footer class="site-footer">
-    <p>Best score is saved in this browser.</p>
-  </footer>
+  <p class="sr" id="said" aria-live="polite"></p>
 
   <script src="game.js" defer></script>
   <script src="https://spacefast.com/badge.js" data-example="2048"></script>

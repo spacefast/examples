@@ -5,7 +5,7 @@
   "vertical": "Tools, apps & games",
   "tech": "Spacefast app + TypeScript",
   "runtime": "static",
-  "summary": "A small full-stack to-do list that updates live for everyone, with a database, sign-in, items only their owner or an editor can change, and a status page backed by an HTTP endpoint.",
+  "summary": "A shared to-do list pinned to a fridge door. It updates as people change it, with a database, sign-in, items only their owner or an editor can change, and a status page backed by an HTTP endpoint.",
   "order": 310,
   "live_url": "https://zero-perfect.view.fast/",
   "setup_questions": [
@@ -15,12 +15,12 @@
   ],
   "photo_terms": [],
   "sections": [
-    "Landing page that opens the list",
+    "Home page that shows the list and lets signed-in people write on it",
     "Live list stored in a database",
-    "Sign-in, with changes limited to the owner or an editor",
+    "Sign-in and one-click sign-out, with changes limited to the owner or an editor",
     "Edit page that works without JavaScript",
     "Status page backed by GET /api/status"
   ],
-  "based_on": "The smallest useful app with a database, sign-in, live updates and an HTTP endpoint.",
-  "notes": "Publish site/ as it is. It has no build step: public/ holds the landing page and stylesheet, and sp/ holds the app pages and server code."
+  "based_on": "The to-do list on a fridge door, as a small app with a database, sign-in, live updates and an HTTP endpoint.",
+  "notes": "Publish site/ as it is. It has no build step: public/ holds the home page, its script and the stylesheet, and sp/ holds the app pages and server code."
 }

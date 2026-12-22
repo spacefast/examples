@@ -4,7 +4,7 @@
   "slug": "2048",
   "vertical": "Tools, apps & games",
   "tech": "Vanilla JS",
-  "summary": "The classic 2048 sliding-tile puzzle — arrow-key and swipe controls, smooth merge animations, score and persistent best score, and a win/lose overlay with restart and undo.",
+  "summary": "The 2048 sliding-tile puzzle with tiles drawn as stacks of enamel plates that grow taller as they merge. Arrow keys or swipe, one-step undo, a saved game and best score, and real win and game-over states.",
   "order": 300,
   "live_url": "https://2048.view.fast/",
   "setup_questions": [
@@ -14,13 +14,13 @@
   ],
   "photo_terms": [],
   "sections": [
-    "4x4 grid on a rounded board frame",
-    "Arrow-key + touch-swipe controls",
-    "Same-number tiles merge into one (once per move)",
-    "Score + best score persisted in localStorage",
-    "Sliding tile movement, spawn-in and merge-pop animations",
-    "Win overlay with 'keep going', game-over overlay, and restart",
-    "New Game button, one-step Undo, and moves counter"
+    "Board of wells cut into a green table, sized to the short side of the screen",
+    "Tiles as stacked plates, one plate per doubling",
+    "Arrow-key, WASD and touch-swipe controls",
+    "Score, best score, highest tile and moves",
+    "Sample pile that shows how far the game has climbed (wide screens)",
+    "Win panel with Keep going, game-over panel, New game and one-step Undo",
+    "Game and best score saved in localStorage"
   ],
-  "based_on": "A faithful remake of Gabriele Cirulli's classic 2048 sliding-tile puzzle — the canonical evergreen single-file browser game."
+  "based_on": "Gabriele Cirulli's 2048 sliding-tile puzzle, redrawn as enamel plates on a green games table."
 }

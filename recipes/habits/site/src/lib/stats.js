@@ -10,7 +10,7 @@ export function countDone(habit) {
 }
 
 // Current streak: consecutive completed days ending today. If today isn't done
-// yet, the streak is still "alive" from yesterday — so it counts back from
+// yet, the streak is still "alive" from yesterday, so it counts back from
 // yesterday and marking today simply extends it.
 export function currentStreak(habit) {
   const tk = todayKey();
@@ -63,22 +63,10 @@ function expectedInWindow(habit, windowDays) {
   return windowDays;
 }
 
-// How many times the habit has been completed in the current calendar week
-// (used for "X times per week" targets).
-export function doneThisWeek(habit, weekStartDate) {
-  let hits = 0;
-  let cursor = new Date(weekStartDate);
-  for (let i = 0; i < 7; i += 1) {
-    if (isDone(habit, toKey(cursor))) hits += 1;
-    cursor = addDays(cursor, 1);
-  }
-  return hits;
-}
-
 export function targetLabel(habit) {
   if (habit.frequency.type === "weekly") {
     const n = habit.frequency.timesPerWeek;
-    return `${n}× / week`;
+    return `${n}× per week`;
   }
   return "Every day";
 }

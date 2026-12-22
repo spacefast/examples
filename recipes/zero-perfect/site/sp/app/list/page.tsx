@@ -53,7 +53,7 @@ export default async function List({ db, search: params, user }: PageProps<"list
         </form>
       ) : (
         <p className="join">
-          <a href={wp_login_url(home_url("/list/"))}>Sign in to add an item</a>
+          <a href={wp_login_url(home_url("/list/"))}>Sign in to add or check off items</a>
         </p>
       )}
       {changed.error && <p role="alert">{changed.error.message}</p>}

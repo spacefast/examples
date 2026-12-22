@@ -2,83 +2,49 @@ import { useState } from "react";
 import Modal from "./Modal.jsx";
 import { resetState } from "../lib/storage.js";
 
+function Choice({ legend, name, value, options, onChange }) {
+  return (
+    <fieldset className="choice">
+      <legend>{legend}</legend>
+      {options.map(([id, label]) => (
+        <label key={id}>
+          <input type="radio" name={name} checked={value === id} onChange={() => onChange(id)} />
+          <span>{label}</span>
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
 export default function SettingsModal({ state, onChange, onClose }) {
-  const [title, setTitle] = useState(state.title);
   const [confirmReset, setConfirmReset] = useState(false);
 
   return (
-    <Modal title="Settings" onClose={onClose} labelledBy="settings-title">
+    <Modal title="Settings" onClose={onClose}>
       <div className="form">
-        <div className="form__head">
-          <h2 id="settings-title">Settings</h2>
-          <button type="button" className="iconbtn" onClick={onClose} aria-label="Close">
-            ✕
-          </button>
-        </div>
-
         <label className="field">
-          <span className="field__label">Tracker title</span>
-          <input
-            className="field__input"
-            type="text"
-            value={title}
-            maxLength={40}
-            onChange={(e) => setTitle(e.target.value)}
-            onBlur={() => onChange({ title: title.trim() || "My habits" })}
-          />
+          <span>Tracker title</span>
+          <input type="text" value={state.title} maxLength={40} onChange={(e) => onChange({ title: e.target.value })} />
         </label>
-
-        <fieldset className="field">
-          <legend className="field__label">Week starts on</legend>
-          <div className="seg">
-            <button
-              type="button"
-              className={`seg__btn${state.weekStart === 1 ? " seg__btn--on" : ""}`}
-              onClick={() => onChange({ weekStart: 1 })}
-              aria-pressed={state.weekStart === 1}
-            >
-              Monday
-            </button>
-            <button
-              type="button"
-              className={`seg__btn${state.weekStart === 0 ? " seg__btn--on" : ""}`}
-              onClick={() => onChange({ weekStart: 0 })}
-              aria-pressed={state.weekStart === 0}
-            >
-              Sunday
-            </button>
-          </div>
-        </fieldset>
-
-        <fieldset className="field">
-          <legend className="field__label">Theme</legend>
-          <div className="seg">
-            <button
-              type="button"
-              className={`seg__btn${state.theme === "dark" ? " seg__btn--on" : ""}`}
-              onClick={() => onChange({ theme: "dark" })}
-              aria-pressed={state.theme === "dark"}
-            >
-              Dark
-            </button>
-            <button
-              type="button"
-              className={`seg__btn${state.theme === "light" ? " seg__btn--on" : ""}`}
-              onClick={() => onChange({ theme: "light" })}
-              aria-pressed={state.theme === "light"}
-            >
-              Light
-            </button>
-          </div>
-        </fieldset>
-
-        <div className="field">
-          <span className="field__label">Data</span>
-          <p className="settings__note">
-            Saved in this browser only. Resetting erases all habits and history.
-          </p>
+        <Choice
+          legend="Week starts on"
+          name="week"
+          value={state.weekStart}
+          options={[[1, "Monday"], [0, "Sunday"]]}
+          onChange={(weekStart) => onChange({ weekStart })}
+        />
+        <Choice
+          legend="Theme"
+          name="theme"
+          value={state.theme}
+          options={[["light", "Light"], ["dark", "Dark"]]}
+          onChange={(theme) => onChange({ theme })}
+        />
+        <section>
+          <h3>Data</h3>
+          <p>Saved in this browser only. Resetting erases all habits and history.</p>
           {confirmReset ? (
-            <div className="settings__confirm">
+            <span className="confirm">
               <button
                 className="btn btn--danger"
                 onClick={() => {
@@ -88,22 +54,15 @@ export default function SettingsModal({ state, onChange, onClose }) {
               >
                 Reset data
               </button>
-              <button className="btn btn--ghost" onClick={() => setConfirmReset(false)}>
-                Cancel
-              </button>
-            </div>
+              <button className="btn" onClick={() => setConfirmReset(false)}>Cancel</button>
+            </span>
           ) : (
-            <button className="btn btn--danger-ghost" onClick={() => setConfirmReset(true)}>
-              Reset data
-            </button>
+            <button className="btn" onClick={() => setConfirmReset(true)}>Reset data</button>
           )}
-        </div>
-
-        <div className="form__actions">
-          <button type="button" className="btn btn--primary" onClick={onClose}>
-            Done
-          </button>
-        </div>
+        </section>
+        <footer className="modal__foot">
+          <button type="button" className="btn btn--main" onClick={onClose}>Done</button>
+        </footer>
       </div>
     </Modal>
   );

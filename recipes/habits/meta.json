@@ -4,28 +4,24 @@
   "slug": "habits",
   "vertical": "Tools, apps & games",
   "tech": "Vite + React",
-  "summary": "A habit tracker with GitHub-style year heatmaps, one-tap daily check-offs, and streak stats — all saved in your browser.",
+  "summary": "A habit tracker that draws the past year as one winding ribbon, with a strand of ink per habit. Tap a bar to mark a day done, follow streaks, and look back at any day. Saved in your browser.",
   "order": 4,
   "live_url": "https://habits.view.fast/",
   "setup_questions": [
     "Which habits do you want to track to start (e.g. Workout, Read, Meditate, Drink water)?",
     "For each habit, is it daily or X times per week?",
-    "Pick an accent color or vibe for the heatmaps (e.g. classic green, sunset, ocean).",
-    "Whose tracker is this — a name or title for the top of the app?"
+    "Which ink color should each habit have (green, orange, blue, violet, red, amber), or should we pick?",
+    "Whose tracker is this? A name or title for the top of the app."
   ],
-  "photo_terms": [
-    "person running at sunrise athletic",
-    "open book and coffee morning routine",
-    "yoga meditation at home minimal",
-    "calendar planner with checkmarks desk"
-  ],
+  "photo_terms": [],
   "sections": [
-    "Today checklist — tap to mark each habit done",
-    "Per-habit GitHub-style heatmap grid (last ~12 months)",
-    "Streak stats (current streak, longest streak, completion rate)",
-    "Add / edit habit (name, color, target frequency)",
-    "Habit detail view with monthly calendar",
-    "Settings (week-start day, theme)"
+    "Today as one full-width bar per habit that fills with ink when done",
+    "Current streak, longest streak and 30-day rate beside each habit",
+    "The past 365 days as one ribbon with a strand per habit",
+    "Pick any day on the ribbon to see or change it",
+    "Habit details with its own ribbon and a month calendar",
+    "Add and edit habit: name, ink, frequency, optional icon",
+    "Settings: title, week start, theme and reset"
   ],
-  "based_on": "Streaks / Habit Heatmap — a multi-habit daily tracker with GitHub-style contribution heatmaps and streak counters."
+  "based_on": "A paper habit tracker, with the year drawn as one ribbon instead of a grid of squares."
 }

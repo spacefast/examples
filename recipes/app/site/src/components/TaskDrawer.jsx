@@ -1,40 +1,24 @@
 import { useEffect, useRef, useState } from "react";
 import Avatar from "./Avatar.jsx";
+import Sketch from "./Sketch.jsx";
 import { MEMBERS } from "../lib/seed.js";
-import {
-  COLUMNS,
-  PRIORITY_ORDER,
-  LABEL_ORDER,
-  PRIORITIES,
-  LABELS,
-} from "../lib/constants.js";
-import { newId, timeAgo, memberById, progressOf } from "../lib/util.js";
-import {
-  IconClose,
-  IconTrash,
-  IconCheck,
-  IconPlus,
-  IconChecklist,
-  IconChat,
-} from "./icons.jsx";
+import { COLUMNS, PRIORITY_ORDER, LABEL_ORDER, PRIORITIES, LABELS } from "../lib/constants.js";
+import { newId, localDay, timeAgo, memberById, progressOf } from "../lib/util.js";
+import { IconClose, IconTrash, IconCheck } from "./icons.jsx";
 
 export default function TaskDrawer({ task, onClose, onPatch, onDelete }) {
   const [comment, setComment] = useState("");
   const [newSub, setNewSub] = useState("");
-  const titleRef = useRef(null);
-  const closeRef = useRef(null);
+  const dialog = useRef(null);
+  const title = useRef(null);
 
-  // Esc to close; focus the close button on open for keyboard users.
+  // showModal keeps focus inside and handles Esc.
   useEffect(() => {
-    const onKey = (e) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    closeRef.current?.focus();
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
-  if (!task) return null;
+    const el = dialog.current;
+    el.showModal();
+    (task.title ? el : title.current).focus();
+    return () => el.close();
+  }, []);
 
   const patch = (fields) => onPatch(task.id, fields);
   const prog = progressOf(task);
@@ -76,255 +60,176 @@ export default function TaskDrawer({ task, onClose, onPatch, onDelete }) {
   };
 
   return (
-    <div className="drawer-wrap" onMouseDown={onClose}>
-      <aside
-        className="drawer"
-        role="dialog"
-        aria-modal="true"
-        aria-label={`Task details: ${task.title}`}
-        onMouseDown={(e) => e.stopPropagation()}
-      >
+    <dialog
+      ref={dialog}
+      className="drawer"
+      tabIndex={-1}
+      aria-label={`Task details: ${task.title || "Untitled task"}`}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="drawer__sheet">
         <header className="drawer__head">
-          <div className="drawer__crumbs">
-            <span className={`column__dot column__dot--${task.status}`} />
-            {COLUMNS.find((c) => c.id === task.status)?.name}
-          </div>
-          <button
-            ref={closeRef}
-            className="icon-btn"
-            onClick={onClose}
-            aria-label="Close"
-          >
-            <IconClose size={18} />
+          <fieldset className="place">
+            <legend>Status</legend>
+            {COLUMNS.map((c) => (
+              <label key={c.id}>
+                <input
+                  type="radio"
+                  name="status"
+                  value={c.id}
+                  checked={task.status === c.id}
+                  onChange={() => patch({ status: c.id })}
+                />
+                <span>{c.name}</span>
+              </label>
+            ))}
+          </fieldset>
+          <button className="icon-btn" onClick={onClose} aria-label="Close">
+            <IconClose size={20} />
           </button>
         </header>
 
         <div className="drawer__body">
-          {task.cover && (
-            <div className="drawer__cover">
-              <img src={task.cover} alt="" />
-            </div>
-          )}
-
           <textarea
-            ref={titleRef}
+            ref={title}
             className="drawer__title"
             value={task.title}
             rows={1}
-            onChange={(e) => patch({ title: e.target.value })}
+            onChange={(e) => patch({ title: e.target.value.replace(/\n/g, " ") })}
             aria-label="Task title"
             placeholder="Task title"
           />
 
-          {/* Properties grid */}
-          <dl className="props">
-            <div className="props__row">
-              <dt>Status</dt>
-              <dd>
-                <select
-                  value={task.status}
-                  onChange={(e) => patch({ status: e.target.value })}
-                  className="native-select"
-                  aria-label="Status"
-                >
-                  {COLUMNS.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              </dd>
-            </div>
+          <Sketch cover={task.cover} />
 
-            <div className="props__row">
-              <dt>Assignee</dt>
-              <dd className="props__assignee">
-                <Avatar id={task.assignee} size={24} />
-                <select
-                  value={task.assignee || ""}
-                  onChange={(e) => patch({ assignee: e.target.value || null })}
-                  className="native-select"
-                  aria-label="Assignee"
-                >
-                  <option value="">Unassigned</option>
-                  {MEMBERS.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.name} ({m.role})
-                    </option>
-                  ))}
-                </select>
-              </dd>
-            </div>
-
-            <div className="props__row">
-              <dt>Priority</dt>
-              <dd className="props__pri">
-                {PRIORITY_ORDER.map((id) => (
-                  <button
-                    key={id}
-                    className={`tagpill${task.priority === id ? " tagpill--on" : ""}`}
-                    style={{ "--c": PRIORITIES[id].color }}
-                    onClick={() => patch({ priority: id })}
-                    aria-pressed={task.priority === id}
-                  >
-                    <span className="tagpill__dot" />
-                    {PRIORITIES[id].name}
-                  </button>
+          <div className="props">
+            <label className="field">
+              <span>Assignee</span>
+              <select value={task.assignee || ""} onChange={(e) => patch({ assignee: e.target.value || null })}>
+                <option value="">Unassigned</option>
+                {MEMBERS.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name} ({m.role})
+                  </option>
                 ))}
-              </dd>
-            </div>
+              </select>
+            </label>
+            <label className="field">
+              <span>Priority</span>
+              <select value={task.priority} onChange={(e) => patch({ priority: e.target.value })}>
+                {PRIORITY_ORDER.map((id) => (
+                  <option key={id} value={id}>{PRIORITIES[id].name}</option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              <span>Due date</span>
+              <input
+                type="date"
+                value={task.due ? localDay(task.due) : ""}
+                onChange={(e) =>
+                  patch({ due: e.target.value ? new Date(e.target.value + "T12:00:00").toISOString() : null })
+                }
+              />
+            </label>
+          </div>
 
-            <div className="props__row">
-              <dt>Due</dt>
-              <dd>
-                <input
-                  type="date"
-                  className="native-select"
-                  value={task.due ? task.due.slice(0, 10) : ""}
-                  onChange={(e) =>
-                    patch({
-                      due: e.target.value
-                        ? new Date(e.target.value + "T12:00:00").toISOString()
-                        : null,
-                    })
-                  }
-                  aria-label="Due date"
-                />
-              </dd>
-            </div>
+          <fieldset className="checks">
+            <legend>Labels</legend>
+            {LABEL_ORDER.map((id) => (
+              <label key={id}>
+                <input type="checkbox" checked={task.labels.includes(id)} onChange={() => toggleLabel(id)} />
+                {LABELS[id].name}
+              </label>
+            ))}
+          </fieldset>
 
-            <div className="props__row">
-              <dt>Labels</dt>
-              <dd className="props__labels">
-                {LABEL_ORDER.map((id) => {
-                  const on = task.labels.includes(id);
-                  return (
-                    <button
-                      key={id}
-                      className={`chip chip--toggle${on ? " chip--on" : ""}`}
-                      style={{ "--chip": LABELS[id].color }}
-                      onClick={() => toggleLabel(id)}
-                      aria-pressed={on}
-                    >
-                      {on && <IconCheck size={12} />}
-                      {LABELS[id].name}
-                    </button>
-                  );
-                })}
-              </dd>
-            </div>
-          </dl>
-
-          {/* Description */}
-          <section className="drawer__section">
-            <h4 className="drawer__label">Description</h4>
+          <label className="field">
+            <span>Description</span>
             <textarea
-              className="drawer__desc"
+              className="grow"
               value={task.description}
               placeholder="Add a description"
               onChange={(e) => patch({ description: e.target.value })}
-              aria-label="Description"
             />
-          </section>
+          </label>
 
-          {/* Subtasks */}
-          <section className="drawer__section">
-            <h4 className="drawer__label">
-              <IconChecklist size={15} /> Subtasks
-              {prog && (
-                <span className="drawer__labelcount">
-                  {prog.done}/{prog.total}
-                </span>
-              )}
-            </h4>
+          <section>
+            <h2>
+              Subtasks
+              {prog && <span>{prog.done}/{prog.total}</span>}
+            </h2>
             {prog && (
-              <div className="card__progress drawer__progress" aria-hidden="true">
-                <span style={{ width: `${prog.pct}%` }} />
+              <div className="steps" aria-hidden="true">
+                {task.subtasks.map((s) => (
+                  <i key={s.id} className={s.done ? "on" : ""} />
+                ))}
               </div>
             )}
             <ul className="subs">
               {task.subtasks.map((s) => (
-                <li key={s.id} className={`sub${s.done ? " sub--done" : ""}`}>
-                  <button
-                    className="sub__check"
-                    onClick={() => toggleSub(s.id)}
-                    aria-pressed={s.done}
-                    aria-label={s.done ? "Mark not done" : "Mark done"}
-                  >
-                    {s.done && <IconCheck size={13} />}
-                  </button>
-                  <span className="sub__title">{s.title}</span>
-                  <button
-                    className="sub__del"
-                    onClick={() => removeSub(s.id)}
-                    aria-label="Delete subtask"
-                  >
-                    <IconTrash size={14} />
+                <li key={s.id}>
+                  <label>
+                    <input type="checkbox" checked={s.done} onChange={() => toggleSub(s.id)} />
+                    <span className="box"><IconCheck size={15} /></span>
+                    <span className="subs__title">{s.title}</span>
+                  </label>
+                  <button className="icon-btn" onClick={() => removeSub(s.id)} aria-label={`Delete subtask: ${s.title}`}>
+                    <IconTrash size={17} />
                   </button>
                 </li>
               ))}
             </ul>
-            <form className="sub-add" onSubmit={addSub}>
-              <IconPlus size={15} />
+            <form className="addline" onSubmit={addSub}>
               <input
                 value={newSub}
                 onChange={(e) => setNewSub(e.target.value)}
                 placeholder="Add a subtask"
                 aria-label="New subtask"
               />
+              <button className="btn" disabled={!newSub.trim()}>Add</button>
             </form>
           </section>
 
-          {/* Comments */}
-          <section className="drawer__section">
-            <h4 className="drawer__label">
-              <IconChat size={15} /> Activity
-              <span className="drawer__labelcount">{task.comments.length}</span>
-            </h4>
+          <section>
+            <h2>
+              Activity
+              <span>{task.comments.length}</span>
+            </h2>
+            {task.comments.length === 0 && <p className="quiet">No comments yet.</p>}
             <ul className="comments">
-              {task.comments.length === 0 && (
-                <li className="comments__empty">No comments yet.</li>
-              )}
-              {task.comments.map((c) => {
-                const m = memberById(c.author);
-                return (
-                  <li key={c.id} className="comment">
-                    <Avatar id={c.author} size={28} />
-                    <div className="comment__body">
-                      <div className="comment__meta">
-                        <strong>{m?.name || "Someone"}</strong>
-                        <span>{timeAgo(c.at)}</span>
-                      </div>
-                      <p>{c.text}</p>
-                    </div>
-                  </li>
-                );
-              })}
+              {task.comments.map((c) => (
+                <li key={c.id}>
+                  <Avatar id={c.author} />
+                  <p>
+                    <strong>{memberById(c.author)?.name || "Someone"}</strong> <time dateTime={c.at}>{timeAgo(c.at)}</time>
+                    <span>{c.text}</span>
+                  </p>
+                </li>
+              ))}
             </ul>
-            <form className="comment-add" onSubmit={addComment}>
-              <Avatar id="m_dani" size={28} />
+            <form className="addline" onSubmit={addComment}>
               <input
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
                 placeholder="Add a comment"
                 aria-label="Add a comment"
               />
-              <button className="btn btn--small" type="submit" disabled={!comment.trim()}>
-                Add comment
-              </button>
+              <button className="btn" disabled={!comment.trim()}>Add comment</button>
             </form>
           </section>
-        </div>
 
-        <footer className="drawer__foot">
-          <button
-            className="btn btn--danger-ghost"
-            onClick={() => onDelete(task.id)}
-          >
-            <IconTrash size={15} /> Delete task
+          <button className="btn drawer__delete" onClick={() => onDelete(task.id)}>
+            <IconTrash size={17} /> Delete task
           </button>
-        </footer>
-      </aside>
-    </div>
+        </div>
+      </div>
+    </dialog>
   );
 }

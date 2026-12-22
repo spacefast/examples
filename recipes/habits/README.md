@@ -1,13 +1,31 @@
 # Tally
 
-A polished habit tracker built as a minimal Vite + React app — no backend, no
-accounts, everything saved in `localStorage`. The **Today** panel lists every habit
-with one-tap check-offs and a progress ring, while a combined GitHub-style "Your year"
-heatmap grades how many habits you finished each day. Each habit gets its own card
-with a contribution heatmap and live current-streak, longest-streak, and 30-day
-completion-rate stats; the detail view adds a click-to-toggle 12-month grid and a
-month calendar, and Settings covers week-start, light/dark theme, and reset. It seeds
-a believable year of history on first load, has correct streak math (today counts once
-you check it; the streak stays alive from yesterday until then), and works mobile-first
-with full keyboard and light/dark support. Built from `prompt.md` and published to
-Spacefast — see `meta.json` for the live link.
+A habit tracker that draws the past year as one winding ribbon. Each habit is a
+strand of ink along it: days in a row make one unbroken run, and a missed day is a
+gap. Today's habits sit above it as full-width bars that fill with ink when done.
+
+Select any day on the ribbon to see and change it. Each habit shows its current
+streak, longest streak and 30-day rate, and opens to its own ribbon and a month
+calendar. A streak counts today once you check it, and stays alive from yesterday
+until then. Everything is saved in `localStorage`. The first visit starts with a
+sample year.
+
+`prompt.md` is the prompt that builds it. The live link is in `meta.json`.
+
+## Files
+
+- `site/src/App.jsx`: habits, the chosen day, and saving.
+- `site/src/lib/ribbon.js`: the shape of the ribbon.
+- `site/src/components/Ribbon.jsx`: draws it and handles pointer and keyboard.
+- `site/src/lib/stats.js`: streaks and rates.
+- `site/src/styles.css`: inks for both themes and layout.
+
+## Run it locally
+
+```bash
+cd site
+bun install
+bun run dev
+```
+
+`bun run build` writes the static files to `site/dist/`.

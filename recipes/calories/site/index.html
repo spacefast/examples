@@ -4,122 +4,94 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Maya's daily food diary. Log meals and track calories, protein, carbs, and fat." />
-  <meta name="theme-color" content="#0f1115" />
+  <meta name="theme-color" content="#d3e5ee" />
   <title>Plateful: Maya's food diary</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='none' stroke='%23ff7a59' stroke-width='10'/%3E%3Ccircle cx='50' cy='50' r='24' fill='%23a3e635'/%3E%3C/svg%3E" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800;6..12,900&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23fff' stroke='%23255f8a' stroke-width='6'/%3E%3Cpath d='M50 50V16a34 34 0 0 1 29 52z' fill='%23cc3324'/%3E%3Cpath d='M50 50l29 18a34 34 0 0 1-50 9z' fill='%232d7a35'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <a class="skip-link" href="#today">Skip to today's diary</a>
 
-  <header class="topbar">
-    <div class="brand">
-      <span class="brand__mark" aria-hidden="true">
-        <svg viewBox="0 0 100 100" width="28" height="28"><circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="9"/><circle cx="50" cy="50" r="22" fill="#a3e635"/></svg>
-      </span>
-      <div class="brand__text">
-        <strong>Plateful</strong>
-        <span class="brand__sub">Maya's food diary</span>
-      </div>
-    </div>
-
-    <div class="datenav" role="group" aria-label="Choose date">
-      <button class="datenav__arrow" id="prevDay" type="button" aria-label="Previous day">‹</button>
-      <button class="datenav__label" id="dateLabel" type="button" aria-haspopup="true">Today</button>
-      <button class="datenav__arrow" id="nextDay" type="button" aria-label="Next day">›</button>
-      <input type="date" id="datePicker" class="datenav__picker" aria-label="Pick a date" />
-    </div>
-
-    <button class="ghost-btn" id="openGoals" type="button">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      <span>Goals</span>
-    </button>
+  <header class="top">
+    <h1>Plateful</h1>
+    <p id="ownerLine">Maya's food diary</p>
+    <button class="btn" id="openGoals" type="button">Goals</button>
   </header>
 
   <main>
-    <!-- TODAY DASHBOARD -->
-    <section id="today" class="dashboard" aria-labelledby="dash-heading">
-      <h1 id="dash-heading" class="visually-hidden">Today's summary</h1>
-
-      <div class="dash-card dash-card--ring">
-        <div class="ring-wrap">
-          <svg class="ring" viewBox="0 0 200 200" role="img" aria-labelledby="ringTitle">
-            <title id="ringTitle">Calories consumed versus goal</title>
-            <circle class="ring__track" cx="100" cy="100" r="86" />
-            <circle class="ring__fill" id="calRing" cx="100" cy="100" r="86" transform="rotate(-90 100 100)" />
-          </svg>
-          <div class="ring-center">
-            <span class="ring-center__num" id="calRemaining">0</span>
-            <span class="ring-center__label" id="calRemLabel">remaining</span>
-          </div>
-        </div>
-        <div class="ring-legend">
-          <div><span id="calEaten">0</span><small>Eaten</small></div>
-          <div class="ring-legend__plus">+</div>
-          <div><span id="calBurned">0</span><small>Exercise</small></div>
-          <div class="ring-legend__eq">=</div>
-          <div><span id="calGoalLegend">0</span><small>Goal</small></div>
-        </div>
+    <section class="day" aria-labelledby="dateLabel">
+      <div class="datenav" role="group" aria-label="Choose date">
+        <button class="round" id="prevDay" type="button" aria-label="Previous day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg></button>
+        <button class="datenav__label" id="dateLabel" type="button" aria-haspopup="dialog">Today</button>
+        <input type="date" id="datePicker" aria-label="Pick a date" tabindex="-1" />
+        <button class="round" id="nextDay" type="button" aria-label="Next day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button>
       </div>
 
-      <div class="dash-card dash-card--macros">
-        <h2 class="dash-card__title">Macros</h2>
-        <div class="macro" data-macro="protein">
-          <div class="macro__head"><span class="macro__name">Protein</span><span class="macro__val" id="proteinVal">0 / 0 g</span></div>
-          <div class="macro__bar"><span class="macro__fill" id="proteinBar"></span></div>
-        </div>
-        <div class="macro" data-macro="carbs">
-          <div class="macro__head"><span class="macro__name">Carbs</span><span class="macro__val" id="carbsVal">0 / 0 g</span></div>
-          <div class="macro__bar"><span class="macro__fill" id="carbsBar"></span></div>
-        </div>
-        <div class="macro" data-macro="fat">
-          <div class="macro__head"><span class="macro__name">Fat</span><span class="macro__val" id="fatVal">0 / 0 g</span></div>
-          <div class="macro__bar"><span class="macro__fill" id="fatBar"></span></div>
-        </div>
-        <p class="macro__note" id="macroNote">High-protein, 160 g protein target</p>
+      <svg class="plate" id="plate" viewBox="0 0 400 412" role="img">
+        <defs>
+          <pattern id="p-Breakfast" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#f1b52e" /><circle cx="6" cy="6" r="2.500" fill="#fbdc8a" /><circle cx="17" cy="16" r="2.500" fill="#fbdc8a" /></pattern>
+          <pattern id="p-Lunch" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="16" height="16" fill="#2d7a35" /><path d="M8 0v16" stroke="#3f9147" stroke-width="4" /></pattern>
+          <pattern id="p-Dinner" width="26" height="26" patternUnits="userSpaceOnUse"><rect width="26" height="26" fill="#cc3324" /><path d="M4 7l6-3M15 20l7 2M17 7l3 5M4 18l3 4" stroke="#e2604f" stroke-width="3" stroke-linecap="round" /></pattern>
+          <pattern id="p-Snacks" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-20)"><rect width="14" height="14" fill="#74386b" /><path d="M0 7h14M7 0v14" stroke="#864a7d" stroke-width="2" /></pattern>
+        </defs>
+        <ellipse cx="200" cy="222" rx="186" ry="186" fill="#a9c6d6" />
+        <circle cx="200" cy="200" r="194" fill="#fff" />
+        <circle cx="200" cy="200" r="189" fill="none" stroke="#255f8a" stroke-width="5" />
+        <circle cx="200" cy="200" r="150" fill="#eef4f7" />
+        <circle cx="200" cy="200" r="146" fill="#fbfdfe" />
+        <path id="overArc" fill="none" stroke="#cc3324" stroke-width="16" stroke-linecap="round" />
+        <g id="slices"></g>
+        <text id="plateEmpty" x="200" y="200" text-anchor="middle"><tspan x="200" dy="-2">No meals logged</tspan><tspan x="200" dy="26">for this day</tspan></text>
+      </svg>
+
+      <div class="tally">
+        <p class="left"><strong id="calRemaining">0</strong> <span id="calRemLabel">cal remaining</span></p>
+        <p class="eaten"><b id="calEaten">0</b> eaten of <b id="calGoalLegend">0</b> cal goal</p>
+        <dl class="macros">
+          <div><dt>Protein</dt><dd id="proteinVal"></dd><dd class="bar" aria-hidden="true"><i id="proteinBar"></i></dd></div>
+          <div><dt>Carbs</dt><dd id="carbsVal"></dd><dd class="bar" aria-hidden="true"><i id="carbsBar"></i></dd></div>
+          <div><dt>Fat</dt><dd id="fatVal"></dd><dd class="bar" aria-hidden="true"><i id="fatBar"></i></dd></div>
+        </dl>
+        <p class="note" id="macroNote"></p>
       </div>
     </section>
 
-    <div class="layout">
-      <!-- MEAL DIARY -->
-      <section class="diary" aria-labelledby="diary-heading">
-        <h2 id="diary-heading" class="section-title">Diary</h2>
+    <div class="log">
+      <section aria-labelledby="fav-heading">
+        <div class="headrow">
+          <h2 id="fav-heading">Quick add</h2>
+          <button class="btn btn--main" id="openAdd" type="button">Add food</button>
+        </div>
+        <ul class="favs" id="favList"></ul>
+      </section>
+
+      <section id="today" tabindex="-1" aria-labelledby="diary-heading">
+        <h2 id="diary-heading">Diary</h2>
         <div id="meals"></div>
       </section>
 
-      <!-- SIDE: FAVORITES + WEEK -->
-      <aside class="side">
-        <section class="panel" aria-labelledby="fav-heading">
-          <h2 id="fav-heading" class="section-title">Quick add</h2>
-          <ul class="fav-list" id="favList"></ul>
-        </section>
-
-        <section class="panel" aria-labelledby="week-heading">
-          <div class="panel__headrow">
-            <h2 id="week-heading" class="section-title">This week</h2>
-            <span class="panel__pill" id="weekAvgPill">No data</span>
-          </div>
-          <div class="week" id="weekChart"></div>
-          <dl class="week-stats" id="weekStats"></dl>
-        </section>
-      </aside>
+      <section aria-labelledby="week-heading">
+        <h2 id="week-heading">This week</h2>
+        <ol class="week" id="weekChart"></ol>
+        <dl class="weekstats" id="weekStats"></dl>
+      </section>
     </div>
   </main>
 
-  <button class="fab" id="openAdd" type="button" aria-label="Add food">
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-  </button>
+  <footer class="foot">
+    <p>Saved in this browser only. Clearing site data resets the diary.</p>
+    <p id="ownerFoot">Sample diary for Maya Okafor.</p>
+  </footer>
 
-  <!-- ADD FOOD DIALOG -->
   <dialog class="sheet" id="addSheet" aria-labelledby="addTitle">
-    <form method="dialog" id="addForm" class="sheet__form" novalidate>
-      <header class="sheet__head">
+    <form method="dialog" id="addForm">
+      <div class="headrow">
         <h2 id="addTitle">Add food</h2>
-        <button class="icon-btn" value="cancel" type="submit" aria-label="Close">✕</button>
-      </header>
+        <button class="round" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+      </div>
 
       <div class="field">
         <label for="fName">Food</label>
@@ -127,48 +99,41 @@
         <datalist id="favOptions"></datalist>
       </div>
 
-      <div class="field field--meal">
-        <span class="field__label">Meal</span>
-        <div class="seg" role="radiogroup" aria-label="Meal">
-          <label><input type="radio" name="meal" value="Breakfast" checked /><span>Breakfast</span></label>
-          <label><input type="radio" name="meal" value="Lunch" /><span>Lunch</span></label>
-          <label><input type="radio" name="meal" value="Dinner" /><span>Dinner</span></label>
-          <label><input type="radio" name="meal" value="Snacks" /><span>Snacks</span></label>
-        </div>
-      </div>
+      <fieldset class="mealpick">
+        <legend>Meal</legend>
+        <label><input type="radio" name="meal" value="Breakfast" checked /><span>Breakfast</span></label>
+        <label><input type="radio" name="meal" value="Lunch" /><span>Lunch</span></label>
+        <label><input type="radio" name="meal" value="Dinner" /><span>Dinner</span></label>
+        <label><input type="radio" name="meal" value="Snacks" /><span>Snacks</span></label>
+      </fieldset>
 
-      <div class="grid4">
+      <div class="four">
         <div class="field"><label for="fCal">Calories</label><input id="fCal" name="calories" type="number" min="0" step="1" inputmode="numeric" placeholder="0" required /></div>
         <div class="field"><label for="fPro">Protein g</label><input id="fPro" name="protein" type="number" min="0" step="0.1" inputmode="decimal" placeholder="0" /></div>
         <div class="field"><label for="fCarb">Carbs g</label><input id="fCarb" name="carbs" type="number" min="0" step="0.1" inputmode="decimal" placeholder="0" /></div>
         <div class="field"><label for="fFat">Fat g</label><input id="fFat" name="fat" type="number" min="0" step="0.1" inputmode="decimal" placeholder="0" /></div>
       </div>
 
-      <div class="field field--serving">
-        <label for="fServ">Servings <output id="servOut">1×</output></label>
+      <div class="field">
+        <label for="fServ">Servings <output id="servOut" for="fServ">1×</output></label>
         <input id="fServ" name="servings" type="range" min="0.25" max="4" step="0.25" value="1" />
       </div>
 
-      <label class="check"><input type="checkbox" name="saveFav" id="fSaveFav" /> Save to quick add</label>
-
-      <footer class="sheet__foot">
-        <button class="primary-btn" type="submit" value="add" id="addSubmit">Add food</button>
-      </footer>
+      <label class="check"><input type="checkbox" name="saveFav" /> Save to quick add</label>
+      <button class="btn btn--main wide" type="submit" value="add">Add food</button>
     </form>
   </dialog>
 
-  <!-- GOALS DIALOG -->
   <dialog class="sheet" id="goalsSheet" aria-labelledby="goalsTitle">
-    <form method="dialog" id="goalsForm" class="sheet__form">
-      <header class="sheet__head">
+    <form method="dialog" id="goalsForm">
+      <div class="headrow">
         <h2 id="goalsTitle">Goals</h2>
-        <button class="icon-btn" value="cancel" type="submit" aria-label="Close">✕</button>
-      </header>
+        <button class="round" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+      </div>
 
       <div class="field"><label for="gName">Name</label><input id="gName" name="owner" type="text" placeholder="Maya" /></div>
-
       <div class="field"><label for="gStyle">Plan</label>
-        <select id="gStyle" name="style">
+        <select id="gStyle" name="plan">
           <option>High-protein</option>
           <option>Balanced</option>
           <option>Low-carb</option>
@@ -177,27 +142,20 @@
         </select>
       </div>
 
-      <div class="grid4">
-        <div class="field"><label for="gCal">Calorie goal</label><input id="gCal" name="calGoal" type="number" min="0" step="10" /></div>
+      <div class="four">
+        <div class="field"><label for="gCal">Calorie goal</label><input id="gCal" name="calGoal" type="number" min="1" step="1" required /></div>
         <div class="field"><label for="gPro">Protein g</label><input id="gPro" name="proGoal" type="number" min="0" step="1" /></div>
         <div class="field"><label for="gCarb">Carbs g</label><input id="gCarb" name="carbGoal" type="number" min="0" step="1" /></div>
         <div class="field"><label for="gFat">Fat g</label><input id="gFat" name="fatGoal" type="number" min="0" step="1" /></div>
       </div>
-      <p class="goals__macrocheck" id="macroCheck"></p>
+      <p class="macrocheck" id="macroCheck"></p>
 
-      <footer class="sheet__foot sheet__foot--split">
-        <button class="ghost-btn ghost-btn--danger" type="button" id="resetDay">Clear day</button>
-        <button class="primary-btn" type="submit" value="save">Save goals</button>
-      </footer>
+      <button class="btn btn--main wide" type="submit" value="save">Save goals</button>
+      <button class="btn wide" type="button" id="resetDay">Clear day</button>
     </form>
   </dialog>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <footer class="sitefoot">
-    <p>Saved in this browser only. Clearing site data resets the diary.</p>
-    <p class="sitefoot__demo">Sample diary for <strong>Maya Okafor</strong>.</p>
-  </footer>
+  <div class="toast" id="toast" role="status"></div>
 
   <script src="app.js"></script>
   <script src="https://spacefast.com/badge.js" data-example="calories"></script>

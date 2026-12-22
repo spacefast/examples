@@ -1,14 +1,14 @@
 // A believable sprint for a small product team building "Orbit", a mobile
-// habit-and-focus app. Realistic titles, owners, priorities, and threads —
+// habit-and-focus app. Realistic titles, owners, priorities, and threads,
 // no lorem ipsum. Dates are generated relative to today so the board always
 // looks current.
 
 export const MEMBERS = [
-  { id: "m_dani", name: "Dani Okafor", role: "PM", initials: "DO", color: "#6d5efc", avatar: "https://picsum.photos/seed/tasklane-dani/96/96" },
-  { id: "m_mara", name: "Mara Lindqvist", role: "Design", initials: "ML", color: "#c084fc", avatar: "https://picsum.photos/seed/tasklane-mara/96/96" },
-  { id: "m_theo", name: "Theo Park", role: "Frontend", initials: "TP", color: "#38bdf8", avatar: "https://picsum.photos/seed/tasklane-theo/96/96" },
-  { id: "m_ines", name: "Inés Vidal", role: "Backend", initials: "IV", color: "#34d399", avatar: "https://picsum.photos/seed/tasklane-ines/96/96" },
-  { id: "m_sam", name: "Sam Greer", role: "Growth", initials: "SG", color: "#f472b6", avatar: "https://picsum.photos/seed/tasklane-sam/96/96" },
+  { id: "m_dani", name: "Dani Okafor", role: "PM", initials: "DO" },
+  { id: "m_mara", name: "Mara Lindqvist", role: "Design", initials: "ML" },
+  { id: "m_theo", name: "Theo Park", role: "Frontend", initials: "TP" },
+  { id: "m_ines", name: "Inés Vidal", role: "Backend", initials: "IV" },
+  { id: "m_sam", name: "Sam Greer", role: "Growth", initials: "SG" },
 ];
 
 function day(offset) {
@@ -78,7 +78,7 @@ export function seedTasks() {
     assignee: "m_mara",
     labels: ["design"],
     due: day(1),
-    cover: "https://picsum.photos/seed/tasklane-streak/640/360",
+    cover: "streak",
     description:
       "Let people protect a streak with one free freeze per week. Need the empty state, the confirm sheet, and the post-freeze toast reviewed.",
     subtasks: [
@@ -114,7 +114,7 @@ export function seedTasks() {
     assignee: "m_theo",
     labels: ["frontend", "design"],
     due: day(2),
-    cover: "https://picsum.photos/seed/tasklane-review/640/360",
+    cover: "review",
     description:
       "Sunday recap: habits completed, best streak, focus minutes, and a single 'one thing to try next week' nudge. Animate the numbers in.",
     subtasks: [
@@ -181,7 +181,7 @@ export function seedTasks() {
     assignee: "m_sam",
     labels: ["growth"],
     due: day(8),
-    cover: "https://picsum.photos/seed/tasklane-referral/640/360",
+    cover: "referral",
     description:
       "Both sides get a 1-week Pro trial when an invite is accepted. Needs a share sheet, a deep link, and an attribution event.",
     subtasks: [

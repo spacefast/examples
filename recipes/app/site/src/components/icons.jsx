@@ -60,12 +60,6 @@ export const IconCheck = (p) => (
     <path d="M20 6 9 17l-5-5" />
   </S>
 );
-export const IconClock = (p) => (
-  <S {...p}>
-    <circle cx="12" cy="12" r="9" />
-    <path d="M12 7v5l3 2" />
-  </S>
-);
 export const IconChat = (p) => (
   <S {...p}>
     <path d="M21 11.5a8.4 8.4 0 0 1-12.1 7.6L3 21l1.9-5.9A8.4 8.4 0 1 1 21 11.5Z" />
@@ -86,9 +80,9 @@ export const IconChevron = (p) => (
     <path d="m9 18 6-6-6-6" />
   </S>
 );
-export const IconFlame = (p) => (
+export const IconFilter = (p) => (
   <S {...p}>
-    <path d="M12 3c1 3 4 4.5 4 8a4 4 0 0 1-8 0c0-1.2.5-2 1-2.6C9 9.7 9 8 9 8c2 1 3-2 3-5Z" />
+    <path d="M4 7h16M7 12h10M10 17h4" />
   </S>
 );
 export const IconReset = (p) => (

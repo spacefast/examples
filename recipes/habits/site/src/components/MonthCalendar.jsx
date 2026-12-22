@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Icon from "./Icon.jsx";
 import {
   toKey,
   todayKey,
@@ -8,7 +9,7 @@ import {
 } from "../lib/date.js";
 
 // A single-month calendar. Click any day up to today to toggle it.
-export default function MonthCalendar({ habit, accent, weekStart, onToggleDay }) {
+export default function MonthCalendar({ habit, weekStart, onToggleDay }) {
   const now = today();
   const [view, setView] = useState({
     year: now.getFullYear(),
@@ -41,10 +42,10 @@ export default function MonthCalendar({ habit, accent, weekStart, onToggleDay })
   }
 
   return (
-    <div className="month" style={{ "--accent": accent }}>
+    <div className="month">
       <div className="month__nav">
         <button type="button" className="iconbtn" onClick={() => shift(-1)} aria-label="Previous month">
-          ‹
+          <Icon name="back" />
         </button>
         <span className="month__label">
           {monthShort(view.month)} {view.year}
@@ -56,7 +57,7 @@ export default function MonthCalendar({ habit, accent, weekStart, onToggleDay })
           disabled={!canGoNext}
           aria-label="Next month"
         >
-          ›
+          <Icon name="next" />
         </button>
       </div>
       <div className="month__grid month__grid--head" aria-hidden="true">

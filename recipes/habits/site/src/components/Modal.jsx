@@ -1,40 +1,40 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
+import Icon from "./Icon.jsx";
 
-export default function Modal({ title, onClose, children, labelledBy }) {
+export default function Modal({ title, onClose, style, children }) {
   const ref = useRef(null);
 
-  useEffect(() => {
-    function onKey(e) {
-      if (e.key === "Escape") onClose();
-    }
-    document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    // Move focus into the dialog for keyboard users.
-    ref.current?.focus();
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
-  }, [onClose]);
+  // showModal keeps focus inside and gives it back on close. A layout effect closes
+  // the dialog while it is still on the page, which giving focus back needs.
+  useLayoutEffect(() => {
+    const el = ref.current;
+    el.showModal();
+    return () => el.close();
+  }, []);
 
   return (
-    <div
-      className="overlay"
+    <dialog
+      ref={ref}
+      className="modal"
+      style={style}
+      aria-label={title}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div
-        className="modal"
-        role="dialog"
-        aria-modal="true"
-        aria-label={labelledBy ? undefined : title}
-        aria-labelledby={labelledBy}
-        tabIndex={-1}
-        ref={ref}
-      >
+      <div className="modal__body">
+        <header className="modal__head">
+          <h2>{title}</h2>
+          <button type="button" className="iconbtn" onClick={onClose} aria-label="Close">
+            <Icon name="close" />
+          </button>
+        </header>
         {children}
       </div>
-    </div>
+    </dialog>
   );
 }

@@ -10,8 +10,11 @@ packages.
 
 **Then build these pages:**
 
-- `/`: a static landing page in `public/index.html` that says what the app is and
-  links to the list.
+- `/`: a static page in `public/index.html` whose first screen is the list itself. A
+  small script fetches `/list/`, puts its form and items on the page, and refreshes the
+  items every ten seconds without touching a draft. Show ruled empty lines while it
+  loads and a clear message with a link to the list if it fails. Without JavaScript the
+  page links to the list. Say in one short paragraph who can read and change what.
 - `/list`: the list, newest first, 50 items to a page. Signed-in people get an add
   form. Everyone else gets a sign-in link that brings them back here. Include an
   empty state.
@@ -41,8 +44,22 @@ packages.
   the page loads in full.
 - Use regular forms bound to the mutations, so adding, editing, finishing and deleting
   all work without JavaScript.
-- Keep it compact: one column, system font, light and dark colors, labeled fields,
-  visible focus, 44px targets and no sideways scrolling at 320px.
+- Put a sign-out link in the header that works in one click. Render WordPress's
+  `core/loginout` block with `<Content>`, because a plain logout link asks "Do you really
+  want to log out?" first. Change its label to "Sign out" with a `the_content` filter in
+  `sp/server.ts`.
+
+**Make it look like a list on a fridge door**
+
+- Every page is one white sheet held to an enamel-white door by a red and a blue round
+  magnet, with light blue rules under each item. Add a door handle on wide screens and
+  no other decoration.
+- Use Kalam, a handwriting font, only for what people write, and Mukta for everything
+  else. People write on the top line of the sheet, a single thick rule and not a box.
+- Finishing an item sticks a blue magnet on it. Items you can change have a solid ring
+  and items you can't have a dotted one. Red marks actions and blue marks done.
+- One column, a dark version, labeled fields, visible focus, 44px targets and no
+  sideways scrolling at 320px.
 
 [Queries and mutations](https://spacefast.com/docs/actions), [forms](https://spacefast.com/docs/forms)
 and [HTTP routes](https://spacefast.com/docs/http-routes) have working code.

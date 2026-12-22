@@ -1,478 +1,309 @@
-/* Lexicle — a daily five-letter word game. Vanilla JS, no dependencies. */
-(function () {
+/* Lexicle: a daily five-letter word game. Plain JavaScript, no dependencies.
+   words.js holds the answers and the other accepted guesses. */
+(() => {
   "use strict";
 
-  var ANSWERS = window.LEXICLE_ANSWERS || [];
-  var VALID = new Set(ANSWERS.concat(window.LEXICLE_EXTRA || []));
+  const ANSWERS = window.LEXICLE_ANSWERS;
+  const VALID = new Set([...ANSWERS, ...window.LEXICLE_EXTRA]);
+  const TRIES = 6;
+  const LETTERS = 5;
+  const STORE_KEY = "lexicle.state.v1";
+  const STATS_KEY = "lexicle.stats.v1";
+  const THEME_KEY = "lexicle.theme.v1";
+  const EPOCH = Date.UTC(2024, 0, 1); // puzzle 0
+  const CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  var ROWS = 6;
-  var COLS = 5;
-  var STORE_KEY = "lexicle.state.v1";
-  var STATS_KEY = "lexicle.stats.v1";
-  var THEME_KEY = "lexicle.theme.v1";
-  // The "epoch" — day 0 of Lexicle. Puzzle number = days since this date.
-  var EPOCH = Date.UTC(2024, 0, 1); // 2024-01-01
+  const $ = (id) => document.getElementById(id);
+  const wait = (ms) => new Promise((done) => setTimeout(done, CALM ? 0 : ms));
 
-  // ---- Day / word-of-the-day logic ------------------------------------
+  // ---- the word of the day ------------------------------------------------
   function todayIndex() {
-    var now = new Date();
-    var localMidnight = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-    return Math.floor((localMidnight - EPOCH) / 86400000);
+    const now = new Date();
+    return Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - EPOCH) / 86400000);
   }
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
 
+  // A large stride with no common factor visits every answer once, out of order.
+  // Changing it changes everyone's word, so leave it alone once the game is live.
   function wordForIndex(i) {
-    // Deterministic, well-shuffled mapping from day -> answer.
-    var n = ANSWERS.length;
-    // A large coprime stride spreads consecutive days across the list so the
-    // word doesn't march alphabetically. (n and stride share no factors.)
-    var stride = 1103515245 % n;
-    if (gcd(stride, n) !== 1) stride = 1; // safety fallback
-    var idx = (((i * stride) % n) + n) % n;
-    return ANSWERS[idx];
+    const n = ANSWERS.length;
+    let stride = 1103515245 % n;
+    if (gcd(stride, n) !== 1) stride = 1;
+    return ANSWERS[(((i * stride) % n) + n) % n];
   }
 
-  function gcd(a, b) { while (b) { var t = b; b = a % b; a = t; } return a; }
-
-  // ---- State ----------------------------------------------------------
-  var state;       // current game state
-  var stats;       // lifetime stats
-  var practiceWord = null; // when set, we're in practice mode
-  var busy = false; // animation lock
-
-  function defaultStats() {
-    return {
-      played: 0, wins: 0, currentStreak: 0, maxStreak: 0,
-      dist: [0, 0, 0, 0, 0, 0], lastWonIndex: null
-    };
-  }
-
-  function loadStats() {
-    try {
-      var s = JSON.parse(localStorage.getItem(STATS_KEY));
-      if (s && Array.isArray(s.dist) && s.dist.length === 6) return s;
-    } catch (e) {}
-    return defaultStats();
-  }
-  function saveStats() {
-    try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (e) {}
-  }
-
-  function freshGame(index, answer) {
-    return { index: index, answer: answer, guesses: [], status: "playing" };
-  }
-
-  function loadGame() {
-    var index = todayIndex();
-    var answer = wordForIndex(index);
-    try {
-      var saved = JSON.parse(localStorage.getItem(STORE_KEY));
-      if (saved && saved.index === index && saved.answer === answer) return saved;
-    } catch (e) {}
-    return freshGame(index, answer);
-  }
-  function saveGame() {
-    if (practiceWord) return; // don't persist practice rounds
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
-  }
-
-  // ---- Scoring (handles duplicate letters correctly) ------------------
+  // Right spots first. A letter then counts as "present" only while the answer still
+  // has an unused copy of it.
   function scoreGuess(guess, answer) {
-    var result = new Array(COLS).fill("absent");
-    var counts = {};
-    var i, c;
-    for (i = 0; i < COLS; i++) { c = answer[i]; counts[c] = (counts[c] || 0) + 1; }
-    // First pass: greens
-    for (i = 0; i < COLS; i++) {
-      if (guess[i] === answer[i]) { result[i] = "correct"; counts[guess[i]]--; }
-    }
-    // Second pass: yellows (only if letters remain)
-    for (i = 0; i < COLS; i++) {
-      if (result[i] === "correct") continue;
-      c = guess[i];
-      if (counts[c] > 0) { result[i] = "present"; counts[c]--; }
-    }
+    const result = Array(LETTERS).fill("absent");
+    const left = {};
+    for (const c of answer) left[c] = (left[c] || 0) + 1;
+    [...guess].forEach((c, i) => { if (c === answer[i]) { result[i] = "correct"; left[c]--; } });
+    [...guess].forEach((c, i) => { if (result[i] === "absent" && left[c] > 0) { result[i] = "present"; left[c]--; } });
     return result;
   }
 
-  // Best-known status per key, for keyboard coloring (correct > present > absent)
-  function keyStatuses() {
-    var map = {};
-    var rank = { absent: 1, present: 2, correct: 3 };
-    state.guesses.forEach(function (g) {
-      var res = scoreGuess(g, state.answer);
-      for (var i = 0; i < COLS; i++) {
-        var k = g[i], s = res[i];
-        if (!map[k] || rank[s] > rank[map[k]]) map[k] = s;
-      }
-    });
-    return map;
+  // ---- saved game and stats -----------------------------------------------
+  function read(key) {
+    try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
+  }
+  function write(key, value) {
+    try { localStorage.setItem(key, value); } catch { /* private mode */ }
   }
 
-  // ---- DOM references -------------------------------------------------
-  var boardEl = document.getElementById("board");
-  var keyboardEl = document.getElementById("keyboard");
-  var messageEl = document.getElementById("message");
+  let practice = false;
+  let state = dailyGame();
+  let stats = read(STATS_KEY);
+  if (!Array.isArray(stats?.dist) || stats.dist.length !== TRIES) {
+    stats = { played: 0, wins: 0, currentStreak: 0, maxStreak: 0, dist: Array(TRIES).fill(0), lastWonIndex: null };
+  }
+  let typed = "";
+  let busy = false;
 
-  var current = ""; // letters typed on the active row
-
-  // ---- Rendering ------------------------------------------------------
-  function buildBoard() {
-    boardEl.innerHTML = "";
-    for (var r = 0; r < ROWS; r++) {
-      var row = document.createElement("div");
-      row.className = "board-row";
-      row.dataset.row = r;
-      for (var c = 0; c < COLS; c++) {
-        var tile = document.createElement("div");
-        tile.className = "tile";
-        tile.dataset.col = c;
-        row.appendChild(tile);
-      }
-      boardEl.appendChild(row);
-    }
-    renderBoard();
+  function dailyGame() {
+    const index = todayIndex();
+    const answer = wordForIndex(index);
+    const saved = read(STORE_KEY);
+    if (saved?.index === index && saved.answer === answer && Array.isArray(saved.guesses)) return saved;
+    return { index, answer, guesses: [], status: "playing" };
   }
 
-  function rowEl(r) { return boardEl.children[r]; }
-
-  function renderBoard() {
-    for (var r = 0; r < ROWS; r++) {
-      var row = rowEl(r);
-      var guess = state.guesses[r];
-      for (var c = 0; c < COLS; c++) {
-        var tile = row.children[c];
-        tile.className = "tile";
-        if (guess) {
-          var res = scoreGuess(guess, state.answer);
-          tile.textContent = guess[c];
-          tile.classList.add("filled", res[c]);
-        } else if (r === state.guesses.length) {
-          tile.textContent = current[c] || "";
-          if (current[c]) tile.classList.add("filled");
-        } else {
-          tile.textContent = "";
-        }
-      }
-    }
-  }
-
-  var KB = [
-    "QWERTYUIOP".split(""),
-    "ASDFGHJKL".split(""),
-    ["ENTER"].concat("ZXCVBNM".split("")).concat(["BACK"])
-  ];
-
-  function buildKeyboard() {
-    keyboardEl.innerHTML = "";
-    KB.forEach(function (rowKeys) {
-      var row = document.createElement("div");
-      row.className = "kb-row";
-      rowKeys.forEach(function (k) {
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "key";
-        btn.dataset.key = k;
-        if (k === "ENTER") { btn.classList.add("wide"); btn.textContent = "Enter"; btn.setAttribute("aria-label", "Enter"); }
-        else if (k === "BACK") {
-          btn.classList.add("wide");
-          btn.setAttribute("aria-label", "Backspace");
-          btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 3H7L1 12l6 9h15a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1ZM18 9l-6 6M12 9l6 6"/></svg>';
-        } else { btn.textContent = k; btn.setAttribute("aria-label", k); }
-        btn.addEventListener("click", function () { handleKey(k); });
-        row.appendChild(btn);
-      });
-      keyboardEl.appendChild(row);
-    });
-    paintKeyboard();
-  }
-
-  function paintKeyboard() {
-    var map = keyStatuses();
-    var keys = keyboardEl.querySelectorAll(".key");
-    keys.forEach(function (btn) {
-      var k = btn.dataset.key;
-      btn.classList.remove("correct", "present", "absent");
-      if (map[k]) btn.classList.add(map[k]);
-    });
-  }
-
-  // ---- Toast ----------------------------------------------------------
-  function toast(text, ms) {
-    var el = document.createElement("div");
-    el.className = "toast";
-    el.textContent = text;
-    messageEl.appendChild(el);
-    var life = ms || 1300;
-    setTimeout(function () {
-      el.classList.add("fade");
-      setTimeout(function () { el.remove(); }, 300);
-    }, life);
-  }
-
-  function shakeRow(r) {
-    var row = rowEl(r);
-    row.classList.add("shake");
-    setTimeout(function () { row.classList.remove("shake"); }, 500);
-  }
-
-  // ---- Input handling -------------------------------------------------
-  function handleKey(k) {
-    if (busy) return;
-    if (state.status !== "playing") return;
-    if (k === "ENTER") return submitGuess();
-    if (k === "BACK") {
-      current = current.slice(0, -1);
-      renderBoard();
-      return;
-    }
-    if (/^[A-Z]$/.test(k) && current.length < COLS) {
-      current += k;
-      renderBoard();
-    }
-  }
-
-  function submitGuess() {
-    var r = state.guesses.length;
-    if (current.length < COLS) { toast("Need five letters"); shakeRow(r); return; }
-    if (!VALID.has(current)) { toast("Not in word list"); shakeRow(r); return; }
-
-    var guess = current;
-    var res = scoreGuess(guess, state.answer);
-    state.guesses.push(guess);
-    current = "";
-    busy = true;
-
-    // Flip-reveal each tile in sequence.
-    var row = rowEl(r);
-    for (var c = 0; c < COLS; c++) {
-      (function (c) {
-        var tile = row.children[c];
-        setTimeout(function () {
-          tile.classList.add("reveal");
-          // Swap color at the midpoint of the flip.
-          setTimeout(function () {
-            tile.classList.add("filled", res[c]);
-            tile.textContent = guess[c];
-          }, 250);
-        }, c * 220);
-      })(c);
-    }
-
-    var revealMs = (COLS - 1) * 220 + 550;
-    setTimeout(function () {
-      paintKeyboard();
-      finishTurn(guess, res, r);
-      busy = false;
-      saveGame();
-    }, revealMs);
-  }
-
-  function finishTurn(guess, res, r) {
-    var won = res.every(function (s) { return s === "correct"; });
-    if (won) {
-      state.status = "won";
-      rowEl(r).classList.add("win");
-      var praise = ["In one", "Sharp", "Clean", "Solid", "Close", "Just in time"];
-      setTimeout(function () { toast(praise[r] || "Solved", 2200); }, 200);
-      recordResult(true, r + 1);
-      setTimeout(openStats, 1700);
-    } else if (state.guesses.length >= ROWS) {
-      state.status = "lost";
-      recordResult(false, null);
-      setTimeout(function () { toast(state.answer, 4000); }, 200);
-      setTimeout(openStats, 1500);
-    }
-  }
-
-  function recordResult(won, guessCount) {
-    if (practiceWord) return; // practice doesn't touch lifetime stats
-    if (stats.lastWonIndex === state.index && won) return; // guard double-count
-    stats.played += 1;
-    if (won) {
-      stats.wins += 1;
-      stats.dist[guessCount - 1] += 1;
-      // Streak continues only if the previous solved puzzle was yesterday.
-      if (stats.lastWonIndex === state.index - 1) stats.currentStreak += 1;
-      else stats.currentStreak = 1;
+  function record() {
+    if (practice) return;
+    stats.played++;
+    if (state.status === "won") {
+      stats.wins++;
+      stats.dist[state.guesses.length - 1]++;
+      stats.currentStreak = stats.lastWonIndex === state.index - 1 ? stats.currentStreak + 1 : 1;
+      stats.maxStreak = Math.max(stats.maxStreak, stats.currentStreak);
       stats.lastWonIndex = state.index;
-      if (stats.currentStreak > stats.maxStreak) stats.maxStreak = stats.currentStreak;
     } else {
       stats.currentStreak = 0;
     }
-    saveStats();
+    write(STATS_KEY, JSON.stringify(stats));
   }
 
-  // ---- Stats modal ----------------------------------------------------
-  function renderStats() {
-    var winPct = stats.played ? Math.round((stats.wins / stats.played) * 100) : 0;
-    var nums = [
-      [stats.played, "Played"],
-      [winPct, "Win %"],
-      [stats.currentStreak, "Current streak"],
-      [stats.maxStreak, "Max streak"]
-    ];
-    var grid = document.getElementById("stats-numbers");
-    grid.innerHTML = nums.map(function (n) {
-      return '<div><div class="stat-num">' + n[0] + '</div><div class="stat-label">' + n[1] + '</div></div>';
+  // ---- drawing --------------------------------------------------------------
+  const nowTiles = Array.from({ length: LETTERS }, () => $("now").appendChild(document.createElement("span")));
+
+  function drawTyped() {
+    nowTiles.forEach((tile, i) => {
+      const isNew = typed[i] && tile.textContent !== typed[i];
+      tile.textContent = typed[i] || "";
+      tile.className = typed[i] ? `typed${isNew ? " pop" : ""}` : i === typed.length ? "next" : "";
+    });
+    $("now").setAttribute("aria-label", typed ? `Your guess: ${[...typed].join(" ")}` : "Your guess");
+  }
+
+  const WORDS = { correct: "right spot", present: "different spot", absent: "not in the word" };
+  const spoken = (guess) => scoreGuess(guess, state.answer).map((s, i) => `${guess[i]} ${WORDS[s]}`).join(", ");
+
+  function drawPast(fresh) {
+    // the last guess of a finished round stays in the big row
+    const past = state.status === "won" ? state.guesses.slice(0, -1) : state.guesses;
+    $("guesses").innerHTML = past.map((guess, n) => {
+      const tiles = scoreGuess(guess, state.answer).map((s, i) => `<span class="tile ${s}">${guess[i]}</span>`).join("");
+      return `<li class="guess${fresh && n === past.length - 1 ? " fresh" : ""}" role="img" aria-label="${guess}: ${spoken(guess)}">${tiles}</li>`;
     }).join("");
-
-    var maxBar = Math.max.apply(null, stats.dist.concat([1]));
-    var currentRow = state.status === "won" ? state.guesses.length : -1;
-    var dist = document.getElementById("dist");
-    dist.innerHTML = stats.dist.map(function (count, i) {
-      var pct = Math.max(8, Math.round((count / maxBar) * 100));
-      var cls = (i + 1 === currentRow) ? " current" : "";
-      return '<div class="dist-row"><span class="dist-key">' + (i + 1) + '</span>' +
-        '<div class="dist-bar-wrap"><div class="dist-bar' + cls + '" style="width:' + pct + '%">' + count + '</div></div></div>';
-    }).join("");
-
-    var played = state.status !== "playing";
-    document.getElementById("share-btn").style.display = (played && !practiceWord) ? "" : "none";
-    var cd = document.getElementById("countdown");
-    cd.hidden = !(played && !practiceWord);
+    $("intro").hidden = past.length > 0 || state.status !== "playing";
+    $("intro-title").textContent = practice ? "Practice round. Does not count toward stats." : "Guess today's five-letter word in six tries.";
   }
 
-  function openStats() { renderStats(); openModal("stats-modal"); }
-
-  // ---- Sharing --------------------------------------------------------
-  function buildShareText() {
-    var n = state.guesses.length;
-    var head = "Lexicle " + (state.index) + " " +
-      (state.status === "won" ? n + "/6" : "X/6");
-    var grid = state.guesses.map(function (g) {
-      return scoreGuess(g, state.answer).map(function (s) {
-        return s === "correct" ? "🟩" : s === "present" ? "🟨" : "⬛";
-      }).join("");
-    }).join("\n");
-    return head + "\n\n" + grid;
+  function drawKeys() {
+    const rank = { absent: 1, present: 2, correct: 3 };
+    const known = {};
+    for (const guess of state.guesses) {
+      scoreGuess(guess, state.answer).forEach((s, i) => {
+        if (rank[s] > (rank[known[guess[i]]] || 0)) known[guess[i]] = s;
+      });
+    }
+    for (const key of document.querySelectorAll(".key:not(.wide)")) {
+      const s = known[key.dataset.key];
+      key.className = `key ${s || ""}`;
+      key.setAttribute("aria-label", s ? `${key.dataset.key}, ${WORDS[s]}` : key.dataset.key);
+    }
   }
 
-  function share() {
-    var text = buildShareText();
-    if (navigator.share) {
-      navigator.share({ text: text }).catch(function () { copyShare(text); });
+  function drawFooter() {
+    const over = state.status !== "playing";
+    $("keyboard").hidden = over;
+    $("result").hidden = !over;
+    $("countdown").hidden = $("share-btn").hidden = practice;
+    $("today-btn").hidden = !practice;
+    if (!over) return;
+    $("result-title").textContent = state.status === "won" ? `Solved in ${state.guesses.length}` : `The word was ${state.answer}`;
+    nowTiles.forEach((tile, i) => {
+      tile.textContent = state.answer[i];
+      tile.className = state.status === "won" ? "correct" : "typed";
+    });
+    $("now").setAttribute("aria-label", state.answer);
+  }
+
+  function drawAll() {
+    typed = "";
+    drawTyped();
+    drawPast();
+    drawKeys();
+    drawFooter();
+  }
+
+  // ---- playing --------------------------------------------------------------
+  const KEYS = [[..."QWERTYUIOP"], [..."ASDFGHJKL"], ["ENTER", ..."ZXCVBNM", "BACK"]];
+  const BACK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12zM11.500 9.500l5 5M16.500 9.500l-5 5"/></svg>';
+  $("keyboard").innerHTML = KEYS.map((row) => `<div class="row">${row.map((k) =>
+    k === "ENTER" ? '<button class="key wide" type="button" data-key="ENTER">Enter</button>'
+      : k === "BACK" ? `<button class="key wide" type="button" data-key="BACK" aria-label="Backspace">${BACK_ICON}</button>`
+        : `<button class="key" type="button" data-key="${k}">${k}</button>`).join("")}</div>`).join("");
+
+  function press(key) {
+    if (busy || state.status !== "playing") return;
+    if (key === "ENTER") return submit();
+    if (key === "BACK") typed = typed.slice(0, -1);
+    else if (typed.length < LETTERS) typed += key;
+    drawTyped();
+  }
+
+  function refuse(text) {
+    say(text);
+    $("now").classList.remove("shake");
+    void $("now").offsetWidth; // restart the animation
+    $("now").classList.add("shake");
+  }
+
+  async function submit() {
+    if (typed.length < LETTERS) return refuse("Need five letters");
+    if (!VALID.has(typed)) return refuse("Not in word list");
+
+    // Settle and save the turn first, so closing the page mid-reveal loses nothing.
+    const guess = typed;
+    const score = scoreGuess(guess, state.answer);
+    state.guesses.push(guess);
+    if (guess === state.answer) state.status = "won";
+    else if (state.guesses.length === TRIES) state.status = "lost";
+    if (state.status !== "playing") record();
+    if (!practice) write(STORE_KEY, JSON.stringify(state));
+
+    busy = true;
+    say("");
+    for (const [i, s] of score.entries()) {
+      nowTiles[i].classList.add("turn");
+      await wait(170);
+      nowTiles[i].className = `${s} turn`;
+      await wait(50);
+    }
+    $("said").textContent = spoken(guess);
+    await wait(state.status === "won" ? 500 : 620);
+    busy = false;
+
+    drawKeys();
+    if (state.status !== "won") drawPast(true);
+    if (state.status === "playing") {
+      typed = "";
+      drawTyped();
     } else {
-      copyShare(text);
+      drawFooter();
+      $("result-title").focus({ preventScroll: true });
     }
   }
-  function copyShare(text) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(
-        function () { toast("Result copied"); },
-        function () { fallbackCopy(text); }
-      );
-    } else { fallbackCopy(text); }
-  }
-  function fallbackCopy(text) {
-    var ta = document.createElement("textarea");
-    ta.value = text;
-    ta.style.position = "fixed"; ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand("copy"); toast("Result copied"); }
-    catch (e) { toast("Could not copy result"); }
-    ta.remove();
+
+  let messageTimer;
+  function say(text) {
+    $("message").textContent = text;
+    clearTimeout(messageTimer);
+    messageTimer = setTimeout(() => { $("message").textContent = ""; }, 2200);
   }
 
-  // ---- Countdown ------------------------------------------------------
-  function tickCountdown() {
-    var el = document.getElementById("cd-time");
-    if (!el) return;
-    var now = new Date();
-    var next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
-    var diff = Math.max(0, next - now);
-    var h = Math.floor(diff / 3600000);
-    var m = Math.floor((diff % 3600000) / 60000);
-    var s = Math.floor((diff % 60000) / 1000);
-    el.textContent = pad(h) + ":" + pad(m) + ":" + pad(s);
-    if (diff < 1000) location.reload();
+  // ---- stats ------------------------------------------------------------------
+  function openStats() {
+    const alive = stats.lastWonIndex != null && stats.lastWonIndex >= todayIndex() - 1;
+    const numbers = [
+      ["Played", stats.played],
+      ["Win %", stats.played ? Math.round((stats.wins / stats.played) * 100) : 0],
+      ["Current streak", alive ? stats.currentStreak : 0],
+      ["Max streak", stats.maxStreak],
+    ];
+    $("stats-numbers").innerHTML = numbers.map(([name, n]) => `<div><dt>${name}</dt><dd>${n}</dd></div>`).join("");
+    const most = Math.max(1, ...stats.dist);
+    const today = !practice && state.status === "won" ? state.guesses.length : 0;
+    $("dist").innerHTML = stats.dist.map((n, i) =>
+      `<li${i + 1 === today ? ' class="current"' : ""}><span>${i + 1}</span><b style="width:${(n / most) * 90}%">${n}</b></li>`).join("");
+    $("stats-modal").showModal();
   }
-  function pad(n) { return (n < 10 ? "0" : "") + n; }
 
-  // ---- Practice mode --------------------------------------------------
+  // ---- sharing ----------------------------------------------------------------
+  const SQUARES = { correct: "🟦", present: "🟧", absent: "⬛" };
+  async function share() {
+    const tries = state.status === "won" ? state.guesses.length : "X";
+    const grid = state.guesses.map((g) => scoreGuess(g, state.answer).map((s) => SQUARES[s]).join("")).join("\n");
+    const text = `Lexicle ${state.index} ${tries}/${TRIES}\n\n${grid}`;
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      try { return await navigator.share({ text }); }
+      catch (e) { if (e.name === "AbortError") return; }
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      say("Result copied");
+    } catch {
+      say("Could not copy result");
+    }
+  }
+
+  // ---- countdown to the next word ------------------------------------------------
+  const day = todayIndex();
+  function tick() {
+    const now = new Date();
+    const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const s = Math.floor((next - now) / 1000);
+    $("cd-time").textContent = [s / 3600, (s % 3600) / 60, s % 60].map((n) => String(Math.floor(n)).padStart(2, "0")).join(":");
+    // a new day deals a new word, but never in the middle of a round
+    if (todayIndex() !== day && !busy && (state.status !== "playing" || !state.guesses.length) && !typed) location.reload();
+  }
+
   function startPractice() {
-    practiceWord = ANSWERS[Math.floor(Math.random() * ANSWERS.length)];
-    state = freshGame(state.index, practiceWord);
-    current = "";
-    buildBoard();
-    paintKeyboard();
-    closeModal();
-    toast("Practice round. Does not count toward stats.", 1800);
+    practice = true;
+    state = { index: state.index, answer: ANSWERS[Math.floor(Math.random() * ANSWERS.length)], guesses: [], status: "playing" };
+    $("stats-modal").close();
+    document.activeElement.blur();
+    drawAll();
   }
 
-  // ---- Modals ---------------------------------------------------------
-  function openModal(id) { document.getElementById(id).hidden = false; }
-  function closeModal() {
-    document.querySelectorAll(".modal-backdrop").forEach(function (m) { m.hidden = true; });
+  function setTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#12141a" : "#ffffff";
   }
 
-  // ---- Theme ----------------------------------------------------------
-  function applyTheme(t) {
-    document.documentElement.setAttribute("data-theme", t);
-    var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", t === "light" ? "#ffffff" : "#0f1115");
-  }
-  function initTheme() {
-    var saved;
-    try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
-    if (!saved) saved = "dark";
-    applyTheme(saved);
-  }
-  function toggleTheme() {
-    var t = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
-    applyTheme(t);
-    try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
-  }
-
-  // ---- Wiring ---------------------------------------------------------
-  function init() {
-    initTheme();
-    stats = loadStats();
-    state = loadGame();
-    buildBoard();
-    buildKeyboard();
-
-    document.addEventListener("keydown", function (e) {
-      if (!document.getElementById("help-modal").hidden ||
-          !document.getElementById("stats-modal").hidden) {
-        if (e.key === "Escape") closeModal();
-        return;
-      }
-      if (e.key === "Enter") { handleKey("ENTER"); }
-      else if (e.key === "Backspace") { handleKey("BACK"); }
-      else if (/^[a-zA-Z]$/.test(e.key)) { handleKey(e.key.toUpperCase()); }
-    });
-
-    document.getElementById("help-btn").addEventListener("click", function () { openModal("help-modal"); });
-    document.getElementById("stats-btn").addEventListener("click", openStats);
-    document.getElementById("theme-btn").addEventListener("click", toggleTheme);
-    document.getElementById("share-btn").addEventListener("click", share);
-    document.getElementById("practice-btn").addEventListener("click", startPractice);
-
-    document.querySelectorAll("[data-close]").forEach(function (b) {
-      b.addEventListener("click", closeModal);
-    });
-    document.querySelectorAll(".modal-backdrop").forEach(function (m) {
-      m.addEventListener("click", function (e) { if (e.target === m) closeModal(); });
-    });
-
-    // First-time players see the rules.
-    var seen;
-    try { seen = localStorage.getItem("lexicle.seenHelp"); } catch (e) {}
-    if (!seen) {
-      openModal("help-modal");
-      try { localStorage.setItem("lexicle.seenHelp", "1"); } catch (e) {}
-    } else if (state.status !== "playing") {
-      // Returning after finishing today's puzzle: show results.
-      paintKeyboard();
-      setTimeout(openStats, 400);
+  // ---- input --------------------------------------------------------------------
+  addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector("dialog[open]")) return;
+    if (e.key === "Backspace") press("BACK");
+    else if (/^[a-z]$/i.test(e.key)) press(e.key.toUpperCase());
+    else if (e.key === "Enter" && state.status === "playing") {
+      // Enter sends the guess, unless nothing is typed and a header button has focus
+      if (!typed && document.activeElement.closest(".top")) return;
+      e.preventDefault();
+      press("ENTER");
     }
+  });
+  $("keyboard").addEventListener("click", (e) => {
+    const key = e.target.closest(".key");
+    if (key) press(key.dataset.key);
+  });
+  $("help-btn").addEventListener("click", () => $("help-modal").showModal());
+  $("stats-btn").addEventListener("click", openStats);
+  $("share-btn").addEventListener("click", share);
+  $("today-btn").addEventListener("click", () => { practice = false; state = dailyGame(); drawAll(); });
+  document.querySelectorAll("[data-practice]").forEach((b) => b.addEventListener("click", startPractice));
+  $("theme-btn").addEventListener("click", () => {
+    const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    setTheme(theme);
+    write(THEME_KEY, theme);
+  });
 
-    setInterval(tickCountdown, 1000);
-    tickCountdown();
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else { init(); }
+  // ---- start --------------------------------------------------------------------
+  let theme = "light";
+  try { theme = localStorage.getItem(THEME_KEY) || theme; } catch { /* private mode */ }
+  setTheme(theme);
+  drawAll();
+  tick();
+  setInterval(tick, 1000);
 })();

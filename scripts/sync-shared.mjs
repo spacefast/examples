@@ -53,7 +53,7 @@ export async function readmes() {
     const line = `${links.slice(0, -1).join(", ")} or ${links.at(-1)}.`;
     const [title, ...rest] = (await Bun.file(path.join(root, file)).text()).split("\n");
     // Only the generated links are replaced. Words added after them become their own paragraph.
-    const generated = /^\[Open the live site\]\([^)\n]*\)(, \[remix it\]\([^)\n]*\))? or \[(remix it|start from the prompt)\]\([^)\n]*\)\.\s*/;
+    const generated = /^\[Open the live site\]\([^)\n]*\)(, \[remix it\]\([^)\n]*\))? or \[(remix it|start from the prompt)\]\([^)\n]*\)\.[^\S\n]*\n*/;
     const body = rest.join("\n").replace(/^\n+/, "").replace(generated, "");
     pages.set(file, `${title}\n\n${line}\n\n${body}`);
   };

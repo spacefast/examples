@@ -4,7 +4,7 @@
   "slug": "newsletter",
   "vertical": "Personal & creative",
   "tech": "Plain HTML & CSS",
-  "summary": "A typographic home and archive for a curated weekly newsletter — featured issue, a full back catalogue, readable issue pages, and a working subscribe form.",
+  "summary": "A typographic home and archive for a curated weekly newsletter — featured issue, a full back catalogue, readable issue pages, and a subscribe form with a private subscriber list.",
   "order": 7,
   "live_url": "https://newsletter.view.fast/",
   "setup_questions": [

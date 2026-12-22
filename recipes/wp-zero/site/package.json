@@ -3,17 +3,23 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "prebuild": "bun run test",
     "build": "bun run tools/build.ts",
-    "test": "bun test test",
-    "//publish": "--skip-build: `bun run build` already compiled the capsule and rendered the pages. Without it sf publish reruns the build script and then looks for a dist/ that a Zero project does not have.",
-    "publish": "sf publish --skip-build"
+    "test": "bun test test/build.test.ts",
+    "preview": "rm -rf .preview && mkdir .preview && cp -r dist .preview/public && mv .preview/public/sp .preview/public/spacefast.config.ts .preview/ && npx --yes spacefast@0.17.0 dev --dir .preview",
+    "test:app": "bun test test/app.test.ts",
+    "check": "tsc",
+    "generate": "cd dist && node ../../../../scripts/generate-client.mjs && cp sp/_generated/client/*.ts ../client/_generated/ && rm -r sp/_generated"
   },
   "dependencies": {
-    "@spacefast/wordpress": "0.4.1",
-    "@spacefast/zero": "0.4.1",
-    "preact": "^10.29.7"
+    "@spacefast/wordpress": "0.17.0",
+    "html-entities": "2.6.0",
+    "sanitize-html": "2.18.2",
+    "spacepress": "1.0.1"
   },
   "devDependencies": {
-    "typescript": "^6.0.3"
+    "@types/bun": "1.3.1",
+    "@types/sanitize-html": "2.16.2",
+    "typescript": "5.9.3"
   }
 }

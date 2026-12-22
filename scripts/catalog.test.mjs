@@ -107,14 +107,14 @@ describe("canonical recipe catalog", () => {
     }
   });
 
-  test("describes Zero recipes as runtime projects", async () => {
+  test("marks a recipe that needs a server runtime", async () => {
     expect(manifestBuild.exitCode).toBe(0);
     const manifest = await Bun.file(path.join(root, "dist/manifest.json")).json();
     expect(manifest).toContainEqual(
       expect.objectContaining({
-        slug: "zero-perfect",
-        runtime: "zero",
-        liveUrl: "https://zero-perfect.view.fast/",
+        slug: "unfurl",
+        runtime: "functions",
+        liveUrl: "https://unfurl.view.fast/",
       }),
     );
   });

@@ -23,7 +23,7 @@
     "Photo gallery in a click-to-enlarge lightbox with captions and keyboard nav",
     "Service & celebration cards (service, reception, live stream) with directions",
     "In-lieu-of-flowers donation card",
-    "Memory wall — seeded memories plus a validating form that persists via localStorage",
+    "Memory wall — seeded memories plus a form whose entries wait for family approval",
     "Soft footer with a candle motif"
   ],
   "based_on": "A realistic, evergreen example modeled on a common real-world need — the kind of dignified tribute page families build to remember a loved one and share service details."

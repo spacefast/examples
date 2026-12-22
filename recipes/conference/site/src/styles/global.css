@@ -257,3 +257,5 @@ p {
   top: 1rem;
   color: #0a0a12;
 }
+
+.footer__cta > * { min-width: 0; }

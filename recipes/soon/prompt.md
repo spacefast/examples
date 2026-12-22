@@ -7,7 +7,7 @@ Build me a **single-screen "coming soon" teaser page** as a vanilla-JS app
 2. What's the target launch date, and should the page show an exact date or a
    looser season/month?
 3. Where should signups go, and what consent or privacy note belongs beside the
-   form? (Give me the form endpoint or mailing-list URL, or say "demo only".)
+   form? (By default they are saved in a private list you can export.)
 4. Which contact and social links should appear, if any?
 
 **Then build a complete, polished, responsive single screen with:**
@@ -19,7 +19,7 @@ Build me a **single-screen "coming soon" teaser page** as a vanilla-JS app
   date passes it should flip to a "We're live" state instead of going negative.
 - An **email capture** with real validation (friendly inline errors for empty
   and malformed addresses) that swaps to a warm "You're on the list" success
-  state on submit, and remembers a returning visitor via localStorage so they
+  state on submit, and remembers a returning visitor so they
   see the thank-you again instead of the form.
 - A subtle **waitlist counter** ("Join N builders already waiting") that ticks up
   by one once you've joined.
@@ -39,10 +39,23 @@ Build me a **single-screen "coming soon" teaser page** as a vanilla-JS app
   descriptive `alt` text.
 - No build step — a single `index.html` with a linked CSS and JS file that opens
   straight in a browser. Drive the countdown from one editable `LAUNCH` date
-  constant; make the form actually validate; persist the signup in localStorage.
+  constant; make the form validate and save each signup.
 - Keep it accessible (semantic HTML, a labelled email field, a skip link,
   keyboard support, `aria-live` on the countdown and form status, good contrast,
   and a `prefers-reduced-motion` fallback that stills the animation).
+
+**Save every waitlist signup for real**
+
+- Add an `app` to `spacefast.config.ts`. In `sp/`, define a private table that only
+  editors can read, and a public mutation that validates the fields, limits repeat
+  calls and saves one row per submission ID.
+- Post the form to `/wp-json/spacepress/v1/actions/<mutation>`. Show success only
+  after a 200. On an error, keep what the visitor typed and say what went wrong.
+- Give me an editor-only `/inbox` page and a CSV download.
+- Don't promise an email unless you have set up sending. [The private inbox
+  guide](https://spacefast.com/docs/guides/request-inbox) has working code.
+- Test it with `npx --yes spacefast@0.17.0 dev`: submit once signed out, find the row
+  in `/inbox` as an editor, and check that a signed-out visitor can't open `/inbox`.
 
 **Add this exact line right before `</body>` so the site carries its badge:**
 
@@ -52,13 +65,13 @@ Build me a **single-screen "coming soon" teaser page** as a vanilla-JS app
 
 **Publish the finished site to Spacefast**
 
-Put the finished public files in `./dist` with `index.html` at the root.
-Check the files for private data and leave out source files, credentials
-and local state. Run the Spacefast CLI from the same directory for updates.
+Keep the pages in `public/`, with `sp/` and `spacefast.config.ts` next to that folder.
+Publish the project folder, so the pages and the form's server code go live together.
+Check the files for private data and leave out credentials and local state.
 
 ```sh
-npx --yes spacefast@0.17.0 check ./dist
-npx --yes spacefast@0.17.0 publish ./dist --prebuilt --wait
+npx --yes spacefast@0.17.0 check .
+npx --yes spacefast@0.17.0 publish . --wait
 ```
 
 Give me the published URL. For an unclaimed Space, share the preview link,

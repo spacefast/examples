@@ -1,69 +1,83 @@
-Build me a **magazine whose articles come from WordPress but whose interactivity comes
-from a server** — headless WordPress rendered to static pages at build time, plus a
-Spacefast Zero capsule behind them for realtime reactions and search. One project, one
-`spacefast.config.ts`, one publish.
+Build me a **magazine whose articles come from WordPress**. Read the posts when the site is
+built and render them to static HTML pages. Add two live parts with a little server code:
+**emoji reactions on every article** that update while other people react, and **search that
+runs on the server**. The pages and the server code publish together as one Space.
 
 **Before you build, ask me these questions in one message and wait for my answers. If I
 skip anything, choose a sensible default and tell me what you chose:**
 
-1. Which WordPress site should the articles come from? Any public site URL or `/wp-json`
-   REST root works — default to `https://wordpress.org/news`.
+1. Which WordPress site should the articles come from? Any public HTTPS site URL or
+   `/wp-json` REST root works. Default to `https://wordpress.org/news`.
 2. What should the publication be called?
 3. What's the accent color (a hex like `#d9410b`)?
 
-**Build time — pull WordPress, render flat HTML:**
+**At build time, turn WordPress into pages:**
 
-- Read posts with the `@spacefast/wordpress` client
-  (`createWordPressClient({ url })`, then `posts.list({ perPage, orderBy: "date", _embed: true })`).
-  `_embed` returns the author, featured image, and terms in the same request, so there is
-  no N+1. If the source is unavailable, report the error and keep the last build.
-- Normalize the messy CMS shapes once: rendered titles carry HTML entities, excerpts carry
-  markup, a post may have no featured image, and terms arrive as a nested array of
-  taxonomies.
-- Render a magazine index (lead story plus a card grid) and one static page per post.
-  Article bodies are the post's own WordPress HTML, so handle what a real editor ships:
-  lazy-loaded images with captions, responsive iframe embeds, blockquotes, tables that can
-  scroll on a phone, and `<pre><code>` blocks that do not blow out the column.
-- Emit a search index (JSON) of every post's slug, title, excerpt, and plain-text body, and
-  compile it into the capsule so the server can search it.
+- Read posts with `createWordPressClient({ url })` from `@spacefast/wordpress`, then
+  `posts.list({ perPage: 18, orderBy: "date", _embed: true })`. `_embed` returns the author,
+  featured image and categories in the same request.
+- If WordPress can't be reached or returns no posts, stop with a clear error and keep the
+  last build. Never publish an empty magazine.
+- Clean the fields once. Titles carry HTML entities, excerpts carry markup, and a post may
+  have no featured image.
+- Sanitize the article HTML with an allowlist. Remove scripts, inline styles, forms, event
+  handlers and `javascript:` links. Keep embeds only from video sites you name, and turn
+  others into a link. Check the slug before using it as a file name.
+- Render an index (a lead story plus a card grid) and one page per post at
+  `/posts/<slug>`. Handle what a real editor ships: lazy images with captions, responsive
+  embeds, quotes, tables that scroll on a phone, and code blocks that stay in the column.
+- Write a search index with every post's slug, title, excerpt, categories and plain text
+  as a TypeScript module in `sp/`, so the server can search it.
 
-**Runtime — one Spacefast Zero capsule:**
+**On the server, in `sp/`:**
 
-- Declare `"runtime": { "kind": "zero", "server": "server/index.ts", "client": "client/index.tsx" }`
-  in `spacefast.config.ts`.
-- A `reactions` table keyed by post slug, emoji, and `ctx.auth.userId`. The built-in guest
-  session is the identity — nobody signs in to press an emoji.
-- A `reactions` query returning per-emoji counts and which one the current visitor picked,
-  and a `toggleReaction` mutation that adds, switches, or removes. The Zero client
-  subscribes, so a reaction in one browser moves the count in another through Cast.
-- `GET /api/search?q=` searching the build-time index server-side and returning JSON.
-- `GET /api/reactions?slug=` and `POST /api/react` so the same behavior is reachable with
-  `curl`, not only from the page.
+- Add an `app` to `spacefast.config.ts`.
+- `searchArticles`: a public query over the build's index. Every word has to appear, and a
+  title match ranks first. Return nothing for an empty or one-letter search, limit the query
+  length and the number of results, and never call WordPress.
+- `reactions`: a private table with a unique index on article, emoji and reader. One
+  person can use each emoji once per article and press it again to take it back.
+- `react`: a public, rate-limited mutation that takes the state the reader wants (on or
+  off), so sending it twice changes nothing. Refuse articles and emoji that aren't on
+  the site.
+- `articleReactions`: a public query that returns each emoji's count and whether this
+  reader pressed it.
+- Nobody signs in. Let the browser keep a random key in local storage and send it with its
+  own requests. Store only a hash of the key and the article, and never return either one.
+- For live updates, keep a public table with one random stamp per article and change it with
+  each reaction. Subscribe to it with `createClient` from `spacepress/client` and read the
+  counts again when it changes. [The React frontend
+  guide](https://spacefast.com/docs/guides/react-frontend) shows how to generate the client.
 
-**Wiring the two halves together:**
+**In the browser:**
 
-- The generated app shell owns `/index.html`, so serve the magazine index from
-  `home.html` and set `"index": "home.html"` in `spacefast.config.ts`. Turn on `cleanUrls` so
-  articles live at `/posts/<slug>`.
-- Each static page mounts the reaction island into a `<div id="root" data-slug="…">`
-  placed exactly where the reaction bar belongs, loads `/client.js`, and carries the
-  platform import map that `sf build` writes into the generated shell — read it out of
-  `.spacefast/zero/public/index.html` and inline it. That means the build runs `sf build`
-  once to materialize the shell, renders the pages, and lets the real `sf build` publish
-  them.
-- The search box is plain `fetch` against `/api/search` — no framework needed for an HTTP
-  endpoint.
+- Call the actions at `/wp-json/spacepress/v1/actions/<name>`.
+- If a reaction fails, say so and show the count the server has. Don't add one
+  in the browser and hope.
+- Ignore a slow search response once the reader has typed something newer.
+- Every article must be readable with JavaScript off.
 
 **Design & content notes:**
 
 - Magazine, not blog template: a real masthead, a strong editorial serif for headlines, a
   narrow measure for body copy, generous white space, one accent color used sparingly.
 - Responsive and accessible: semantic landmarks, a labeled search input, visible focus
-  rings, `aria-pressed` on the reaction buttons, live-region announcements for counts, and
-  contrast that survives the accent color.
-- The images and words are real — they come from WordPress. Never invent post content.
-- Say plainly, in the footer, which half of each page is static and which half is the
-  runtime.
+  rings, `aria-pressed` on the reaction buttons, a live region for the totals, and no
+  sideways scrolling at 320 px.
+- The images and words are real and come from WordPress. Never invent post content.
+- Say plainly, in the footer, which half of each page is static and which half is live.
+
+**Test it before you publish**
+
+- `npx --yes spacefast@0.17.0 dev` serves the pages from `public/` next to `sp/` and
+  `spacefast.config.ts`. It only answers literal file names, so open `/index.html` and
+  `/posts/<slug>.html` there.
+- Open one article in two separate browser profiles. React in one and watch the count move
+  in the other. Take it back and check both again.
+- Block the response to a reaction after the server has saved it, then try again. It must
+  count once.
+- Search for a real headline, a word that isn't there, and `<script>`.
+- Point the build at an address that doesn't exist and check that it fails.
 
 **Add this exact line right before `</body>` on every page so the site carries its badge:**
 
@@ -71,20 +85,17 @@ skip anything, choose a sensible default and tell me what you chose:**
 <script src="https://spacefast.com/badge.js" data-example="wp-zero"></script>
 ```
 
-**Run it, then publish:**
+**Publish the finished site to Spacefast**
+
+Build the pages into `./dist` with `index.html` at the root, and copy `sp/` and
+`spacefast.config.ts` beside them. Publish `./dist`, so the pages and the server code go
+live together. Check the files for private data and leave out credentials and local state.
 
 ```sh
-cd site
-bun install
-bun run build            # fetches WordPress, generates the index, renders the pages
-sf dev                   # previews the Zero server and client
-sf publish --skip-build  # the capsule and the static tree, in one version
+npx --yes spacefast@0.17.0 check ./dist
+npx --yes spacefast@0.17.0 publish ./dist --wait
 ```
 
-`--skip-build` matters: a Zero project with a `build` script sends `sf publish`
-down the static-site path, where it reruns the build and then fails looking for a
-`dist/` a capsule never produces. Everything is already built by this point.
-
-Check `GET /api/search?q=<something>` returns results, post a reaction and read the count
-back, then open two browsers on the same article and confirm one reaction moves both
-counts.
+Give me the published URL. For an unclaimed Space, share the preview link,
+claim link and claim instructions with me privately. Keep `.spacefast/`
+out of Git.

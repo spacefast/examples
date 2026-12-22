@@ -369,6 +369,12 @@ main {
   white-space: pre-wrap;
 }
 
+.comment-author,
+.comment-body {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .thread-state {
   margin: 0 0 2rem;
   color: var(--muted);

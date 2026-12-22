@@ -237,14 +237,16 @@ const year = new Date().getFullYear();
 </style>
 
 <script>
-  const form = document.querySelector('[data-signup]');
+  import { saveReply } from '../lib/save-reply.js';
+
+  const form = document.querySelector<HTMLFormElement>('[data-signup]');
   if (form) {
     const input = form.querySelector('input[type="email"]') as HTMLInputElement | null;
     const err = form.querySelector('[data-error]');
     const ok = form.querySelector('[data-ok]');
     const valid = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const value = (input?.value || '').trim();
       if (!valid(value)) {
@@ -254,6 +256,7 @@ const year = new Date().getFullYear();
         return;
       }
       err?.setAttribute('hidden', '');
+      if (!(await saveReply(form, { email: value }))) return;
       ok?.removeAttribute('hidden');
       if (input) {
         input.value = '';

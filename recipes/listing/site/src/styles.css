@@ -1046,3 +1046,7 @@ input[type="range"]::-moz-range-thumb {
     transition: none !important;
   }
 }
+
+.tour > * { min-width: 0; }
+.agent-card > div { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 380px) { .tour-form .grid-2 { grid-template-columns: minmax(0, 1fr); } }

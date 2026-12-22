@@ -197,15 +197,19 @@ export const footer = {
   columns: [
     {
       title: "Product",
-      links: ["Issues", "Cycles", "Roadmap", "Integrations", "Changelog", "Download"],
+      links: [
+        { label: "Features", href: "#features" },
+        { label: "Pricing", href: "#pricing" },
+        { label: "Customers", href: "#customers" },
+      ],
     },
     {
-      title: "Company",
-      links: ["About", "Customers", "Careers", "Blog", "Brand"],
-    },
-    {
-      title: "Resources",
-      links: ["Documentation", "API reference", "Status", "Security", "Community"],
+      title: "Help",
+      links: [
+        { label: "Questions", href: "#faq" },
+        { label: "Get early access", href: "#cta" },
+        { label: "Email us", href: "mailto:hello@tideline.example" },
+      ],
     },
   ],
 };

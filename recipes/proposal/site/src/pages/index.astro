@@ -367,7 +367,7 @@ const brand = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" heig
               <p id="accepted-body"></p>
               <div class="receipt mono" id="accepted-receipt"></div>
               <button type="button" class="btn-reset" id="reset-btn">
-                Undo &amp; review again
+                Back to the proposal
               </button>
             </div>
           </div>
@@ -423,7 +423,9 @@ const brand = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" heig
     )}
   />
 
-  <script is:inline>
+  <script>
+    import { saveReply } from '../lib/save-reply.js';
+
     (function () {
       // ---- tier data + currency formatting --------------------------------
       var tiers = JSON.parse(
@@ -530,7 +532,7 @@ const brand = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" heig
       var fSign = document.getElementById('f-sign');
       var acceptedBody = document.getElementById('accepted-body');
       var acceptedReceipt = document.getElementById('accepted-receipt');
-      var STORAGE_KEY = 'proposal-acme-accepted';
+      var STORAGE_KEY = 'proposal-acme-signed';
 
       function validEmail(v) {
         return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
@@ -550,9 +552,7 @@ const brand = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" heig
           fmt(rec.price) +
           ') on ' +
           rec.date +
-          '. A copy is on its way to ' +
-          rec.email +
-          '.';
+          '. Save or print this page for your records.';
         acceptedReceipt.innerHTML =
           '<b>Signed</b> ' +
           rec.signature +
@@ -563,7 +563,7 @@ const brand = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" heig
         card.classList.add('is-accepted');
       }
 
-      form.addEventListener('submit', function (ev) {
+      form.addEventListener('submit', async function (ev) {
         ev.preventDefault();
         var ok = true;
         fName.classList.remove('invalid');
@@ -588,24 +588,28 @@ const brand = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" heig
         }
         if (!ok) return;
 
+        var signed = await saveReply(form, {
+          name: nameI.value,
+          email: emailI.value,
+          signature: signI.value,
+          tier: selected.id,
+        });
+        if (!signed) return;
+
         var now = new Date();
         var rec = {
           name: nameI.value.trim(),
           email: emailI.value.trim(),
           signature: signI.value.trim(),
-          tier: selected.name,
-          price: selected.price,
+          tier: signed.tier,
+          price: signed.price,
           date: now.toLocaleDateString('en-US', {
             year: 'numeric',
             month: 'long',
             day: 'numeric',
           }),
           datetime: now.toLocaleString('en-US'),
-          ref:
-            'ACME-' +
-            now.getFullYear() +
-            '-' +
-            Math.random().toString(36).slice(2, 7).toUpperCase(),
+          ref: signed.reference,
         };
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(rec));

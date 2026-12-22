@@ -821,3 +821,7 @@ h3 {
   white-space: nowrap;
   border: 0;
 }
+
+.masonry > * { max-width: 100%; }
+
+.masonry__item { margin-inline: 0; }

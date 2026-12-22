@@ -16,7 +16,7 @@ unconventional, magazine-style spreads** as a **plain HTML & CSS** site (one
 - **Custom type + texture**: pair a bold display font with a serif body and a monospace for captions (load from Google Fonts). Add a film-grain and halftone-dot overlay so it reads as printed, not flat. Allow deliberate "misregistration" — offset color shadows on the headlines.
 - A **colophon** spread: the fine print — who made it, what fonts and "inks" were used, contributors, and an **"issue-as-version"** note that frames each issue as a permanent, immutable version (it ties naturally to how Spacefast keeps every publish at its own URL).
 - A running header that doubles as a **version tag** (e.g. "№01 · v1.0") and a spread counter that updates as you scroll.
-- A small newsletter signup in the colophon that validates the email, shows a friendly confirmation, and remembers returning readers via `localStorage`.
+- A small newsletter signup in the colophon that validates the email, shows a friendly confirmation, and remembers returning readers once the address is saved.
 
 **Design & content notes:**
 
@@ -37,6 +37,19 @@ unconventional, magazine-style spreads** as a **plain HTML & CSS** site (one
 - Keep it accessible: semantic HTML, a labelled signup field, good contrast, and honor
   `prefers-reduced-motion` (no bobbing arrows or pulsing dots for those readers).
 
+**Save every subscriber for real**
+
+- Add an `app` to `spacefast.config.ts`. In `sp/`, define a private table that only
+  editors can read, and a public mutation that validates the fields, limits repeat
+  calls and saves one row per submission ID.
+- Post the form to `/wp-json/spacepress/v1/actions/<mutation>`. Show success only
+  after a 200. On an error, keep what the visitor typed and say what went wrong.
+- Give me an editor-only `/inbox` page and a CSV download.
+- Don't promise an email unless you have set up sending. [The private inbox
+  guide](https://spacefast.com/docs/guides/request-inbox) has working code.
+- Test it with `npx --yes spacefast@0.17.0 dev`: submit once signed out, find the row
+  in `/inbox` as an editor, and check that a signed-out visitor can't open `/inbox`.
+
 **Add this exact line right before `</body>` so the site carries its badge:**
 
 ```html
@@ -45,13 +58,13 @@ unconventional, magazine-style spreads** as a **plain HTML & CSS** site (one
 
 **Publish the finished site to Spacefast**
 
-Put the finished public files in `./dist` with `index.html` at the root.
-Check the files for private data and leave out source files, credentials
-and local state. Run the Spacefast CLI from the same directory for updates.
+Keep the pages in `public/`, with `sp/` and `spacefast.config.ts` next to that folder.
+Publish the project folder, so the pages and the form's server code go live together.
+Check the files for private data and leave out credentials and local state.
 
 ```sh
-npx --yes spacefast@0.17.0 check ./dist
-npx --yes spacefast@0.17.0 publish ./dist --prebuilt --wait
+npx --yes spacefast@0.17.0 check .
+npx --yes spacefast@0.17.0 publish . --wait
 ```
 
 Give me the published URL. For an unclaimed Space, share the preview link,

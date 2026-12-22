@@ -487,7 +487,7 @@ h1, h2, h3 {
 
 .habits__grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 
@@ -565,7 +565,7 @@ h1, h2, h3 {
 
 .statrow {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
   gap: 10px;
   margin: 0 0 16px;
 }

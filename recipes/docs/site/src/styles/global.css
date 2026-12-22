@@ -1188,3 +1188,11 @@ img {
     justify-content: center;
   }
 }
+
+.prose table { display: block; max-width: 100%; overflow-x: auto; }
+.docs > *, .callout > *, .pager > * { min-width: 0; }
+.callout p, .pager a { overflow-wrap: anywhere; }
+
+@media (max-width: 400px) { .topnav__inner { gap: 0.5rem; padding-inline: 0.75rem; } .search-trigger kbd, .search-trigger span { display: none; } .search-trigger { min-width: 0; } }
+
+@media (max-width: 480px) { .topnav__inner { gap: 0.4rem; } .brand__badge, .topnav__links, .topnav__inner .icon-link { display: none; } }

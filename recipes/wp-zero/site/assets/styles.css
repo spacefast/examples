@@ -435,7 +435,7 @@ a {
   background: var(--paper-sunk);
 }
 
-/* The prose block is WordPress's own HTML. Style it; never rewrite it. */
+/* The prose block is WordPress's own HTML, sanitized by the build. */
 .prose {
   max-width: var(--measure);
   margin: 2.5rem auto 0;
@@ -588,12 +588,6 @@ a {
   margin-inline: 0;
 }
 
-/* The lightbox trigger needs WordPress's interactivity runtime, which this
-   site does not ship. Hide it rather than serve a button that does nothing. */
-.prose .wp-lightbox-container button {
-  display: none;
-}
-
 .prose .wp-block-gallery {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
@@ -666,12 +660,11 @@ a {
   color: var(--ink-faint);
 }
 
-/* ── Reactions island ─────────────────────────────────────────────────── */
+/* ── Reactions ─────────────────────────────────────────────────── */
 
 .island {
   max-width: var(--measure);
   margin: 3rem auto 0;
-  min-height: 9.5rem;
 }
 
 .reactions {
@@ -754,7 +747,7 @@ a {
   margin: 1rem 0 0;
 }
 
-.reactions[data-loading="true"] .reaction-count {
+.reaction:disabled .reaction-count {
   color: var(--ink-faint);
 }
 

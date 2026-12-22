@@ -23,7 +23,7 @@
     "Scope of work as workstream cards with fixed-scope deliverable checklists",
     "Five-phase, gated project timeline with week ranges and milestones",
     "Three selectable pricing tiers (Essential / Signature / Partner) with a recommended badge",
-    "Accept & sign CTA: tier-aware agreement summary + typed e-signature, success state, and localStorage persistence",
+    "Accept & sign CTA: tier-aware agreement summary + typed e-signature, saved acceptance and private inbox",
     "FAQ and studio contact footer"
   ],
   "based_on": "A realistic, evergreen example modeled on a common real-world need: the personalized client sales proposal a freelancer or studio sends to win a project — scope, timeline, tiered pricing, and an accept/sign button — the kind normally trapped in PandaDoc/Qwilr behind a login."

@@ -23,7 +23,7 @@ and a `feed.xml`, no build step, no framework).
 - **Per-entry permalink anchors**: each release has an `id`, and a link icon that
   copies a deep link to the clipboard and shows a small "copied" toast.
 - A **footer subscribe block**: an email field that shows a friendly "you're on the
-  list" success state on submit (no backend), plus a prominent RSS link.
+  list" success state once the address is saved, plus a prominent RSS link.
 - A valid **`feed.xml`** (RSS 2.0) that mirrors the same entries, linked from the
   page `<head>` so feed readers discover it.
 
@@ -46,10 +46,23 @@ and a `feed.xml`, no build step, no framework).
   with descriptive `alt` text.
 - Persist the active filter to the URL (`?filter=new`) and `localStorage` so a shared
   link opens pre-filtered. Compute the "x days ago" stamps in JS from each entry's
-  `datetime`. All of it runs in the browser — no backend, no account.
+  `datetime`. Filtering runs in the browser with no account.
 - Keep it accessible: semantic `<article>` entries, real `<label>`s, the filter as a
   labelled button group with `aria-pressed`, keyboard-operable controls, visible focus,
   and good contrast in both themes.
+
+**Save every subscriber for real**
+
+- Add an `app` to `spacefast.config.ts`. In `sp/`, define a private table that only
+  editors can read, and a public mutation that validates the fields, limits repeat
+  calls and saves one row per submission ID.
+- Post the form to `/wp-json/spacepress/v1/actions/<mutation>`. Show success only
+  after a 200. On an error, keep what the visitor typed and say what went wrong.
+- Give me an editor-only `/inbox` page and a CSV download.
+- Don't promise an email unless you have set up sending. [The private inbox
+  guide](https://spacefast.com/docs/guides/request-inbox) has working code.
+- Test it with `npx --yes spacefast@0.17.0 dev`: submit once signed out, find the row
+  in `/inbox` as an editor, and check that a signed-out visitor can't open `/inbox`.
 
 **Add this exact line right before `</body>` so the site carries its badge:**
 
@@ -59,13 +72,13 @@ and a `feed.xml`, no build step, no framework).
 
 **Publish the finished site to Spacefast**
 
-Put the finished public files in `./dist` with `index.html` at the root.
-Check the files for private data and leave out source files, credentials
-and local state. Run the Spacefast CLI from the same directory for updates.
+Keep the pages in `public/`, with `sp/` and `spacefast.config.ts` next to that folder.
+Publish the project folder, so the pages and the form's server code go live together.
+Check the files for private data and leave out credentials and local state.
 
 ```sh
-npx --yes spacefast@0.17.0 check ./dist
-npx --yes spacefast@0.17.0 publish ./dist --prebuilt --wait
+npx --yes spacefast@0.17.0 check .
+npx --yes spacefast@0.17.0 publish . --wait
 ```
 
 Give me the published URL. For an unclaimed Space, share the preview link,

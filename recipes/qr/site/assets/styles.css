@@ -536,3 +536,10 @@ a { color: inherit; }
     to   { opacity: 1; transform: translateY(0); }
   }
 }
+
+details > summary.linkrow { cursor: pointer; list-style: none; }
+details > summary.linkrow::-webkit-details-marker { display: none; }
+details + details > summary.linkrow { border-top: 1px solid var(--line); }
+details[open] > summary .linkrow__chev { transform: rotate(90deg); }
+.linkrow__more { padding: 0 16px 16px 71px; font-size: 0.9rem; line-height: 1.55; }
+.linkrow__more p { margin: 0 0 10px; }

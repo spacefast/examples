@@ -233,7 +233,7 @@
     <span class="dot" aria-hidden="true"></span>
     <span><b>Avery Chen</b> · creative frontend engineer</span>
     <span class="spacer"></span>
-    <a href="#" id="helpLink">Controls</a>
+    <button type="button" id="helpLink">Controls</button>
   </div>
 
   <div class="frame">
@@ -455,7 +455,7 @@
   const hudLabel       = document.getElementById("hudLabel");
 
   document.getElementById("startBtn").addEventListener("click", start);
-  document.getElementById("helpLink").addEventListener("click", (e) => { e.preventDefault(); introOverlay.hidden=false; started=false; });
+  document.getElementById("helpLink").addEventListener("click", () => { introOverlay.hidden=false; started=false; });
   document.getElementById("closeBtn").addEventListener("click", closeContent);
   contentOverlay.addEventListener("pointerdown", (e) => { if (e.target===contentOverlay) closeContent(); });
 

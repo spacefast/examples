@@ -40,7 +40,7 @@ import { usedBy } from '../data/site';
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
     gap: 0.8rem;
   }
   .logo {

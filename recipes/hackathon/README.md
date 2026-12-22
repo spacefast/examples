@@ -11,3 +11,14 @@ Rounded out with a grand-prize block plus seven sponsor-backed tracks, tiered sp
 logos with a "Sponsor us" CTA, an accessible keyboard-operable FAQ accordion, a
 validating registration form with a success state, and an MLH Member Event badge —
 all self-contained vanilla HTML/CSS/JS with no build step. Built as a Spacefast example.
+
+## Read the replies
+
+[`site/sp/replies.ts`](site/sp/replies.ts) stores each registration in a private table.
+Sign in to the Space as an editor and open `/inbox` to read them or download a CSV.
+The form sends no email. [Queue a notification](https://spacefast.com/docs/jobs) if you want one.
+
+```sh
+cd site
+npx --yes spacefast@0.17.0 dev
+```

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { property, agent } from "../data.js";
+import { postReply } from "../lib/save-reply.js";
 
 const TIMES = ["Morning", "Midday", "Afternoon", "Evening"];
 
@@ -35,12 +36,24 @@ export default function TourForm() {
     message: "",
   });
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    setSent(true);
+    if (!e.currentTarget.reportValidity()) return;
+    setError("");
+    setSending(true);
+    try {
+      await postReply(form);
+      setSent(true);
+    } catch (problem) {
+      setError(problem.message);
+    } finally {
+      setSending(false);
+    }
   };
 
   if (sent) {
@@ -51,7 +64,7 @@ export default function TourForm() {
           <div className="tour-success__check" aria-hidden="true">
             &#10003;
           </div>
-          <h2 id="tour-h">You're on the calendar, {form.name.split(" ")[0]}.</h2>
+          <h2 id="tour-h">Request received, {form.name.split(" ")[0]}.</h2>
           <p>
             {agent.name} will confirm your private showing of {property.address}{" "}
             for <strong>{chosen ? chosen.label : form.date}</strong>,{" "}
@@ -169,9 +182,10 @@ export default function TourForm() {
             />
           </label>
 
-          <button type="submit" className="btn btn--primary btn--block">
+          <button type="submit" className="btn btn--primary btn--block" disabled={sending}>
             Request this showing
           </button>
+          {error && <p role="alert">{error}</p>}
           <p className="form-fine">
             By requesting a tour you agree to be contacted about this property.
             No spam, ever.

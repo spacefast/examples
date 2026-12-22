@@ -214,6 +214,8 @@ import { meals } from '../data/wedding';
 </style>
 
 <script>
+  import { saveReply } from '../lib/save-reply.js';
+
   const form = document.querySelector<HTMLFormElement>('[data-rsvp]');
   const conditional = document.querySelector('[data-conditional]');
   const success = document.querySelector('[data-success]');
@@ -246,7 +248,7 @@ import { meals } from '../data/wedding';
 
   const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
-  form?.addEventListener('submit', (e) => {
+  form?.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!form) return;
     const data = new FormData(form);
@@ -280,6 +282,17 @@ import { meals } from '../data/wedding';
     const guests = String(data.get('guests') || '1');
     const song = String(data.get('song') || '').trim();
 
+    const saved = await saveReply(form, {
+      name,
+      email,
+      attendance,
+      guests: accepting ? guests : '',
+      meal: accepting ? String(data.get('meal') || '') : '',
+      song: accepting ? song : '',
+      note: String(data.get('note') || ''),
+    });
+    if (!saved) return;
+
     if (successTitle) {
       successTitle.textContent = accepting ? `We can't wait, ${name.split(' ')[0]}!` : `We'll miss you, ${name.split(' ')[0]}.`;
     }
@@ -287,7 +300,7 @@ import { meals } from '../data/wedding';
       successBody.textContent = accepting
         ? `Your reply is in for ${guests === '1' ? '1 guest' : guests + ' guests'}. ${
             song ? `We've added "${song}" to the playlist. ` : ''
-          }A confirmation is on its way to ${email}.`
+          }We'll write to ${email} if anything changes.`
         : `Thank you for letting us know — we understand, and we'll raise a glass to you. We'll send the photos your way at ${email}.`;
     }
 

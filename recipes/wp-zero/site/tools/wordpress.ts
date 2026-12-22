@@ -1,32 +1,24 @@
 // The only file that talks to WordPress.
 //
-// `@spacefast/wordpress` is a read-only client for public WordPress content. On
-// a Spacefast repository build it discovers the site you configured under
-// Settings → Data sources with no arguments at all; here we pass an explicit
-// `url` so the example runs anywhere, including a laptop with no space linked.
+// `_embed` inlines the author, the featured image and the terms into the same
+// response, so eighteen posts cost one request.
 //
-// `_embed` is the whole trick: WordPress inlines the author, the featured image,
-// and the terms into the same response, so twelve posts cost one request instead
-// of thirty-seven. The client passes unknown query keys straight through, which
-// is what makes that possible.
-//
-// Everything below the fetch is normalization. WordPress hands back rendered
-// HTML in fields that look like plain text, optional embeds, and terms nested
-// one array deeper than you expect. Do that work once, here, so the renderer
-// only ever sees an `Article`.
+// WordPress hands back HTML in fields that look like plain text, optional embeds,
+// and markup written by whoever can publish there. This file cleans all of it once,
+// so the renderer only ever sees an `Article`.
 
 import { createWordPressClient, type WordPressPost } from "@spacefast/wordpress";
+import { decode } from "html-entities";
+import sanitizeHtml from "sanitize-html";
 
 import { POST_LIMIT, WORDPRESS_URL } from "./config";
 
 export type Article = {
-  id: number;
   slug: string;
   title: string;
   date: Date;
-  /** WordPress's own excerpt HTML, already unwrapped from its `<p>`. */
   excerpt: string;
-  /** The post body, exactly as WordPress rendered it, then made responsive. */
+  /** The post body, sanitized and made responsive. Safe to place in a page. */
   contentHtml: string;
   /** Plain text of the body, for the search index. */
   plainText: string;
@@ -35,8 +27,8 @@ export type Article = {
   categories: string[];
   tags: string[];
   readingMinutes: number;
-  /** The canonical post on the WordPress site, so credit stays with the source. */
-  sourceUrl: string;
+  /** The original post, so credit stays with the source. */
+  sourceUrl: string | null;
 };
 
 type Embedded = {
@@ -45,151 +37,170 @@ type Embedded = {
   "wp:term"?: { taxonomy?: string; name?: string }[][];
 };
 
-const ENTITIES: Record<string, string> = {
-  "&amp;": "&",
-  "&lt;": "<",
-  "&gt;": ">",
-  "&quot;": '"',
-  "&#039;": "'",
-  "&#39;": "'",
-  "&apos;": "'",
-  "&nbsp;": " ",
-  "&hellip;": "…",
-  "&#8211;": "–",
-  "&#8212;": "—",
-  "&#8216;": "‘",
-  "&#8217;": "’",
-  "&#8220;": "“",
-  "&#8221;": "”",
-  "&#8230;": "…",
-  "&#215;": "×",
-  "&#160;": " ",
+export type Post = WordPressPost & {
+  _embedded?: Embedded;
+  jetpack_featured_media_url?: string;
 };
 
-/**
- * Strip tags and decode the entities WordPress puts in "plain" fields.
- *
- * Tags become a space so `<p>one</p><p>two</p>` does not read as "onetwo", which
- * then leaves a gap wherever an inline tag hugged punctuation — `an <a>link</a>.`
- * would come out as "an link ." That last pass closes it.
- */
-/** `&#038;` and `&#x26;` style entities, which WordPress writes for `&` in titles. */
-function numericEntity(entity: string): string {
-  const match = /^&#(x[0-9a-f]+|[0-9]+);$/i.exec(entity);
-  if (!match) return entity;
-  const code = match[1][0].toLowerCase() === "x" ? parseInt(match[1].slice(1), 16) : Number(match[1]);
-  return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : entity;
+const allowedTags = [
+  ...sanitizeHtml.defaults.allowedTags,
+  "img", "iframe", "video", "audio", "source", "ins", "del", "details", "summary",
+];
+const nonTextTags = ["script", "style", "textarea", "option", "noscript", "button", "svg"];
+
+// Other embeds become a link to the page they came from.
+const embedHosts = [
+  "www.youtube.com",
+  "www.youtube-nocookie.com",
+  "player.vimeo.com",
+  "videopress.com",
+  "video.wordpress.com",
+  "wordpress.tv",
+];
+
+/** An absolute web address, or null for anything else (`javascript:`, `data:`, broken URLs). */
+export function webUrl(value: string | undefined, base?: string): string | null {
+  if (!value || !URL.canParse(value, base)) return null;
+  const url = new URL(value, base);
+  return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
 }
 
+/** Strip tags and decode the entities WordPress puts in "plain" fields. */
 export function plain(html: string): string {
-  return html
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&#?[a-z0-9]+;/gi, (entity) => ENTITIES[entity.toLowerCase()] ?? numericEntity(entity))
+  const safe = sanitizeHtml(html, { allowedTags, allowedAttributes: {}, nonTextTags });
+  return decode(safe.replace(/<[^>]*>/g, " "))
     .replace(/\s+/g, " ")
+    // A tag became a space, so `a <a>link</a>.` would otherwise end in "link ."
     .replace(/\s+([,.;:!?%)\]])/g, "$1")
     .replace(/([([])\s+/g, "$1")
     .trim();
 }
 
 /**
- * Make a real editor's HTML survive a narrow column.
+ * The editor's HTML, safe and ready for a narrow column.
  *
- * Everything here is a response to something wordpress.org/news actually ships:
- * inline `width`/`height` attributes that break a fluid layout, `<iframe>`
- * embeds with fixed pixel sizes, wide tables, and eager-loading images far below
- * the fold. Wrappers are added rather than content rewritten — the words and the
- * markup stay the editor's.
+ * Scripts, inline styles, event handlers and unknown embeds are dropped. Relative
+ * links point back at the source. IDs get a prefix, so imported markup can't take
+ * over an ID this site uses.
  */
-export function makeContentResponsive(html: string): string {
-  return (
-    html
-      // Images: lazy, async, and no hard pixel dimensions to fight the layout.
-      // One pass per tag, because a single `<img width height>` needs both
-      // attributes removed and a plain global replace can only match one.
-      .replace(/<img\b[^>]*>/gi, (tag) => {
-        let out = tag.replace(/\s(width|height)="\d+"/gi, "");
-        if (!/\bloading=/i.test(out)) out = out.replace(/^<img/i, '<img loading="lazy"');
-        if (!/\bdecoding=/i.test(out)) out = out.replace(/^<img/i, '<img decoding="async"');
-        return out;
-      })
-      // Embeds (YouTube, Vimeo, X, WordPress.tv) get an aspect-ratio wrapper.
-      .replace(
-        /<iframe\b([^>]*)><\/iframe>/gi,
-        (_match, attrs: string) =>
-          `<div class="embed"><iframe${attrs.replace(/\s(width|height)="[^"]*"/gi, "")} loading="lazy"></iframe></div>`,
-      )
-      // Tables scroll sideways on a phone instead of blowing out the page.
-      .replace(/<table\b/gi, '<div class="table-scroll"><table')
-      .replace(/<\/table>/gi, "</table></div>")
-      // WordPress's own block wrappers we would rather style ourselves.
-      .replace(/\sstyle="[^"]*"/gi, "")
-  );
+export function articleHtml(html: string, base?: string): string {
+  const safe = sanitizeHtml(html, {
+    allowedTags,
+    nonTextTags,
+    allowedAttributes: {
+      "*": ["id"],
+      a: ["href", "data-embed"],
+      img: ["src", "srcset", "sizes", "alt", "title", "loading", "decoding"],
+      iframe: ["src", "title", "allow", "allowfullscreen", "loading"],
+      video: ["src", "poster", "controls", "preload"],
+      audio: ["src", "controls", "preload"],
+      source: ["src", "type"],
+      td: ["colspan", "rowspan"],
+      th: ["colspan", "rowspan", "scope"],
+      ol: ["start", "reversed"],
+      time: ["datetime"],
+    },
+    allowedClasses: { "*": ["wp-*", "has-*", "align*"] },
+    allowedSchemes: ["https", "http", "mailto"],
+    allowedSchemesByTag: { img: ["https"], video: ["https"], audio: ["https"], source: ["https"] },
+    allowProtocolRelative: false,
+    allowedIframeHostnames: embedHosts,
+    transformTags: {
+      // The article title is the only h1 on the page.
+      h1: "h2",
+      a: (tagName, { href, "data-embed": _, ...attribs }) => {
+        if (href?.startsWith("#")) return { tagName, attribs: { ...attribs, href: `#wp-${href.slice(1)}` } };
+        const target = href?.startsWith("mailto:") ? href : webUrl(href, base);
+        return { tagName, attribs: target ? { ...attribs, href: target } : attribs };
+      },
+      img: (tagName, attribs) => ({
+        tagName,
+        attribs: {
+          ...attribs,
+          // Old posts link images over http, which a secure page would block.
+          src: webUrl(attribs.src, base)?.replace(/^http:/, "https:") ?? "",
+          alt: attribs.alt ?? "",
+          loading: "lazy",
+          decoding: "async",
+        },
+      }),
+      iframe: (tagName, attribs): sanitizeHtml.Tag => {
+        const src = webUrl(attribs.src, base);
+        if (!src) return { tagName, attribs: {} };
+        const { protocol, hostname } = new URL(src);
+        if (protocol === "https:" && embedHosts.includes(hostname)) {
+          return { tagName, attribs: { ...attribs, src, title: attribs.title || "Embedded media", loading: "lazy" } };
+        }
+        // Labelled below. The sanitizer's own `text` option drops the words that follow.
+        return { tagName: "a", attribs: { href: src, "data-embed": hostname } };
+      },
+      video: (tagName, attribs) => ({ tagName, attribs: { ...attribs, controls: "", preload: "metadata" } }),
+      audio: (tagName, attribs) => ({ tagName, attribs: { ...attribs, controls: "", preload: "none" } }),
+      "*": (tagName, attribs) => ({
+        tagName,
+        attribs: attribs.id ? { ...attribs, id: `wp-${attribs.id}` } : attribs,
+      }),
+    },
+    // `tag` is the original name, so an embed turned into a link still arrives as an iframe.
+    exclusiveFilter: ({ tag, attribs }) =>
+      (tag === "img" || tag === "iframe") && !attribs.src && !attribs.href,
+  });
+
+  // The sanitizer closes every tag, so these pairs always match up.
+  return safe
+    .replace(/ data-embed="([^"]*)">/g, ">Open the embed on $1")
+    .replace(/<iframe\b[^>]*><\/iframe>/g, (iframe) => `<div class="embed">${iframe}</div>`)
+    .replace(/<table\b/g, '<div class="table-scroll"><table')
+    .replace(/<\/table>/g, "</table></div>");
 }
 
-function readingMinutes(text: string): number {
-  return Math.max(1, Math.round(text.split(/\s+/).filter(Boolean).length / 220));
-}
-
-function normalize(post: WordPressPost): Article {
-  const embedded = (post as { _embedded?: Embedded })._embedded ?? {};
+export function normalize(post: Post): Article {
+  const embedded = post._embedded ?? {};
   const author = embedded.author?.[0];
   const media = embedded["wp:featuredmedia"]?.[0];
   const terms = embedded["wp:term"]?.flat() ?? [];
+  const names = (taxonomy: string) =>
+    terms.flatMap((term) => (term?.taxonomy === taxonomy && term.name ? [plain(term.name)] : []));
 
   const title = plain(post.title?.rendered ?? "") || "Untitled";
-  const rawContent = post.content?.rendered ?? "";
-  const plainText = plain(rawContent);
-
-  // Jetpack mirrors the featured image on WordPress.com-connected sites; it is a
-  // useful fallback when the embed is missing but a CDN copy exists.
-  const imageUrl =
-    media?.source_url ?? (post as { jetpack_featured_media_url?: string }).jetpack_featured_media_url;
+  const content = post.content?.rendered ?? "";
+  const plainText = plain(content);
+  const sourceUrl = webUrl(post.link);
+  const imageUrl = webUrl(media?.source_url ?? post.jetpack_featured_media_url);
 
   return {
-    id: post.id,
-    slug: post.slug,
+    // The slug names a file and a URL. Anything unusual falls back to the post ID.
+    slug: /^[a-z0-9_-]{1,120}$/.test(post.slug ?? "") ? post.slug : `post-${Number(post.id)}`,
     title,
-    date: new Date(post.date ?? Date.now()),
+    date: new Date(post.date_gmt ? `${post.date_gmt}Z` : (post.date ?? Date.now())),
     // WordPress excerpts trail off with "Continue reading …" or a bare "[…]".
     // Neither belongs in a standfirst or a card.
     excerpt: plain(post.excerpt?.rendered ?? "")
       .replace(/\s*Continue reading.*$/i, "")
       .replace(/[\s,;:]*\[?(?:…|\.\.\.)\]?\s*$/, "…"),
-    contentHtml: makeContentResponsive(rawContent),
+    contentHtml: articleHtml(content, sourceUrl ?? undefined),
     plainText,
     author: {
-      name: author?.name ? plain(author.name) : "The newsroom",
-      avatar: author?.avatar_urls?.["96"] ?? author?.avatar_urls?.["48"] ?? null,
+      name: plain(author?.name ?? "") || "The newsroom",
+      avatar: webUrl(author?.avatar_urls?.["96"] ?? author?.avatar_urls?.["48"]),
     },
     image: imageUrl ? { url: imageUrl, alt: media?.alt_text || title } : null,
-    categories: terms
-      .filter((term) => term?.taxonomy === "category" && term.name)
-      .map((term) => plain(term.name as string)),
-    tags: terms
-      .filter((term) => term?.taxonomy === "post_tag" && term.name)
-      .map((term) => plain(term.name as string)),
-    readingMinutes: readingMinutes(plainText),
-    sourceUrl: post.link ?? "",
+    categories: names("category"),
+    tags: names("post_tag"),
+    readingMinutes: Math.max(1, Math.round(plainText.split(" ").length / 220)),
+    sourceUrl,
   };
 }
 
-export async function fetchArticles(): Promise<{ articles: Article[]; restBaseUrl: string }> {
-  const wp = createWordPressClient({ url: WORDPRESS_URL });
-
-  const { data, pagination } = await wp.posts.list({
+export async function fetchArticles(): Promise<Article[]> {
+  const wp = createWordPressClient({ url: WORDPRESS_URL, signal: AbortSignal.timeout(30_000) });
+  const { data } = await wp.posts.list<Post>({
     perPage: POST_LIMIT,
     orderBy: "date",
     _embed: true,
   });
-
-  if (data.length === 0) {
-    throw new Error(
-      `${wp.restBaseUrl} returned no posts. Check WORDPRESS_URL in tools/config.ts points at a public WordPress site.`,
-    );
-  }
-
-  console.log(
-    `WordPress: ${data.length} of ${pagination.total ?? "?"} posts from ${wp.restBaseUrl}`,
-  );
-  return { articles: data.map(normalize), restBaseUrl: wp.restBaseUrl };
+  // Password-protected posts arrive without a body.
+  const articles = data.filter((post) => !post.content?.protected).map(normalize);
+  if (articles.length === 0) throw new Error(`${wp.restBaseUrl} has no public posts.`);
+  return articles;
 }

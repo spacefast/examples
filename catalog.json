@@ -35,7 +35,7 @@
       "files": [
         {
           "path": "astro.config.mjs",
-          "sha256": "119b6b81d073419a4fc0a34c8843dab6f6e4607b9fbbf120b59e8dad7100a0c3"
+          "sha256": "3a74a7af6c5772adc4e4f4f1605fbe0016ebf69b79004a3a31d61f5cc57b2dc1"
         },
         {
           "path": "package.json",
@@ -51,7 +51,7 @@
         },
         {
           "path": "src/pages/index.astro",
-          "sha256": "7d705d4b347b6a9bcc70949976af70a767ca485a37c4c8dde1ae9b3830cd1988"
+          "sha256": "e4955882e1ffa25e6572574aba44f82bf23bdea3186837cad9987ce16e9fecc9"
         }
       ]
     },
@@ -104,12 +104,16 @@
           "sha256": "c79c98feb15fa09a635478bf74de475c4a20391479718cb8c507c729e5c99bd3"
         },
         {
+          "path": "app/notes.tsx",
+          "sha256": "fb1b4cc904d6e2a32dbc28c45202abac739d4466229ede0a7ff0a3173b461851"
+        },
+        {
           "path": "app/page.tsx",
-          "sha256": "7169658f8f1f93f4051cd862d8b0bd073cd539a8b211b17c2c21c2b3a0f50a4d"
+          "sha256": "c825218f1d3851a76642ebc5ef6b41bb9d29aaeafe64c57d571171939be139c8"
         },
         {
           "path": "next.config.mjs",
-          "sha256": "a68faa4e89c57d4676620817bf76da892201d58775c2a337739677920018d9d6"
+          "sha256": "a8b474e61fad302c75b11b2f0adaa68b8dc54068fa5d40115999fda30e71b3b7"
         },
         {
           "path": "package.json",
@@ -196,16 +200,20 @@
       "kind": "addition",
       "slug": "form",
       "title": "Contact form",
-      "summary": "Validate contact messages, save them in an admin-only table and send email notifications.",
+      "summary": "Save each contact message once in a private table and review it in an admin inbox.",
       "directory": "additions/form",
       "files": [
         {
+          "path": "sp/app/contact/inbox/page.tsx",
+          "sha256": "2f7de1c5de1eb2b2c6984c8441fd26d9e8e62bc38ce634f467debacaed09c88c"
+        },
+        {
           "path": "sp/app/contact/page.tsx",
-          "sha256": "fd55a22416cdc8708f6a23193e0271c2fcdc1e247470609017c6c614f5ce7966"
+          "sha256": "b40f7ca5e3ad991c2f97b5794a7e89f4bdc983c5692fa677c45232a1696cba68"
         },
         {
           "path": "sp/contact.ts",
-          "sha256": "85dedc9a285fb174cd0ad4702080fd7f56b5d25d47e3bedb689b05aa553e7e60"
+          "sha256": "fcee1bc7e11887137a5264c356437c7d87d501981cd310000c30b64bc339cad9"
         }
       ]
     },
@@ -441,8 +449,8 @@
     {
       "kind": "recipe",
       "slug": "astro-zero",
-      "title": "Legacy · Astro blog with live comments",
-      "summary": "A prerendered Astro blog whose every post carries realtime comments and emoji reactions from a Spacefast Zero capsule, published as one space.",
+      "title": "Astro blog with live comments",
+      "summary": "A prerendered Astro blog where every post has live comments and emoji reactions, with a page for editors to hide or delete comments, published as one Space.",
       "directory": "recipes/astro-zero/site"
     },
     {
@@ -526,7 +534,7 @@
       "kind": "recipe",
       "slug": "fundraiser",
       "title": "Fundraiser",
-      "summary": "A one-page community-fundraiser site with an animated goal thermometer, a working donate button and modal, and a live donor wall that grows as people give.",
+      "summary": "A one-page community-fundraiser site with an animated goal thermometer, a pledge form, and a donor wall that grows as organizers approve pledges.",
       "directory": "recipes/fundraiser/site"
     },
     {
@@ -582,7 +590,7 @@
       "kind": "recipe",
       "slug": "listing",
       "title": "Real-estate listing",
-      "summary": "An interactive single-listing site for one home — a photo gallery with lightbox, key stats, a live mortgage estimator, floor plan, and a tour-request form.",
+      "summary": "An interactive single-listing site for one home — a photo gallery with lightbox, key stats, a live mortgage estimator, floor plan, and a tour-request form with a private inbox.",
       "directory": "recipes/listing/site"
     },
     {
@@ -603,7 +611,7 @@
       "kind": "recipe",
       "slug": "newsletter",
       "title": "Newsletter",
-      "summary": "A typographic home and archive for a curated weekly newsletter — featured issue, a full back catalogue, readable issue pages, and a working subscribe form.",
+      "summary": "A typographic home and archive for a curated weekly newsletter — featured issue, a full back catalogue, readable issue pages, and a subscribe form with a private subscriber list.",
       "directory": "recipes/newsletter/site"
     },
     {
@@ -701,7 +709,7 @@
       "kind": "recipe",
       "slug": "soon",
       "title": "Coming-soon",
-      "summary": "A single-screen coming-soon teaser with a live launch countdown, a validating email capture that confirms and remembers you, a waitlist counter, and social links.",
+      "summary": "A single-screen coming-soon teaser with a live launch countdown, an email signup saved to a private waitlist, a waitlist counter, and social links.",
       "directory": "recipes/soon/site"
     },
     {
@@ -770,15 +778,15 @@
     {
       "kind": "recipe",
       "slug": "wp-zero",
-      "title": "Legacy · WordPress + Zero",
-      "summary": "A magazine whose articles come from a public WordPress REST API at build time and render to static pages, with a Spacefast Zero server behind them for realtime emoji reactions and server-side search over a build-time index.",
+      "title": "WordPress + live reactions",
+      "summary": "A magazine whose articles come from a public WordPress REST API at build time and render to static pages, with live emoji reactions on every article and search that runs on the server.",
       "directory": "recipes/wp-zero/site"
     },
     {
       "kind": "recipe",
       "slug": "zero-perfect",
-      "title": "Legacy · Realtime Zero app",
-      "summary": "A minimal full-stack todo app with database-backed queries and mutations, guest and Gravatar auth, Cast realtime, routes, and an HTTP endpoint.",
+      "title": "Shared to-do list",
+      "summary": "A small full-stack to-do list that updates live for everyone, with a database, sign-in, items only their owner or an editor can change, and a status page backed by an HTTP endpoint.",
       "directory": "recipes/zero-perfect/site"
     },
     {

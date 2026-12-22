@@ -10,3 +10,16 @@ level switcher, a neighborhood panel, and a schedule-a-tour form that resolves t
 confirmation state. All content lives in `site/src/data.js` so it re-skins for any
 property in minutes; nothing touches a backend. Build with `cd site && bun install && bun
 run build`.
+
+## Read the replies
+
+[`site/sp/replies.ts`](site/sp/replies.ts) stores each tour request in a private table.
+Sign in to the Space as an editor and open `/inbox` to read them or download a CSV.
+The form sends no email. [Queue a notification](https://spacefast.com/docs/jobs) if you want one.
+
+```sh
+cd site
+npm install
+npm run build
+npx --yes spacefast@0.17.0 publish dist --wait
+```

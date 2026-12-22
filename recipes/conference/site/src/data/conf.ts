@@ -24,7 +24,7 @@ export const conf = {
   capacity: '480',
   format: 'single track',
   ticketUrl: '#tickets',
-  cfpUrl: '#',
+  cfpUrl: 'mailto:speakers@devhorizon.example?subject=Speaking%20in%202027',
   newsletterNote: 'One email when the 2027 dates and the first speakers are confirmed. Nothing else.',
 } as const;
 

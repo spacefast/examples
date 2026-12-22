@@ -1,11 +1,10 @@
 {
-  "name": "Broadsheet — WordPress + Spacefast Zero",
-  "title": "WordPress + Zero",
+  "name": "Broadsheet",
+  "title": "WordPress + live reactions",
   "slug": "wp-zero",
   "vertical": "Developers & integrations",
-  "tech": "WordPress + Spacefast Zero",
-  "runtime": "zero",
-  "summary": "A magazine whose articles come from a public WordPress REST API at build time and render to static pages, with a Spacefast Zero server behind them for realtime emoji reactions and server-side search over a build-time index.",
+  "tech": "WordPress + SpacePress",
+  "summary": "A magazine whose articles come from a public WordPress REST API at build time and render to static pages, with live emoji reactions on every article and search that runs on the server.",
   "order": 330,
   "live_url": "https://wp-zero.view.fast/",
   "setup_questions": [
@@ -15,14 +14,14 @@
   ],
   "photo_terms": [],
   "sections": [
-    "Masthead with the publication name, a server-backed search box, and the WordPress source credited",
-    "Magazine index: a full-bleed lead story plus a responsive grid of article cards (featured image, categories, title, excerpt, author, date, reading time)",
-    "Static article pages rendering the post's own WordPress HTML as editorial prose — images, embeds, blockquotes, tables, and code blocks all handled",
-    "A realtime emoji reaction bar on every article, backed by the Zero database and live across browsers",
-    "Search results served by GET /api/search from an index compiled into the capsule at build time",
-    "Colophon explaining which half of the page is static and which half is the runtime"
+    "Masthead with the publication name, a search box, and the WordPress source credited",
+    "Magazine index: a full-width lead story plus a responsive grid of article cards (featured image, categories, title, excerpt, author, date, reading time)",
+    "Static article pages with the post's own WordPress HTML, sanitized and styled as editorial prose, including images, embeds, quotes, tables and code",
+    "An emoji reaction bar on every article that updates while other people react, with no sign-in",
+    "Server-side search over an index written by the build",
+    "Footer that says which half of the page is static and which half is live"
   ],
-  "based_on": "The setup a real team lands on when WordPress is the editor but the site should be static: content pulled through the @spacefast/wordpress client at build time, rendered to flat HTML, with one Spacefast Zero capsule adding the few things a static file cannot do.",
-  "why_good": "The flagship composition example — build-time headless WordPress and a request-time Zero server in the same space, one spacefast.config.ts, one publish. It is the only recipe where static rendering and a live database sit on the same page.",
-  "notes": "Run and publish from site/. Zero runtime project, not a prebuilt static directory. `bun run build` must run before `sf build`: it fetches WordPress, generates shared/search-index.ts for the capsule, and renders home.html plus posts/*.html into the capsule root. Those generated files are gitignored. Publish with `sf publish --skip-build` (or `bun run publish`) — a Zero project with a `build` script otherwise sends sf publish down the static-site path and it fails looking for a dist/. sf dev previews the Zero server and client only; the static tree is exercised on a published space."
+  "based_on": "The setup a real team lands on when WordPress is the editor but the site should be static: posts pulled through the @spacefast/wordpress client at build time, rendered to flat HTML, with a little server code for the things a static file can't do.",
+  "why_good": "Static WordPress articles, a private reactions table and server-side search live in one project and publish together.",
+  "notes": "`bun run build` in site/ fetches WordPress and writes everything to publish into site/dist: the pages, sp/ and spacefast.config.ts. The build fails and leaves dist/ alone if WordPress can't be read. dist/, .preview/ and sp/articles.ts are generated and gitignored."
 }

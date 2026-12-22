@@ -54,7 +54,7 @@ import { studio } from '../data/portfolio';
         </form>
 
         <div class="form-success" id="cf-success" role="status" aria-live="polite">
-          <h3>Thanks — that's on its way.</h3>
+          <h3>Thanks — I've got your message.</h3>
           <p id="cf-success-body"></p>
         </div>
       </div>
@@ -79,14 +79,16 @@ import { studio } from '../data/portfolio';
 </section>
 
 <script>
+  import { saveReply } from '../lib/save-reply.js';
+
   // Progressive-enhancement contact form: validate, then swap to a warm,
-  // personalized confirmation. No backend — this is a static site.
+  // personalized confirmation. sp/replies.ts stores the message.
   const form = document.getElementById('contact-form') as HTMLFormElement | null;
   const success = document.getElementById('cf-success');
   const successBody = document.getElementById('cf-success-body');
   const errorEl = document.getElementById('cf-error');
 
-  form?.addEventListener('submit', (e) => {
+  form?.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!form.checkValidity()) {
       const firstInvalid = form.querySelector(':invalid') as HTMLElement | null;
@@ -97,7 +99,16 @@ import { studio } from '../data/portfolio';
       }
       return;
     }
+    if (errorEl) errorEl.style.display = 'none';
     const data = new FormData(form);
+    const field = (key: string) => String(data.get(key) || '');
+    const saved = await saveReply(form, {
+      name: field('name'),
+      email: field('email'),
+      topic: field('topic'),
+      message: field('message'),
+    });
+    if (!saved) return;
     const name = String(data.get('name') || '').trim().split(' ')[0] || 'there';
     if (successBody) {
       successBody.textContent =

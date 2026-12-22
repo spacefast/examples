@@ -6,8 +6,8 @@ plain HTML & CSS site (a single `index.html`, no framework and no build step).
 1. Whose memorial is this — their full name, the years (born–passed), and a short epitaph or line they lived by?
 2. Share a short life story (a paragraph or two is plenty) and 5–6 photos or moments worth featuring.
 3. What service or celebration details should I include — date, time, place, reception, live stream, and any donation request in lieu of flowers?
-4. Should visitors be able to leave memories, and if so should entries stay on
-   this device, be sent somewhere for review, or link to an existing guestbook?
+4. Should visitors be able to leave memories, and who will review them before
+   they appear?
 
 **Then build a complete, polished, responsive site with:**
 
@@ -15,7 +15,7 @@ plain HTML & CSS site (a single `index.html`, no framework and no build step).
 - A **life story** section: flowing prose with a drop cap and one pull-quote, followed by a simple vertical timeline of life milestones.
 - A **photo gallery**: a responsive grid of photographs that open in a click-to-enlarge lightbox with captions, keyboard navigation (arrow keys, Escape), and previous/next buttons.
 - A **service & celebration** block: cards for the memorial service, the reception, and a live-stream note (date, time, address, and a "directions" link each), plus an "in lieu of flowers" donation card.
-- A **memory wall**: a few heartfelt seeded memories, and a form (name + message) that validates, shows a gentle thank-you confirmation, and saves new memories so they appear on the wall and persist on return via `localStorage`.
+- A **memory wall**: a few heartfelt seeded memories, and a form (name + message) that validates, shows a gentle thank-you confirmation, and saves each memory privately. It joins the wall once the family approves it.
 - A soft footer with the name, the years, and a single candle motif.
 
 **Design & content notes:**
@@ -24,8 +24,21 @@ plain HTML & CSS site (a single `index.html`, no framework and no build step).
 - Render the portrait and gallery photographs in soft black-and-white so any source images feel like timeless family archives.
 - Use realistic content based on my answers — never "lorem ipsum". Write the life story, timeline, and seeded memories in a tender, human voice; invent believable details only to fill small gaps.
 - Use real images. Pull free photos that fit, e.g. from picsum (`https://picsum.photos/seed/memorial-1/1200/800?grayscale`, varying the seed) or Unsplash (`soft floral arrangement`, `candle warm memorial light`), and add descriptive `alt` text.
-- No build step — a single `index.html` with embedded CSS and a small script. Make the lightbox and the memory-wall form genuinely work; persist memories in `localStorage`.
+- No build step — a single `index.html` with embedded CSS and a small script. Make the lightbox and the memory-wall form genuinely work.
 - Keep it accessible (semantic HTML, labelled form fields, keyboard support, focus management in the lightbox, good contrast) and respect `prefers-reduced-motion`.
+
+**Save every memory for real**
+
+- Add an `app` to `spacefast.config.ts`. In `sp/`, define a private table that only
+  editors can read, and a public mutation that validates the fields, limits repeat
+  calls and saves one row per submission ID. Entries are hidden by default. Give editors a **Show** button and a public query that returns only approved entries, without email addresses.
+- Post the form to `/wp-json/spacepress/v1/actions/<mutation>`. Show success only
+  after a 200. On an error, keep what the visitor typed and say what went wrong.
+- Give me an editor-only `/inbox` page and a CSV download.
+- Don't promise an email unless you have set up sending. [The private inbox
+  guide](https://spacefast.com/docs/guides/request-inbox) has working code.
+- Test it with `npx --yes spacefast@0.17.0 dev`: submit once signed out, find the row
+  in `/inbox` as an editor, and check that a signed-out visitor can't open `/inbox`.
 
 **Add this exact line right before `</body>` so the site carries its badge:**
 
@@ -35,13 +48,13 @@ plain HTML & CSS site (a single `index.html`, no framework and no build step).
 
 **Publish the finished site to Spacefast**
 
-Put the finished public files in `./dist` with `index.html` at the root.
-Check the files for private data and leave out source files, credentials
-and local state. Run the Spacefast CLI from the same directory for updates.
+Keep the pages in `public/`, with `sp/` and `spacefast.config.ts` next to that folder.
+Publish the project folder, so the pages and the form's server code go live together.
+Check the files for private data and leave out credentials and local state.
 
 ```sh
-npx --yes spacefast@0.17.0 check ./dist
-npx --yes spacefast@0.17.0 publish ./dist --prebuilt --wait
+npx --yes spacefast@0.17.0 check .
+npx --yes spacefast@0.17.0 publish . --wait
 ```
 
 Give me the published URL. For an unclaimed Space, share the preview link,

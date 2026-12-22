@@ -1,0 +1,49 @@
+import { f, mutation, table } from "spacepress";
+import { HttpError } from "spacepress/server";
+import { tiers } from "./tiers";
+
+// The studio reads signed proposals at /inbox. A client can only add one through saveReply.
+export const replies = table(
+  {
+    name: f.text().max(120),
+    email: f.email().max(191),
+    signature: f.text().max(120),
+    tier: f.text().max(60),
+    price: f.integer(),
+    createdAt: f.timestamp().defaultNow(),
+  },
+  { agents: false, access: { read: "editor", create: false, update: false, delete: false } },
+);
+
+export const saveReply = mutation(
+  { access: "anyone", rateLimit: "10/min", agents: false },
+  async (ctx, input: { name: string; email: string; signature: string; tier: string; submissionId: string }) => {
+    const tier = tiers.find((item) => item.id === input.tier);
+    if (!tier) throw new HttpError(422, "invalid_input", "Pick one of the options.", "/tier");
+    // The price comes from tiers.ts, so a changed page can't change what was agreed.
+    const reply = {
+      name: input.name.trim(),
+      email: input.email.trim().toLowerCase(),
+      signature: input.signature.trim(),
+      tier: tier.name,
+      price: tier.price,
+    };
+    if (!reply.name || reply.name.length > 120) {
+      throw new HttpError(422, "invalid_input", "Add a name of 120 characters or fewer.", "/name");
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reply.email) || reply.email.length > 191) {
+      throw new HttpError(422, "invalid_input", "Enter a valid email address.", "/email");
+    }
+    if (reply.signature.toLowerCase() !== reply.name.toLowerCase()) {
+      throw new HttpError(422, "invalid_input", "The signature must match your name.", "/signature");
+    }
+    if (!/^[0-9a-f-]{36}$/.test(input.submissionId)) {
+      throw new HttpError(422, "invalid_input", "Reload the page and try again.");
+    }
+    // A retry of the same submission returns the first result instead of a second row.
+    return await ctx.once(`reply:${input.submissionId}`, async () => {
+      const row = await ctx.db.system.replies.create(reply);
+      return { reference: `ACME-${String(row.id).padStart(4, "0")}`, tier: tier.name, price: tier.price };
+    });
+  },
+);

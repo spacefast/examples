@@ -18,7 +18,7 @@ framework and no build step).
 - A **live results panel** that recomputes on every keystroke or slider drag: a big headline "net savings, year one" number, plus a stat grid (net savings / month, hours or units reclaimed, payback period, return multiple).
 - A **before/after bar chart** (cost today vs cost with the product) and a **cumulative-savings area chart** across 12 months — both drawn in inline SVG, no chart library, animated when values change.
 - A "where the savings come from" section: three numbered steps that explain the model honestly, so the number feels earned, not hand-wavy.
-- A **gated lead-capture CTA**: a name + work-email + company form that validates the email, and on submit hides the fields and shows a friendly success state ("report's on its way to …") that echoes the visitor's computed savings. A "run another scenario" link resets it.
+- A **gated lead-capture CTA**: a name + work-email + company form that validates the email, and on submit hides the fields and shows a friendly success state ("we have your estimate and will reply to …") that echoes the visitor's computed savings. A "run another scenario" link resets it.
 - A social-proof strip (customer logos + one testimonial with a headshot) and a footer.
 
 **Design & content notes:**
@@ -43,6 +43,19 @@ framework and no build step).
   results region, keyboard-operable sliders, visible focus states, and good contrast.
   Respect `prefers-reduced-motion` for the number tweens and chart animation.
 
+**Save every report request for real**
+
+- Add an `app` to `spacefast.config.ts`. In `sp/`, define a private table that only
+  editors can read, and a public mutation that validates the fields, limits repeat
+  calls and saves one row per submission ID.
+- Post the form to `/wp-json/spacepress/v1/actions/<mutation>`. Show success only
+  after a 200. On an error, keep what the visitor typed and say what went wrong.
+- Give me an editor-only `/inbox` page and a CSV download.
+- Don't promise an email unless you have set up sending. [The private inbox
+  guide](https://spacefast.com/docs/guides/request-inbox) has working code.
+- Test it with `npx --yes spacefast@0.17.0 dev`: submit once signed out, find the row
+  in `/inbox` as an editor, and check that a signed-out visitor can't open `/inbox`.
+
 **Add this exact line right before `</body>` so the site carries its badge:**
 
 ```html
@@ -51,13 +64,13 @@ framework and no build step).
 
 **Publish the finished site to Spacefast**
 
-Put the finished public files in `./dist` with `index.html` at the root.
-Check the files for private data and leave out source files, credentials
-and local state. Run the Spacefast CLI from the same directory for updates.
+Keep the pages in `public/`, with `sp/` and `spacefast.config.ts` next to that folder.
+Publish the project folder, so the pages and the form's server code go live together.
+Check the files for private data and leave out credentials and local state.
 
 ```sh
-npx --yes spacefast@0.17.0 check ./dist
-npx --yes spacefast@0.17.0 publish ./dist --prebuilt --wait
+npx --yes spacefast@0.17.0 check .
+npx --yes spacefast@0.17.0 publish . --wait
 ```
 
 Give me the published URL. For an unclaimed Space, share the preview link,

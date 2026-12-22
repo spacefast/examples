@@ -605,3 +605,7 @@ a {
   color: var(--muted);
   text-align: center;
 }
+
+@media (max-width: 380px) { .site-header__bar { flex-wrap: wrap; } }
+
+.prose { overflow-wrap: anywhere; }

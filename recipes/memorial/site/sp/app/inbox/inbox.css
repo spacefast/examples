@@ -1,0 +1,13 @@
+.inbox { max-width: 46rem; margin: 0 auto; padding: 2rem 1rem 4rem; font: 1rem/1.5 system-ui, sans-serif; color: #1c1c1a; }
+.inbox header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 1rem; }
+.inbox h1 { margin: 0; font-size: 1.75rem; line-height: 1.2; }
+.inbox a { color: inherit; }
+.inbox ul { margin: 1.5rem 0 0; padding: 0; list-style: none; }
+.inbox li { padding: 1rem 0; border-top: 1px solid #d9d8d2; }
+.inbox dl { display: grid; gap: 0.25rem; margin: 0; }
+.inbox dl div { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 0.75rem; }
+.inbox dt { color: #62615b; }
+.inbox dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+@media (max-width: 30rem) { .inbox dl div { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+.inbox form { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.75rem; }
+.inbox button { min-height: 2.75rem; padding: 0 1rem; border: 1px solid #1c1c1a; border-radius: 0.375rem; background: #fff; color: inherit; font: inherit; cursor: pointer; }

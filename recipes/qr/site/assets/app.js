@@ -120,25 +120,10 @@
     });
   }
 
-  /* ---- Secondary links are demo destinations in the example ---- */
-  function wireSecondary() {
-    var rows = document.querySelectorAll("[data-secondary]");
-    Array.prototype.forEach.call(rows, function (row) {
-      if (row.getAttribute("href") === "#") {
-        row.addEventListener("click", function (e) {
-          e.preventDefault();
-          var title = (row.querySelector(".linkrow__title") || {}).textContent || "That page";
-          toast(title.trim() + " — wire this up to your real link");
-        });
-      }
-    });
-  }
-
   function init() {
     renderQR();
     wireCodeChip();
     wireCopyLink();
-    wireSecondary();
   }
 
   if (document.readyState === "loading") {

@@ -27,7 +27,7 @@ page with scope, timeline, pricing tiers, and a working accept/sign button — a
   with full name, work email, a typed e-signature that must match the name, and an
   "I agree to the terms" checkbox. On submit it validates, shows a success state
   ("Thank you, {first name} — accepted!") with a signed receipt and reference
-  number, and persists the acceptance in `localStorage` so it survives a refresh.
+  number, and remembers the saved acceptance after a refresh.
 - A short **FAQ** and a **footer** with studio contact details.
 
 **Design & content notes:**
@@ -47,12 +47,25 @@ page with scope, timeline, pricing tiers, and a working accept/sign button — a
 - Keep all the content in a single `src/data/proposal.ts` so swapping clients,
   scope, and pricing is a one-file edit; the markup reads from it.
 - It's a real Astro project: `bun install && bun run build` must produce a `dist/`.
-  Keep it fully static — no SSR, no adapters. The only client-side JS is a small
-  inline script for tier selection and the accept/sign interaction.
+  No SSR and no adapters. A small script handles tier selection and signing,
+  and the server decides the price from the selected tier.
 - Mark the page `noindex` (a proposal isn't for search engines), and pair it with
   Spacefast's space password so only your client can open it.
 - Keep it accessible (semantic HTML, labelled form fields, keyboard support, good
   contrast, and `prefers-reduced-motion` respected).
+
+**Save every signed proposal for real**
+
+- Add an `app` to `spacefast.config.ts`. In `sp/`, define a private table that only
+  editors can read, and a public mutation that validates the fields, limits repeat
+  calls and saves one row per submission ID.
+- Post the form to `/wp-json/spacepress/v1/actions/<mutation>`. Show success only
+  after a 200. On an error, keep what the visitor typed and say what went wrong.
+- Give me an editor-only `/inbox` page and a CSV download.
+- Don't promise an email unless you have set up sending. [The private inbox
+  guide](https://spacefast.com/docs/guides/request-inbox) has working code.
+- Test it with `npx --yes spacefast@0.17.0 dev`: submit once signed out, find the row
+  in `/inbox` as an editor, and check that a signed-out visitor can't open `/inbox`.
 
 **Add this exact line right before `</body>` so the site carries its badge:**
 
@@ -62,13 +75,13 @@ page with scope, timeline, pricing tiers, and a working accept/sign button — a
 
 **Publish the finished site to Spacefast**
 
-Put the finished public files in `./dist` with `index.html` at the root.
-Check the files for private data and leave out source files, credentials
-and local state. Run the Spacefast CLI from the same directory for updates.
+Build the pages into `./dist` and copy `sp/` and `spacefast.config.ts` beside them.
+Publish `./dist`, so the pages and the form's server code go live together.
+Check the files for private data and leave out credentials and local state.
 
 ```sh
 npx --yes spacefast@0.17.0 check ./dist
-npx --yes spacefast@0.17.0 publish ./dist --prebuilt --wait
+npx --yes spacefast@0.17.0 publish ./dist --wait
 ```
 
 Give me the published URL. For an unclaimed Space, share the preview link,

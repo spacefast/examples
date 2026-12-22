@@ -1,3 +1,4 @@
+import { postReply } from "./lib/save-reply.js";
 import React, { useEffect, useMemo, useState } from "react";
 import { recipes, categories, cuisines, diets, cook, findRecipe } from "./data.js";
 import { formatQty, pluralizeUnit } from "./format.js";
@@ -113,15 +114,24 @@ function Newsletter({ variant = "block" }) {
   const [name, setName] = useState("");
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
+  const [sending, setSending] = useState(false);
 
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
       setError("That email doesn't look quite right — mind checking it?");
       return;
     }
     setError("");
-    setDone(true);
+    setSending(true);
+    try {
+      await postReply({ name, email });
+      setDone(true);
+    } catch (problem) {
+      setError(problem.message);
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
@@ -165,7 +175,7 @@ function Newsletter({ variant = "block" }) {
               required
             />
           </div>
-          <button type="submit" className="btn btn-primary">
+          <button type="submit" className="btn btn-primary" disabled={sending}>
             Send me Friday's recipe
           </button>
           {error && (

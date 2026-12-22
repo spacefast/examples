@@ -93,7 +93,7 @@ import { party, meals } from '../data/party';
       <div class="rsvp__success-mark" aria-hidden="true">✓</div>
       <h3 data-success-title>You're on the list!</h3>
       <p data-success-body></p>
-      <button class="btn btn--ghost" type="button" data-reset>Change my reply</button>
+      <button class="btn btn--ghost" type="button" data-reset>Send an updated reply</button>
     </div>
   </div>
 </section>
@@ -262,7 +262,9 @@ import { party, meals } from '../data/party';
 </style>
 
 <script>
-  const STORE_KEY = 'mia30-rsvp';
+  import { saveReply } from '../lib/save-reply.js';
+
+  const STORE_KEY = 'mia30-rsvp-saved';
   const form = document.querySelector<HTMLFormElement>('[data-rsvp]');
   const success = document.querySelector('[data-success]');
   const successTitle = document.querySelector('[data-success-title]');
@@ -320,7 +322,7 @@ import { party, meals } from '../data/party';
         successBody.textContent =
           `You're down for ${count}. ` +
           (d.song ? `"${d.song}" is going on the playlist. ` : '') +
-          `We've emailed the address and door details to ${d.email}.`;
+          `We'll use ${d.email} if anything changes.`;
       } else {
         successBody.textContent =
           (d.message ? `Thank you for the note — it means a lot. ` : `Totally understood. `) +
@@ -331,7 +333,7 @@ import { party, meals } from '../data/party';
     success?.removeAttribute('hidden');
   };
 
-  form?.addEventListener('submit', (e) => {
+  form?.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!form) return;
     const data = new FormData(form);
@@ -363,6 +365,7 @@ import { party, meals } from '../data/party';
       song: String(data.get('song') || '').trim(),
       message: String(data.get('message') || '').trim(),
     };
+    if (!(await saveReply(form, reply))) return;
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify(reply));
     } catch {

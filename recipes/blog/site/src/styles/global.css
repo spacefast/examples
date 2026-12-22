@@ -659,3 +659,8 @@ img {
     padding: 0.4rem 0.5rem;
   }
 }
+
+@media (max-width: 480px) {
+  .site-header__inner { flex-wrap: wrap; gap: 0.35rem 1rem; }
+  .nav { flex-wrap: wrap; margin-inline-start: -0.5rem; }
+}

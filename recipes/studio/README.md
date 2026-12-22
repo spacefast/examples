@@ -11,3 +11,14 @@ client logo strip, and an inline-validated contact form that shows a personalize
 state. Editorial styling pairs a Fraunces serif display with Space Grotesk, on warm paper
 with a vermilion accent; it's mobile-first, accessible (skip link, labelled fields,
 keyboard support), and ships with the Spacefast badge.
+
+## Read the replies
+
+[`site/sp/replies.ts`](site/sp/replies.ts) stores each enquiry in a private table.
+Sign in to the Space as an editor and open `/inbox` to read them or download a CSV.
+The form sends no email. [Queue a notification](https://spacefast.com/docs/jobs) if you want one.
+
+```sh
+cd site
+npx --yes spacefast@0.17.0 dev
+```

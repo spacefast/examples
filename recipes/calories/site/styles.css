@@ -307,3 +307,5 @@ input[type="range"] { accent-color: var(--accent); width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; scroll-behavior: auto; }
 }
+
+@media (max-width: 480px) { .topbar { flex-wrap: wrap; } .datenav__picker { width: 100%; } }

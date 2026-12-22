@@ -30,6 +30,19 @@ HTML/CSS).
 - Put copy in an Astro data module and loop over it in the page; split the product mock into its own component.
 - Keep it accessible (semantic HTML, a labelled email field, keyboard support, good contrast) and mobile-first (sidebar hides on small screens, plans stack, the featured plan floats to the top).
 
+**Save every signup for real**
+
+- Add an `app` to `spacefast.config.ts`. In `sp/`, define a private table that only
+  editors can read, and a public mutation that validates the fields, limits repeat
+  calls and saves one row per submission ID.
+- Post the form to `/wp-json/spacepress/v1/actions/<mutation>`. Show success only
+  after a 200. On an error, keep what the visitor typed and say what went wrong.
+- Give me an editor-only `/inbox` page and a CSV download.
+- Don't promise an email unless you have set up sending. [The private inbox
+  guide](https://spacefast.com/docs/guides/request-inbox) has working code.
+- Test it with `npx --yes spacefast@0.17.0 dev`: submit once signed out, find the row
+  in `/inbox` as an editor, and check that a signed-out visitor can't open `/inbox`.
+
 **Add this exact line right before `</body>` so the site carries its badge:**
 
 ```html
@@ -38,13 +51,13 @@ HTML/CSS).
 
 **Publish the finished site to Spacefast**
 
-Put the finished public files in `./dist` with `index.html` at the root.
-Check the files for private data and leave out source files, credentials
-and local state. Run the Spacefast CLI from the same directory for updates.
+Build the pages into `./dist` and copy `sp/` and `spacefast.config.ts` beside them.
+Publish `./dist`, so the pages and the form's server code go live together.
+Check the files for private data and leave out credentials and local state.
 
 ```sh
 npx --yes spacefast@0.17.0 check ./dist
-npx --yes spacefast@0.17.0 publish ./dist --prebuilt --wait
+npx --yes spacefast@0.17.0 publish ./dist --wait
 ```
 
 Give me the published URL. For an unclaimed Space, share the preview link,

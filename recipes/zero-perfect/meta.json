@@ -1,23 +1,26 @@
 {
-  "name": "Zero Perfect",
-  "title": "Realtime Zero app",
+  "name": "Pitch In",
+  "title": "Shared to-do list",
   "slug": "zero-perfect",
   "vertical": "Tools, apps & games",
-  "tech": "Spacefast Zero + Preact",
-  "runtime": "zero",
-  "summary": "A minimal full-stack todo app with database-backed queries and mutations, guest and Gravatar auth, Cast realtime, routes, and an HTTP endpoint.",
+  "tech": "Spacefast app + TypeScript",
+  "runtime": "static",
+  "summary": "A small full-stack to-do list that updates live for everyone, with a database, sign-in, items only their owner or an editor can change, and a status page backed by an HTTP endpoint.",
   "order": 310,
   "live_url": "https://zero-perfect.view.fast/",
   "setup_questions": [
-    "What should the app track instead of todos?",
-    "What should the app be called?"
+    "What should people track together instead of to-dos?",
+    "What should the app be called?",
+    "Should everyone see every item, or only their own?"
   ],
   "photo_terms": [],
   "sections": [
-    "Realtime database-backed list",
-    "Guest and Gravatar authentication",
-    "Status route backed by an HTTP endpoint"
+    "Landing page that opens the list",
+    "Live list stored in a database",
+    "Sign-in, with changes limited to the owner or an editor",
+    "Edit page that works without JavaScript",
+    "Status page backed by GET /api/status"
   ],
-  "based_on": "The smallest app that exercises every core Spacefast Zero runtime seam.",
-  "notes": "Run and publish from site/. This is a Zero runtime project, not a prebuilt static output directory."
+  "based_on": "The smallest useful app with a database, sign-in, live updates and an HTTP endpoint.",
+  "notes": "Publish site/ as it is. It has no build step: public/ holds the landing page and stylesheet, and sp/ holds the app pages and server code."
 }

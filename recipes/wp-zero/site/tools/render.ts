@@ -1,15 +1,15 @@
 // HTML rendering. No fetching here — this takes `Article[]` and returns pages.
 //
-// Plain template strings on purpose. The composition (WordPress at build time,
-// Zero at request time) is the thing worth reading in this example; a framework
-// on top of it would be one more layer between you and that idea.
+// Everything from WordPress is escaped here except `contentHtml`, which
+// wordpress.ts has already sanitized.
 
+import { reactionKinds } from "../sp/shared";
 import { ACCENT, BADGE_SLUG, SITE_NAME, SITE_TAGLINE } from "./config";
 import type { Article } from "./wordpress";
 
-export const BADGE = `<script src="https://spacefast.com/badge.js" data-example="${BADGE_SLUG}"></script>`;
+const BADGE = `<script src="https://spacefast.com/badge.js" data-example="${BADGE_SLUG}"></script>`;
 
-export function escapeHtml(value: string): string {
+function escapeHtml(value: string): string {
   return value
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
@@ -19,7 +19,12 @@ export function escapeHtml(value: string): string {
 }
 
 function formatDate(date: Date): string {
-  return date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+  return date.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  });
 }
 
 function isoDate(date: Date): string {
@@ -33,31 +38,14 @@ export function articleUrl(article: Article): string {
 type PageInput = {
   title: string;
   description: string;
-  sourceHost: string;
-  sourceUrl: string;
+  source: URL;
   body: string;
-  /**
-   * The platform import map from the generated Zero app shell. Present only on
-   * pages that mount the reaction island; the index needs no client bundle.
-   */
-  importMap?: string;
   image?: string | null;
+  /** Article pages load the reaction bar. */
+  reactions?: boolean;
 };
 
-/**
- * One document template for every page.
- *
- * The interesting line is `importMap`. `sf build` writes the platform's
- * content-addressed module paths into its generated `/index.html`; any other
- * page that wants to load `/client.js` has to carry the same map, and it has to
- * come before the module script or the browser ignores it. `build.ts` reads it
- * out of the shell and passes it through here.
- */
 function page(input: PageInput): string {
-  const island = input.importMap
-    ? `\n    ${input.importMap}\n    <script type="module" src="/client.js" defer></script>`
-    : "";
-
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -72,15 +60,18 @@ function page(input: PageInput): string {
     }
     <meta name="color-scheme" content="light">
     <style>:root { --accent: ${ACCENT}; }</style>
-    <link rel="stylesheet" href="/assets/styles.css">${island}
+    <link rel="stylesheet" href="/assets/styles.css">${
+      input.reactions ? `\n    <script type="module" src="/assets/reactions.js"></script>` : ""
+    }
+    <noscript><style>.search, .island { display: none; }</style></noscript>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    ${masthead(input.sourceHost, input.sourceUrl)}
+    ${masthead(input.source)}
     <main id="main">
 ${input.body}
     </main>
-    ${colophon(input.sourceHost, input.sourceUrl)}
+    ${colophon(input.source)}
     <script type="module" src="/assets/search.js"></script>
     ${BADGE}
   </body>
@@ -88,7 +79,7 @@ ${input.body}
 `;
 }
 
-function masthead(sourceHost: string, sourceUrl: string): string {
+function masthead(source: URL): string {
   return `<header class="masthead">
       <div class="shell masthead-inner">
         <a class="wordmark" href="/">${escapeHtml(SITE_NAME)}</a>
@@ -98,7 +89,7 @@ function masthead(sourceHost: string, sourceUrl: string): string {
           <input id="q" name="q" type="search" placeholder="Search articles…" autocomplete="off">
         </form>
         <p class="source-note">
-          Words from <a href="${escapeHtml(sourceUrl)}" rel="noopener">${escapeHtml(sourceHost)}</a>
+          Words from <a href="${escapeHtml(source.href)}" rel="noopener">${escapeHtml(source.host)}</a>
         </p>
       </div>
     </header>
@@ -110,14 +101,14 @@ function masthead(sourceHost: string, sourceUrl: string): string {
     </section>`;
 }
 
-function colophon(sourceHost: string, sourceUrl: string): string {
+function colophon(source: URL): string {
   return `<footer class="colophon">
       <div class="shell colophon-grid">
         <div>
           <h2>Static half</h2>
           <p>
             Every word and image on this page was pulled from
-            <a href="${escapeHtml(sourceUrl)}" rel="noopener">${escapeHtml(sourceHost)}</a>
+            <a href="${escapeHtml(source.href)}" rel="noopener">${escapeHtml(source.host)}</a>
             through the WordPress REST API when the site was built, and written to a flat
             file. No server ran to show it to you.
           </p>
@@ -125,17 +116,16 @@ function colophon(sourceHost: string, sourceUrl: string): string {
         <div>
           <h2>Live half</h2>
           <p>
-            The reaction bar and the search box talk to a Spacefast Zero capsule published
-            alongside these files — a database, a realtime query, and two HTTP endpoints,
-            from the same <code>sf publish</code>.
+            The reaction bar and the search box talk to server code published alongside
+            these files. It keeps a private table of reactions, tells open pages when one
+            changes, and searches the articles from this build.
           </p>
         </div>
         <div>
           <h2>Colophon</h2>
           <p>
             Built with <a href="https://spacefast.com" rel="noopener">Spacefast</a>. Content
-            belongs to its authors. Try
-            <a href="/api/search?q=wordpress">/api/search?q=wordpress</a>.
+            belongs to its authors.
           </p>
         </div>
       </div>
@@ -173,7 +163,7 @@ function tags(names: string[]): string {
     .join(" · ")}</p>`;
 }
 
-export function renderIndex(articles: Article[], sourceHost: string, sourceUrl: string): string {
+export function renderIndex(articles: Article[], source: URL): string {
   const [lead, ...rest] = articles;
   if (!lead) throw new Error("Cannot render an index with no articles.");
 
@@ -213,19 +203,32 @@ ${rest
   return page({
     title: `${SITE_NAME} — ${SITE_TAGLINE}`,
     description: SITE_TAGLINE,
-    sourceHost,
-    sourceUrl,
+    source,
     body,
     image: lead.image?.url ?? null,
   });
 }
 
-export function renderArticle(
-  article: Article,
-  importMap: string,
-  sourceHost: string,
-  sourceUrl: string,
-): string {
+function reactionBar(article: Article): string {
+  const buttons = reactionKinds.map(
+    ({ name, emoji, label }) => `
+            <button class="reaction" type="button" data-reaction="${name}" data-emoji="${emoji}" title="${label}" aria-label="${label}" aria-pressed="false" disabled>
+              <span class="reaction-emoji" aria-hidden="true">${emoji}</span>
+              <span class="reaction-count" data-count>·</span>
+            </button>`,
+  );
+  return `<section class="island reactions" aria-labelledby="reactions" data-article="${escapeHtml(article.slug)}">
+          <p class="reactions-lede">
+            <span class="reactions-title" id="reactions">Was this any good?</span>
+            <span class="reactions-hint">No sign-in. Counts update live for everyone reading right now.</span>
+          </p>
+          <div class="reaction-buttons" role="group" aria-label="React to this article">${buttons.join("")}
+          </div>
+          <p class="reactions-status" role="status" data-status>Reading reactions…</p>
+        </section>`;
+}
+
+export function renderArticle(article: Article, source: URL): string {
   const hero = article.image
     ? `<figure class="hero">
           <img src="${escapeHtml(article.image.url)}" alt="${escapeHtml(article.image.alt)}" fetchpriority="high" decoding="async">
@@ -250,20 +253,15 @@ export function renderArticle(
         <div class="prose">
 ${article.contentHtml}
         </div>
-        <!-- The one live element on this page. #root is where sf build's client
-             bundle mounts; data-slug tells it which article it is looking at. -->
-        <div class="island">
-          <div id="root" data-slug="${escapeHtml(article.slug)}"></div>
-        </div>
+        ${reactionBar(article)}
       </article>`;
 
   return page({
     title: `${article.title} — ${SITE_NAME}`,
     description: article.excerpt.slice(0, 180),
-    sourceHost,
-    sourceUrl,
+    source,
     body,
-    importMap,
+    reactions: true,
     image: article.image?.url ?? null,
   });
 }

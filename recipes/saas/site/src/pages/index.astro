@@ -73,9 +73,9 @@ import {
           placeholder="you@company.com"
           required
         />
-        <button class="btn btn-grad" type="submit">Start free</button>
+        <button class="btn btn-grad" type="submit">Get early access</button>
         <p class="signup-ok" id="hero-ok" role="status" aria-live="polite" hidden>
-          You're in — check <b id="hero-ok-email">your inbox</b> for the magic link.
+          You're on the early access list. We'll write to <b id="hero-ok-email">you</b> when your spot opens.
         </p>
       </form>
       <p class="micro">Free for up to 10 members · No credit card · SOC 2 Type II</p>
@@ -271,9 +271,9 @@ import {
             placeholder="you@company.com"
             required
           />
-          <button class="btn btn-primary" type="submit">Start free</button>
+          <button class="btn btn-primary" type="submit">Get early access</button>
           <p class="signup-ok" id="cta-ok" role="status" aria-live="polite" hidden>
-            You're in — check <b id="cta-ok-email">your inbox</b> to finish setup.
+            You're on the early access list. We'll write to <b id="cta-ok-email">you</b> when your spot opens.
           </p>
         </form>
         <p class="micro">No credit card required · Cancel anytime</p>
@@ -295,57 +295,52 @@ import {
           <span>Tideline</span>
         </a>
         <p class="foot-tag">The issue tracker for teams that ship.</p>
-        <div class="foot-social" aria-label="Social links">
-          <a href="#top" aria-label="Tideline on X">X</a>
-          <a href="#top" aria-label="Tideline on GitHub">GitHub</a>
-          <a href="#top" aria-label="Tideline on LinkedIn">in</a>
-        </div>
       </div>
       {footer.columns.map((col) => (
         <div class="foot-col">
           <h4>{col.title}</h4>
           <ul>
-            {col.links.map((link) => <li><a href="#top">{link}</a></li>)}
+            {col.links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
           </ul>
         </div>
       ))}
     </div>
     <div class="container foot-base">
       <span>© 2026 Tideline, Inc.</span>
-      <span class="foot-legal">
-        <a href="#top">Privacy</a><a href="#top">Terms</a><a href="#top">Security</a>
-      </span>
     </div>
   </footer>
 
-  <script is:inline>
-    // Email signup → friendly success state (no backend).
-    function wire(formId, okId, okEmailId) {
-      var form = document.getElementById(formId);
+  <script>
+    import { saveReply } from "../lib/save-reply.js";
+
+    // Both signup forms save to the list in sp/replies.ts.
+    function wire(formId: string, okId: string, okEmailId: string) {
+      const form = document.getElementById(formId) as HTMLFormElement | null;
       if (!form) return;
-      var ok = document.getElementById(okId);
-      var okEmail = document.getElementById(okEmailId);
-      var input = form.querySelector('input[type="email"]');
-      form.addEventListener("submit", function (e) {
+      const ok = document.getElementById(okId)!;
+      const okEmail = document.getElementById(okEmailId)!;
+      const input = form.querySelector<HTMLInputElement>('input[type="email"]')!;
+      form.addEventListener("submit", async (e) => {
         e.preventDefault();
         if (!input.value || !input.checkValidity()) {
           input.focus();
-          input.reportValidity && input.reportValidity();
+          input.reportValidity();
           return;
         }
+        if (!(await saveReply(form, { email: input.value }))) return;
         okEmail.textContent = input.value;
         ok.hidden = false;
         input.disabled = true;
-        var btn = form.querySelector("button");
-        if (btn) { btn.disabled = true; btn.textContent = "Sent ✓"; }
+        const btn = form.querySelector("button");
+        if (btn) { btn.disabled = true; btn.textContent = "Saved ✓"; }
       });
     }
     wire("hero-form", "hero-ok", "hero-ok-email");
     wire("cta-form", "cta-ok", "cta-ok-email");
 
     // Subtle elevation on the nav once the page scrolls.
-    var header = document.querySelector(".nav");
-    var onScroll = function () {
+    const header = document.querySelector(".nav")!;
+    const onScroll = () => {
       if (window.scrollY > 12) header.classList.add("scrolled");
       else header.classList.remove("scrolled");
     };
@@ -754,16 +749,6 @@ import {
       padding-bottom: 44px;
     }
     .foot-tag { color: var(--text-dim); font-size: 0.9rem; margin: 14px 0 18px; max-width: 30ch; }
-    .foot-social { display: flex; gap: 10px; }
-    .foot-social a {
-      width: 32px; height: 32px; border-radius: 8px;
-      display: grid; place-items: center;
-      border: 1px solid var(--line);
-      color: var(--text-soft);
-      font-size: 0.8rem; font-weight: 600;
-      transition: border-color 0.15s ease, color 0.15s ease;
-    }
-    .foot-social a:hover { border-color: var(--line-strong); color: var(--text); }
     .foot-col h4 {
       font-size: 0.82rem;
       text-transform: uppercase;
@@ -784,8 +769,6 @@ import {
       color: var(--text-dim);
       font-size: 0.84rem;
     }
-    .foot-legal { display: flex; gap: 20px; }
-    .foot-legal a:hover { color: var(--text); }
 
     /* ===================== RESPONSIVE ===================== */
     @media (max-width: 900px) {
@@ -803,7 +786,7 @@ import {
     }
     @media (max-width: 560px) {
       .nav-cta .signin { display: none; }
-      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .stats-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); }
       .foot-grid { grid-template-columns: 1fr; }
       .foot-base { flex-direction: column; gap: 12px; }
       .signup .btn { width: 100%; }

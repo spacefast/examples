@@ -1,0 +1,182 @@
+#!/usr/bin/env node
+// Submits every recipe form that saves replies, against a real local Space.
+// For each recipe it checks that a failed request shows an error, that a retry
+// stores one private row, and that only an editor can read the inbox and CSV,
+// and that entries for a public wall stay hidden until an editor shows them.
+//
+//   npm ci --prefix volunteer-roster/test
+//   node scripts/check-recipe-forms.mjs [slug...]
+//
+// SF_CLI selects a CLI entry file. CHROMIUM selects a browser binary.
+import assert from "node:assert/strict";
+import { execFile, spawn } from "node:child_process";
+import { existsSync, readdirSync } from "node:fs";
+import { cp, mkdtemp } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { promisify } from "node:util";
+
+const run = promisify(execFile);
+const root = path.resolve(import.meta.dirname, "..");
+const require = createRequire(path.join(root, "volunteer-roster/test/package.json"));
+const { chromium } = require(process.env.PLAYWRIGHT ?? "playwright");
+const cli = process.env.SF_CLI ? ["node", process.env.SF_CLI] : ["npx", "--yes", "spacefast"];
+const all = readdirSync(path.join(root, "recipes")).filter((slug) =>
+  existsSync(path.join(root, "recipes", slug, "site/sp/replies.ts")),
+);
+const slugs = process.argv.length > 2 ? process.argv.slice(2) : all;
+const basePort = Number(process.env.PORT ?? 4500);
+const action = "**/actions/saveReply";
+
+async function fill(form, email) {
+  for (const field of await form.locator("input, select, textarea").all()) {
+    if (!(await field.isVisible()) || !(await field.isEnabled())) continue;
+    if ((await field.getAttribute("name")) === "anon") continue;
+    const tag = await field.evaluate((node) => node.tagName);
+    const type = await field.getAttribute("type");
+    if (tag === "SELECT") {
+      const values = await field.locator("option:not([disabled])").evaluateAll((all) => all.map((o) => o.value));
+      await field.selectOption(values.find(Boolean));
+    } else if (type === "email") await field.fill(email);
+    else if (type === "date") await field.fill("2027-03-14");
+    else if (type === "number") await field.fill((await field.getAttribute("min")) ?? "4");
+    else if (type === "tel") await field.fill("212 555 0148");
+    else if (type === "checkbox") await field.check();
+    else if (type !== "radio") await field.fill("Mara Lindqvist");
+  }
+}
+
+async function check(slug, port, browser) {
+  const site = await mkdtemp(path.join(tmpdir(), `recipe-${slug}-`));
+  await cp(path.join(root, "recipes", slug, "site"), site, {
+    recursive: true,
+    filter: (source) => !/\/(node_modules|dist)$/.test(source),
+  });
+  let served = site;
+  if (existsSync(path.join(site, "package.json"))) {
+    const install = existsSync(path.join(site, "package-lock.json")) ? ["npm", "ci"] : ["bun", "install"];
+    await run(install[0], install.slice(1), { cwd: site });
+    await run("npm", ["run", "build"], { cwd: site });
+    // Serve the built pages. Beside an app, sf dev reads static files from public/.
+    served = await mkdtemp(path.join(tmpdir(), `built-${slug}-`));
+    await cp(path.join(site, "dist"), path.join(served, "public"), {
+      recursive: true,
+      filter: (source) => !/\/dist\/(sp|spacefast\.config\.ts)(\/|$)/.test(source),
+    });
+    for (const entry of ["sp", "spacefast.config.ts"]) {
+      await cp(path.join(site, "dist", entry), path.join(served, entry), { recursive: true });
+    }
+  }
+  const dev = spawn(cli[0], [...cli.slice(1), "dev", "--port", String(port)], { cwd: served, detached: true });
+  let log = "";
+  dev.stdout.on("data", (chunk) => (log += chunk));
+  dev.stderr.on("data", (chunk) => (log += chunk));
+  const origin = `http://localhost:${port}`;
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+  context.setDefaultTimeout(15000);
+  try {
+    const deadline = Date.now() + 60000;
+    while (!log.includes("Ctrl+C stops everything")) {
+      assert.ok(Date.now() < deadline && dev.exitCode === null, `sf dev did not start\n${log}`);
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(String(error)));
+    await page.goto(origin, { waitUntil: "load" });
+    if (slug === "fundraiser") await page.locator("[data-donate]").first().click();
+    const form = page
+      .locator("form")
+      .filter({ has: page.locator("[type=email], [type=tel], textarea") })
+      .first();
+    await form.scrollIntoViewIfNeeded();
+    const email = `mara+${slug}@example.com`;
+    const typed = (await form.locator("[type=email]").count())
+      ? email
+      : (await form.locator("[type=tel]").count())
+        ? "212 555 0148"
+        : "Mara Lindqvist";
+    const radio = form.locator('[type="radio"][value="accept"]');
+    if (await radio.count()) await form.locator("label").filter({ has: page.locator('[value="accept"]') }).click();
+    await fill(form, email);
+
+    // Store the reply but lose the response, as a dropped connection would.
+    await page.route(action, async (route) => {
+      await route.fetch();
+      await route.abort();
+    }, { times: 1 });
+    await form.locator("[type=submit]").click();
+    const alert = page.getByText("We couldn't save that. Check your connection and try again.");
+    await alert.waitFor();
+    assert.ok(await form.isVisible(), "The form disappeared without a saved reply");
+    const saved = page.waitForResponse(action);
+    await form.locator("[type=submit]").click();
+    assert.equal((await saved).status(), 200);
+    await alert.waitFor({ state: "hidden" });
+    assert.deepEqual(errors, []);
+
+    const signedOut = await context.request.get(`${origin}/inbox/`, { maxRedirects: 0 });
+    assert.equal(signedOut.status(), 302, "A visitor opened the inbox");
+    const csvOut = await context.request.get(`${origin}/inbox/export`, { maxRedirects: 0 });
+    assert.ok([302, 401, 403].includes(csvOut.status()), `A visitor got the CSV: ${csvOut.status()}`);
+    const direct = await context.request.get(`${origin}/wp-json/spacepress/v1/replies`, { maxRedirects: 0 });
+    assert.ok(!(await direct.text()).includes("mara"), "A visitor read the table");
+
+    const editor = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await editor.request.get(`${origin}/studio-auto-login?redirect_to=%2Finbox%2F`, { maxRedirects: 0 });
+    const inbox = await editor.newPage();
+    await inbox.goto(`${origin}/inbox/`);
+    await inbox.getByText(typed).first().waitFor();
+    assert.equal(await inbox.locator(".inbox li").count(), 1, "The retry stored a second reply");
+    assert.ok((await inbox.evaluate(() => document.documentElement.scrollWidth)) <= 390, "The inbox overflows");
+    // Entries for a public wall wait for the owner.
+    const show = inbox.getByRole("button", { name: "Show on the wall" });
+    if (await show.count()) {
+      const visitor = await context.newPage();
+      await visitor.goto(origin, { waitUntil: "networkidle" });
+      assert.equal(await visitor.getByText("Mara Lindqvist").count(), 0, "An entry went public unreviewed");
+      const refused = await context.request.post(`${origin}/wp-json/spacepress/v1/actions/reviewReply`, {
+        data: { id: 1, show: "yes" },
+      });
+      assert.ok([401, 403].includes(refused.status()), `A visitor could approve: ${refused.status()}`);
+      await show.click();
+      await inbox.getByRole("button", { name: "Hide" }).waitFor();
+      await visitor.reload();
+      await visitor.getByText("Mara Lindqvist").first().waitFor();
+      assert.ok(!(await visitor.content()).includes(email), "The wall shows an email address");
+    }
+    const csv = await editor.request.get(`${origin}/inbox/export`);
+    assert.equal(csv.status(), 200);
+    assert.equal((await csv.text()).split("\r\n").length, 2);
+    if (process.env.SHOTS) {
+      await page.screenshot({ path: path.join(process.env.SHOTS, `${slug}.png`) });
+      await inbox.screenshot({ path: path.join(process.env.SHOTS, `${slug}-inbox.png`) });
+    }
+    await editor.close();
+  } finally {
+    await context.close();
+    try {
+      process.kill(-dev.pid, "SIGTERM");
+    } catch {}
+  }
+}
+
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
+const queue = slugs.map((slug, index) => [slug, basePort + index]);
+let failed = 0;
+await Promise.all(
+  Array.from({ length: Number(process.env.JOBS ?? 4) }, async () => {
+    for (let next = queue.shift(); next; next = queue.shift()) {
+      try {
+        await check(...next, browser);
+        console.log(`ok ${next[0]}`);
+      } catch (error) {
+        failed += 1;
+        console.error(`FAILED ${next[0]}\n${error.message}`);
+      }
+    }
+  }),
+);
+await browser.close();
+process.exit(failed ? 1 : 0);

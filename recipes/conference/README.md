@@ -10,4 +10,17 @@ tiers, venue and travel details with nearby hotels, a tiered sponsor wall, an FA
 of conduct, and a footer with a working newsletter signup. All content lives in a single
 `src/data/conf.ts` file, the interactivity (countdown, mobile nav, card expand, signup)
 is plain inline script, and the whole thing builds to static HTML with `astro build` —
-no backend, ready to publish to Spacefast.
+ready to publish to Spacefast.
+
+## Read the replies
+
+[`site/sp/replies.ts`](site/sp/replies.ts) stores each signup in a private table.
+Sign in to the Space as an editor and open `/inbox` to read them or download a CSV.
+The form sends no email. [Queue a notification](https://spacefast.com/docs/jobs) if you want one.
+
+```sh
+cd site
+npm install
+npm run build
+npx --yes spacefast@0.17.0 publish dist --wait
+```

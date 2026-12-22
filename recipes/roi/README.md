@@ -1,7 +1,7 @@
 # Beacon ROI Calculator
 
 A B2B ROI / lead-gen calculator landing page for a fictional AI customer-support tool
-("Beacon"), built as a no-build-step vanilla-JS app (`site/index.html` plus a CSS and
+("Beacon"), built as a no-build-step vanilla-JS app (`site/public/index.html` plus a CSS and
 JS file). A visitor enters three numbers about their support desk — current monthly
 spend, team size, and ticket volume — and a live results panel recomputes on every
 keystroke or slider drag: net annual savings, net monthly savings, agent hours
@@ -21,8 +21,19 @@ your own product and publishes it live to Spacefast.
 
 ## Files
 
-- `site/index.html` — markup for the whole page
-- `site/assets/styles.css` — styles (light slate, indigo→violet brand, emerald savings accent)
-- `site/assets/app.js` — live computation, animated SVG charts, and the lead form
+- `site/public/index.html` — markup for the whole page
+- `site/public/assets/styles.css` — styles (light slate, indigo→violet brand, emerald savings accent)
+- `site/public/assets/app.js` — live computation, animated SVG charts, and the lead form
 - `prompt.md` — the build-it-yourself prompt
 - `meta.json` — gallery metadata
+
+## Read the replies
+
+[`site/sp/replies.ts`](site/sp/replies.ts) stores each report request in a private table.
+Sign in to the Space as an editor and open `/inbox` to read them or download a CSV.
+The form sends no email. [Queue a notification](https://spacefast.com/docs/jobs) if you want one.
+
+```sh
+cd site
+npx --yes spacefast@0.17.0 dev
+```

@@ -178,7 +178,8 @@ img {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 4px 12px;
   margin-bottom: 18px;
 }
 .panel-head h3 {
@@ -190,7 +191,6 @@ img {
   color: var(--ink-3);
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  white-space: nowrap;
 }
 
 .grid-2 {
@@ -295,3 +295,5 @@ footer.site {
   outline: 2px solid var(--accent-2);
   outline-offset: 2px;
 }
+
+.take { min-width: 0; overflow-wrap: anywhere; }

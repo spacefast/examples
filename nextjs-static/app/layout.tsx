@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  // Link previews need absolute image addresses. Change this to your own.
+  metadataBase: new URL("https://static-essays.space.fast"),
   title: { default: "Edition No. 12", template: "%s - Edition No. 12" },
   description: "Three essays on software tools and legibility.",
 };

@@ -69,7 +69,7 @@
     $("formTitle").textContent = bed ? `Bed ${bed.number}` : "Join the plot waitlist";
     $("formSub").textContent = bed
       ? `${sizeText(bed)}. ${statusText(bed)}.`
-      : "Choose a bed on the plan, or leave it open and take the first one available.";
+      : "Choose a bed on the plan, or skip it to take the first one available.";
     $("joinButton").textContent = bed ? `Request bed ${bed.number}` : "Join the plot waitlist";
     $("clearBed").hidden = !bed;
     $("sizeField").hidden = Boolean(bed);

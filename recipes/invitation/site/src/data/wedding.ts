@@ -18,9 +18,10 @@ export function dates(now = new Date()) {
   const show = (time: number, options: Intl.DateTimeFormatOptions) =>
     new Date(time).toLocaleDateString('en-US', { ...options, timeZone: 'UTC' });
   const replyBy = wedding - REPLY_DAYS * DAY;
+  const days = Math.max(0, Math.round((wedding - today) / DAY));
   return {
     over: today > wedding,
-    days: Math.max(0, Math.round((wedding - today) / DAY)),
+    countdown: days === 0 ? 'Today' : days === 1 ? '1 day to go' : `${days} days to go`,
     long: show(wedding, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }),
     full: show(wedding, { month: 'long', day: 'numeric', year: 'numeric' }),
     short: show(wedding, { month: 'long', day: 'numeric' }),

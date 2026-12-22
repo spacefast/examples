@@ -20,7 +20,7 @@ export const site = {
   social: [
     { label: 'GitHub', href: 'https://github.com' },
     { label: 'Mastodon', href: 'https://mastodon.social' },
-    { label: 'Email', href: 'mailto:hello@margins.blog' },
+    { label: 'Email', href: 'mailto:hello@margins.example' },
   ],
 };
 

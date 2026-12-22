@@ -27,7 +27,7 @@
       var write = navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject();
       write.then(
         function () { return [ "Copied", done ]; },
-        function () { return [ "Not copied", "Could not copy. Select it and copy by hand: " + text ]; }
+        function () { return [ "Not copied", "Could not copy. Copy it from the page: " + text ]; }
       ).then(function (result) {
         button.textContent = result[0];
         toast.textContent = result[1];

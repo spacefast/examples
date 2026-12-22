@@ -37,7 +37,7 @@
   all("[data-year]").forEach((node) => (node.textContent = year));
   if (over) {
     all("[data-cta]").forEach((node) => (node.textContent = node.closest("nav") ? "Waitlist" : `Join the ${year + 1} waitlist`));
-    $("register-title").textContent = `Notify me for RamHacks ${year + 1}`;
+    $("register-title").textContent = `Join the RamHacks ${year + 1} waitlist`;
     $("register-lede").textContent = "Registration opens next fall.";
     $("submit").textContent = "Join waitlist";
   }

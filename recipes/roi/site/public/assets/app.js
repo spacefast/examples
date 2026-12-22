@@ -120,7 +120,7 @@
     const r = compute(values);
     const saves = r.net > 0;
     const no = "At " + num.format(r.tickets) + " tickets/month and " + usd.format(r.spend) + "/month in spend, Beacon's " +
-      usd.format(r.fee) + "/month fee exceeds modeled deflection savings.";
+      usd.format(r.fee) + "/month fee exceeds estimated savings.";
 
     $("r-yes").hidden = !saves;
     $("r-lead").textContent = saves ? ", Beacon saves an estimated" : ".";

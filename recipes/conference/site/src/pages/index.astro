@@ -86,7 +86,7 @@ const mail = (subject: string) => `mailto:${conf.tickets}?subject=${encodeURICom
         </ul>
         <p class="fine">Order by email. Every order comes with a VAT invoice. For hardship or diversity tickets, write to <a href={mail('Hardship or diversity ticket')}>{conf.tickets}</a>.</p>
       </div>
-      <p data-after hidden><span data-date="year">{when.year}</span> registration is closed. Leave your email below when <span data-date="next">{when.next}</span> seats open.</p>
+      <p data-after hidden><span data-date="year">{when.year}</span> registration is closed. Leave your email below to hear when <span data-date="next">{when.next}</span> seats open.</p>
     </section>
 
     <section class="venue" id="venue" aria-labelledby="venue-title">

@@ -155,7 +155,7 @@
     const left = wall.blocks - painted;
     const blocks = Math.floor(value / BLOCK);
     setText("[data-submit-amount]", value > 0 ? money(value) : "");
-    setText("[data-blocks-note]", value <= 0 || left <= 0 ? "" : blocks === 0 ? "Paints part of a block." : blocks >= left ? `Paints all ${left} blocks left.` : `Paints ${blocks} of the ${left} blocks left.`);
+    setText("[data-blocks-note]", value <= 0 || left <= 0 ? "" : blocks === 0 ? "Paints part of a block." : blocks >= left ? (left === 1 ? "Paints the last block." : `Paints all ${left} blocks left.`) : `Paints ${blocks} of the ${left} blocks left.`);
   }
   function openModal(preset) {
     formView.hidden = false;

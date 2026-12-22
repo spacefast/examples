@@ -4,28 +4,28 @@
   "slug": "photos",
   "vertical": "Personal & creative",
   "tech": "Astro",
-  "summary": "A calm, image-first portfolio for a landscape and travel photographer, with named photo series, a full-screen lightbox, an about page, and a contact form.",
+  "summary": "A photographer's portfolio with one photo per screen, edge to edge. Each photo sets the colour of the page around it.",
   "order": 4,
   "live_url": "https://photos.view.fast/",
   "setup_questions": [
     "What's the photographer's name and one-line specialty (e.g. landscape, weddings, editorial)?",
     "What are 3–4 photo series you want as galleries, and their names?",
-    "What's your contact email and Instagram handle?",
+    "What's your contact email, and do you want to link a social profile?",
     "Do you sell prints, or is this portfolio-and-inquiry only?"
   ],
   "photo_terms": [
-    "misty mountain landscape fine art",
+    "black sand beach iceland",
+    "oregon coast sea stacks fog",
     "black and white studio portrait",
-    "coastal cliffs golden hour wide shot",
-    "minimalist desert dunes aerial"
+    "desert dunes from above"
   ],
   "sections": [
-    "Full-bleed hero image with name and tagline",
-    "Work index — thumbnail grid of named series (e.g. Iceland, Coastline, Portraits)",
-    "Series gallery page with masonry grid and keyboard-navigable lightbox",
-    "About — bio, headshot, client list",
-    "Prints / shop teaser",
-    "Contact — short form plus Instagram and email"
+    "Home: the first photo of each series fills a screen, with the photographer's name set over the first",
+    "Series page: one frame per screen with caption, frame counter, previous and next, and arrow keys",
+    "Contact sheet: every frame of a series at once",
+    "About, with a portrait",
+    "Prints drawn to scale against each other, with prices",
+    "Contact form with a private inbox; each frame links to it with the print filled in"
   ],
-  "based_on": "A minimalist single-photographer portfolio in the mold of Format/22Slides sites like William Lambelet — image-first, lots of whitespace, work organized into a few named series."
+  "based_on": "Film contact sheets and full-bleed photo books: one picture to a spread, captions in the margin."
 }

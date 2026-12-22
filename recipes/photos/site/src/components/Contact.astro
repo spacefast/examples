@@ -1,117 +1,87 @@
 ---
+import Tone from './Tone.astro';
 import { studio } from '../data/portfolio';
+const { tone }: { tone: string } = Astro.props;
 ---
 
-<section class="section" id="contact" style="background:var(--paper-2);border-top:1px solid var(--line);">
-  <div class="wrap">
-    <div class="reveal" style="margin-bottom: clamp(2rem, 5vw, 3rem); max-width: 56ch;">
-      <h2 class="section-title">Contact</h2>
-      <p class="lede">
-        Inquire about commissions, editorial assignments, print orders, or licensing.
+<Tone tone={tone} id="contact" class="contact">
+  <div>
+    <h2>Contact</h2>
+    <p>Inquire about commissions, editorial assignments, print orders, or licensing.</p>
+    <p><a href={`mailto:${studio.email}`}>{studio.email}</a><br />{studio.base}</p>
+  </div>
+  <div>
+    <form id="contact-form" novalidate>
+      <p>
+        <label for="cf-name">Your name</label>
+        <input id="cf-name" name="name" type="text" required maxlength="120" autocomplete="name" />
       </p>
-    </div>
-
-    <div class="contact-grid">
-      <div>
-        <form id="contact-form" novalidate>
-          <div class="field">
-            <label for="cf-name">Your name</label>
-            <input id="cf-name" name="name" type="text" required autocomplete="name" placeholder="Jamie Linde" />
-          </div>
-          <div class="field">
-            <label for="cf-email">Email</label>
-            <input
-              id="cf-email"
-              name="email"
-              type="email"
-              required
-              autocomplete="email"
-              placeholder="you@studio.com"
-            />
-          </div>
-          <div class="field">
-            <label for="cf-topic">Topic</label>
-            <select id="cf-topic" name="topic">
-              <option>Commission or assignment</option>
-              <option>Print order</option>
-              <option>Image licensing</option>
-              <option>Other</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="cf-message">Message</label>
-            <textarea
-              id="cf-message"
-              name="message"
-              required
-              placeholder="Project details, print title and size, or timeline"
-            ></textarea>
-          </div>
-          <button class="btn" type="submit">Send message</button>
-          <p id="cf-error" role="alert" style="display:none;color:var(--accent);margin:0.9rem 0 0;font-size:0.9rem;"></p>
-        </form>
-
-        <div class="form-success" id="cf-success" role="status" aria-live="polite">
-          <h3>Message saved.</h3>
-          <p id="cf-success-body"></p>
-        </div>
-      </div>
-
-      <aside class="contact-aside">
-        <h3>Direct</h3>
-        <p style="color:var(--ink-soft);margin-top:0;">
-          Write directly by email or use the form.
-        </p>
-        <dl>
-          <dt>Email</dt>
-          <dd><a href={`mailto:${studio.email}`}>{studio.email}</a></dd>
-          <dt>Instagram</dt>
-          <dd><a href={studio.instagramUrl} rel="me noopener" target="_blank">@{studio.instagram}</a></dd>
-          <dt>Based</dt>
-          <dd style="margin-bottom:0;">{studio.base}</dd>
-        </dl>
-      </aside>
+      <p>
+        <label for="cf-email">Email</label>
+        <input id="cf-email" name="email" type="email" required maxlength="191" autocomplete="email" />
+      </p>
+      <p>
+        <label for="cf-topic">Topic</label>
+        <select id="cf-topic" name="topic">
+          <option>Commission or assignment</option>
+          <option>Print order</option>
+          <option>Image licensing</option>
+          <option>Other</option>
+        </select>
+      </p>
+      <p>
+        <label for="cf-message">Message</label>
+        <textarea id="cf-message" name="message" rows="4" required maxlength="5000" placeholder="Project details, print title and size, or timeline"></textarea>
+      </p>
+      <p id="cf-error" role="alert" hidden></p>
+      <button type="submit">Send message</button>
+    </form>
+    <div id="cf-success" role="status" tabindex="-1" hidden>
+      <h3>Message saved.</h3>
+      <p id="cf-success-body"></p>
     </div>
   </div>
-</section>
+</Tone>
 
 <script>
   import { saveReply } from '../lib/save-reply.js';
 
-  // Progressive-enhancement contact form: validate, then swap to a warm,
-  // personalized confirmation. sp/replies.ts stores the message.
-  const form = document.getElementById('contact-form') as HTMLFormElement | null;
-  const success = document.getElementById('cf-success');
-  const successBody = document.getElementById('cf-success-body');
-  const errorEl = document.getElementById('cf-error');
+  const form = document.querySelector<HTMLFormElement>('#contact-form')!;
+  const done = document.getElementById('cf-success')!;
+  const problem = document.getElementById('cf-error')!;
+  const button = form.querySelector('button')!;
 
-  form?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!form.checkValidity()) {
-      const firstInvalid = form.querySelector(':invalid') as HTMLElement | null;
-      firstInvalid?.focus();
-      if (errorEl) {
-        errorEl.textContent = 'Enter your name, a valid email address, and a message.';
-        errorEl.style.display = 'block';
-      }
+  // "Inquire about this print" links carry the photo's title.
+  const print = new URLSearchParams(location.search).get('print');
+  if (print) {
+    form.querySelector('select')!.value = 'Print order';
+    form.querySelector('textarea')!.value = `${print.slice(0, 200)}\nSize: `;
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const invalid = form.querySelector<HTMLElement>('input:invalid, textarea:invalid');
+    problem.hidden = !invalid;
+    if (invalid) {
+      problem.textContent = 'Enter your name, a valid email address, and a message.';
+      invalid.focus();
       return;
     }
-    if (errorEl) errorEl.style.display = 'none';
     const data = new FormData(form);
-    const field = (key: string) => String(data.get(key) || '');
+    const field = (key: string) => String(data.get(key) ?? '');
+    button.textContent = 'Sending...';
     const saved = await saveReply(form, {
       name: field('name'),
       email: field('email'),
       topic: field('topic'),
       message: field('message'),
     });
+    button.textContent = 'Send message';
     if (!saved) return;
-    const name = String(data.get('name') || '').trim().split(' ')[0] || 'there';
-    if (successBody) {
-      successBody.textContent = `Thanks, ${name}. Your message has been sent to Eliot's inbox.`;
-    }
-    form.style.display = 'none';
-    success?.classList.add('is-visible');
-    success?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    document.getElementById('cf-success-body')!.textContent =
+      `Thanks, ${field('name').trim().split(' ')[0]}. Your message is in Eliot's inbox.`;
+    form.hidden = true;
+    done.hidden = false;
+    done.focus();
   });
 </script>

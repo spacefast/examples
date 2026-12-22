@@ -10,35 +10,38 @@ Vite + React app.
 
 **Then build a complete, polished, responsive site with:**
 
-- A full-bleed hero with the address, city/state, list price, and a beds / baths /
-  sqft / price-per-sqft stat row over a twilight exterior photo, plus "Schedule a
-  tour" and "View photos" buttons.
-- A short "story" intro paragraph that sells the home in the agent's voice.
-- A "Highlights" grid (one card per standout feature, with a small icon).
-- A photo gallery: a tiled grid where clicking any image opens a full-screen
-  lightbox with caption, prev/next, and keyboard arrows + Esc.
-- A "Facts & features" table (bedrooms, baths, lot size, year built, garage, HOA…).
-- An **interactive mortgage estimator**: sliders for price, down-payment %, and
-  interest rate, plus a 15/20/30-year toggle, that live-updates the estimated
-  monthly payment with a principal / interest / tax / insurance breakdown.
-- A simple SVG floor plan with a level switcher (main / upper / lower) next to a
-  neighborhood blurb with a Walk Score and nearby points of interest.
-- A "Schedule a tour" form (name, phone, email, preferred date + time, message)
-  that shows a friendly confirmation state on submit, beside an agent contact card.
-- A footer with an MLS-style detail block and a "deemed reliable but not
-  guaranteed / Equal Housing Opportunity" disclaimer.
+- A first screen with the address set large, city and state, price, beds / baths /
+  sqft, a "Request a tour" button, and below that **one large photo beside the floor
+  plan**. On phones the photo sits above the plan, both on the first screen.
+- The **floor plan is the navigation**. Draw it as a real plan in SVG: thick outer
+  walls, thinner inner walls, door gaps, window lines, light furniture outlines, stairs
+  and the pool. Put a real button over every room and a switch for the levels. Selecting
+  a room fills it with colour and shows its photo with the room name and level. If a
+  room has no photo, say so and show the nearest one.
+- Photos are never cropped. Previous and next buttons and the arrow keys step through
+  the rooms. Selecting the photo opens it full screen; Esc closes it.
+- A short intro in the agent's voice, then the standout features as plain text and a
+  "Facts and features" table (bedrooms, baths, lot size, year built, garage, HOA).
+- An **interactive payment estimate**: sliders for price, down payment and interest
+  rate, plus a 15/20/30-year choice, updating one large monthly figure and its
+  principal and interest / tax / insurance breakdown.
+- A neighborhood paragraph with a Walk Score and distances to nearby places.
+- A "Request a tour" form (name, phone, email, preferred date and time, notes) that
+  confirms once the request is saved, beside the agent's contact details. Offer dates
+  from tomorrow on.
+- A footer with the MLS number and a "deemed reliable but not guaranteed / Equal
+  Housing Opportunity" disclaimer.
 
 **Design & content notes:**
 
-- Coastal-luxury, editorial mood: warm ivory/sand background, deep ocean-ink text,
-  a single brass accent, a serif display face (Cormorant Garamond) over a clean
-  sans (Inter). Generous whitespace, soft shadows, no clutter.
+- Sea glass `#cde1db` for the first screen, sand `#ecd9b4` for the selected room and the
+  payment section, charcoal `#2a2e32` for walls and text, white elsewhere. Marcellus
+  for the address, room names and headings, Mulish for the rest. No cards, shadows or
+  icons.
 - Use realistic content based on my answers — never "lorem ipsum". Invent believable
   copy, room names, neighborhood landmarks, and an MLS number.
-- Use real images. Pull free photos that fit, e.g. from Unsplash
-  (`https://images.unsplash.com/photo-…?auto=format&fit=crop&w=1600&q=80`) or Pexels,
-  for the exterior, living room, kitchen, primary suite, and pool, with descriptive
-  `alt` text.
+- Use my photos, or free ones from Unsplash or Pexels that show the right room. Look at
+  each photo before you use it, and describe what is in it in the `alt` text.
 - Keep all the listing content in one `data.js` module so the site is easy to
   re-skin for another property. The calculator runs in the browser and
   tour requests are saved on the server.
@@ -57,7 +60,9 @@ Vite + React app.
 - Give me an editor-only `/inbox` page and a CSV download.
 - Don't promise an email unless you have set up sending. [The private inbox
   guide](https://spacefast.com/docs/guides/request-inbox) has working code.
-- Test it with `npx --yes spacefast@0.19.0 dev`: submit once signed out, find the row
+- Test it with `npx --yes spacefast@0.19.0 dev`. Open `/index.html`, because this
+  version shows a WordPress page at `/` locally. The published Space serves the
+  homepage at `/`. Submit once signed out, find the row
   in `/inbox` as an editor, and check that a signed-out visitor can't open `/inbox`.
 
 **Add this exact line right before `</body>` so the site carries its badge:**

@@ -4,7 +4,7 @@
   "slug": "listing",
   "vertical": "Local & small business",
   "tech": "Vite + React",
-  "summary": "An interactive single-listing site for one home — a photo gallery with lightbox, key stats, a live mortgage estimator, floor plan, and a tour-request form with a private inbox.",
+  "summary": "A single-listing site where the floor plan is the menu: tap a room to see its photo, then estimate the payment and request a tour.",
   "order": 2,
   "live_url": "https://listing.view.fast/",
   "setup_questions": [
@@ -14,19 +14,22 @@
     "Roughly what neighborhood/lifestyle should the copy lean into?"
   ],
   "photo_terms": [
-    "modern luxury home exterior dusk twilight",
-    "open concept living room large windows",
-    "primary bedroom suite ocean view",
-    "backyard pool patio sunset"
+    "modern white house with pool",
+    "kitchen with marble waterfall island",
+    "dining room with ocean view",
+    "bedroom with ocean view",
+    "dark stone bathroom with window",
+    "built-in home office"
   ],
   "sections": [
-    "Hero with address, price, beds/baths/sqft and a hero photo",
-    "Photo gallery with click-to-open lightbox and thumbnails",
-    "Property highlights / features list",
-    "Interactive mortgage payment estimator (price, down %, rate, term)",
-    "Floor plan and neighborhood blurb",
-    "Schedule-a-tour form and agent contact card",
-    "Footer with disclaimer and MLS-style details"
+    "Address, price and a request-a-tour button above a photo and the floor plan",
+    "Interactive floor plan with three levels; each room shows its own uncropped photo",
+    "Full-screen photo viewer with previous, next and arrow keys",
+    "Highlights and a facts table",
+    "Monthly payment estimate (price, down payment, rate, term)",
+    "Neighborhood with distances",
+    "Tour request form with a private inbox, beside the agent's details",
+    "Footer with MLS number and disclaimer"
   ],
-  "based_on": "A dedicated single-property listing microsite of the kind agents spin up for premium homes (PhotoUp / CribFlyer style) — big gallery, key facts, floor plan, neighborhood, agent card, tour request."
+  "based_on": "Architect's plans and the printed plan in a high-end property brochure, used here as the navigation for the photos."
 }

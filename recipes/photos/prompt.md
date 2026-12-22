@@ -5,36 +5,38 @@ small static **Astro site** (no SSR, no adapters — just `astro build`).
 
 1. What's the photographer's name and one-line specialty (e.g. landscape, weddings, editorial)?
 2. What are 3–4 photo series you want as galleries, and their names?
-3. What's your contact email and Instagram handle?
+3. What's your contact email, and do you want to link a social profile?
 4. Do you sell prints, or is this portfolio-and-inquiry only?
 
 **Then build a complete, polished, responsive site with:**
 
-- A **full-bleed hero** image with the photographer's name set large, the tagline, and
-  the specialty + home base — a dark gradient keeps the type legible over the photo.
-- A **work index** — a thumbnail grid of the named series (cover image, title, place,
-  year, and a one-line blurb), each linking to its own gallery page.
-- A **series gallery page** per series (`/series/<slug>`) with a **masonry grid** and a
-  full-screen **lightbox** that is keyboard-navigable: click any frame to open, ← → to
-  move between photos, `Esc` to close, with a caption and a `n / total` counter.
-- An **About** page: bio in the photographer's voice, a headshot, a selected-client list,
-  and a short recognition/press list.
-- A **Prints / shop teaser**: a few open-edition sizes and prices, with a note that
-  orders go through the contact form.
-- A **Contact** section: a validating form (name, email, topic, message) that shows a
-  warm, personalized success state on submit, plus direct email and Instagram links.
+- **One photograph per screen, edge to edge.** Give each photo a `tone`, a colour picked
+  from the photo itself. The caption strip, the empty space around the photo and the
+  top bar all take that tone, and the text switches to black or white to stay readable.
+- A **home page** with the first photo of each series filling a screen, its title,
+  place, year and number of frames underneath, linked to the series. Set the
+  photographer's name very large over the first photo, with the specialty and home base.
+- A **page per series** (`/series/<slug>`): title and blurb above the first frame, then
+  one frame per screen with a number and caption. The top bar holds "Frame 2 of 8",
+  previous and next buttons, and a "Contact sheet" button. Left and right arrow keys move
+  between frames. The contact sheet shows every frame at once on black; Esc closes it.
+- An "Inquire about this print" link on each frame that opens the contact form with the
+  topic and print title filled in.
+- An **About** page: bio in the photographer's voice beside a portrait.
+- **Prints**, if I sell them: one photo shown at each size, drawn to scale against the
+  others, with prices.
+- A **Contact** section: a validating form (name, email, topic, message) that confirms
+  once the message is saved, plus an email address.
 
 **Design & content notes:**
 
-- Quiet, editorial, gallery-white mood: a warm ivory paper background, near-black ink,
-  one muted oxblood accent used sparingly, lots of whitespace. An elegant serif
-  (e.g. Fraunces) for the name and headings over a clean sans (e.g. Inter) for body.
-  Let the photographs carry the page.
-- Use realistic content based on my answers — never "lorem ipsum". Invent believable
-  series blurbs, photo captions, a bio, a client list, and print prices.
-- Use real images. Pull free photos that fit, e.g.
-  `https://picsum.photos/seed/<your-seed>/1200/800` (vary the seed per image), with
-  descriptive `alt` text. Use the black-and-white treatment for any portrait series.
+- The photos are the only colour. No site palette, cards, rounded corners or gradients.
+- Cormorant Infant for the name and titles, Jost for captions and everything else.
+- Use realistic content based on my answers, never "lorem ipsum". Don't invent clients,
+  awards or press.
+- Use my photos, or free ones from Unsplash or Pexels that show the subject of the
+  series. Look at each photo before you use it, and describe what is in it in the `alt`
+  text. Don't give an invented name to a person in a stock photo.
 - Keep all the content (photographer, series, photos, about, prints) in a single
   `src/data/portfolio.ts` file so one edit updates the whole site. Use Astro's
   `getStaticPaths` to generate one page per series.
@@ -51,7 +53,9 @@ small static **Astro site** (no SSR, no adapters — just `astro build`).
 - Give me an editor-only `/inbox` page and a CSV download.
 - Don't promise an email unless you have set up sending. [The private inbox
   guide](https://spacefast.com/docs/guides/request-inbox) has working code.
-- Test it with `npx --yes spacefast@0.19.0 dev`: submit once signed out, find the row
+- Test it with `npx --yes spacefast@0.19.0 dev`. Open `/index.html`, because this
+  version shows a WordPress page at `/` locally. The published Space serves the
+  homepage at `/`. Submit once signed out, find the row
   in `/inbox` as an editor, and check that a signed-out visitor can't open `/inbox`.
 
 **Add this exact line right before `</body>` so the site carries its badge:**

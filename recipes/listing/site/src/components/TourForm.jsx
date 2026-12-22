@@ -1,6 +1,9 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { property, agent } from "../data.js";
 import { postReply } from "../lib/save-reply.js";
+
+const isoDay = (d) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 const TIMES = ["Morning", "Midday", "Afternoon", "Evening"];
 
@@ -12,10 +15,10 @@ function nextDates(count = 6) {
     const day = d.getDay();
     if (day !== 0) {
       out.push({
-        value: d.toISOString().slice(0, 10),
+        value: isoDay(d),
         label: d.toLocaleDateString("en-US", {
-          weekday: "short",
-          month: "short",
+          weekday: "long",
+          month: "long",
           day: "numeric",
         }),
       });
@@ -38,6 +41,10 @@ export default function TourForm() {
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
+  const receipt = useRef(null);
+  useEffect(() => {
+    if (sent) receipt.current.focus();
+  }, [sent]);
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
@@ -56,138 +63,75 @@ export default function TourForm() {
     }
   };
 
-  if (sent) {
-    const chosen = dates.find((d) => d.value === form.date);
-    return (
-      <section id="tour" className="section" aria-labelledby="tour-h">
-        <div className="tour-success" role="status">
-          <div className="tour-success__check" aria-hidden="true">
-            &#10003;
-          </div>
-          <h2 id="tour-h">Tour request saved, {form.name.split(" ")[0]}.</h2>
-          <p>
-            {agent.name} has your request to view {property.address} on{" "}
-            <strong>{chosen ? chosen.label : form.date}</strong> (
-            {form.time.toLowerCase()}).
-          </p>
-          <button className="btn btn--ghost" onClick={() => setSent(false)}>
-            Request another time
-          </button>
-        </div>
-      </section>
-    );
-  }
+  const field = (key, label, props) => (
+    <label className="field">
+      <span>{label}</span>
+      <input required value={form[key]} onChange={set(key)} {...props} />
+    </label>
+  );
+  const choice = (key, label, options) => (
+    <label className="field">
+      <span>{label}</span>
+      <select value={form[key]} onChange={set(key)}>
+        {options.map(({ value, label: text }) => (
+          <option key={value} value={value}>{text}</option>
+        ))}
+      </select>
+    </label>
+  );
 
   return (
-    <section id="tour" className="section" aria-labelledby="tour-h">
-      <div className="tour">
-        <div className="tour-copy">
-          <h2 id="tour-h">Request a tour</h2>
-          <p className="lede">
-            Pick a preferred day and window to see {property.address} in person.
-            Your request goes directly to {agent.name}.
-          </p>
-
-          <div className="agent-card">
-            <img
-              src={agent.headshot}
-              alt={`Portrait of ${agent.name}, listing agent`}
-              className="agent-card__photo"
-            />
-            <div>
-              <p className="agent-card__name">{agent.name}</p>
-              <p className="agent-card__title">{agent.title}</p>
-              <p className="agent-card__broker">{agent.brokerage}</p>
-              <p className="agent-card__contact">
-                <a href={agent.phoneHref}>{agent.phone}</a>
-                <span aria-hidden="true"> · </span>
-                <a href={`mailto:${agent.email}`}>{agent.email}</a>
-              </p>
-              <p className="agent-card__blurb">{agent.blurb}</p>
-            </div>
+    <section id="tour" className="tour" aria-labelledby="tour-title">
+      <div>
+        {sent ? (
+          <div className="receipt" role="status">
+            <h2 id="tour-title" ref={receipt} tabIndex={-1}>
+              Tour request saved, {form.name.trim().split(" ")[0]}.
+            </h2>
+            <p>
+              {agent.name} has your request to view {property.address} on{" "}
+              {dates.find((d) => d.value === form.date)?.label ?? form.date} ({form.time.toLowerCase()}).
+            </p>
+            <button type="button" className="btn btn--line" onClick={() => setSent(false)}>
+              Request another time
+            </button>
           </div>
-        </div>
-
-        <form className="tour-form" onSubmit={submit} noValidate>
-          <div className="grid-2">
-            <label className="field">
-              <span className="field__label">Full name</span>
-              <input
-                type="text"
-                required
-                autoComplete="name"
-                value={form.name}
-                onChange={set("name")}
-                placeholder="Alex Romero"
-              />
-            </label>
-            <label className="field">
-              <span className="field__label">Phone</span>
-              <input
-                type="tel"
-                required
-                autoComplete="tel"
-                value={form.phone}
-                onChange={set("phone")}
-                placeholder="(619) 555-0148"
-              />
-            </label>
-          </div>
-
-          <label className="field">
-            <span className="field__label">Email</span>
-            <input
-              type="email"
-              required
-              autoComplete="email"
-              value={form.email}
-              onChange={set("email")}
-              placeholder="alex@example.com"
-            />
-          </label>
-
-          <div className="grid-2">
-            <label className="field">
-              <span className="field__label">Preferred date</span>
-              <select value={form.date} onChange={set("date")}>
-                {dates.map((d) => (
-                  <option key={d.value} value={d.value}>
-                    {d.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="field">
-              <span className="field__label">Time of day</span>
-              <select value={form.time} onChange={set("time")}>
-                {TIMES.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-
-          <label className="field">
-            <span className="field__label">Notes (optional)</span>
-            <textarea
-              rows={3}
-              value={form.message}
-              onChange={set("message")}
-              placeholder="Questions or rooms you want to focus on"
-            />
-          </label>
-
-          <button type="submit" className="btn btn--primary btn--block" disabled={sending}>
-            Request a tour
-          </button>
-          {error && <p role="alert">{error}</p>}
-          <p className="form-fine">
-            Your contact details are used only to arrange this showing.
-          </p>
-        </form>
+        ) : (
+          <>
+            <h2 id="tour-title">Request a tour</h2>
+            <p>Your request goes directly to {agent.name}.</p>
+            <form onSubmit={submit} noValidate aria-busy={sending}>
+              {field("name", "Full name", { type: "text", autoComplete: "name", maxLength: 120 })}
+              {field("phone", "Phone", { type: "tel", autoComplete: "tel", maxLength: 40 })}
+              {field("email", "Email", { type: "email", autoComplete: "email", maxLength: 191 })}
+              {choice("date", "Preferred date", dates)}
+              {choice("time", "Time of day", TIMES.map((t) => ({ value: t, label: t })))}
+              <label className="field">
+                <span>Notes (optional)</span>
+                <textarea
+                  rows={3}
+                  maxLength={2000}
+                  value={form.message}
+                  onChange={set("message")}
+                  placeholder="Questions or rooms you want to focus on"
+                />
+              </label>
+              <button type="submit" className="btn" disabled={sending}>
+                {sending ? "Sending request..." : "Request a tour"}
+              </button>
+              {error && <p className="problem" role="alert">{error}</p>}
+              <p className="fine">Your contact details are used only to arrange this showing.</p>
+            </form>
+          </>
+        )}
       </div>
+      <address>
+        <p className="agent">{agent.name}</p>
+        <p>{agent.title}, {agent.brokerage}</p>
+        <p><a href={agent.phoneHref}>{agent.phone}</a></p>
+        <p><a href={`mailto:${agent.email}`}>{agent.email}</a></p>
+        <p>{agent.blurb}</p>
+      </address>
     </section>
   );
 }

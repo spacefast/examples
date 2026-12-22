@@ -4,7 +4,7 @@
   "slug": "band",
   "vertical": "Personal & creative",
   "tech": "Vanilla JS",
-  "summary": "A bold one-page band site with a working sticky audio player, tour dates, a merch shelf, and a mailing-list signup.",
+  "summary": "A band site built like a two-ink tour poster: giant track names that play and fill with ink, tour dates, merch, and a mailing-list signup.",
   "order": 3,
   "live_url": "https://band.view.fast/",
   "setup_questions": [
@@ -13,21 +13,16 @@
     "List three to five upcoming shows (city, venue, date) — or say you have none yet.",
     "Give two or three merch items with prices, plus three song titles."
   ],
-  "photo_terms": [
-    "indie folk band performing on stage moody lighting",
-    "four piece band group portrait outdoors film grain",
-    "live concert crowd silhouette warm stage lights",
-    "vinyl record and band tee flat lay merch"
-  ],
+  "photo_terms": [],
   "sections": [
-    "Full-bleed hero with band photo, logo, and latest-single tagline",
-    "Sticky bottom audio player streaming the new single",
-    "Music / discography with embedded streaming links (Spotify/Apple/Bandcamp)",
-    "Tour dates list with city, venue, date, and ticket buttons (with sold-out states)",
-    "Merch shelf (vinyl, tee, tote) with price and buy links",
-    "Mailing-list signup",
-    "Band bio / about",
-    "Booking & press contact with social links"
+    "Five track names at poster size; tapping one plays it and the name fills with ink as it runs",
+    "Audio player under the current track, docked to the bottom once you scroll away",
+    "One line about the album and a Play album button",
+    "Tour poster: a drawn wolf beside the dates, with sold-out, few-left and played states",
+    "Merch drawn in the same two inks, with prices and order-by-email links",
+    "Mailing-list signup with a private inbox",
+    "About the band and its four members",
+    "Booking, press and management contacts"
   ],
-  "based_on": "A Portland indie-folk quartet in the vein of Sons of the East / DeVotchKa — one-page, image-forward band sites with a sticky audio player, tour dates, and a merch shelf (Bandzoogle/Wix band-site pattern)."
+  "based_on": "Two-colour screen-printed gig posters: one drawing, very large type and a column of dates."
 }

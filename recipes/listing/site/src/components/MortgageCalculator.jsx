@@ -23,99 +23,53 @@ export default function MortgageCalculator() {
     return { down, principal, piti, tax, insurance, total };
   }, [price, downPct, rate, term]);
 
-  const row = (label, value, strong = false) => (
-    <div className={`calc-row${strong ? " calc-row--total" : ""}`}>
+  const slider = (label, value, shown, set, min, max, step) => (
+    <label className="slide">
       <span>{label}</span>
-      <span>{fmtUSD(value)}</span>
-    </div>
+      <output>{shown}</output>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        aria-valuetext={shown}
+        style={{ "--at": `${((value - min) / (max - min)) * 100}%` }}
+        onChange={(event) => set(Number(event.target.value))}
+      />
+    </label>
   );
 
   return (
-    <section id="estimate" className="section section--tint" aria-labelledby="calc-h">
-      <div className="section-head">
-        <h2 id="calc-h">Monthly payment estimate</h2>
-        <p className="lede">
-          Adjust the sliders to estimate monthly payments. Numbers are for
-          planning only.
-        </p>
-      </div>
-
-      <div className="calc">
-        <form className="calc-controls" aria-label="Mortgage estimator inputs">
-          <label className="field">
-            <span className="field__label">
-              Home price <strong>{fmtUSD(price)}</strong>
-            </span>
-            <input
-              type="range"
-              min={2000000}
-              max={6000000}
-              step={25000}
-              value={price}
-              onChange={(e) => setPrice(Number(e.target.value))}
-            />
-          </label>
-
-          <label className="field">
-            <span className="field__label">
-              Down payment <strong>{downPct}% ({fmtUSD(result.down)})</strong>
-            </span>
-            <input
-              type="range"
-              min={5}
-              max={60}
-              step={1}
-              value={downPct}
-              onChange={(e) => setDownPct(Number(e.target.value))}
-            />
-          </label>
-
-          <label className="field">
-            <span className="field__label">
-              Interest rate <strong>{rate.toFixed(2)}%</strong>
-            </span>
-            <input
-              type="range"
-              min={3}
-              max={9}
-              step={0.05}
-              value={rate}
-              onChange={(e) => setRate(Number(e.target.value))}
-            />
-          </label>
-
-          <fieldset className="field field--term">
-            <legend className="field__label">Loan term</legend>
-            <div className="seg">
-              {[15, 20, 30].map((t) => (
-                <button
-                  type="button"
-                  key={t}
-                  className={`seg__btn${term === t ? " is-active" : ""}`}
-                  aria-pressed={term === t}
-                  onClick={() => setTerm(t)}
-                >
-                  {t} yr
-                </button>
-              ))}
-            </div>
-          </fieldset>
-        </form>
-
-        <div className="calc-out" aria-live="polite">
-          <p className="calc-out__label">Estimated monthly payment</p>
-          <p className="calc-out__big">{fmtUSD(result.total)}</p>
-          <div className="calc-breakdown">
-            {row("Principal & interest", result.piti)}
-            {row("Property tax (est.)", result.tax)}
-            {row("Insurance (est.)", result.insurance)}
-            {row("Total / month", result.total, true)}
-          </div>
-          <p className="calc-out__fine">
-            Loan amount {fmtUSD(result.principal)} over {term} years at{" "}
-            {rate.toFixed(2)}%. Taxes and insurance estimated from the price.
-          </p>
+    <section id="estimate" className="payment" aria-labelledby="payment-title">
+      <div className="payment__inner">
+        <div className="payment__answer">
+          <h2 id="payment-title">Monthly payment estimate</h2>
+          <p className="payment__total" aria-live="polite">{fmtUSD(result.total)}</p>
+          <dl className="facts">
+            <div><dt>Principal and interest</dt><dd>{fmtUSD(result.piti)}</dd></div>
+            <div><dt>Property tax (est.)</dt><dd>{fmtUSD(result.tax)}</dd></div>
+            <div><dt>Insurance (est.)</dt><dd>{fmtUSD(result.insurance)}</dd></div>
+          </dl>
         </div>
+        <form aria-label="Mortgage estimator inputs" onSubmit={(event) => event.preventDefault()}>
+          {slider("Home price", price, fmtUSD(price), setPrice, 2000000, 6000000, 5000)}
+          {slider("Down payment", downPct, `${downPct}% (${fmtUSD(result.down)})`, setDownPct, 5, 60, 1)}
+          {slider("Interest rate", rate, `${rate.toFixed(2)}%`, setRate, 3, 9, 0.05)}
+          <fieldset>
+            <legend>Loan term</legend>
+            {[15, 20, 30].map((years) => (
+              <label key={years} className="term">
+                <input type="radio" name="term" checked={term === years} onChange={() => setTerm(years)} />
+                {years} years
+              </label>
+            ))}
+          </fieldset>
+          <p className="fine">
+            Loan amount {fmtUSD(result.principal)}. Taxes and insurance estimated from the price.
+            Numbers are for planning only.
+          </p>
+        </form>
       </div>
     </section>
   );

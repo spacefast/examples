@@ -1,32 +1,16 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Nav from '../components/Nav.astro';
-import Footer from '../components/Footer.astro';
-import { about, studio } from '../data/portfolio';
+import Tone from '../components/Tone.astro';
+import { about, src, srcset, studio } from '../data/portfolio';
 ---
 
-<Layout title={`About, ${studio.name}`} description={about.bio[0]}>
-  <Nav base="/" />
-  <main>
-    <section class="section about-band" style="border-top:none;">
-      <div class="wrap about-grid">
-        <img
-          class="reveal"
-          src={`https://picsum.photos/seed/${about.headshot.seed}/800/1000?grayscale`}
-          alt={about.headshot.alt}
-          loading="eager"
-          width="800"
-          height="1000"
-        />
-        <div class="about-body reveal">
-          <h1 class="section-title" style="margin-bottom:1.4rem;">{studio.name}</h1>
-          {about.bio.map((p) => <p>{p}</p>)}
-          <p style="margin-top:1.6rem;">
-            <a class="btn" href="/#contact">Contact</a>
-          </p>
-        </div>
-      </div>
-    </section>
-  </main>
-  <Footer />
+<Layout title={`About, ${studio.name}`} description={about.bio[0]} tone={about.photo.tone}>
+  <Tone tone={about.photo.tone} class="about about--page">
+    <img src={src(about.photo, 1600)} srcset={srcset(about.photo)} sizes="(min-width: 800px) 50vw, 100vw" width={about.photo.w} height={about.photo.h} alt={about.photo.alt} />
+    <div>
+      <h1>{studio.name}</h1>
+      {about.bio.map((p) => <p>{p}</p>)}
+      <p><a href="/#contact">Contact</a></p>
+    </div>
+  </Tone>
 </Layout>

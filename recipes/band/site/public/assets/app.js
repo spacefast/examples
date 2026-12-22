@@ -1,269 +1,214 @@
-/* ============================================================
-   The Tidal Wolves — interactive bits
-   - data-driven tracklist, tour, merch
-   - sticky audio player (play/pause/seek/prev/next)
-   - mailing-list form with success state + localStorage
-   ============================================================ */
 (function () {
   "use strict";
+  const $ = (id) => document.getElementById(id);
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
-  /* ---------- Data ---------- */
-  // Streaming previews use SoundHelix's free demo MP3s as stand-ins for the
-  // real masters — swap these src URLs for your own tracks.
-  var TRACKS = [
-    { title: "Saltwater Hymn", tag: "Single", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3" },
-    { title: "Ferry Lights", tag: "", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" },
-    { title: "Cedar & Smoke", tag: "", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3" },
-    { title: "The Long Coast", tag: "", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" },
-    { title: "Driftwood Choir", tag: "", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3" }
+  /* ---------- Tour ----------
+     These dates are worked out from today so the example never goes stale.
+     For a real tour, write date: new Date(2027, 7, 14). A show whose date has
+     passed is marked "Played" by itself. */
+  const saturdayIn = (weeks) => {
+    const day = new Date();
+    day.setHours(0, 0, 0, 0);
+    day.setDate(day.getDate() + weeks * 7 + (6 - day.getDay()));
+    return day;
+  };
+  const SHOWS = [
+    { date: saturdayIn(4), city: "Portland, OR", venue: "The Eel Room", state: "sold out" },
+    { date: saturdayIn(5), city: "Seattle, WA", venue: "Netmender Hall" },
+    { date: saturdayIn(7), city: "San Francisco, CA", venue: "The Fogbell" },
+    { date: saturdayIn(8), city: "Denver, CO", venue: "Tumblewick Hall", state: "few left" },
+    { date: saturdayIn(9), city: "Austin, TX", venue: "Cicada Yard" },
   ];
+  const monthDay = (date) => date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const monthYear = (date) => date.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  const today = new Date().setHours(0, 0, 0, 0);
 
-  var SHOWS = [
-    { month: "Aug", day: "14", city: "Portland, OR", venue: "Mississippi Studios", state: "soldout" },
-    { month: "Aug", day: "22", city: "Seattle, WA", venue: "The Tractor Tavern", state: "on" },
-    { month: "Sep", day: "05", city: "San Francisco, CA", venue: "The Chapel", state: "on" },
-    { month: "Sep", day: "12", city: "Denver, CO", venue: "Globe Hall", state: "few" },
-    { month: "Sep", day: "19", city: "Austin, TX", venue: "The Parish, album release", state: "on" }
-  ];
+  const first = SHOWS[0].date, last = SHOWS[SHOWS.length - 1].date;
+  $("tour-window").textContent =
+    last < today
+      ? `The Low Tide Cathedral tour wrapped in ${SHOWS[SHOWS.length - 1].city.split(",")[0]} on ${last.toLocaleDateString("en-US", { dateStyle: "long" })}.`
+      : `Low Tide Cathedral tour, ${monthYear(first) === monthYear(last) ? monthYear(last) : `${monthYear(first)} to ${monthYear(last)}`}.`;
 
-  var MERCH = [
-    { name: "Low Tide Cathedral LP", desc: "180g sea-glass green vinyl, hand-numbered gatefold sleeve.", price: "$32", seed: "tidal-wolves-vinyl",
-      img: "https://images.unsplash.com/photo-1539375665275-f9de415ef9ac?auto=format&fit=crop&w=700&q=80",
-      alt: "Close-up of a vinyl record reflecting blue and purple light" },
-    { name: "Tour tee, heather slate", desc: "Cotton tee with the crest on the front and 2026 tour dates on the back.", price: "$28", seed: "tidal-wolves-tee",
-      img: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=700&q=80",
-      alt: "A plain cotton t-shirt worn in front of a brick wall" },
-    { name: "Coast tote", desc: "Heavy natural canvas with screen-printed crest. Fits two records.", price: "$18", seed: "tidal-wolves-tote",
-      img: "https://images.unsplash.com/photo-1597484661643-2f5fef640dd1?auto=format&fit=crop&w=700&q=80",
-      alt: "Assorted craft tools and supplies arranged on a dark table" }
-  ];
-
-  function $(sel, ctx) { return (ctx || document).querySelector(sel); }
-  function el(tag, cls, html) {
-    var n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (html != null) n.innerHTML = html;
-    return n;
-  }
-  function fmtTime(s) {
-    if (!isFinite(s) || s < 0) s = 0;
-    var m = Math.floor(s / 60);
-    var sec = Math.floor(s % 60);
-    return m + ":" + (sec < 10 ? "0" : "") + sec;
+  for (const show of SHOWS) {
+    const li = document.createElement("li");
+    const add = (tag, name, text) => {
+      const node = document.createElement(tag);
+      node.className = name;
+      node.textContent = text;
+      li.append(node);
+      return node;
+    };
+    const when = add("time", "show__date", monthDay(show.date));
+    when.dateTime = show.date.toLocaleDateString("en-CA");
+    add("strong", "show__city", show.city);
+    add("span", "show__venue", show.venue);
+    if (show.date < today) add("span", "show__state", "Played");
+    else if (show.state === "sold out") add("span", "show__state", "Sold out");
+    else {
+      const link = add("a", "show__link", show.state === "few left" ? "Few left, email to hold" : "Email for tickets");
+      link.setAttribute("aria-label", `${link.textContent}, ${show.city}, ${monthDay(show.date)}`);
+      link.href = `mailto:mgmt@example.com?subject=${encodeURIComponent(`Tickets for ${show.city}, ${monthDay(show.date)}`)}&body=${encodeURIComponent("How many tickets, and a name to hold them under:")}`;
+    }
+    $("shows").append(li);
   }
 
-  /* ---------- Render tracklist ---------- */
-  var tracklistEl = $("#tracklist");
-  TRACKS.forEach(function (t, i) {
-    var li = el("li", "track");
-    li.setAttribute("tabindex", "0");
-    li.setAttribute("role", "button");
-    li.setAttribute("aria-label", "Play " + t.title);
-    li.dataset.index = i;
-    li.innerHTML =
-      '<span class="track__num">' + (i + 1) + "</span>" +
-      '<span class="track__title">' + t.title + "</span>" +
-      (t.tag ? '<span class="track__tag">' + t.tag + "</span>" : "<span></span>") +
-      '<span class="track__dur" aria-hidden="true">--:--</span>';
-    li.addEventListener("click", function () { selectTrack(i, true); });
-    li.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectTrack(i, true); }
+  /* ---------- Track names fitted to the page width ---------- */
+  const list = $("tracks");
+  const rows = [...list.querySelectorAll("button")];
+  const names = rows.map((row) => row.firstElementChild);
+  const fit = () => {
+    for (const name of names) {
+      const probe = name.cloneNode(true);
+      probe.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap;font-size:100px";
+      name.parentElement.append(probe);
+      name.style.setProperty("--fit", 100 / probe.offsetWidth);
+      probe.remove();
+    }
+  };
+  document.fonts.load('100px "Bowlby One"').then(fit, fit);
+
+  /* ---------- Player ---------- */
+  const audio = $("audio"), player = $("player"), toggle = $("toggle"), seek = $("seek");
+  let current = -1;
+  let dragging = false;
+
+  const clock = (s) => (Number.isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : "0:00");
+  const paint = (share) => {
+    names[current].style.setProperty("--played", `${share * 100}%`);
+    seek.style.setProperty("--played", `${share * 100}%`);
+  };
+  const labelRows = () => {
+    rows.forEach((row, i) => {
+      const on = i === current && !audio.paused;
+      row.setAttribute("aria-label", `${on ? "Pause" : "Play"} ${names[i].textContent}`);
     });
-    tracklistEl.appendChild(li);
-  });
+    toggle.setAttribute("aria-label", audio.paused ? "Play" : "Pause");
+    player.classList.toggle("is-playing", !audio.paused);
+  };
+  const start = () => audio.play().catch(() => {});
 
-  function mailto(subject, body) {
-    return "mailto:mgmt@tidalwolves.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-  }
-
-  /* ---------- Render shows ---------- */
-  var showsEl = $("#shows");
-  SHOWS.forEach(function (s) {
-    var li = el("li", "show");
-    var cta;
-    var hold = mailto("Tickets for " + s.city + ", " + s.month + " " + s.day, "How many tickets, and a name to hold them under:");
-    if (s.state === "soldout") {
-      cta = '<span class="show__soldout">Sold out</span>';
-    } else if (s.state === "few") {
-      cta = '<a class="btn btn--solid show__few" href="' + hold + '">Few left, email to hold</a>';
-    } else {
-      cta = '<a class="btn btn--ghost" href="' + hold + '">Email for tickets</a>';
+  const select = (index, play) => {
+    if (index !== current) {
+      if (current >= 0) {
+        rows[current].parentElement.classList.remove("is-current");
+        names[current].style.removeProperty("--played");
+      }
+      current = index;
+      const row = rows[index].parentElement;
+      const focused = player.contains(document.activeElement) && document.activeElement;
+      row.classList.add("is-current");
+      row.append(player); // the controls move under the chosen name
+      if (focused) focused.focus({ preventScroll: true });
+      audio.src = rows[index].dataset.src;
+      $("title").textContent = names[index].textContent;
+      $("audio-error").textContent = "";
+      $("now").textContent = $("length").textContent = "0:00";
+      seek.value = 0;
+      paint(0);
     }
-    li.innerHTML =
-      '<div class="show__date"><div class="show__month">' + s.month + '</div><div class="show__day">' + s.day + "</div></div>" +
-      '<div class="show__info"><div class="show__city">' + s.city + '</div><div class="show__venue">' + s.venue + "</div></div>" +
-      '<div class="show__cta">' + cta + "</div>";
-    showsEl.appendChild(li);
+    if (play) start();
+  };
+  const step = (by) => select((current + by + rows.length) % rows.length, true);
+
+  rows.forEach((row, i) =>
+    row.addEventListener("click", () => (i === current && !audio.paused ? audio.pause() : select(i, true))),
+  );
+  toggle.addEventListener("click", () => (audio.paused ? start() : audio.pause()));
+  $("prev").addEventListener("click", () => step(-1));
+  $("next").addEventListener("click", () => step(1));
+  $("play-album").addEventListener("click", () => {
+    select(0, false);
+    audio.currentTime = 0;
+    start();
   });
 
-  /* ---------- Render merch ---------- */
-  var merchEl = $("#merch-grid");
-  MERCH.forEach(function (m) {
-    var card = el("article", "merch-card");
-    card.innerHTML =
-      '<div class="merch-card__img"><img src="' + m.img + '" alt="' + m.alt + '" loading="lazy" /></div>' +
-      '<div class="merch-card__body">' +
-        '<h3 class="merch-card__name">' + m.name + "</h3>" +
-        '<p class="merch-card__desc">' + m.desc + "</p>" +
-        '<div class="merch-card__row">' +
-          '<span class="merch-card__price">' + m.price + "</span>" +
-          '<a class="btn btn--solid merch-card__buy" href="' + mailto("Order: " + m.name, "Quantity, size and shipping address:") + '">Order by email</a>' +
-        "</div>" +
-      "</div>";
-    merchEl.appendChild(card);
+  audio.addEventListener("play", labelRows);
+  audio.addEventListener("pause", labelRows);
+  audio.addEventListener("ended", () => step(1));
+  audio.addEventListener("waiting", () => player.classList.add("is-loading"));
+  for (const ready of ["playing", "canplay", "pause", "error"])
+    audio.addEventListener(ready, () => player.classList.remove("is-loading"));
+  audio.addEventListener("loadedmetadata", () => ($("length").textContent = clock(audio.duration)));
+  audio.addEventListener("timeupdate", () => {
+    if (dragging || !audio.duration) return;
+    const share = audio.currentTime / audio.duration;
+    seek.value = share * 100;
+    seek.setAttribute("aria-valuetext", `${clock(audio.currentTime)} of ${clock(audio.duration)}`);
+    $("now").textContent = clock(audio.currentTime);
+    paint(share);
+  });
+  audio.addEventListener("error", () => {
+    $("audio-error").textContent = `${names[current].textContent} won't load. Check your connection or pick another track.`;
+    labelRows();
+  });
+  seek.addEventListener("input", () => {
+    dragging = true;
+    paint(seek.value / 100);
+    $("now").textContent = clock((seek.value / 100) * audio.duration);
+  });
+  seek.addEventListener("change", () => {
+    if (audio.duration) audio.currentTime = (seek.value / 100) * audio.duration;
+    dragging = false;
+  });
+  // Space plays and pauses unless the key already means something where you are.
+  document.addEventListener("keydown", (event) => {
+    if (event.code !== "Space" || event.target.closest("input, textarea, button, a")) return;
+    event.preventDefault();
+    toggle.click();
   });
 
-  /* ============================================================
-     Player
-     ============================================================ */
-  var audio = $("#audio");
-  var player = $("#player");
-  var toggleBtn = $("#player-toggle");
-  var iconPlay = $(".icon-play", toggleBtn);
-  var iconPause = $(".icon-pause", toggleBtn);
-  var titleEl = $("#player-title");
-  var curEl = $("#player-cur");
-  var durEl = $("#player-dur");
-  var bar = $("#player-bar");
-  var current = -1;
-  var seeking = false;
+  player.hidden = false;
+  select(0, false);
+  labelRows();
+  // Dock the controls while the poster is off screen and something has been played.
+  new IntersectionObserver(([entry]) => {
+    player.classList.toggle("is-docked", !entry.isIntersecting && (audio.currentTime > 0 || !audio.paused));
+  }).observe(list);
 
-  function trackRow(i) { return tracklistEl.querySelector('.track[data-index="' + i + '"]'); }
-
-  function setActiveRow(i) {
-    tracklistEl.querySelectorAll(".track").forEach(function (r) {
-      r.classList.toggle("is-active", Number(r.dataset.index) === i);
-    });
-  }
-  function setPlayingState(playing) {
-    iconPlay.hidden = playing;
-    iconPause.hidden = !playing;
-    toggleBtn.setAttribute("aria-label", playing ? "Pause" : "Play");
-    var row = trackRow(current);
-    tracklistEl.querySelectorAll(".track").forEach(function (r) { r.classList.remove("is-playing"); });
-    if (playing && row) row.classList.add("is-playing");
-  }
-
-  function selectTrack(i, autoplay) {
-    if (i < 0 || i >= TRACKS.length) return;
-    player.hidden = false;
-    if (i !== current) {
-      current = i;
-      audio.src = TRACKS[i].src;
-      titleEl.textContent = TRACKS[i].title;
-      setActiveRow(i);
-      curEl.textContent = "0:00";
-      durEl.textContent = "0:00";
-      bar.value = 0;
-      bar.style.setProperty("--p", "0%");
-    }
-    if (autoplay) {
-      var p = audio.play();
-      if (p && p.catch) p.catch(function () { setPlayingState(false); });
-    }
-  }
-
-  function togglePlay() {
-    if (current < 0) { selectTrack(0, true); return; }
-    if (audio.paused) {
-      var p = audio.play();
-      if (p && p.catch) p.catch(function () {});
-    } else {
-      audio.pause();
-    }
-  }
-
-  toggleBtn.addEventListener("click", togglePlay);
-  $("#player-next").addEventListener("click", function () { selectTrack((current + 1) % TRACKS.length, true); });
-  $("#player-prev").addEventListener("click", function () {
-    selectTrack((current - 1 + TRACKS.length) % TRACKS.length, true);
-  });
-  $("#player-art").addEventListener("click", function () {
-    document.getElementById("music").scrollIntoView({ behavior: "smooth" });
+  $("title").addEventListener("click", (event) => {
+    event.preventDefault();
+    $("top").scrollIntoView({ behavior: calm.matches ? "auto" : "smooth" });
   });
 
-  // Hero / "Play the single" buttons
-  document.querySelectorAll("[data-play-track]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      selectTrack(Number(btn.getAttribute("data-play-track")) || 0, true);
-    });
-  });
-
-  audio.addEventListener("play", function () { setPlayingState(true); });
-  audio.addEventListener("pause", function () { setPlayingState(false); });
-  audio.addEventListener("ended", function () { selectTrack((current + 1) % TRACKS.length, true); });
-  audio.addEventListener("loadedmetadata", function () {
-    durEl.textContent = fmtTime(audio.duration);
-    var row = trackRow(current);
-    if (row) { var d = row.querySelector(".track__dur"); if (d) d.textContent = fmtTime(audio.duration); }
-  });
-  audio.addEventListener("timeupdate", function () {
-    if (seeking || !audio.duration) return;
-    var pct = (audio.currentTime / audio.duration) * 100;
-    bar.value = pct;
-    bar.style.setProperty("--p", pct + "%");
-    curEl.textContent = fmtTime(audio.currentTime);
-  });
-  audio.addEventListener("error", function () {
-    titleEl.textContent = TRACKS[current] ? TRACKS[current].title + " (preview unavailable)" : "Preview unavailable";
-    setPlayingState(false);
-  });
-
-  bar.addEventListener("input", function () {
-    seeking = true;
-    bar.style.setProperty("--p", bar.value + "%");
-    if (audio.duration) curEl.textContent = fmtTime((bar.value / 100) * audio.duration);
-  });
-  bar.addEventListener("change", function () {
-    if (audio.duration) audio.currentTime = (bar.value / 100) * audio.duration;
-    seeking = false;
-  });
-
-  // Spacebar toggles play when not typing in a field
-  document.addEventListener("keydown", function (e) {
-    if (e.code !== "Space") return;
-    var t = e.target;
-    var typing = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable || t.getAttribute("role") === "button");
-    if (typing || player.hidden) return;
-    e.preventDefault();
-    togglePlay();
-  });
-
-  /* ============================================================
-     Mailing list
-     ============================================================ */
-  var form = $("#mailing-form");
-  var status = $("#ml-status");
-  var STORE_KEY = "tidalwolves_member";
-
-  function showStatus(msg, ok) {
-    status.textContent = msg;
-    status.classList.toggle("is-ok", ok);
-    status.classList.toggle("is-err", !ok);
-  }
-
+  /* ---------- Mailing list ---------- */
+  const form = $("mailing-form"), status = $("ml-status"), again = $("ml-again");
+  const KEY = "tidalwolves_member";
+  const joined = (name) => {
+    form.classList.add("is-done");
+    again.hidden = false;
+    status.textContent = `You're on the mailing list, ${name}.`;
+  };
+  const problem = (field, message) => {
+    status.textContent = message;
+    field.setAttribute("aria-invalid", "true");
+    field.focus();
+  };
   try {
-    var saved = localStorage.getItem(STORE_KEY);
-    if (saved) showStatus("You're on the mailing list, " + saved + ".", true);
-  } catch (e) {}
+    const member = localStorage.getItem(KEY);
+    if (member) joined(member);
+  } catch {}
 
-  form.addEventListener("submit", function (e) {
-    e.preventDefault();
-    var name = $("#ml-name").value.trim();
-    var email = $("#ml-email").value.trim();
-    var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-    if (!name) { showStatus("Enter your first name.", false); $("#ml-name").focus(); return; }
-    if (!emailOk) { showStatus("Enter a valid email address.", false); $("#ml-email").focus(); return; }
-    showStatus("", true);
-    saveReply(form, { name: name, email: email }).then(function (saved) {
-      if (!saved) return;
-      try { localStorage.setItem(STORE_KEY, name); } catch (e) {}
-      showStatus("Added to the mailing list, " + name + ".", true);
-      form.reset();
-    });
+  again.addEventListener("click", () => {
+    form.classList.remove("is-done");
+    again.hidden = true;
+    status.textContent = "";
+    $("ml-name").focus();
+  });
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const name = $("ml-name"), email = $("ml-email");
+    name.removeAttribute("aria-invalid");
+    email.removeAttribute("aria-invalid");
+    status.textContent = "";
+    if (!name.value.trim()) return problem(name, "Enter your first name.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) return problem(email, "Enter a valid email address.");
+    const who = name.value.trim();
+    if (!(await saveReply(form, { name: who, email: email.value.trim() }))) return;
+    try { localStorage.setItem(KEY, who); } catch {}
+    form.reset();
+    joined(who);
   });
 
-  /* ---------- Footer year ---------- */
-  var fine = $(".site-foot__fine");
-  if (fine) fine.innerHTML = fine.innerHTML.replace("2026", new Date().getFullYear());
+  $("year").textContent = new Date().getFullYear();
 })();

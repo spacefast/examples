@@ -1,28 +1,24 @@
 ---
-import { prints } from '../data/portfolio';
+import Tone from './Tone.astro';
+import { prints, src, type Photo } from '../data/portfolio';
+const { photo }: { photo: Photo } = Astro.props;
+const widest = Math.max(...prints.options.map((o) => o.w));
 ---
 
-<section class="section" id="prints">
-  <div class="wrap">
-    <div class="reveal" style="max-width: 60ch;">
-      <h2 class="section-title">Prints</h2>
-      <p class="lede">{prints.blurb}</p>
-    </div>
-    <div class="prints-grid reveal">
-      {
-        prints.options.map((o) => (
-          <div class="print-card">
-            <div>
-              <span class="print-card__size">{o.size}</span>
-              <span class="print-card__price">{o.price}</span>
-            </div>
-            <p class="print-card__note">{o.note}</p>
-          </div>
-        ))
-      }
-    </div>
-    <p style="margin-top:1.6rem;color:var(--ink-faint);font-size:0.9rem;">
-      To order a print, include the image title and size in the contact form below.
-    </p>
-  </div>
-</section>
+<Tone tone={photo.tone} id="prints" class="prints">
+  <h2>Prints</h2>
+  <p>{prints.blurb}</p>
+  <ul>
+    {
+      prints.options.map((o) => (
+        <li style={`--w:${o.w / widest};--span:${o.w}`}>
+          <img src={src(photo, 900)} alt="" loading="lazy" style={`aspect-ratio:${o.w}/${o.h}`} />
+          <h3>{o.size}</h3>
+          <p>{o.price}</p>
+          <p>{o.note}</p>
+        </li>
+      ))
+    }
+  </ul>
+  <p>To order a print, include the image title and size in the contact form below.</p>
+</Tone>

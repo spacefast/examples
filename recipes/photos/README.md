@@ -1,17 +1,8 @@
 # Eliot Vance Photography
 
-A calm, image-first portfolio for a fictional landscape-and-travel photographer, built
-as a small static Astro project. It opens on a full-bleed hero, then a **work index** of
-four named series — *The Cold Coast* (Iceland), *Long Exposure* (the Oregon coast),
-*In Studio* (black-and-white portraits), and *From Above* (desert aerials) — each on its
-own `getStaticPaths`-generated `/series/<slug>` page with a CSS masonry grid and a
-full-screen **lightbox** that is keyboard-navigable (click to open, ← → to page, `Esc`
-to close, with caption and counter and neighbour preloading). It also carries an About
-page (bio, headshot, client and press lists), a print-sizes teaser, and a
-**contact form** that saves each message and swaps to a warm, personalized confirmation. Warm
-ivory-and-ink palette, Fraunces over Inter, every word and image driven from a single
-`src/data/portfolio.ts`. Build with `bun install && bun run build`. The copy-paste prompt
-that produces it lives in [`prompt.md`](./prompt.md).
+A portfolio for a fictional landscape-and-travel photographer, built as a small static Astro project. Every photo gets a full screen, and the bar, caption and space around it take a colour sampled from that photo, so the page changes as you scroll. The home page leads with one frame from each of four series: *The Cold Coast* (Iceland), *Long Exposure* (the Oregon coast), *In Studio* (black-and-white portraits) and *From Above* (desert aerials). Each has its own `/series/<slug>` page with captions, a frame counter, arrow keys and a contact sheet. There is an About page, prints drawn to scale, and a contact form that saves each message to a private inbox.
+
+All words, photos and colours live in `site/src/data/portfolio.ts`. `tone` is the colour a photo gives the page, and the text switches between black and white to stay readable on it. Build with `cd site && bun install && bun run build`. The copy-paste prompt is in [`prompt.md`](./prompt.md).
 
 ## Read the replies
 

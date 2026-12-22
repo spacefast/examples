@@ -1,8 +1,13 @@
 // ---------------------------------------------------------------------------
 // Single source of truth for the proposal. Every section on the page reads from
-// here, so swapping in a real client, scope, timeline, and pricing is a matter
-// of editing this one file — nothing in the markup is hard-coded.
+// here, so swapping in a real client, scope, timeline, and pricing means editing
+// this file and sp/tiers.ts.
 // ---------------------------------------------------------------------------
+
+// The day the proposal was sent, as 'yyyy-mm-dd', and how long it stays open.
+// Leave sentOn empty and it is always dated today, which keeps this example current.
+export const sentOn = '';
+export const validDays = 30;
 
 export const meta = {
   proposalNo: 'PRO-2026-0488',
@@ -11,16 +16,8 @@ export const meta = {
   preparedBy: 'Meridian & Co.',
   preparedByTagline: 'Brand & website studio',
   project: 'Brand & Website Refresh',
-  date: 'June 30, 2026',
-  validUntil: 'July 31, 2026',
-  // Hero / cover imagery
-  heroImage:
-    'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1400&q=80',
-  heroImageAlt:
-    'Two people shaking hands across a meeting table',
-  contactEmail: 'studio@meridianand.co',
+  contactEmail: 'studio@example.com',
   contactPhone: '+1 (415) 555-0188',
-  website: 'meridianand.co',
 };
 
 // A one-paragraph framing note that opens the proposal, in the studio's voice.
@@ -35,23 +32,7 @@ and fees for a 14-week engagement.`,
   signatureRole: 'Founder & Creative Director, Meridian & Co.',
 };
 
-// Three headline outcomes shown on the cover.
-export const outcomes = [
-  {
-    stat: '14 weeks',
-    label: 'Kickoff to live site',
-  },
-  {
-    stat: '1 system',
-    label: 'Brand guidelines and component library your team owns',
-  },
-  {
-    stat: '5 gates',
-    label: 'Approval checkpoints before each phase begins',
-  },
-];
-
-// Scope of work — grouped by workstream, each with concrete deliverables.
+// Scope of work, grouped by workstream, each with concrete deliverables.
 export const scope = [
   {
     title: 'Brand identity',
@@ -98,44 +79,45 @@ export const scope = [
   },
 ];
 
-// Project timeline — five phases. `week` is the start week; `span` is duration.
+// Project timeline. `from` and `to` are week numbers and draw the chart.
+export const totalWeeks = 14;
 export const timeline = [
   {
-    phase: 'Phase 1',
     title: 'Discovery & strategy',
-    weeks: 'Weeks 1–2',
+    from: 1,
+    to: 2,
     blurb:
       'Stakeholder interviews, competitive audit, and a written strategy brief approved before design begins.',
     milestone: 'Strategy brief approved',
   },
   {
-    phase: 'Phase 2',
     title: 'Brand identity',
-    weeks: 'Weeks 3–5',
+    from: 3,
+    to: 5,
     blurb:
       'Two identity directions, one round of refinement, and a finished brand system delivered as guidelines and working files.',
     milestone: 'Brand system delivered',
   },
   {
-    phase: 'Phase 3',
     title: 'Website design',
-    weeks: 'Weeks 5–9',
+    from: 5,
+    to: 9,
     blurb:
       'Wireframes to high-fidelity designs for all 12 pages, reviewed in weekly working sessions.',
     milestone: 'All pages approved',
   },
   {
-    phase: 'Phase 4',
     title: 'Build & integrate',
-    weeks: 'Weeks 9–13',
+    from: 9,
+    to: 13,
     blurb:
       'Production build, CMS setup, content migration, and QA across desktop and mobile devices.',
     milestone: 'Staging site ready for review',
   },
   {
-    phase: 'Phase 5',
     title: 'Launch & handoff',
-    weeks: 'Weeks 13–14',
+    from: 13,
+    to: 14,
     blurb:
       'Final QA, go-live, performance check, and two recorded training sessions for your team.',
     milestone: 'Live and handed off',
@@ -145,9 +127,15 @@ export const timeline = [
 // The page and the server share these, so the price a client signs is the price they saw.
 export { tiers } from '../../sp/tiers';
 
+// How the fee is split. The page works out the amounts for the chosen option.
+export const payments = [
+  { share: 0.4, when: 'on acceptance' },
+  { share: 0.3, when: 'at the brand milestone' },
+  { share: 0.3, when: 'on launch' },
+];
+
 // Terms shown above the signature block.
 export const terms = [
-  'A 40% deposit is due on acceptance; 30% at the brand milestone; 30% on launch.',
   'The fee covers two rounds of revisions per deliverable; further rounds are billed at $180/hr.',
   'Timeline assumes feedback within 3 business days at each review gate.',
   'Acme Co. owns all final deliverables and source files on final payment.',

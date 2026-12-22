@@ -1,164 +1,86 @@
-/* ===== Northbound Studio — interactions ===== */
-(function () {
+(() => {
   "use strict";
+  const $ = (id) => document.getElementById(id);
+  $("year").textContent = new Date().getFullYear();
 
-  /* Current year in footer */
-  var yearEl = document.getElementById("year");
-  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
-
-  /* ---- Mobile nav ---- */
-  var toggle = document.querySelector(".nav-toggle");
-  var menu = document.getElementById("nav-menu");
-  if (toggle && menu) {
-    toggle.addEventListener("click", function () {
-      var open = menu.classList.toggle("is-open");
-      toggle.setAttribute("aria-expanded", String(open));
-      toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-    });
-    menu.addEventListener("click", function (e) {
-      if (e.target.tagName === "A" && menu.classList.contains("is-open")) {
-        menu.classList.remove("is-open");
-        toggle.setAttribute("aria-expanded", "false");
-        toggle.setAttribute("aria-label", "Open menu");
+  /* ---------- Work filter ---------- */
+  const projects = [...document.querySelectorAll(".project")];
+  const filters = [...document.querySelectorAll("[data-filter]")];
+  for (const button of filters) {
+    button.addEventListener("click", () => {
+      const want = button.dataset.filter;
+      for (const other of filters) other.setAttribute("aria-pressed", String(other === button));
+      for (const project of projects) {
+        project.hidden = want !== "all" && !project.dataset.cats.split(" ").includes(want);
       }
+      const shown = projects.filter((project) => !project.hidden).length;
+      $("work-empty").hidden = shown > 0;
+      $("work-count").textContent = `${shown} of ${projects.length} projects shown`;
     });
   }
 
-  /* ---- Work filter ---- */
-  var chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
-  var cards = Array.prototype.slice.call(document.querySelectorAll(".work-card"));
-  var emptyMsg = document.getElementById("work-empty");
-
-  function applyFilter(filter) {
-    var visible = 0;
-    cards.forEach(function (card) {
-      var cats = (card.getAttribute("data-cats") || "").split(/\s+/);
-      var show = filter === "all" || cats.indexOf(filter) !== -1;
-      if (show) {
-        card.classList.remove("is-hidden");
-        // brief fade-in
-        card.classList.add("is-fading");
-        requestAnimationFrame(function () {
-          requestAnimationFrame(function () { card.classList.remove("is-fading"); });
-        });
-        visible++;
-      } else {
-        card.classList.add("is-hidden");
-      }
-    });
-    if (emptyMsg) emptyMsg.hidden = visible !== 0;
-  }
-
-  chips.forEach(function (chip) {
-    chip.addEventListener("click", function () {
-      chips.forEach(function (c) {
-        c.classList.remove("is-active");
-        c.setAttribute("aria-pressed", "false");
-      });
-      chip.classList.add("is-active");
-      chip.setAttribute("aria-pressed", "true");
-      applyFilter(chip.getAttribute("data-filter"));
-    });
+  /* ---------- Case study, with the packaging before and after ---------- */
+  const toggle = $("case-toggle"), pack = $("pack");
+  const packs = [...document.querySelectorAll("[data-pack]")];
+  const afterAlt = pack.alt;
+  const showPack = (name) => {
+    pack.src = `work/${name}.svg`;
+    pack.alt = name === "sorrel" ? afterAlt : "The same carton, bottle, jar and tube with plain white labels in a default typeface";
+    pack.parentElement.classList.toggle("is-before", name !== "sorrel");
+    for (const button of packs) button.setAttribute("aria-pressed", String(button.dataset.pack === name));
+  };
+  for (const button of packs) button.addEventListener("click", () => showPack(button.dataset.pack));
+  toggle.addEventListener("click", () => {
+    const open = $("case").hidden;
+    $("case").hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.textContent = open ? "Close" : "View case study";
+    if (open) new Image().src = "work/sorrel-before.svg";
+    else showPack("sorrel");
   });
 
-  /* ---- Before / after toggle ---- */
-  var ba = document.querySelector(".ba");
-  var baToggle = document.querySelector(".ba-toggle");
-  var baLabel = document.getElementById("ba-label");
-  if (ba && baToggle && baLabel) {
-    baToggle.addEventListener("click", function () {
-      var isAfter = ba.getAttribute("data-state") === "after";
-      var next = isAfter ? "before" : "after";
-      ba.setAttribute("data-state", next);
-      baLabel.textContent = next === "after" ? "After" : "Before";
-      baToggle.setAttribute("aria-pressed", String(next === "after"));
-    });
-  }
+  /* ---------- The Otterhum logo moves when asked ---------- */
+  const play = $("play");
+  const logo = play.closest(".project");
+  play.addEventListener("click", () => {
+    logo.classList.remove("is-playing");
+    void logo.offsetWidth; // restart the animation
+    logo.classList.add("is-playing");
+  });
 
-  /* ---- Contact form validation + success state ---- */
-  var form = document.getElementById("contact-form");
-  var success = document.getElementById("contact-success");
-  var resetBtn = document.getElementById("reset-form");
+  /* ---------- Contact form ---------- */
+  const form = $("contact-form"), success = $("contact-success");
+  const fail = (field, message) => {
+    $(`${field.id}-error`).textContent = message;
+    if (message) field.setAttribute("aria-invalid", "true");
+    else field.removeAttribute("aria-invalid");
+    return !message;
+  };
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const { name, email, message } = form.elements;
+    const type = form.elements["project-type"];
+    const details = message.value.trim();
+    const checks = [
+      fail(name, name.value.trim() ? "" : "Enter your name."),
+      fail(email, /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()) ? "" : "Enter a valid email address."),
+      fail(type, type.value ? "" : "Select a project type."),
+      fail(message, details.length >= 10 ? "" : details ? "Write at least 10 characters." : "Enter a short project description."),
+    ];
+    if (checks.includes(false)) return form.querySelector("[aria-invalid]").focus();
 
-  function setError(name, msg) {
-    var span = document.querySelector('.error[data-for="' + name + '"]');
-    var field = document.getElementById(name);
-    if (span) span.textContent = msg || "";
-    if (field && field.parentElement) {
-      field.parentElement.classList.toggle("has-error", !!msg);
-      if (msg) field.setAttribute("aria-invalid", "true");
-      else field.removeAttribute("aria-invalid");
-    }
-  }
-
-  function validEmail(v) {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-  }
-
-  if (form) {
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var data = {
-        name: form.name.value.trim(),
-        email: form.email.value.trim(),
-        "project-type": form["project-type"].value,
-        message: form.message.value.trim(),
-      };
-      var ok = true;
-
-      if (!data.name) { setError("name", "Enter your name."); ok = false; }
-      else setError("name", "");
-
-      if (!data.email) { setError("email", "Enter an email address."); ok = false; }
-      else if (!validEmail(data.email)) { setError("email", "Enter a valid email address."); ok = false; }
-      else setError("email", "");
-
-      if (!data["project-type"]) { setError("project-type", "Select a project type."); ok = false; }
-      else setError("project-type", "");
-
-      if (!data.message) { setError("message", "Enter a short project description."); ok = false; }
-      else if (data.message.length < 10) { setError("message", "Write at least 10 characters."); ok = false; }
-      else setError("message", "");
-
-      if (!ok) {
-        var firstErr = form.querySelector(".has-error input, .has-error select, .has-error textarea");
-        if (firstErr) firstErr.focus();
-        return;
-      }
-
-      saveReply(form, {
-        name: data.name,
-        email: data.email,
-        projectType: data["project-type"],
-        message: data.message,
-      }).then(function (saved) {
-        if (!saved) return;
-        // Personalize success copy
-        var firstName = data.name.split(" ")[0];
-        var heading = document.getElementById("success-heading");
-        var body = document.getElementById("success-body");
-        if (heading) heading.textContent = "Inquiry sent";
-        if (body) body.textContent = "Thanks, " + firstName + ". Your inquiry about " + data["project-type"] + " is in our inbox.";
-
-        form.hidden = true;
-        if (success) {
-          success.hidden = false;
-          success.focus && success.focus();
-          success.scrollIntoView({ behavior: "smooth", block: "center" });
-        }
-      });
-    });
-  }
-
-  if (resetBtn) {
-    resetBtn.addEventListener("click", function () {
-      if (form) {
-        form.reset();
-        ["name", "email", "project-type", "message"].forEach(function (n) { setError(n, ""); });
-        form.hidden = false;
-        form.name.focus();
-      }
-      if (success) success.hidden = true;
-    });
-  }
+    const answers = { name: name.value.trim(), email: email.value.trim(), projectType: type.value, message: details };
+    if (!(await saveReply(form, answers))) return;
+    $("success-body").textContent =
+      `Thanks, ${answers.name.split(" ")[0]}. Your inquiry about ${answers.projectType} is in our inbox.`;
+    form.hidden = true;
+    success.hidden = false;
+    success.focus();
+  });
+  $("reset-form").addEventListener("click", () => {
+    form.reset();
+    success.hidden = true;
+    form.hidden = false;
+    form.elements.name.focus();
+  });
 })();

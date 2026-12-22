@@ -1,157 +1,120 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import Nav from '../../components/Nav.astro';
-import Footer from '../../components/Footer.astro';
-import { series } from '../../data/portfolio';
+import Tone from '../../components/Tone.astro';
+import { series, src, srcset, studio, textOn } from '../../data/portfolio';
 
 export function getStaticPaths() {
-  return series.map((s) => ({ params: { slug: s.slug }, props: { s } }));
+  return series.map((s, i) => ({ params: { slug: s.slug }, props: { s, next: series[(i + 1) % series.length] } }));
 }
-
-const { s } = Astro.props;
-const gs = s.grayscale ? '?grayscale' : '';
-// Two sizes: a column-friendly thumb and a large frame for the lightbox.
-const thumb = (seed: string, tall?: boolean) =>
-  `https://picsum.photos/seed/${seed}/800/${tall ? 1100 : 600}${gs}`;
-const full = (seed: string) => `https://picsum.photos/seed/${seed}/1600/1100${gs}`;
+const { s, next } = Astro.props;
+const total = s.photos.length;
+const last = s.photos[total - 1];
 ---
 
-<Layout
-  title={`${s.title}, ${s.place} — Eliot Vance`}
-  description={`${s.title}: ${s.blurb}`}
->
-  <Nav base="/" />
-  <main>
-    <section class="wrap series-head">
-      <a class="series-back" href="/#work">All work</a>
-      <h1 class="series-title">{s.title}</h1>
-      <div class="series-sub">
-        <span>{s.place}</span>
-        <span>{s.year}</span>
-        <span>{s.photos.length} frames</span>
-      </div>
-      <p class="series-blurb">{s.blurb}</p>
-    </section>
-
-    <div class="wrap masonry" id="masonry">
-      {
-        s.photos.map((p, i) => (
-          <figure class="masonry__item">
-            <button
-              class="masonry__btn"
-              type="button"
-              data-lightbox
-              data-index={i}
-              data-full={full(p.seed)}
-              data-caption={p.caption ?? p.alt}
-              aria-label={`Open photo ${i + 1} of ${s.photos.length}: ${p.alt}`}
-            >
-              <img
-                src={thumb(p.seed, p.shape === 'tall')}
-                alt={p.alt}
-                loading={i < 3 ? 'eager' : 'lazy'}
-                width="800"
-                height={p.shape === 'tall' ? 1100 : 600}
-              />
-            </button>
-          </figure>
-        ))
-      }
-    </div>
-  </main>
-
-  <!-- Full-screen lightbox: click a frame, then ← → to move, Esc to close. -->
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
-    <div class="lightbox__stage">
-      <button class="lightbox__close" id="lb-close" type="button" aria-label="Close (Esc)">✕</button>
-      <button class="lightbox__prev" id="lb-prev" type="button" aria-label="Previous (left arrow)">‹</button>
-      <button class="lightbox__next" id="lb-next" type="button" aria-label="Next (right arrow)">›</button>
-      <img class="lightbox__img" id="lb-img" alt="" />
-      <div class="lightbox__caption" id="lb-caption"></div>
-      <div class="lightbox__count" id="lb-count"></div>
-    </div>
+<Layout title={`${s.title}, ${s.place}, ${studio.name}`} description={`${s.title}: ${s.blurb}`} tone={s.photos[0].tone}>
+  <div class="tools" slot="bar">
+    <p id="count" aria-live="polite">Frame 1 of {total}</p>
+    <button type="button" id="open-sheet">Contact sheet</button>
+    <button type="button" id="prev" aria-label="Previous frame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15l8-8 8 8" /></svg></button>
+    <button type="button" id="next" aria-label="Next frame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l8 8 8-8" /></svg></button>
   </div>
 
-  <Footer />
+  {
+    s.photos.map((photo, i) => (
+      <Tone tone={photo.tone} id={`frame-${i + 1}`} class:list={['frame', photo.h > photo.w * 0.95 && 'frame--tall']} label={`Frame ${i + 1} of ${total}`}>
+        {i === 0 && (
+          <div class="frame__title">
+            <h1>{s.title}</h1>
+            <p>{s.place}, {s.year}. {s.blurb}</p>
+          </div>
+        )}
+        <img
+          src={src(photo, 1600)}
+          srcset={srcset(photo)}
+          sizes="100vw"
+          width={photo.w}
+          height={photo.h}
+          alt={photo.alt}
+          loading={i < 2 ? 'eager' : 'lazy'}
+        />
+        <p class="frame__caption">
+          <span>{i + 1}</span> {photo.caption}
+          <a href={`/?print=${encodeURIComponent(`${photo.caption} (${s.title})`)}#contact`}>Inquire about this print</a>
+        </p>
+      </Tone>
+    ))
+  }
+
+  <a class="onward" href={`/series/${next.slug}`} style={`background:${last.tone};color:${textOn(last.tone)}`}>
+    <span>Next series</span>
+    <strong>{next.title}</strong>
+  </a>
+
+  <dialog id="sheet" aria-label="Contact sheet">
+    <div class="sheet__top">
+      <p>{s.title}, {s.place}, {s.year} ({total} frames)</p>
+      <button type="button" id="close-sheet">Close sheet</button>
+    </div>
+    <ol>
+      {
+        s.photos.map((photo, i) => (
+          <li>
+            <a href={`#frame-${i + 1}`}>
+              <img src={src(photo, 640)} width={photo.w} height={photo.h} alt="" loading="lazy" />
+              <span>{i + 1}</span> {photo.caption}
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </dialog>
 </Layout>
 
 <script>
-  // Keyboard- and click-navigable lightbox, built from the data-* on each frame.
-  type Item = { full: string; caption: string; alt: string };
+  const frames = [...document.querySelectorAll<HTMLElement>('.frame')];
+  const count = document.getElementById('count')!;
+  const sheet = document.querySelector<HTMLDialogElement>('#sheet')!;
+  const links = [...sheet.querySelectorAll('a')];
+  const prev = document.querySelector<HTMLButtonElement>('#prev')!;
+  const next = document.querySelector<HTMLButtonElement>('#next')!;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let at = 0;
 
-  const triggers = Array.from(
-    document.querySelectorAll<HTMLButtonElement>('[data-lightbox]')
+  const mark = (index: number) => {
+    at = index;
+    count.textContent = `Frame ${at + 1} of ${frames.length}`;
+    prev.disabled = at === 0;
+    next.disabled = at === frames.length - 1;
+    links.forEach((link, i) => (i === at ? link.setAttribute('aria-current', 'true') : link.removeAttribute('aria-current')));
+  };
+  const go = (index: number) => {
+    const to = Math.max(0, Math.min(frames.length - 1, index));
+    mark(to);
+    frames[to].scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' });
+  };
+  const watch = new IntersectionObserver(
+    (entries) => entries.forEach((e) => e.isIntersecting && mark(frames.indexOf(e.target as HTMLElement))),
+    { rootMargin: '-45% 0px -55% 0px' }
   );
-  const items: Item[] = triggers.map((t) => ({
-    full: t.dataset.full || '',
-    caption: t.dataset.caption || '',
-    alt: t.querySelector('img')?.alt || '',
-  }));
+  frames.forEach((frame) => watch.observe(frame));
+  mark(0);
 
-  const lb = document.getElementById('lightbox')!;
-  const lbImg = document.getElementById('lb-img') as HTMLImageElement;
-  const lbCaption = document.getElementById('lb-caption')!;
-  const lbCount = document.getElementById('lb-count')!;
-  const btnClose = document.getElementById('lb-close')!;
-  const btnPrev = document.getElementById('lb-prev')!;
-  const btnNext = document.getElementById('lb-next')!;
-
-  let current = 0;
-  let lastFocused: HTMLElement | null = null;
-
-  function show(i: number) {
-    current = (i + items.length) % items.length;
-    const it = items[current];
-    lbImg.src = it.full;
-    lbImg.alt = it.alt;
-    lbCaption.textContent = it.caption;
-    lbCount.textContent = `${current + 1} / ${items.length}`;
-    // Warm the neighbours so paging feels instant.
-    [current + 1, current - 1].forEach((n) => {
-      const it2 = items[(n + items.length) % items.length];
-      const pre = new Image();
-      pre.src = it2.full;
-    });
-  }
-
-  function open(i: number) {
-    lastFocused = document.activeElement as HTMLElement;
-    show(i);
-    lb.hidden = false;
-    lb.classList.add('is-open');
-    document.body.style.overflow = 'hidden';
-    btnClose.focus();
-  }
-
-  function close() {
-    lb.classList.remove('is-open');
-    lb.hidden = true;
-    document.body.style.overflow = '';
-    lastFocused?.focus();
-  }
-
-  triggers.forEach((t, i) => t.addEventListener('click', () => open(i)));
-  btnClose.addEventListener('click', close);
-  btnPrev.addEventListener('click', () => show(current - 1));
-  btnNext.addEventListener('click', () => show(current + 1));
-
-  // Click the dark backdrop (not the image/buttons) to dismiss.
-  lb.addEventListener('click', (e) => {
-    if (e.target === lb) close();
+  prev.addEventListener('click', () => go(at - 1));
+  next.addEventListener('click', () => go(at + 1));
+  document.getElementById('open-sheet')!.addEventListener('click', () => {
+    sheet.showModal();
+    links[at].focus();
   });
-
-  document.addEventListener('keydown', (e) => {
-    if (lb.hidden) return;
-    if (e.key === 'Escape') close();
-    else if (e.key === 'ArrowRight') show(current + 1);
-    else if (e.key === 'ArrowLeft') show(current - 1);
-    else if (e.key === 'Tab') {
-      // Trap focus inside the dialog.
-      const focusables = [btnClose, btnPrev, btnNext];
-      const idx = focusables.indexOf(document.activeElement as HTMLElement);
-      e.preventDefault();
-      const next = e.shiftKey ? idx - 1 : idx + 1;
-      focusables[(next + focusables.length) % focusables.length].focus();
-    }
+  document.getElementById('close-sheet')!.addEventListener('click', () => sheet.close());
+  sheet.addEventListener('click', (event) => {
+    if (event.target instanceof Element && event.target.closest('a')) sheet.close();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+    if (!step) return;
+    event.preventDefault();
+    if (sheet.open) links[(at = Math.max(0, Math.min(links.length - 1, at + step)))].focus();
+    else go(at + step);
   });
 </script>

@@ -8,27 +8,25 @@ const [lead, ...rest] = posts;
 
 <Layout>
   <section class="masthead">
-    <p class="eyebrow">Build-time edition · WordPress REST API</p>
-    <h1>Reporting from the open web.</h1>
-    <p>Fresh WordPress writing, composed into a static Astro publication.</p>
+    <h1>Latest posts</h1>
   </section>
 
   {lead ? (
     <article class="lead">
-      <p class="meta">Lead story · {lead.date}</p>
       <h2><a href={`/posts/${lead.slug}/`}>{lead.title}</a></h2>
+      <p class="meta">{lead.date}</p>
       <p>{lead.excerpt}</p>
-      <a class="read" href={`/posts/${lead.slug}/`}>Read dispatch <span aria-hidden="true">↗</span></a>
+      <a class="read" href={`/posts/${lead.slug}/`}>Read post</a>
     </article>
   ) : <p>No posts have been published yet.</p>}
 
   {rest.length > 0 && <section class="latest" aria-labelledby="latest-title">
-    <div class="section-head"><h2 id="latest-title">More dispatches</h2><span>{rest.length} {rest.length === 1 ? "story" : "stories"}</span></div>
+    <div class="section-head"><h2 id="latest-title">More posts</h2><span>{rest.length} {rest.length === 1 ? "post" : "posts"}</span></div>
     <div class="cards">
-      {rest.map((post, index) => (
+      {rest.map((post) => (
         <article>
-          <p class="meta">{String(index + 2).padStart(2, "0")} · {post.date}</p>
           <h3><a href={`/posts/${post.slug}/`}>{post.title}</a></h3>
+          <p class="meta">{post.date}</p>
           <p>{post.excerpt}</p>
         </article>
       ))}

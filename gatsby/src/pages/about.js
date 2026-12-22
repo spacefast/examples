@@ -6,14 +6,12 @@ export default function AboutPage() {
   return (
     <Layout>
       <article className="prose">
-        <p className="eyebrow">About Common Ground</p>
-        <h1>A small guide with a strict filter.</h1>
-        <p>We collect places that reward attention: the corner table with the best light, the path that stays quiet after lunch, the room where people still listen to a whole record.</p>
-        <p>This example is intentionally straightforward. Gatsby owns the build. Spacefast detects it and serves the generated <code>public</code> directory.</p>
-        <a href="/">← Return to the guide</a>
+        <h1>About Common Ground</h1>
+        <p>A short guide to three quiet places in Portland, Maine: a morning bakery, steps by the canal for reading after lunch, and a listening room where records play from start to finish.</p>
+        <a href="/">Back to the route</a>
       </article>
     </Layout>
   );
 }
 
-export const Head = () => <title>About · Common Ground</title>;
+export const Head = () => <title>About - Common Ground</title>;

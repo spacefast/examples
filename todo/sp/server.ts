@@ -627,7 +627,7 @@ export const todoAdminScreen = adminScreen({
 });
 
 export const todoSummaryWidget = adminWidget({
-  title: "Todo Summary",
+  title: "Todo summary",
   description: "Live counts across your workspace.",
   access: "authenticated",
   action: todoMetrics,
@@ -644,7 +644,7 @@ export const todoSummaryWidget = adminWidget({
 });
 
 export const todoDashboard = adminDashboard({
-  title: "Todo Overview",
+  title: "Todo overview",
   description: "Active focus, inbox triage, team tasks, and recent activity.",
   access: "authenticated",
   menu: { icon: "check" },

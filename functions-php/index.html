@@ -13,17 +13,15 @@
   <body>
     <header class="site-header">
       <a class="brand" href="/" aria-label="Homepage">Functions Lab</a>
-      <span><i aria-hidden="true"></i> JavaScript Workers</span>
+      <span><i aria-hidden="true"></i> JavaScript workers</span>
     </header>
 
     <main>
       <section class="hero">
-        <p class="eyebrow">Zero dependencies · Three live routes</p>
-        <h1>Same routes, new handlers.</h1>
+        <h1>JavaScript worker routes</h1>
         <p>
-          This site used to run on PHP Functions. Try the JavaScript versions
-          of the same routes. Each route module in <code>functions/</code> exports
-          a handler named after the HTTP method it accepts.
+          Three PHP endpoints ported to JavaScript workers. Each file in
+          <code>functions/</code> exports a handler named for its HTTP method.
         </p>
       </section>
 
@@ -35,34 +33,32 @@
 
         <article class="experiment">
           <div class="experiment-copy">
-            <span class="number">01</span>
             <div>
               <p class="route">POST /hello</p>
               <h3>Parse a request body</h3>
               <p>
-                The handler reads JSON with <code>request.json()</code> and
-                form submissions with <code>request.formData()</code>.
+                Reads JSON with <code>request.json()</code> and form submissions
+                with <code>request.formData()</code>.
               </p>
             </div>
           </div>
           <form data-endpoint="/hello" data-field="name">
-            <label for="name">Who should we greet?</label>
+            <label for="name">Name</label>
             <div class="control-row">
               <input id="name" name="name" value="Spacefast" required />
-              <button type="submit">Run function</button>
+              <button type="submit">Send POST /hello</button>
             </div>
-            <pre aria-live="polite"><code>Waiting for a request…</code></pre>
+            <pre aria-live="polite"><code>No response yet</code></pre>
           </form>
         </article>
 
         <article class="experiment">
           <div class="experiment-copy">
-            <span class="number">02</span>
             <div>
               <p class="route">POST /echo</p>
               <h3>Validate and choose a status</h3>
               <p>
-                The handler returns <code>202</code> for accepted input and
+                Returns <code>202</code> for accepted input and
                 <code>422</code> when the message is empty.
               </p>
             </div>
@@ -73,37 +69,35 @@
               <input
                 id="message"
                 name="message"
-                value="Small functions, clear boundaries."
+                value="Hello from the echo route"
                 required
               />
-              <button type="submit">Run function</button>
+              <button type="submit">Send POST /echo</button>
             </div>
-            <pre aria-live="polite"><code>Waiting for a request…</code></pre>
+            <pre aria-live="polite"><code>No response yet</code></pre>
           </form>
         </article>
 
         <article class="experiment">
           <div class="experiment-copy">
-            <span class="number">03</span>
             <div>
               <p class="route">GET /viewer</p>
               <h3>Read verified identity</h3>
               <p>
-                The browser follows a redirect to the Spacefast session
-                endpoint. It shows whether you’re signed in or anonymous.
+                Follows a redirect to the Spacefast session endpoint and shows
+                whether you’re signed in or anonymous.
               </p>
             </div>
           </div>
           <div class="viewer-demo">
-            <button id="viewer" type="button">Inspect current viewer</button>
-            <pre aria-live="polite"><code>Waiting for a request…</code></pre>
+            <button id="viewer" type="button">Send GET /viewer</button>
+            <pre aria-live="polite"><code>No response yet</code></pre>
           </div>
         </article>
       </section>
 
       <section class="anatomy" aria-labelledby="anatomy-title">
-        <p class="eyebrow">functions/hello.mjs</p>
-        <h2 id="anatomy-title">Inside the greeting.</h2>
+        <h2 id="anatomy-title">functions/hello.mjs</h2>
         <pre><code>import { readBody } from "./_body.mjs";
 
 export async function POST(request) {
@@ -115,8 +109,7 @@ export async function POST(request) {
     </main>
 
     <footer>
-      <span>Static HTML + JavaScript</span>
-      <a href="https://spacefast.com/docs/functions/">Read the Workers guide ↗</a>
+      <a href="https://spacefast.com/docs/functions/">Workers documentation</a>
     </footer>
 
     <script type="module">

@@ -314,7 +314,7 @@ export function Board({ editable }: { editable: boolean }) {
     <div>
       {editable && (
         <form className="composer">
-          <input required maxLength={140} aria-label="Task title" placeholder="What needs doing?" />
+          <input required maxLength={140} aria-label="Task title" placeholder="New task" />
           <button type="button" hidden>
             Cancel
           </button>

@@ -9,16 +9,15 @@
   <body>
     <main>
       <header>
-        <p class="eyebrow">Connectors · Public Beta</p>
-        <h1>Euro, live</h1>
+        <h1>Euro exchange rates</h1>
         <p class="lede">
-          Reference rates from the European Central Bank, read through your team's
-          <code>rates</code> connector role. No backend, and no key in this page.
+          European Central Bank reference rates for USD, GBP, JPY, and CHF,
+          updated every 60 seconds.
         </p>
       </header>
 
       <section id="rates" aria-live="polite" aria-busy="true">
-        <p class="notice">Reading rates…</p>
+        <p class="notice">Loading rates…</p>
       </section>
 
       <footer id="freshness"></footer>
@@ -58,9 +57,9 @@
       // `what` names the data, such as "rates", for the loading and failure titles.
       function stateNotice(snapshot, what) {
         const { state, message, signInUrl, connectUrl, approvalUrl, error } = snapshot;
-        if (state === "loading") return { title: `Reading ${what}…` };
+        if (state === "loading") return { title: `Loading ${what}…` };
         if (state === "pairing_required" || error?.code === "dev_pairing_required")
-          return { title: "Pair this browser with sf dev.", body: "Open the one-time pairing link in your terminal, then return to this page." };
+          return { title: "Pair this browser with sf dev", body: "Open the one-time pairing link in your terminal, then return to this page." };
         if (state === "sign_in_required")
           return { title: message, link: signInUrl && { href: signInUrl, label: "Sign in" } };
         if (state === "unbound")
@@ -73,7 +72,7 @@
         // `forbidden` arrives as a 403 problem, so the client reports it as an error.
         if (error?.code === "connection_forbidden")
           return { title: message, body: "A team owner or admin turns on site serving for this connection. If anyone with the share link opens this Space, they also allow public serving for the role." };
-        return { title: `The ${what} are unavailable right now.`, body: message ?? "", link: { href: location.href, label: "Try again" } };
+        return { title: `Can't load ${what} right now`, body: message ?? "", link: { href: location.href, label: "Try again" } };
       }
 
       function sparkline(symbol, points) {
@@ -111,7 +110,7 @@
           const change = first ? now / first - 1 : null;
           return `
             <article class="tile" data-symbol="${symbol}">
-              <h2>EUR → ${symbol}</h2>
+              <h2>EUR to ${symbol}</h2>
               <p class="value" data-default="${rate.format(now)}">${rate.format(now)}</p>
               <p class="meta" data-default="${change === null ? "" : `${percent.format(change)} in ${DAYS} days`}">
                 ${change === null ? "&nbsp;" : `${percent.format(change)} in ${DAYS} days`}
@@ -218,7 +217,7 @@
         ({ space } = await import("/__spacefast/client.js"));
       } catch {
         notice({
-          title: "The Spacefast client couldn’t load.",
+          title: "Couldn't load the Spacefast client",
           body: "Run sf dev in this directory and open the local site, or visit the published Space. A plain file server doesn’t provide /__spacefast/client.js.",
         });
       }
@@ -268,7 +267,7 @@
             // `cachedAt` is the upstream fetch time of a shared read. A read
             // fetched for this request has none, so the page says only when it arrived.
             const when = now.cachedAt
-              ? `Fetched upstream at ${time.format(new Date(now.cachedAt))}; every viewer shares a read for 15 minutes.`
+              ? `Updated at ${time.format(new Date(now.cachedAt))} (cached 15 minutes).`
               : `Received at ${time.format(receivedAt)}.`;
             footer.innerHTML = `
               ECB reference rates for ${escape(now.data.date)}. ${when}

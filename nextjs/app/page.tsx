@@ -34,12 +34,11 @@ export default async function Home() {
           </p>
         </div>
         <div>
-          <p className="eyebrow">Runtime report</p>
-          <h1>Signals from the server.</h1>
+          <h1>Server request status</h1>
           <p className="lede" aria-live="polite">
             {returning
               ? "Welcome back. The server received your reader cookie with this request."
-              : "Remember this browser for the session, then refresh to see the server recognize you."}
+              : "Save a session cookie for this browser, then reload to see the server recognize it."}
           </p>
           <form action={toggleReader}>
             <button type="submit">
@@ -50,26 +49,23 @@ export default async function Home() {
       </section>
       <section className="grid" aria-label="Current signals">
         <article>
-          <p className="eyebrow">01 · Server action</p>
           <h2>Session cookie</h2>
           <p>
-            The form sets or clears a session cookie named <code>signal-reader</code>. The home page
+            Sets or clears an HTTP-only cookie named <code>signal-reader</code>. The home page
             checks it on every visit.
           </p>
         </article>
         <article>
-          <p className="eyebrow">02 · Route handler</p>
           <h2>
             JSON at <code>/api/pulse</code>
           </h2>
-          <p>Request the current host and the time the server answered.</p>
-          <a href="/api/pulse">Open endpoint ↗</a>
+          <p>Returns the current host and server timestamp as JSON.</p>
+          <a href="/api/pulse">Open /api/pulse</a>
         </article>
         <article>
-          <p className="eyebrow">03 · Dynamic route</p>
           <h2>Field notes by slug</h2>
-          <p>Read a note on choosing which pages to render at request time.</p>
-          <a href="/notes/runtime-boundaries">Read the note ↗</a>
+          <p>A short note on choosing which pages to render at request time.</p>
+          <a href="/notes/runtime-boundaries">Read field note</a>
         </article>
       </section>
     </>

@@ -11,7 +11,7 @@ export default function Contact() {
   const sent = useFormState(sendContactMessage);
   return (
     <section>
-      <h1>Say hello</h1>
+      <h1>Contact</h1>
       <form action={sendContactMessage}>
         <input type="hidden" name="submissionId" value={crypto.randomUUID()} />
         <label>
@@ -24,10 +24,10 @@ export default function Contact() {
           Message{" "}
           <textarea name="message" required maxLength={5000} defaultValue={(sent.error && sent.values.message) || ""} />
         </label>
-        <button>Send</button>
+        <button>Send message</button>
       </form>
       {sent.error && <p role="alert">{sent.error.message}</p>}
-      {sent.result && <p role="status">Thanks! We have your message.</p>}
+      {sent.result && <p role="status">Message sent.</p>}
     </section>
   );
 }

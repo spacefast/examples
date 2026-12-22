@@ -23,14 +23,14 @@ export default async function Roster({ user }: PageProps<"">) {
     <main className="club">
       <header>
         <div>
-          <p>{lunch}</p>
           <h1>
             Sunday
             <br />
             Soup Club
           </h1>
+          <p>{lunch}</p>
           <p>
-            Tomato soup, fresh bread and one long table. Lend a hand and stay for lunch at noon.
+            Tomato soup, fresh bread, and one long table. Help out and stay for lunch at noon.
           </p>
         </div>
         <img src="/soup.svg" alt="" width="360" height="270" />
@@ -90,8 +90,8 @@ export default async function Roster({ user }: PageProps<"">) {
             </div>
           ) : (
             <div>
-              <h2>Full crew!</h2>
-              <p>Every shift is covered. Come join us for lunch at noon.</p>
+              <h2>All shifts filled</h2>
+              <p>Every shift is covered. Join us for lunch at noon.</p>
             </div>
           )}
         </aside>

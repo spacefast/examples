@@ -1,7 +1,7 @@
 import { f, mutation, table } from "spacepress";
 import { HttpError } from "spacepress/server";
 
-export const lunch = "Sunday 17 January 2027 · Market Hall";
+export const lunch = "Sunday, 17 January 2027 at Market Hall";
 
 export const shifts = [
   {

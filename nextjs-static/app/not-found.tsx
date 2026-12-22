@@ -1,9 +1,8 @@
 export default function NotFound() {
   return (
     <section className="not-found">
-      <p className="eyebrow">404</p>
-      <h1>That page missed the edition.</h1>
-      <a href="/">Return to the index</a>
+      <h1>Page not found</h1>
+      <a href="/">Back to index</a>
     </section>
   );
 }

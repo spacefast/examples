@@ -22,16 +22,16 @@ export const sendContactMessage = mutation(
     const name = input.name.trim();
     const message = input.message.trim();
     if (!name || name.length > 120) {
-      throw new HttpError(422, "invalid_input", "Use a name of 1 to 120 characters", "/name");
+      throw new HttpError(422, "invalid_input", "Use a name of 1 to 120 characters.", "/name");
     }
     if (!input.email.includes("@")) {
-      throw new HttpError(422, "invalid_input", "Enter an email address", "/email");
+      throw new HttpError(422, "invalid_input", "Enter an email address.", "/email");
     }
     if (!message || message.length > 5000) {
-      throw new HttpError(422, "invalid_input", "Write 1 to 5000 characters", "/message");
+      throw new HttpError(422, "invalid_input", "Write 1 to 5000 characters.", "/message");
     }
     if (!/^[0-9a-f-]{36}$/.test(input.submissionId)) {
-      throw new HttpError(422, "invalid_input", "Reload the form and try again");
+      throw new HttpError(422, "invalid_input", "Reload the form and try again.");
     }
     // Sending the same form again returns the first result instead of saving a second row.
     return await ctx.once(`contact:${input.submissionId}`, async () => {

@@ -21,12 +21,11 @@ export default async function Essay(props: Props) {
   const { title, paragraphs } = await getEssay(props);
   return (
     <article className="prose">
-      <p className="eyebrow">Edition No. 12 · Essay</p>
       <h1>{title}</h1>
       {paragraphs.map((paragraph) => (
         <p key={paragraph}>{paragraph}</p>
       ))}
-      <a href="/">← Back to the index</a>
+      <a href="/">Back to index</a>
     </article>
   );
 }

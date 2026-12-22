@@ -14,8 +14,7 @@ export function Layout({ children }) {
       </header>
       <main>{children}</main>
       <footer>
-        <span>A field guide for better Saturdays.</span>
-        <span>Gatsby → Spacefast</span>
+        <span>Common Ground, Portland, Maine</span>
       </footer>
     </>
   );

@@ -267,7 +267,7 @@ export default async function TodoWorkspacePage({ search: filters, db, user }: P
     { view: "scheduled", label: "Scheduled", icon: "◫", count: counts.scheduled, color: "#e11d48" },
     { view: "blocked", label: "Blocked", icon: "⊘", count: counts.blocked, color: "#ea580c" },
     { view: "team", label: "Shared tasks", icon: "◈", count: counts.team, color: "#0891b2" },
-    { view: "all", label: "All Open", icon: "☰", count: counts.all, color: "#0ea5e9" },
+    { view: "all", label: "All open", icon: "☰", count: counts.all, color: "#0ea5e9" },
     { view: "done", label: "Completed", icon: "✓", count: counts.done, color: "#10b981" },
   ];
 
@@ -415,7 +415,7 @@ export default async function TodoWorkspacePage({ search: filters, db, user }: P
           <TodoShortcuts hasInspector={selectedTask !== null} />
 
           <a href="/wp-admin/new/screens/todo-admin-screen" className="sp-topbar__link">
-            Task inbox ↗
+            Task inbox
           </a>
         </div>
       </aside>
@@ -630,7 +630,7 @@ export default async function TodoWorkspacePage({ search: filters, db, user }: P
         )}
         {stopRecurringState.result && (
           <p role="status" className="form-banner form-banner--ok">
-            Completed task and stopped recurrence.
+            Task completed and recurrence stopped.
           </p>
         )}
         {snoozeState.result && (
@@ -640,7 +640,7 @@ export default async function TodoWorkspacePage({ search: filters, db, user }: P
         )}
         {deleteState.result && (
           <p role="status" className="form-banner form-banner--ok">
-            Moved task to trash.
+            Task moved to trash.
           </p>
         )}
 
@@ -783,7 +783,11 @@ export default async function TodoWorkspacePage({ search: filters, db, user }: P
                                         <span className="chip">↻ {task.recurringDays}d</span>
                                       )}
                                       {blocker && <span className="chip chip--blocked">⊘ Blocked</span>}
-                                      {comments > 0 && <span className="chip">💬 {comments}</span>}
+                                      {comments > 0 && (
+                                        <span className="chip">
+                                          {comments} {comments === 1 ? "comment" : "comments"}
+                                        </span>
+                                      )}
                                     </div>
                                     {assignee && (
                                       <span
@@ -831,9 +835,9 @@ export default async function TodoWorkspacePage({ search: filters, db, user }: P
               <div className="empty-state__icon" aria-hidden="true">
                 ✓
               </div>
-              <p className="empty-state__title">All clear in {headerTitle}</p>
+              <p className="empty-state__title">No tasks in {headerTitle}</p>
               <p className="empty-state__copy">
-                Press <kbd>N</kbd> to capture a task, switch to Board view, or adjust your filters.
+                Press <kbd>N</kbd> to add a task, or change your filters.
               </p>
             </div>
           ) : (
@@ -913,10 +917,14 @@ export default async function TodoWorkspacePage({ search: filters, db, user }: P
                         {blockingCount > 0 && (
                           <span className="chip chip--blocking">Blocks {blockingCount}</span>
                         )}
-                        {comments > 0 && <span className="chip">💬 {comments}</span>}
+                        {comments > 0 && (
+                          <span className="chip">
+                            {comments} {comments === 1 ? "comment" : "comments"}
+                          </span>
+                        )}
                         {task.url && (
                           <a href={task.url} target="_blank" rel="noreferrer" className="chip chip--link">
-                            Link ↗
+                            Link
                           </a>
                         )}
                       </div>
@@ -969,7 +977,7 @@ export default async function TodoWorkspacePage({ search: filters, db, user }: P
               <span className="chip">{selectedTask.completedAt ? "completed" : selectedStatus}</span>
               {selectedTask.visibility === "team" && <span className="chip chip--team">◈ Team</span>}
               <Link href={`/tasks/${selectedTask.id}`} className="chip chip--link">
-                Full page ↗
+                Full page
               </Link>
             </div>
             <Link
@@ -1041,7 +1049,7 @@ export default async function TodoWorkspacePage({ search: filters, db, user }: P
                   className="field-textarea"
                   maxLength={600}
                   defaultValue={selectedTask.notes ?? ""}
-                  placeholder="Concise summary shown in the task list…"
+                  placeholder="Short summary for the task list"
                 />
               </div>
 
@@ -1131,7 +1139,7 @@ export default async function TodoWorkspacePage({ search: filters, db, user }: P
               </div>
 
               <div className="inspector__field">
-                <span className="inspector__label">Projects, Areas &amp; Resources</span>
+                <span className="inspector__label">Projects, areas, and resources</span>
                 <ParaBucketPicker buckets={selectedPickerBuckets} initialCsv={selectedParaIds} />
               </div>
 
@@ -1221,7 +1229,7 @@ export default async function TodoWorkspacePage({ search: filters, db, user }: P
               )}
               {updateState.result && (
                 <p role="status" className="form-banner form-banner--ok">
-                  Saved changes.
+                  Changes saved.
                 </p>
               )}
             </form>

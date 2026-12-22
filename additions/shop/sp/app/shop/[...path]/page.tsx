@@ -17,7 +17,7 @@ export default async function CategoryPage({ params, db }) {
         {items.map((product) => (
           <li key={product.id}>
             <Link href={`/products/${product.slug}`}>{product.name}</Link>
-            {" · "}
+            {" - "}
             {product.price == null ? "Price unavailable" : `${product.price} ${currency}`}
           </li>
         ))}

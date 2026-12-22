@@ -46,7 +46,7 @@ export default async function TaskDetailPage({ params, db }: PageProps) {
     <main className="task-detail-page">
       <div>
         <Link href={`/?task=${item.id}`} className="sp-topbar__link">
-          ← Back to workspace
+          Back to workspace
         </Link>
       </div>
 
@@ -85,10 +85,14 @@ export default async function TaskDetailPage({ params, db }: PageProps) {
           ))}
           {item.scheduledAt && <span className="chip chip--schedule">◫ {item.scheduledAt.slice(0, 10)}</span>}
           {item.recurringDays > 0 && <span className="chip">↻ Every {item.recurringDays} days</span>}
-          {commentCount > 0 && <span className="chip">💬 {commentCount}</span>}
+          {commentCount > 0 && (
+            <span className="chip">
+              {commentCount} {commentCount === 1 ? "comment" : "comments"}
+            </span>
+          )}
           {item.url && (
             <a href={item.url} target="_blank" rel="noreferrer" className="chip chip--link">
-              Open link ↗
+              Open link
             </a>
           )}
         </div>

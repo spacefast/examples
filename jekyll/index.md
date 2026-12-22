@@ -1,13 +1,12 @@
 ---
 layout: default
 title: Notes
-description: Short field notes about design, software, and the web.
+description: Short notes on software design and defaults.
 ---
 
 <section class="hero">
-  <p class="eyebrow">Issue 08 · Late summer</p>
-  <h1>Ideas worth keeping after the tab closes.</h1>
-  <p class="lede">Small Hours is a notebook for durable interfaces, humane defaults, and software that earns its place.</p>
+  <h1>Notes on software defaults</h1>
+  <p class="lede">Short essays on static architecture and reversible design choices.</p>
 </section>
 
 <section aria-labelledby="latest" class="notes">

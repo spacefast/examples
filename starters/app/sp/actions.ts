@@ -5,7 +5,7 @@ import { HttpError } from "spacepress/server";
 // and the handler's second parameter type is the form's fields.
 export const greet = mutation({ access: "anyone" }, async (_ctx, { name }: { name: string }) => {
   if (name.trim() === "" || name.length > 60) {
-    throw new HttpError(422, "invalid_input", "Enter a name up to 60 characters", "/name");
+    throw new HttpError(422, "invalid_input", "Enter a name up to 60 characters.", "/name");
   }
-  return { message: `Hello, ${name}!` };
+  return { message: `Hello, ${name}.` };
 });

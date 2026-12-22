@@ -6,12 +6,11 @@ export default function NotFoundPage() {
   return (
     <Layout>
       <section className="not-found">
-        <p className="eyebrow">404 · Off the route</p>
-        <h1>This place isn't in the guide.</h1>
-        <a className="button" href="/">Back to Common Ground</a>
+        <h1>Page not found</h1>
+        <a className="button" href="/">Back to the route</a>
       </section>
     </Layout>
   );
 }
 
-export const Head = () => <title>Not found · Common Ground</title>;
+export const Head = () => <title>Page not found - Common Ground</title>;

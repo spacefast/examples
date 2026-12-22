@@ -12,10 +12,10 @@ const { post } = Astro.props;
 
 <Layout title={post.title} description={post.excerpt}>
   <article class="story">
-    <p class="eyebrow">Dispatch · {post.date}</p>
     <h1>{post.title}</h1>
+    <p class="eyebrow">{post.date}</p>
     <div class="story-body" set:html={post.html} />
-    {post.link && <p class="source"><a href={post.link}>Read at the WordPress source ↗</a></p>}
-    <a href="/">← All dispatches</a>
+    {post.link && <p class="source"><a href={post.link}>Read original post</a></p>}
+    <a href="/">All posts</a>
   </article>
 </Layout>

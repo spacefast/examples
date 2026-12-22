@@ -11,7 +11,7 @@ import "./todo.css";
 
 export const metadata = () => {
   const title = String(get_option("blogname"));
-  return { title: { default: title, template: `%s · ${title}` } };
+  return { title: { default: title, template: `%s - ${title}` } };
 };
 
 export default function RootLayout({ children }: LayoutProps) {

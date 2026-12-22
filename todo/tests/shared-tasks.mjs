@@ -163,6 +163,71 @@ try {
   assert.equal(next[0].recurringDays, 7);
   assert.equal(typeof next[0].scheduledAt, "string");
   assert.equal(next[0].completedAt, null);
+  step = "reopen a repeating task";
+  await a.request("actions/toggleTask", { id: shared.id });
+  await a.request("actions/toggleTask", { id: shared.id });
+  assert.equal((await a.request("tasks")).filter((t) => t.title === sharedTitle).length, 2);
+
+  step = "partial update";
+  const secret = "Alarm code " + stem;
+  const planTitle = "Plan route " + stem;
+  const blocker = await a.request("actions/createTask", { title: "Private blocker " + stem });
+  const plan = await a.request("actions/createTask", { title: planTitle, notes: secret });
+  const future = new Date(Date.now() + 9 * 86400000).toISOString().slice(0, 10);
+  await a.request("actions/updateTask", {
+    id: plan.id,
+    title: planTitle,
+    url: "https://example.com/route",
+    assigneeId: a.id,
+    scheduledDate: future,
+    recurringDays: 3,
+    pendingBucket: "later",
+    blockedBy: blocker.id,
+  });
+  const kept = (t) => [t.notes, t.url, t.assigneeId, t.scheduledAt, t.recurringDays, t.pendingBucket, t.blockedBy];
+  const before = await read(a, plan.id);
+  assert.equal(before.notes, secret);
+  assert.equal(before.blockedBy, blocker.id);
+  assert.equal(before.scheduledAt.slice(0, 10), future);
+  await a.request("actions/updateTask", { id: plan.id, title: planTitle + " v2" });
+  assert.deepEqual(kept(await read(a, plan.id)), kept(before));
+
+  step = "clear fields and share";
+  await b.request("tasks/" + plan.id, null, true);
+  await a.tab.goto(origin + "/?view=all&task=" + plan.id);
+  const form = a.tab.locator("form.inspector__card").filter({ has: a.tab.locator("#edit-title") });
+  await form.locator('[name="notes"]').fill("");
+  await form.locator('[name="url"]').fill("");
+  await form.locator("#edit-assignee").selectOption("");
+  await form.locator("#edit-visibility").selectOption("team");
+  await form.getByRole("button", { name: "Save changes" }).click();
+  await a.tab.locator("form.inspector__card").getByText("Saved changes.").waitFor();
+  const cleared = await read(b, plan.id);
+  assert.deepEqual([cleared.notes, cleared.url, cleared.assigneeId], [null, null, null]);
+  assert.equal(cleared.blockedBy, blocker.id);
+  for (const path of ["revisions", "revisions/diff?from=1&to=2"]) {
+    const reply = await b.tab.request.get(origin + "/wp-json/spacepress/v1/tasks/" + plan.id + "/" + path);
+    assert.equal((await reply.text()).includes(secret), false);
+    assert.equal(reply.ok(), false);
+  }
+
+  step = "teammate edits a task with a private blocker";
+  await b.tab.goto(origin + "/?view=all&task=" + plan.id);
+  await b.tab.locator("#edit-title").fill(planTitle + " v3");
+  await b.tab.getByRole("button", { name: "Save changes" }).click();
+  await b.tab.locator("form.inspector__card").getByText("Saved changes.").waitFor();
+  assert.equal((await read(a, plan.id)).blockedBy, blocker.id);
+
+  step = "clear the schedule and blocker";
+  await a.tab.goto(origin + "/?view=all&task=" + plan.id);
+  await a.tab.locator("#edit-schedule").fill("");
+  await a.tab.locator("#edit-recurring").fill("");
+  await a.tab.locator("#edit-blocker").selectOption("");
+  await a.tab.getByRole("button", { name: "Save changes" }).click();
+  await a.tab.locator("form.inspector__card").getByText("Saved changes.").waitFor();
+  const open = await read(a, plan.id);
+  assert.deepEqual([open.scheduledAt, open.recurringDays, open.blockedBy], [null, 0, null]);
+
   step = "permalinks";
   const aPerm = await a.tab.goto(origin + "/tasks/" + dep.id + "/");
   const bPerm = await b.tab.goto(origin + "/tasks/" + dep.id + "/");
@@ -196,6 +261,8 @@ try {
     .getByText(card + " today", { exact: true })
     .first()
     .waitFor();
+  // The board updates before the save finishes its own page change, which would cancel the click.
+  await a.tab.locator("form.inspector__card").getByText("Saved changes.").waitFor();
   await a.tab.getByRole("link", { name: "Full page" }).click();
   await a.tab.waitForURL("**/tasks/**");
   await a.tab.getByRole("link", { name, exact: true }).click();
@@ -206,7 +273,7 @@ try {
     .waitFor();
 
   assert.equal(await a.tab.locator('.quick-add [name="statusBucket"]').inputValue(), column.slug);
-  console.log("Task access, trash permissions, blocker release, recurrence and custom columns passed.");
+  console.log("Task access, trash permissions, blocker release, recurrence, partial edits and custom columns passed.");
 } catch (error) {
   if (error instanceof assert.AssertionError) throw error;
   console.log("failed at", step, error.message.startsWith("test ") ? error.message.slice(0, 90) : error.name);

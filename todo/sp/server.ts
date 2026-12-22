@@ -171,7 +171,8 @@ async function runCompletionSideEffects(task: Task, allowRecurrence: boolean): P
   await db.tasks.update(task.id, {
     completedAt: nowIso,
     scheduledAt: null,
-    recurringDays: allowRecurrence ? task.recurringDays : 0,
+    // The next occurrence carries the repeat, so reopening this one can't start a second series.
+    recurringDays: 0,
   });
 
   // 1. Spawn the next recurring occurrence when configured (kept out of active target status until due).
@@ -480,6 +481,18 @@ export const snoozeTask = mutation(
   },
 );
 
+// A form post leaves out blank fields, so the inspector sends `allFields` to say that a missing one
+// was cleared. Without it, a missing field keeps its value.
+const clearedFields = {
+  notes: "",
+  url: "",
+  assigneeId: "",
+  paraBucketIds: "",
+  scheduledDate: "",
+  recurringDays: "",
+  blockedBy: "",
+};
+
 export const updateTask = mutation(
   {
     access: "authenticated",
@@ -490,9 +503,11 @@ export const updateTask = mutation(
       paraBucketIds: f.text().optional(),
       pendingBucket: f.text().optional(),
       blockedBy: f.json<string | number>().optional(),
+      allFields: f.text().optional(),
     },
   },
-  async (_ctx, input) => {
+  async (_ctx, sent) => {
+    const input = sent.allFields ? { ...clearedFields, ...sent } : sent;
     const existing = await requireTask(input.id);
     const title = normalizeTaskTitle(input.title ?? "");
     if (title === "") {
@@ -514,13 +529,18 @@ export const updateTask = mutation(
         : (existing.bucketIds.find((id) => statusIds.includes(id)) ?? null);
     const nextBucketIds = replaceStatusBucket(chosenIds, statusIds, columnId);
 
-    const scheduledAt = parseDateInputToIso(input.scheduledDate);
-    const pendingBucket = asOptionalStatusSlug(input.pendingBucket);
-    const recurringDays = parseOptionalInt(input.recurringDays) ?? 0;
-    const blockedBy = parseOptionalInt(input.blockedBy);
+    const scheduledAt =
+      input.scheduledDate !== undefined ? parseDateInputToIso(input.scheduledDate) : existing.scheduledAt;
+    const pendingBucket = asOptionalStatusSlug(input.pendingBucket ?? existing.pendingBucket);
+    const recurringDays =
+      input.recurringDays !== undefined ? (parseOptionalInt(input.recurringDays) ?? 0) : existing.recurringDays;
+    const blockedBy = input.blockedBy !== undefined ? parseOptionalInt(input.blockedBy) : existing.blockedBy;
     if (blockedBy === existing.id) {
       throw new HttpError(422, "invalid_input", "A task cannot block itself.", "/blockedBy");
     }
+    // The blocker can be private to someone else, and writing it again would be refused.
+    // A refused new blocker stops here, before anything else is saved.
+    if (blockedBy !== existing.blockedBy) await db.tasks.update(existing.id, { blockedBy });
 
     await db.tasks.update(existing.id, {
       title,
@@ -535,7 +555,6 @@ export const updateTask = mutation(
       pendingBucket:
         pendingBucket ?? (scheduledAt !== null || recurringDays > 0 || blockedBy !== null ? "now" : null),
       recurringDays,
-      blockedBy,
     });
 
     await enqueueScheduleIfNeeded(existing.id, scheduledAt);

@@ -163,6 +163,16 @@ try {
   assert.equal(next[0].recurringDays, 7);
   assert.equal(typeof next[0].scheduledAt, "string");
   assert.equal(next[0].completedAt, null);
+  step = "a refused edit saves nothing";
+  const kept0 = await read(a, dep.id);
+  const refused = a.request("actions/updateTask", { id: dep.id, title: privateTitle, blockedBy: next[0].id, notes: "x".repeat(601) });
+  await assert.rejects(refused, /test actions\/updateTask 4/);
+  assert.equal((await read(a, dep.id)).blockedBy, kept0.blockedBy);
+
+  step = "save a form opened before completion";
+  await a.request("actions/updateTask", { id: shared.id, title: sharedTitle, recurringDays: 7 });
+  assert.equal((await read(a, shared.id)).recurringDays, 0);
+
   step = "reopen a repeating task";
   await a.request("actions/toggleTask", { id: shared.id });
   await a.request("actions/toggleTask", { id: shared.id });
@@ -206,9 +216,8 @@ try {
   assert.deepEqual([cleared.notes, cleared.url, cleared.assigneeId], [null, null, null]);
   assert.equal(cleared.blockedBy, blocker.id);
   for (const path of ["revisions", "revisions/diff?from=1&to=2"]) {
-    const reply = await b.tab.request.get(origin + "/wp-json/spacepress/v1/tasks/" + plan.id + "/" + path);
-    assert.equal((await reply.text()).includes(secret), false);
-    assert.equal(reply.ok(), false);
+    // Signed in, so a refusal here is about the task and not a missing session.
+    assert.equal(await b.request("tasks/" + plan.id + "/" + path, null, true), 404);
   }
 
   step = "teammate edits a task with a private blocker";

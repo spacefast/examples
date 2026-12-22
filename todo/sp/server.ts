@@ -507,7 +507,7 @@ export const updateTask = mutation(
     },
   },
   async (_ctx, sent) => {
-    const input = sent.allFields ? { ...clearedFields, ...sent } : sent;
+    const input = sent.allFields === "1" ? { ...clearedFields, ...sent } : sent;
     const existing = await requireTask(input.id);
     const title = normalizeTaskTitle(input.title ?? "");
     if (title === "") {
@@ -532,8 +532,11 @@ export const updateTask = mutation(
     const scheduledAt =
       input.scheduledDate !== undefined ? parseDateInputToIso(input.scheduledDate) : existing.scheduledAt;
     const pendingBucket = asOptionalStatusSlug(input.pendingBucket ?? existing.pendingBucket);
+    // A completed task has handed its repeat to the next one. A form opened earlier can't put it back.
     const recurringDays =
-      input.recurringDays !== undefined ? (parseOptionalInt(input.recurringDays) ?? 0) : existing.recurringDays;
+      input.recurringDays !== undefined && existing.completedAt === null
+        ? (parseOptionalInt(input.recurringDays) ?? 0)
+        : existing.recurringDays;
     const blockedBy = input.blockedBy !== undefined ? parseOptionalInt(input.blockedBy) : existing.blockedBy;
     if (blockedBy === existing.id) {
       throw new HttpError(422, "invalid_input", "A task cannot block itself.", "/blockedBy");

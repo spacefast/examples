@@ -84,7 +84,9 @@ async function check(slug, port, browser) {
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", (error) => errors.push(String(error)));
-    await page.goto(origin, { waitUntil: "load" });
+    // sf dev in CLI 0.19.0 serves the static homepage only at /index.html.
+    const home = `${origin}/index.html`;
+    await page.goto(home, { waitUntil: "load" });
     if (slug === "fundraiser") await page.locator("[data-donate]").first().click();
     const form = page
       .locator("form")
@@ -141,7 +143,7 @@ async function check(slug, port, browser) {
     const show = inbox.getByRole("button", { name: "Show on the wall" });
     if (await show.count()) {
       const visitor = await context.newPage();
-      await visitor.goto(origin, { waitUntil: "networkidle" });
+      await visitor.goto(home, { waitUntil: "networkidle" });
       assert.equal(await visitor.getByText("Mara Lindqvist").count(), 0, "An entry went public unreviewed");
       const refused = await context.request.post(`${origin}/wp-json/spacepress/v1/actions/reviewReply`, {
         data: { id: 1, show: "yes" },

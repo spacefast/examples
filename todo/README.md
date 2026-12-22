@@ -4,14 +4,14 @@ Plan a day in a list, move work across a board and give each task its own link. 
 
 ## Run it locally
 
-Use Spacefast CLI 0.19.0 from this folder. The app uses [spacefast.config.ts](./spacefast.config.ts). It needs no package install or sample password.
+Run these commands in the folder that contains [spacefast.config.ts](./spacefast.config.ts). You don’t need to install packages or create a test account.
 
 ```sh
 sf check
 sf dev
 ```
 
-Open the local address. Choose **Sign in to edit** in the development toolbar, then **Set up board**. This creates the columns and project groups. The board starts empty.
+Open the local address and choose **Sign in to edit** in the development toolbar. On a fresh site, the CLI loads the columns and groups from [content/buckets](./content/buckets/). It leaves the task list empty. If your CLI shows **Set up board**, choose it once to create the missing columns and groups.
 
 1. Add “Scout the riverside route” to **Now**. Leave visibility on **Private**.
 2. Open the task. Add “Check the ferry schedule” to the checklist and check it off. Choose **Full page**, reload and confirm it’s still checked.
@@ -36,7 +36,7 @@ Adapted from the MIT-licensed [Todo app](https://github.com/spacefast/spacepress
 
 ## Check the app in Chromium
 
-With `sf dev` running, replace `PORT` with its local port. The test sets up an empty board if needed and leaves one new private task in your local database. It checks the task link as a signed-out visitor and verifies that a move on the board also changes the list.
+With `sf dev` running, replace `PORT` with its local port. The test leaves one new private task in your local database. Pass `--expect-seed` after the port on a fresh site to check that the columns loaded automatically. Without that flag the test can set up the board on older versions. It checks the task link as a signed-out visitor and verifies that a move on the board also changes the list.
 
 ```sh
 pnpm --dir tests add -D @playwright/test

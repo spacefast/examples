@@ -15,6 +15,7 @@ export const buckets = taxonomy(
   {
     label: "Buckets",
     hierarchical: true,
+    sync: "content/buckets/*.md",
     access: {
       read: "authenticated",
       create: "authenticated",

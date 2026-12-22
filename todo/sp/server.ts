@@ -41,7 +41,7 @@ export async function loadBuckets(): Promise<TodoBucket[]> {
   return rows.map(toTodoBucket);
 }
 
-// Set up the board once. Retrying after a failed write keeps existing buckets and tasks.
+// Older compilers omit the seed files. Only fill missing groups and columns.
 export const setupWorkspace = mutation({ access: "authenticated" }, async () => {
   const existing = await loadBuckets();
   for (const value of TODO_BUCKET_KINDS) {

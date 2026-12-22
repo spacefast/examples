@@ -5,6 +5,7 @@ export default defineConfig({
   app: {
     name: "todo",
     meta: { title: "Todo", description: "Tasks, checklists and boards" },
+    seed: true,
     retention: { deleted: "forever", revisions: "forever" },
     xmlrpc: false,
     pings: false,

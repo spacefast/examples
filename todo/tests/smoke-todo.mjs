@@ -28,7 +28,11 @@ try {
   await editor.request.get(signIn.href, { maxRedirects: 0 });
   await editor.reload();
   const setup = editor.getByRole("button", { name: "Set up board" });
-  if (await setup.count()) await setup.click();
+  if (process.argv.includes("--expect-seed")) {
+    assert.equal(await setup.count(), 0, "Expected sf dev to load the board from content/buckets");
+  } else if (await setup.count()) {
+    await setup.click();
+  }
 
   await editor.locator("#quick-add-title").fill(title);
   assert.equal(await editor.getByLabel("Visibility", { exact: true }).inputValue(), "private");

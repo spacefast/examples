@@ -31,8 +31,10 @@ const htmlFiles = files.filter((file) => file.endsWith(".html"));
 for (const file of htmlFiles) {
   const html = await Bun.file(file).text();
   const name = path.relative(root, file);
-  // spacefast.com links to a live example only when its page carries this marker.
-  if (!new RegExp(`<html\\b[^>]*\\sdata-example="${slug}"`).test(html)) {
+  let marked;
+  new HTMLRewriter().on("html", { element: (page) => void (marked ??= page.getAttribute("data-example") ?? "") }).transform(html);
+  // spacefast.com links to a live example only when its page has this exact text.
+  if (marked !== slug || !html.includes(`data-example="${slug}"`)) {
     throw new Error(`${slug}: ${name} needs data-example="${slug}" on its <html> element`);
   }
   // The Space Bar already offers Remix, so a page must not draw a second one.

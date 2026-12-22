@@ -10,26 +10,32 @@ team=spacefast-examples
 root=$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)
 sf=${SF_BIN:-sf}
 
-# The Space always comes from the repo, so one example can't replace another's source.
-if [[ $directory =~ ^recipes/([a-z0-9-]+)/site$ && -f $root/recipes/${BASH_REMATCH[1]}/meta.json ]]; then
-  space=$(jq -er '.publish_slug // .slug' "$root/recipes/${BASH_REMATCH[1]}/meta.json")
-elif ! space=$(jq -er --arg directory "$directory" '.[$directory] // empty' "$root/spaces.json"); then
+revision=$(git -C "$root" rev-parse HEAD)
+committed() { git -C "$root" show "$revision:$1"; }
+
+# The Space comes from the same commit as the files, so one example can't replace another's source.
+if [[ $directory =~ ^recipes/([a-z0-9-]+)/site$ ]]; then
+  space=$(committed "recipes/${BASH_REMATCH[1]}/meta.json" | jq -er '.publish_slug // .slug')
+elif [ -z "$directory" ] ||
+  ! space=$(committed spaces.json | jq -er --arg directory "$directory" '.[$directory] // empty'); then
   echo "Usage: scripts/share-source.sh <recipes/slug/site or a directory in spaces.json>" >&2
   exit 1
 fi
-revision=$(git -C "$root" rev-parse HEAD)
 if [ "$(git -C "$root" cat-file -t "$revision:$directory" 2>/dev/null)" != tree ]; then
   echo "$directory has no committed files." >&2
   exit 1
 fi
 
 # The remote's URL holds a token, so this folder never outlives the script.
-work=$(mktemp -d)
+work=$(mktemp -d "$(realpath "${TMPDIR:-/tmp}")/share-source.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' HUP TERM
 git init --quiet --initial-branch=main "$work"
 cd "$work"
+# Stops here, before anything changes, when Git has no name and email to commit with.
+git var GIT_AUTHOR_IDENT >/dev/null
+git var GIT_COMMITTER_IDENT >/dev/null
 masked() { "$@" 2>&1 | sed -E 's#://[^@ ]*@#://***@#g'; }
 
 $sf git origin --set-origin --space "$space" --team "$team" --json >/dev/null
@@ -56,8 +62,8 @@ fi
 
 # Sharing is set once, by someone who may change access. After that this only reads it.
 shared=$($sf source availability --space "$space" --team "$team" --json)
-shown=$(jq -r '.data | if ([.enabled, .remixButton] | map(type)) == ["boolean", "boolean"]
-  then .enabled and .remixButton else error("Unexpected source availability") end' <<<"$shared")
+shown=$(jq -rs 'if length == 1 and (.[0].data | [.enabled, .remixButton] | map(type)) == ["boolean", "boolean"]
+  then .[0].data | .enabled and .remixButton else error("Unexpected source availability") end' <<<"$shared")
 if [ "$shown" != true ]; then
   $sf source availability --space "$space" --team "$team" --enable --remix-button --json
 fi

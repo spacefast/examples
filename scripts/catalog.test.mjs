@@ -117,7 +117,7 @@ describe("example READMEs", () => {
 
 describe("saving an example's source", () => {
   // Stands in for the CLI and for the Space's git remote, so nothing leaves this machine.
-  function fixture({ remote, availability } = {}) {
+  function fixture({ remote, availability, checkout = root, identity = true } = {}) {
     const base = mkdtempSync(path.join(tmpdir(), "share-source-"));
     const [bare, temp, log, sf] = ["space.git", "temp", "calls", "sf"].map((name) => path.join(base, name));
     mkdirSync(temp);
@@ -132,13 +132,18 @@ case "$*" in
 esac
 `);
     chmodSync(sf, 0o755);
-    const identity = { GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@example.com", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@example.com" };
+    const person = { GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@example.com", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@example.com" };
     const git = (cwd, ...args) => Bun.spawnSync(["git", "-C", cwd, ...args]).stdout.toString().trim();
     return {
       run: (directory) =>
-        Bun.spawnSync(["bash", path.join(root, "scripts/share-source.sh"), directory], {
+        Bun.spawnSync(["bash", path.join(checkout, "scripts/share-source.sh"), directory], {
           cwd: base,
-          env: { ...process.env, ...identity, SF_BIN: sf, TMPDIR: temp },
+          env: {
+            ...process.env,
+            ...(identity ? person : { GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: "user.useConfigOnly", GIT_CONFIG_VALUE_0: "true" }),
+            SF_BIN: sf,
+            TMPDIR: "temp",
+          },
         }).exitCode,
       calls: () => readFileSync(log, "utf8"),
       leftovers: () => readdirSync(temp),
@@ -175,10 +180,45 @@ esac
     expect(unreachable.calls()).not.toContain("source availability");
     expect(unreachable.leftovers()).toEqual([]);
 
-    const unclear = fixture({ availability: "{}" });
-    expect(unclear.run("coffee-flight")).not.toBe(0);
-    expect(unclear.calls()).not.toContain("--enable");
-    expect(unclear.leftovers()).toEqual([]);
+    const off = '{"data":{"enabled":false,"remixButton":false}}';
+    for (const availability of ["{}", " ", `${off}${off}`]) {
+      const unclear = fixture({ availability });
+      expect(unclear.run("coffee-flight"), availability).not.toBe(0);
+      expect(unclear.calls(), availability).toContain("source availability");
+      expect(unclear.calls(), availability).not.toContain("--enable");
+      expect(unclear.leftovers(), availability).toEqual([]);
+    }
+  });
+
+  test("changes nothing when Git has no name and email", () => {
+    const space = fixture({ identity: false });
+    expect(space.run("coffee-flight")).not.toBe(0);
+    expect(space.calls()).toBe("");
+    expect(space.leftovers()).toEqual([]);
+  });
+
+  test("takes the Space from the commit it copies, not from local edits", () => {
+    const checkout = mkdtempSync(path.join(tmpdir(), "share-checkout-"));
+    const write = (file, text) => {
+      mkdirSync(path.dirname(path.join(checkout, file)), { recursive: true });
+      writeFileSync(path.join(checkout, file), text);
+    };
+    write("scripts/share-source.sh", readFileSync(path.join(root, "scripts/share-source.sh"), "utf8"));
+    write("recipes/one/meta.json", '{"slug":"one"}');
+    write("recipes/one/site/index.html", "one");
+    write("spaces.json", '{"":"everything"}');
+    const git = (...args) => Bun.spawnSync(["git", "-C", checkout, "-c", "user.name=t", "-c", "user.email=t@example.com", ...args]).exitCode;
+    expect([git("init", "--quiet"), git("add", "--all"), git("commit", "--quiet", "-m", "one")]).toEqual([0, 0, 0]);
+    write("recipes/one/meta.json", '{"slug":"one","publish_slug":"two"}');
+
+    const space = fixture({ checkout });
+    expect(space.run("recipes/one/site")).toBe(0);
+    expect(space.calls()).toContain("--space one ");
+    expect(space.calls()).not.toContain("--space two ");
+
+    const everything = fixture({ checkout });
+    expect(everything.run("")).not.toBe(0);
+    expect(everything.calls()).toBe("");
   });
 });
 
@@ -241,6 +281,23 @@ describe("canonical recipe catalog", () => {
 
     expect(await legacy.exited).toBe(0);
     expect(await canonical.exited).toBe(0);
+  });
+
+  test("refuses a marker that isn't on the page's own <html> element, and a bundled badge", () => {
+    const check = (html) => {
+      const site = mkdtempSync(path.join(tmpdir(), "marker-"));
+      writeFileSync(path.join(site, "index.html"), html);
+      return Bun.spawnSync([bun, path.join(root, "scripts/validate-publish-dir.mjs"), "arcade", site]).exitCode;
+    };
+    expect(check('<!doctype html><html lang="en" data-example="arcade"><body></body></html>')).toBe(0);
+    for (const html of [
+      '<html><!-- <html data-example="arcade"> --></html>',
+      '<html><html-widget data-example="arcade"></html-widget></html>',
+      '<html data-example="band"></html>',
+      '<html data-example="arcade"><script src="./sf-badge.js"></script></html>',
+    ]) {
+      expect(check(html), html).not.toBe(0);
+    }
   });
 });
 

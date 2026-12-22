@@ -202,7 +202,7 @@ button { cursor: pointer; }
 }
 
 footer { padding: 24px var(--gutter) 96px; max-width: 1480px; margin: auto; }
-body:has(.is-docked) footer { padding-bottom: 150px; } /* clear of the docked player */
+body:has(.is-docked) footer { padding-bottom: calc(var(--player-height) + 24px); } /* clear of the docked player */
 
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
 @media (forced-colors: active) { .tracks button span { color: ButtonText !important; -webkit-text-stroke: 0 !important; } }

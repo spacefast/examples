@@ -25,7 +25,7 @@ The button floats over the bottom left corner. Keep 172 by 64 pixels there
 clear of fixed controls and of anything at the very end of the page.
 
 Remix copies the source saved in the Space, and publishing doesn't save it.
-After an example changes, commit it and save its source again.
+After an example changes, commit it and save its source again. The script commits a copy, so Git needs a name and email.
 
 ```sh
 scripts/share-source.sh recipes/arcade/site

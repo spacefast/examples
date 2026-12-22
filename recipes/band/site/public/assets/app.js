@@ -165,6 +165,10 @@
   new IntersectionObserver(([entry]) => {
     player.classList.toggle("is-docked", !entry.isIntersecting && (audio.currentTime > 0 || !audio.paused));
   }).observe(list);
+  // The footer leaves room for the docked player, which grows when it shows an error.
+  new ResizeObserver(() => {
+    document.body.style.setProperty("--player-height", `${player.offsetHeight}px`);
+  }).observe(player, { box: "border-box" });
 
   $("title").addEventListener("click", (event) => {
     event.preventDefault();

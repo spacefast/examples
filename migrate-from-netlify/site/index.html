@@ -8,34 +8,40 @@
       content="A weekly dispatch for people making durable things."
     />
     <title>Morrow Dispatch</title>
-    <link rel="stylesheet" href="/assets/style.css" />
+    <link rel="icon" href="/assets/icon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..700&family=Petrona:wght@400..700&display=swap"
+    />
+    <link rel="stylesheet" href="/assets/style.css?v=2" />
   </head>
   <body>
     <header>
-      <a class="brand" href="/" aria-label="Homepage">Morrow / Dispatch</a>
+      <a class="brand" href="/" aria-label="Homepage">Morrow Dispatch</a>
       <nav aria-label="Primary navigation">
         <a aria-current="page" href="/">Subscribe</a>
         <a href="/dispatch">Archive</a>
         <a href="/membership">Membership</a>
       </nav>
-      <span>Issue 118, Sunday</span>
-      <details class="mobile-nav">
-        <summary>Menu</summary>
-        <div>
-          <a aria-current="page" href="/">Subscribe</a>
-          <a href="/dispatch">Archive</a>
-          <a href="/membership">Membership</a>
-        </div>
-      </details>
     </header>
 
     <main>
-      <section class="hero">
-        <h1>Weekly notes on durable software</h1>
-        <p>
-          One essay and five links every Sunday on software maintenance,
-          defaults, and operations.
-        </p>
+      <article class="issue">
+        <h1>Maintenance windows</h1>
+        <p class="issue-number">Issue 118, Sunday</p>
+        <div class="issue-body">
+          <p>
+            Systems that never stop cannot change safely. A clear maintenance
+            window states what pauses, what stays available, and when normal
+            service returns.
+          </p>
+          <blockquote>
+            “Reliability is not the absence of change. It is change with a
+            legible boundary.”
+          </blockquote>
+        </div>
 
         <form
           id="newsletter"
@@ -44,8 +50,8 @@
           action="/api/newsletter"
           data-netlify="true"
         >
-          <label for="email">Email address</label>
-          <div>
+          <div class="signup">
+            <label for="email">Email address</label>
             <input
               id="email"
               name="email"
@@ -58,60 +64,58 @@
           </div>
           <p id="result" aria-live="polite">Demo only. Use a sample address. No email is sent.</p>
         </form>
-      </section>
+      </article>
 
-      <dl class="features" aria-label="What every dispatch includes">
-        <div>
-          <dt>One essay per issue</dt>
-          <dd>
-            Each Sunday issue covers one topic in full.
-          </dd>
-        </div>
-        <div>
-          <dt>Five links</dt>
-          <dd>
-            Tools, essays, and examples from that week's reading.
-          </dd>
-        </div>
-        <div>
-          <dt>Weekly only</dt>
-          <dd>
-            Sent every Sunday. Your address is never shared, and you can
-            unsubscribe in one click.
-          </dd>
-        </div>
-      </dl>
+      <section class="about" aria-labelledby="about-title">
+        <h2 id="about-title">Weekly notes on durable software</h2>
+        <p>
+          One essay and five links every Sunday on software maintenance,
+          defaults, and operations.
+        </p>
 
-      <section class="issue-preview" aria-labelledby="preview-title">
-        <div>
-          <h2 id="preview-title">Issue 118: Maintenance windows</h2>
-        </div>
-        <div>
-          <p>
-            Systems that never stop cannot change safely. A clear maintenance
-            window states what pauses, what stays available, and when normal
-            service returns.
-          </p>
-          <blockquote>
-            “Reliability is not the absence of change. It is change with a
-            legible boundary.”
-          </blockquote>
-          <a href="/dispatch">Read the archive</a>
-        </div>
+        <dl class="terms" aria-label="What every dispatch includes">
+          <div>
+            <dt>One essay per issue</dt>
+            <dd>
+              Each Sunday issue covers one topic in full.
+            </dd>
+          </div>
+          <div>
+            <dt>Five links</dt>
+            <dd>
+              Tools, essays, and examples from that week's reading.
+            </dd>
+          </div>
+          <div>
+            <dt>Weekly only</dt>
+            <dd>
+              Sent every Sunday. Your address is never shared, and you can
+              unsubscribe in one click.
+            </dd>
+          </div>
+        </dl>
       </section>
     </main>
 
     <footer>
-      <span>Morrow Dispatch</span>
+      <a href="/dispatch">Read the archive</a>
     </footer>
 
     <script type="module">
       const form = document.querySelector("#newsletter");
       const result = document.querySelector("#result");
+      const button = form.querySelector("button");
+
+      // data-state picks the message style in style.css.
+      function show(state, message) {
+        result.dataset.state = state;
+        result.textContent = message;
+        button.disabled = state === "sending";
+      }
 
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
-        result.textContent = "Testing address…";
+        show("sending", "Testing address…");
 
         try {
           const response = await fetch("/api/newsletter", {
@@ -122,12 +126,13 @@
             }),
           });
 
-          result.textContent = response.ok
-            ? "Address accepted. This demo doesn’t save it or send email."
-            : "Couldn’t test that address. Check the format and try again.";
+          if (response.ok) {
+            show("sent", "Address accepted. This demo doesn’t save it or send email.");
+          } else {
+            show("error", "Couldn’t test that address. Check the format and try again.");
+          }
         } catch {
-          result.textContent =
-            "The signup endpoint is unavailable. Try again.";
+          show("error", "The signup endpoint is unavailable. Try again.");
         }
       });
     </script>

@@ -1,5 +1,8 @@
 import { cookies } from "next/headers";
 
+import { Lamp } from "./lamp";
+import { ReaderForm } from "./reader-form";
+
 async function toggleReader() {
   "use server";
 
@@ -22,32 +25,27 @@ export default async function Home() {
 
   return (
     <>
-      <section className="hero">
-        <div>
-          <p className="status">
-            <span aria-hidden="true" /> Live dispatch
-          </p>
-          <p className="stamp">
-            Rendered on request
-            <br />
-            <time dateTime={now.toISOString()}>{renderedAt}</time>
-          </p>
-        </div>
-        <div>
+      <section className={returning ? "desk lit" : "desk"}>
+        <Lamp />
+        <div className="message">
           <h1>Server request status</h1>
           <p className="lede" aria-live="polite">
             {returning
               ? "Welcome back. The server received your reader cookie with this request."
               : "Save a session cookie for this browser, then reload to see the server recognize it."}
           </p>
-          <form action={toggleReader}>
-            <button type="submit">
-              {returning ? "Forget this browser" : "Remember this browser"}
-            </button>
-          </form>
+          <ReaderForm
+            action={toggleReader}
+            label={returning ? "Forget this browser" : "Remember this browser"}
+          />
+          <p className="stamp">
+            Rendered on request
+            <br />
+            <time dateTime={now.toISOString()}>{renderedAt}</time>
+          </p>
         </div>
       </section>
-      <section className="grid" aria-label="Current signals">
+      <section className="signals" aria-label="Current signals">
         <article>
           <h2>Session cookie</h2>
           <p>

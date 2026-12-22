@@ -10,7 +10,7 @@ export default function About() {
         Edition No. 12 was published in August 2026. It collects three short essays on product
         boundaries, legibility, and everyday tools.
       </p>
-      <a href="/">Back to index</a>
+      <a className="back" href="/">Back to index</a>
     </article>
   );
 }

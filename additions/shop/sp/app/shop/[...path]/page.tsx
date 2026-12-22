@@ -11,7 +11,7 @@ export default async function CategoryPage({ params, db }) {
     orderBy: { id: "asc" },
   });
   return (
-    <main>
+    <main style={{ maxWidth: "40rem", margin: "0 auto", padding: "2rem 1.25rem" }}>
       <h1>{item.name}</h1>
       <ul>
         {items.map((product) => (

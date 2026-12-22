@@ -13,12 +13,10 @@ export default function Home() {
         </div>
         {essays.map(({ slug, title, summary }) => (
           <article key={slug}>
-            <div>
-              <h3>
-                <a href={`/essays/${slug}/`}>{title}</a>
-              </h3>
-              <p>{summary}</p>
-            </div>
+            <h3>
+              <a href={`/essays/${slug}/`}>{title}</a>
+            </h3>
+            <p>{summary}</p>
           </article>
         ))}
       </section>

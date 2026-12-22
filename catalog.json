@@ -13,8 +13,12 @@
           "sha256": "aaaff6fc7cfb3a046a62976311f5bb199863f090ad0450e5479bf4cf1cb433fd"
         },
         {
+          "path": "sp/app/base.css",
+          "sha256": "7635aac6bc8657e775211c88d883f58c9723dfbc5a526cdb2a501a55895e6eaa"
+        },
+        {
           "path": "sp/app/page.tsx",
-          "sha256": "d911ff6b7ae108ffdfa6aa9653e3ac65ae91f0ab1b0dfed654bc64a2b77bb8df"
+          "sha256": "2b6334ffe789736666abc38da3533906fb678c179d153856dee082b0d3c23c2f"
         },
         {
           "path": "sp/schema.ts",
@@ -51,7 +55,11 @@
         },
         {
           "path": "src/pages/index.astro",
-          "sha256": "e4955882e1ffa25e6572574aba44f82bf23bdea3186837cad9987ce16e9fecc9"
+          "sha256": "d63d9dde578fc31b98d99ef6d82e5877c52a99d95334950061979c3837e80f00"
+        },
+        {
+          "path": "src/styles/base.css",
+          "sha256": "0546a4d607603e206366422bc1a6569193b671a7555e9e88dfd5e3099e30ffba"
         }
       ]
     },
@@ -100,8 +108,12 @@
       "directory": "starters/next",
       "files": [
         {
+          "path": "app/globals.css",
+          "sha256": "d410abae0e98899807f1d7fd06bde08c52159b930a5b7dbc6274066041db121a"
+        },
+        {
           "path": "app/layout.tsx",
-          "sha256": "c79c98feb15fa09a635478bf74de475c4a20391479718cb8c507c729e5c99bd3"
+          "sha256": "4a132cb29a75c2de5d6b153175366fbb133776acd8790759f8339a6e5526be94"
         },
         {
           "path": "app/notes.tsx",
@@ -145,16 +157,24 @@
           "sha256": "4eced5f2ca484c9318d295d782e434649f197cb4e4c89c13752d9d6459406deb"
         },
         {
+          "path": "sp/app/base.css",
+          "sha256": "8a71a5088756236e4cf9b0da0dacfebe6c7bef2b07605e26b5c2bb3d1b17fd61"
+        },
+        {
           "path": "sp/app/checkout/page.md",
           "sha256": "59ce3abcc5f8ffd56a5debb661ecda57433d4cbb48dba6992b0ded65a64adae3"
         },
         {
+          "path": "sp/app/layout.tsx",
+          "sha256": "3797f83c7b4e04e6879b310122e63c4aa7f9600a9a1594dc881a02be23c70260"
+        },
+        {
           "path": "sp/app/page.tsx",
-          "sha256": "5face3d9382442829d5422e5ba2e8b381f0d79716f076177103d2de54b0bf1d2"
+          "sha256": "b90f7dae8cf388b92fbc3050a153ef3ba7a62210436ea771e487b3558dde430a"
         },
         {
           "path": "sp/app/products/[slug]/page.tsx",
-          "sha256": "387034aa55480607cd5bf4ee349a895186fac5fd5ad190dc9cb14ddb1560ed5d"
+          "sha256": "c60243761eba7c7d0a4c380407e40c75a4fe90af10541751015f9c37eccc571a"
         },
         {
           "path": "sp/schema.ts",
@@ -188,11 +208,11 @@
       "files": [
         {
           "path": "sp/app/account/page.tsx",
-          "sha256": "15cc7b0df331590e6e2d6d0491b39be7deeaa0f1e771819a35467f66715cb717"
+          "sha256": "ab29b96a6c8967f1dd4efdf8f0c58e59c02f5fc5892c1f1e00a22fecb1cb4e13"
         },
         {
           "path": "sp/app/login.tsx",
-          "sha256": "4f72d555d2e17f54f5b5582b4a127bbf2d6a46ba23119053da0a49ba25520cec"
+          "sha256": "3f2274b4ffa552f2601939589632788076abde5d2df63d9e36e681477c4347db"
         }
       ]
     },
@@ -205,11 +225,11 @@
       "files": [
         {
           "path": "sp/app/contact/inbox/page.tsx",
-          "sha256": "2f7de1c5de1eb2b2c6984c8441fd26d9e8e62bc38ce634f467debacaed09c88c"
+          "sha256": "309f40cdce853232e4e7cf2c99c750d7d4f31a738c89ac8ca2ddb07774084746"
         },
         {
           "path": "sp/app/contact/page.tsx",
-          "sha256": "125d86125082f2fdecfac0acaba0472256f22b01f3ef92129f41c1fdb3eb8d49"
+          "sha256": "6d1f4b58dc29df68ab36b7cdfa7a26117061ab56d42749c8705b491306ac3a45"
         },
         {
           "path": "sp/contact.ts",
@@ -238,11 +258,11 @@
         },
         {
           "path": "sp/app/products/[slug]/page.tsx",
-          "sha256": "43c44d68b1e63bf43d561d8fc1b9b026b29f749c1c4119fc94105a4c1876cc7b"
+          "sha256": "544649f0114bce27d526fc069d6314c7d12b89b4c6a71f8bfb6876365b79ee7d"
         },
         {
           "path": "sp/app/shop/[...path]/page.tsx",
-          "sha256": "66e4e3546f439db71402d8e56c95481e5fc555ed0e18a6c19c31b76f04a883f0"
+          "sha256": "dbc47c2e3c01f61ef1e0f808ed51b974c941fb870776af922f463c68f77c38b1"
         },
         {
           "path": "sp/shop.ts",
@@ -429,7 +449,7 @@
       "kind": "recipe",
       "slug": "2048",
       "title": "2048",
-      "summary": "The classic 2048 sliding-tile puzzle — arrow-key and swipe controls, smooth merge animations, score and persistent best score, and a win/lose overlay with restart and undo.",
+      "summary": "The 2048 sliding-tile puzzle with tiles drawn as stacks of enamel plates that grow taller as they merge. Arrow keys or swipe, one-step undo, a saved game and best score, and real win and game-over states.",
       "directory": "recipes/2048/site"
     },
     {
@@ -457,21 +477,21 @@
       "kind": "recipe",
       "slug": "band",
       "title": "Band site",
-      "summary": "A bold one-page band site with a working sticky audio player, tour dates, a merch shelf, and a mailing-list signup.",
+      "summary": "A band site built like a two-ink tour poster: giant track names that play and fill with ink, tour dates, merch, and a mailing-list signup.",
       "directory": "recipes/band/site"
     },
     {
       "kind": "recipe",
       "slug": "barber",
       "title": "Barbershop",
-      "summary": "A sharp, masculine single-page barbershop site — services and prices, barber profiles, a cuts gallery, and hours with a prominent book-now button.",
+      "summary": "A Brooklyn barbershop whose first screen is the painted price board. Tap a price to load it into the booking form, and check the barber pole to see if the shop is open.",
       "directory": "recipes/barber/site"
     },
     {
       "kind": "recipe",
       "slug": "blog",
       "title": "Blog",
-      "summary": "A writing and dev blog — a tagged post index, reading-first article pages with code highlighting, per-tag archives, an about page, light/dark themes, and an RSS feed, all static Astro.",
+      "summary": "A writing and dev blog whose home page is a typeset table of contents, with sectioned articles, code highlighting, a book-style tag index, an about page, light and dark themes, and an RSS feed, all static Astro.",
       "directory": "recipes/blog/site"
     },
     {
@@ -492,7 +512,7 @@
       "kind": "recipe",
       "slug": "cli",
       "title": "Dev-tool landing",
-      "summary": "A homepage for an open-source database-migration CLI, built for developers: a hero with a one-line install command and copy button, GitHub star count, a syntax-highlighted code example, feature grid, and links to docs and Discord.",
+      "summary": "A homepage for an open-source database-migration CLI: a one-line install command with a copy button, a split diff that replays a migration from schema to SQL, four quick-start commands, and links to docs and Discord.",
       "directory": "recipes/cli/site"
     },
     {
@@ -506,7 +526,7 @@
       "kind": "recipe",
       "slug": "dashboard",
       "title": "Growth dashboard",
-      "summary": "A single-screen, auto-refreshing growth dashboard for an online store — live KPI tiles with sparklines, a revenue trend, traffic sources, top products, and a channel leaderboard.",
+      "summary": "An office TV dashboard for an online store: one metric at wall size with its 30-day history behind it, four more a click away, and tables for traffic, products, channels and email.",
       "directory": "recipes/dashboard/site"
     },
     {

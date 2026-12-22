@@ -8,28 +8,27 @@
       content="Notes on boundaries, systems, and research from Relay Studio."
     />
     <title>Notes - Relay Studio</title>
-    <link rel="stylesheet" href="/assets/style.css" />
+    <link rel="icon" href="/assets/icon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap"
+    />
+    <link rel="stylesheet" href="/assets/style.css?v=2" />
   </head>
   <body>
     <header>
-      <a class="brand" href="/" aria-label="Homepage">Relay / Studio</a>
+      <a class="brand" href="/" aria-label="Homepage">Relay Studio</a>
       <nav aria-label="Primary navigation">
         <a href="/">Work</a>
         <a aria-current="page" href="/notes">Notes</a>
         <a href="/health">Health</a>
       </nav>
-      <details class="mobile-nav">
-        <summary>Menu</summary>
-        <div>
-          <a href="/">Work</a>
-          <a aria-current="page" href="/notes">Notes</a>
-          <a href="/health">Health</a>
-        </div>
-      </details>
     </header>
 
     <main>
-      <section class="hero notes-hero">
+      <section class="intro">
         <h1>Studio notes</h1>
         <p>
           Short notes on boundaries, systems, and research from recent
@@ -38,7 +37,7 @@
       </section>
 
       <section class="notes" aria-labelledby="notes-title">
-        <div class="section-head">
+        <div class="notes-heading">
           <h2 id="notes-title">Latest notes</h2>
           <span>Summer 2026</span>
         </div>
@@ -80,11 +79,13 @@
         </article>
       </section>
 
-      <aside class="notes-signoff">
-        <p class="eyebrow">Mailing list</p>
-        <p>
-          Plain-text notes sent occasionally when we publish something new.
-        </p>
+      <aside class="mailing-list">
+        <div>
+          <h2>Mailing list</h2>
+          <p>
+            Plain-text notes sent occasionally when we publish something new.
+          </p>
+        </div>
         <a class="button" href="mailto:notes@relay.example">Email to join</a>
       </aside>
     </main>

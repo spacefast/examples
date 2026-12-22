@@ -6,7 +6,7 @@ export default async function ProductPage({ params, db }) {
   if (!item) notFound();
   const currency = String(get_option("woocommerce_currency"));
   return (
-    <main>
+    <main style={{ maxWidth: "40rem", margin: "0 auto", padding: "2rem 1.25rem" }}>
       <h1>{item.name}</h1>
       <p>{item.price == null ? "Price unavailable" : `${item.price} ${currency}`}</p>
       <Html value={item.description} />

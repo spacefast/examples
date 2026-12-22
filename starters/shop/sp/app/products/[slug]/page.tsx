@@ -9,10 +9,10 @@ export default async function ProductPage({ params, db }) {
     <main>
       <Link href="/">All products</Link>
       <h1>{item.name}</h1>
-      <p>{item.price == null ? "Price unavailable" : `${item.price} ${currency}`}</p>
+      <p className="price">{item.price == null ? "Price unavailable" : `${item.price} ${currency}`}</p>
       <Html value={item.description} />
       {item.purchasable && item.availability !== "outofstock" ? (
-        <a href={`/checkout/?add-to-cart=${item.id}`}>Add to cart</a>
+        <a className="add-to-cart" href={`/checkout/?add-to-cart=${item.id}`}>Add to cart</a>
       ) : (
         <p>Currently unavailable</p>
       )}

@@ -13,19 +13,19 @@ export default async function ContactInbox() {
     limit: 50,
   });
   return (
-    <section>
+    <section style={{ maxWidth: "36rem", margin: "0 auto", padding: "2rem 1.25rem" }}>
       <h1>Contact messages</h1>
       {review.error && <p role="alert">{review.error.message}</p>}
       <Live id="contact-messages">
         {messages.length === 0 && <p>No new messages.</p>}
         {messages.map((row) => (
-          <article key={row.id}>
+          <article key={row.id} style={{ padding: "1rem 0", borderTop: "1px solid" }}>
             <h2>{row.name}</h2>
             <p><a href={`mailto:${row.email}`}>{row.email}</a></p>
-            <p style={{ whiteSpace: "pre-wrap" }}>{row.message}</p>
+            <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{row.message}</p>
             <form action={reviewContactMessage}>
               <input type="hidden" name="id" value={row.id} />
-              <button type="submit">Mark reviewed</button>
+              <button type="submit" style={{ padding: "0.6rem 1.25rem", font: "inherit" }}>Mark reviewed</button>
             </form>
           </article>
         ))}

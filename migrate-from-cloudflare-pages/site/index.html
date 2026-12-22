@@ -8,7 +8,14 @@
       content="Live trail conditions for the North Ridge network."
     />
     <title>North Ridge Trail Status</title>
-    <link rel="stylesheet" href="/assets/style.css" />
+    <link rel="icon" href="/assets/icon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Overpass:wght@400..800&display=swap"
+    />
+    <link rel="stylesheet" href="/assets/style.css?v=2" />
   </head>
   <body>
     <header>
@@ -17,72 +24,114 @@
         <a aria-current="page" href="/">Conditions</a>
         <a href="/field-guide">Field guide</a>
       </nav>
-      <span class="online"><i aria-hidden="true"></i> Updated 8 min ago</span>
-      <details class="mobile-nav">
-        <summary>Menu</summary>
-        <div>
-          <a aria-current="page" href="/">Conditions</a>
-          <a href="/field-guide">Field guide</a>
-        </div>
-      </details>
+      <span class="online">Updated 8 min ago</span>
     </header>
 
     <main>
-      <section class="hero">
-        <h1>North Ridge trail conditions</h1>
-        <p>
-          Conditions for Saturday, August 23 from the North Ridge volunteer
-          crew, updated after each morning sweep.
-        </p>
-      </section>
+      <div class="board">
+        <svg
+          class="map"
+          viewBox="0 0 760 800"
+          preserveAspectRatio="xMidYMid slice"
+          role="img"
+          aria-labelledby="map-title"
+        >
+          <title id="map-title">Map of the four North Ridge trails, coloured by condition</title>
+          <g class="contours" aria-hidden="true">
+            <path d="M-20 150C90 60 210 130 330 70S600 10 780 90" />
+            <path d="M-20 205C100 120 220 190 345 130S610 75 780 150" />
+            <path d="M-20 262C110 185 230 250 360 192S620 140 780 212" />
+            <path d="M300 236c60-62 170-66 226-14s30 118-54 130-222-62-172-116Z" />
+            <path d="M344 244c42-40 112-42 148-8s18 72-38 78-142-40-110-70Z" />
+            <path d="M386 250c22-18 54-20 72-4s8 32-20 34-68-16-52-30Z" />
+            <path d="M-20 335C80 290 170 330 250 372s210 70 310 40 160-60 220-54" />
+            <path d="M-20 420C70 372 160 412 240 452s230 66 330 32 150-44 210-38" />
+            <path d="M-20 700C80 640 180 690 280 740s190 50 260 90" />
+            <path d="M-20 760C70 706 150 740 230 790s90 40 120 50" />
+          </g>
+          <path
+            class="lake"
+            d="M520 574c44-34 124-36 164 2s36 96-14 120-128 8-160-28-28-66 10-94Z"
+          />
+          <g id="face" class="trail closed">
+            <path class="casing" d="M428 262C470 206 520 196 566 152S640 84 676 74" />
+            <path d="M428 262C470 206 520 196 566 152S640 84 676 74" />
+          </g>
+          <g id="granite" class="trail caution">
+            <path class="casing" d="M236 520C196 470 132 452 128 392s82-62 92-116 62-70 108-50 60 40 100 36" />
+            <path d="M236 520C196 470 132 452 128 392s82-62 92-116 62-70 108-50 60 40 100 36" />
+          </g>
+          <g id="lake" class="trail open">
+            <path class="casing" d="M236 520C300 500 340 548 392 552s76 26 112 62" />
+            <path d="M236 520C300 500 340 548 392 552s76 26 112 62" />
+          </g>
+          <g id="pine" class="trail open">
+            <path class="casing" d="M236 520C156 512 88 556 92 622s92 96 164 88 124-42 112-98-66-88-132-92Z" />
+            <path d="M236 520C156 512 88 556 92 622s92 96 164 88 124-42 112-98-66-88-132-92Z" />
+          </g>
+          <circle class="trailhead" cx="236" cy="520" r="11" />
+          <circle class="trailhead" cx="504" cy="614" r="11" />
+          <path d="M428 236l22 38h-44Z" fill="#2b1c10" />
+          <g class="post">
+            <rect x="196" y="252" width="52" height="36" rx="5" />
+            <text x="222" y="277">12</text>
+          </g>
+          <text x="222" y="632" text-anchor="middle">Pine Needle Loop</text>
+          <text x="152" y="352" dx="24">Granite Traverse</text>
+          <text x="352" y="516">Lake Connector</text>
+          <text x="506" y="250">North Face Cut</text>
+          <text class="place on-water" x="600" y="646" text-anchor="middle">Lake</text>
+        </svg>
 
-      <section class="status" aria-labelledby="status-title">
-        <div class="section-head">
-          <h2 id="status-title">Trail status</h2>
-          <span>4 routes reporting</span>
+        <div class="report">
+          <h1>North Ridge trail conditions</h1>
+          <p class="intro">
+            Conditions for <time id="today">today</time> from the North Ridge
+            volunteer crew, updated after each morning sweep.
+          </p>
+
+          <section class="status" aria-label="Trail status">
+            <article data-trail="pine">
+              <span class="badge open"><b>Open</b></span>
+              <div>
+                <h2>Pine Needle Loop</h2>
+                <p>Dry, 8.4 km, intermediate</p>
+              </div>
+              <strong>18°C</strong>
+            </article>
+
+            <article data-trail="granite">
+              <span class="badge caution"><b>Caution</b></span>
+              <div>
+                <h2>Granite Traverse</h2>
+                <p>Wet roots above marker 12, 13.1 km, advanced</p>
+              </div>
+              <strong>14°C</strong>
+            </article>
+
+            <article data-trail="lake">
+              <span class="badge open"><b>Open</b></span>
+              <div>
+                <h2>Lake Connector</h2>
+                <p>Firm, 4.2 km, easy</p>
+              </div>
+              <strong>19°C</strong>
+            </article>
+
+            <article data-trail="face">
+              <span class="badge closed"><b>Closed</b></span>
+              <div>
+                <h2>North Face Cut</h2>
+                <p>Storm cleanup, crew on site</p>
+              </div>
+              <strong>n/a</strong>
+            </article>
+          </section>
         </div>
-
-        <article>
-          <span class="pill open">Open</span>
-          <div>
-            <h3>Pine Needle Loop</h3>
-            <p>Dry, 8.4 km, intermediate</p>
-          </div>
-          <strong>18°C</strong>
-        </article>
-
-        <article>
-          <span class="pill caution">Caution</span>
-          <div>
-            <h3>Granite Traverse</h3>
-            <p>Wet roots above marker 12, 13.1 km, advanced</p>
-          </div>
-          <strong>14°C</strong>
-        </article>
-
-        <article>
-          <span class="pill open">Open</span>
-          <div>
-            <h3>Lake Connector</h3>
-            <p>Firm, 4.2 km, easy</p>
-          </div>
-          <strong>19°C</strong>
-        </article>
-
-        <article>
-          <span class="pill closed">Closed</span>
-          <div>
-            <h3>North Face Cut</h3>
-            <p>Storm cleanup, crew on site</p>
-          </div>
-          <strong>n/a</strong>
-        </article>
-      </section>
+      </div>
 
       <section class="crew-note" aria-labelledby="crew-note-title">
-        <div>
-          <h2 id="crew-note-title">Trail crew note: let Granite Traverse dry</h2>
-        </div>
+        <h2 id="crew-note-title">Trail crew note: let Granite Traverse dry</h2>
         <div>
           <p>
             Overnight rain is still sitting on the shaded upper switchbacks.
@@ -99,7 +148,18 @@
     </main>
 
     <footer>
-      <span>Report a trail issue: crew@northridge.example</span>
+      <span>Report a trail issue: <a href="mailto:crew@northridge.example">crew@northridge.example</a></span>
     </footer>
+
+    <script>
+      const today = document.querySelector("#today");
+      const now = new Date();
+      today.dateTime = now.toLocaleDateString("en-CA");
+      today.textContent = now.toLocaleDateString("en-US", {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+      });
+    </script>
   </body>
 </html>

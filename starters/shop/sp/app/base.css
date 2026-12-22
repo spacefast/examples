@@ -1,0 +1,50 @@
+/* Plain starting styles. Edit or delete this file. */
+body {
+  margin: 0;
+  color: #1a1a1a;
+  background: #fff;
+  font: 1.0625rem/1.6 system-ui, sans-serif;
+}
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 3rem 1.25rem;
+}
+h1, h2 { line-height: 1.2; }
+h1 { margin: 0 0 1rem; font-size: 2rem; }
+h2 { margin: 2.5rem 0 0.5rem; font-size: 1.25rem; }
+a { color: #0b57d0; }
+main > a:first-child { display: inline-block; margin-bottom: 1rem; }
+code {
+  padding: 0.1em 0.3em;
+  border-radius: 4px;
+  background: #f0f0f0;
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+ul { margin: 1.5rem 0; padding: 0; list-style: none; }
+li { padding: 0.75rem 0; border-bottom: 1px solid #ddd; }
+.price { font-size: 1.25rem; }
+.add-to-cart {
+  display: inline-block;
+  padding: 0.6rem 1.25rem;
+  border-radius: 6px;
+  background: #1a1a1a;
+  color: #fff;
+  text-decoration: none;
+}
+.add-to-cart:hover { background: #444; }
+:focus-visible {
+  outline: 3px solid #0b57d0;
+  outline-offset: 2px;
+}
+
+/* Checkout: WooCommerce styles the form. These rules only fit it to the page. */
+h1:has(~ * .wp-block-woocommerce-checkout, ~ .wp-block-woocommerce-checkout),
+.wp-block-woocommerce-checkout {
+  box-sizing: border-box;
+  max-width: 70rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 0;
+}
+.wc-block-checkout-empty { box-sizing: border-box; max-width: 100%; padding-inline: 0; }

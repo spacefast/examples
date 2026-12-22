@@ -6,7 +6,9 @@ export default async function Shop() {
   return (
     <main>
       <h1>Shop</h1>
-      <ul>{items.map((item) => <li><Link href={`/products/${item.slug}`}>{item.name}</Link></li>)}</ul>
+      {items.length === 0
+        ? <p>No products yet. Add one in <code>content/products</code>.</p>
+        : <ul>{items.map((item) => <li><Link href={`/products/${item.slug}`}>{item.name}</Link></li>)}</ul>}
     </main>
   );
 }

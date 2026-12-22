@@ -11,20 +11,27 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Cabin:wght@400..700&family=Gelasio:wght@400..700&display=swap"
+        />
+      </head>
       <body>
-        <header className="site-header">
+        <header className="spine">
           <a href="/" className="brand">
             Edition No. 12
           </a>
-          <nav aria-label="Primary navigation">
+        </header>
+        <div className="page">
+          <nav className="site-nav" aria-label="Primary navigation">
             <a href="/">Index</a>
             <a href="/about/">Colophon</a>
           </nav>
-        </header>
-        <main>{children}</main>
-        <footer>
-          <span>Edition No. 12</span>
-        </footer>
+          <main>{children}</main>
+        </div>
       </body>
     </html>
   );

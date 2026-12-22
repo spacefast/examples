@@ -1023,6 +1023,7 @@ export default async function TodoWorkspacePage({ search: filters, db, user }: P
             <ChecklistEditor taskId={selectedTask.id} initialItems={selectedChecklistItems} />
 
             <form action={updateTask} className="inspector__card">
+              <input type="hidden" name="allFields" value="1" />
               <input type="hidden" name="id" value={selectedTask.id} />
 
               <div className="inspector__field">

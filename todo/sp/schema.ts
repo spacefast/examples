@@ -75,7 +75,8 @@ export const tasks: AnyCollection = collection(
     title: "title",
     content: "details",
     comments: { guests: false, moderation: "none", threaded: false },
-    revisions: true,
+    // A revision keeps the whole row. After a task is shared, its old private notes would stay readable.
+    revisions: false,
     softDelete: true,
     access: {
       read: memberScope,

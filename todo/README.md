@@ -44,7 +44,7 @@ pnpm --dir tests exec playwright install chromium
 node tests/smoke-todo.mjs PORT
 ```
 
-For the cross-account check, use a disposable local Studio site. This command adds two subscribers with random passwords and leaves their test data on that site. It checks who can trash a shared task, then verifies that completing it keeps the dependent task private and the recurring task with its owner. It also creates a custom column, adds a card and follows its status link after an edit.
+For the cross-account check, use a disposable local Studio site. This command adds two subscribers with random passwords and leaves their test data on that site. It checks who can trash a shared task, then verifies that completing it keeps the dependent task private and the recurring task with its owner. It checks that changing only a title keeps the other fields, and that a note removed before sharing can't be read afterwards. It also creates a custom column, adds a card and follows its status link after an edit.
 
 ```sh
 node tests/shared-tasks.mjs PORT

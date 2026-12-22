@@ -297,7 +297,7 @@
 
     const caption = (m) => {
       const total = balance(m);
-      return `${longMonth(m)}: ${money(total)}, of which ${money(Math.max(0, total - saved(m)))} is interest (pink).`;
+      return `${longMonth(m)}: ${money(total)}, including ${money(Math.max(0, total - saved(m)))} in interest (pink).`;
     };
     $("chartCap").textContent = caption(last);
     box.onpointermove = box.onpointerdown = (event) => {

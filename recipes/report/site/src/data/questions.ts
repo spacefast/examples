@@ -53,7 +53,7 @@ export const questions: Question[] = [
   },
   {
     id: 'team', nav: 'Team size', prompt: 'How big is your team?',
-    lede: 'Most respondents work alone or on teams under ten.',
+    lede: 'Most respondents work alone or on teams of up to ten.',
     note: 'People', columns: ['Share'], formation: 'blobs', lit: 0, counts: team, answers: single(team),
   },
   {
@@ -66,7 +66,7 @@ export const questions: Question[] = [
   },
   {
     id: 'build', nav: 'Build', prompt: 'How did you build it, and would you do it that way again?',
-    note: 'Sorted by would again', columns: ['Share', 'Would again'], formation: 'disc', lit: 3, counts: builds,
+    note: 'Sorted by “Would again”', columns: ['Share', 'Would again'], formation: 'disc', lit: 3, counts: builds,
     groupLabels: ['Built it this way, would again', 'Built it this way, would not', 'Built it another way'],
     answers: builds.map((build) => {
       const again = Math.round((build.value * build.again) / 100);
@@ -84,7 +84,7 @@ export const questions: Question[] = [
     answers: hosting.map((host) => ({
       label: host.label,
       cells: [`${pct(host.value)}%`, host.change > 0 ? `+${host.change}` : `−${-host.change}`],
-      readout: `${host.label}: ${pct(host.value)}%, ${pct(host.value) - host.change}% in 2024.`,
+      readout: `${host.label}: ${pct(host.value)}% (${pct(host.value) - host.change}% in 2024).`,
       groups: [host.value, total - host.value],
       before: pct(host.value) - host.change,
     })),

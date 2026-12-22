@@ -9,7 +9,7 @@ export const meta = {
   publisher: 'Off-Main-Thread',
   publisherUrl: 'https://example.com/off-main-thread',
   editor: 'Mara Quinn',
-  tagline: 'How 4,812 people who make small websites work, host, spend, and get stuck.',
+  tagline: 'How 4,812 people build, host, and pay for small websites, and where they get stuck.',
   fieldStart: 'September 8',
   fieldEnd: 'October 3, 2025',
   fieldDays: 26,
@@ -106,7 +106,7 @@ export const sentiment = [
   { statement: 'Putting a small site online is easy now', values: [5, 11, 16, 41, 27] },
   { statement: 'Keeping up with new tools is exhausting', values: [3, 8, 12, 39, 38] },
   { statement: 'AI tools have changed how I work on my site', values: [7, 12, 18, 35, 28] },
-  { statement: 'My site is easier to look after than two years ago', values: [5, 14, 22, 39, 20] },
+  { statement: 'My site is easier to maintain than two years ago', values: [5, 14, 22, 39, 20] },
   { statement: 'I could move my site to another host in a day', values: [17, 30, 26, 19, 8] },
 ];
 
@@ -114,7 +114,7 @@ export const takeaways = [
   {
     heading: 'Solo makers are the largest group',
     delta: '+6 points',
-    body: '43% work on their site alone, up from 37% in 2024. More than half of all respondents give their site three hours a week or less, and finding the time is the most common place to get stuck.',
+    body: '43% work on their site alone, up from 37% in 2024. More than half spend three hours a week or less on it, and finding the time is where most get stuck.',
   },
   {
     heading: 'Simple builds keep people happy',

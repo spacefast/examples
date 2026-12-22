@@ -109,7 +109,7 @@ export default function App() {
             </table>
           </div>
           <p className="note">
-            The 2025-01 cohort sits at 111% after 11 months. The 2025-05 cohort (mostly self-serve SMB signups) sits at
+            The 2025-01 cohort reached 111% after 11 months. The 2025-05 cohort (mostly self-serve SMB signups) is at
             97% and warrants follow-up.
           </p>
         </Section>

@@ -6,7 +6,7 @@ import { property, highlights, features, neighborhood, agent, fmtUSD } from "./d
 export default function App() {
   return (
     <>
-      <a className="skip" href="#story">Skip to the details</a>
+      <a className="skip" href="#story">Skip to details</a>
       <main id="top">
         <div className="front">
           <header className="masthead">

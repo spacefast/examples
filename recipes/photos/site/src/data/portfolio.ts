@@ -52,7 +52,7 @@ export const series: Series[] = [
       { id: 'photo-1702712561802-6847c16c3c83', w: 4000, h: 6000, tone: '#3a4539', alt: 'A tall waterfall dropping off a mossy green cliff into mist', caption: 'Seljalandsfoss' },
       { id: 'photo-1710179337706-f5e304f7740a', w: 6000, h: 4000, tone: '#d8e1d9', alt: 'A small red farmhouse on green grass by the water, snow-streaked mountains behind', caption: 'Farm across the fjord' },
       { id: 'photo-1648116119723-3407f2c11568', w: 5184, h: 3456, tone: '#b8cce7', alt: 'Chunks of clear glacial ice scattered on black sand beside breaking waves', caption: 'Diamond Beach, low tide' },
-      { id: 'photo-1653506417602-efceb248ec7b', w: 4608, h: 3456, tone: '#6b4433', alt: 'Steam drifting over rust-coloured ground under a heavy grey sky', caption: 'Hverir geothermal field' },
+      { id: 'photo-1653506417602-efceb248ec7b', w: 4608, h: 3456, tone: '#6b4433', alt: 'Steam drifting over rust-colored ground under a heavy gray sky', caption: 'Hverir geothermal field' },
       { id: 'photo-1683668608403-bdac56a8abaa', w: 5835, h: 3890, tone: '#a9abad', alt: 'An empty road winding between ochre slopes toward a hazy mountain', caption: 'Coast road in cloud' },
       { id: 'photo-1498008122250-bcb854c8462d', w: 5472, h: 3648, tone: '#2a2b2e', alt: 'A white house with a dark red roof beneath a black volcanic peak and storm cloud', caption: 'House at Arnarstapi' },
       { id: 'photo-1612142786931-0e069c20ffda', w: 6000, h: 4000, tone: '#1e2a45', alt: 'Jagged mountains above grassy black dunes and a strip of sea at dusk', caption: 'Vestrahorn from Stokksnes' },
@@ -71,7 +71,7 @@ export const series: Series[] = [
       { id: 'photo-1698874036168-86f928fba630', w: 3456, h: 2304, tone: '#d3cac0', alt: 'A rocky cove fading into fog, brown rock in the foreground', caption: 'Cove in fog' },
       { id: 'photo-1519508893192-5ff65c6ba2a7', w: 3888, h: 5184, tone: '#26332f', alt: 'White water churning through a narrow gap between fir-topped cliffs', caption: 'Samuel H. Boardman corridor' },
       { id: 'photo-1601699233172-1bb3354b845b', w: 3994, h: 2668, tone: '#1f4149', alt: 'A dark headland catching the last red light above a teal sea', caption: 'Headland, last light' },
-      { id: 'photo-1623218492005-c015cfb0d8cc', w: 6240, h: 4160, tone: '#b7b1aa', alt: 'Dark rock islands in a flat grey sea with others half hidden by fog behind', caption: 'Sea stacks, morning fog' },
+      { id: 'photo-1623218492005-c015cfb0d8cc', w: 6240, h: 4160, tone: '#b7b1aa', alt: 'Dark rock islands in a flat gray sea with others half hidden by fog behind', caption: 'Sea stacks, morning fog' },
       { id: 'photo-1572968317339-9341015b6098', w: 6222, h: 4148, tone: '#f8cfae', alt: 'The sun touching a line of waves, its reflection running down wet sand', caption: 'Bandon, sunset' },
     ],
   },
@@ -83,7 +83,7 @@ export const series: Series[] = [
     blurb: 'Portraits made in a north-light Portland studio on Tri-X film.',
     photos: [
       { id: 'photo-1642290687545-8ab7e6002472', w: 3508, h: 3150, tone: '#242424', alt: 'Black-and-white portrait of a woman with wavy hair looking back over her shoulder', caption: 'Untitled, Tri-X', focus: '62% 40%' },
-      { id: 'photo-1728932976150-7e81ef17e734', w: 4016, h: 6016, tone: '#5a5a5a', alt: 'Black-and-white portrait of an old man in a buttoned dark shirt', caption: 'Portrait in north light' },
+      { id: 'photo-1728932976150-7e81ef17e734', w: 4016, h: 6016, tone: '#5a5a5a', alt: 'Black-and-white portrait of an older man in a buttoned dark shirt', caption: 'Portrait in north light' },
       { id: 'photo-1624382251956-680c717ca9eb', w: 4594, h: 8528, tone: '#8e8e8e', alt: 'Black-and-white photo of arms holding a thick coil of rope', caption: 'Coiled line' },
       { id: 'photo-1622038012495-ef45f24b2fe9', w: 3600, h: 2700, tone: '#333333', alt: 'Black-and-white close portrait of a man with a long wiry beard', caption: 'Close portrait' },
       { id: 'photo-1660251406411-589fa0b05604', w: 4160, h: 6240, tone: '#101010', alt: 'Black-and-white profile of a woman with long dark hair against black', caption: 'Profile, window light' },
@@ -119,8 +119,8 @@ export const prints = {
   blurb: 'Open-edition archival prints on cotton rag paper, unframed and shipped flat.',
   // Width and height in inches. The page draws the three to scale.
   options: [
-    { size: '8 × 10″', w: 10, h: 8, price: '$45', note: 'Unframed, archival cotton rag.' },
-    { size: '16 × 20″', w: 20, h: 16, price: '$120', note: 'Unframed, signed on the back.' },
-    { size: '24 × 36″', w: 36, h: 24, price: '$280', note: 'Unframed, signed on the back. Ships flat.' },
+    { size: '8 × 10″', w: 10, h: 8, price: '$45', note: 'Unsigned.' },
+    { size: '16 × 20″', w: 20, h: 16, price: '$120', note: 'Signed on the back.' },
+    { size: '24 × 36″', w: 36, h: 24, price: '$280', note: 'Signed on the back.' },
   ],
 };

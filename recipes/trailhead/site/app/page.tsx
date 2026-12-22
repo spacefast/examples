@@ -10,8 +10,7 @@ export default function HomePage() {
         <h1>Six walks worth the drive</h1>
         <p>
           Half-day climbs to a four-day highland crossing, least climbing first. Every profile uses
-          the same height scale, with a line for each 100 m. Pick a route and read the full notes
-          before you go.
+          the same height scale, with a contour line every 100 m.
         </p>
       </header>
 

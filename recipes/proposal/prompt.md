@@ -28,7 +28,7 @@ page with scope, timeline, pricing tiers, and a working accept/sign button — a
   must match the full name, and a checkbox for the terms.
 - Once the acceptance is saved, replace the form with the signature, a red "Accepted"
   stamp with the date, a summary and the reference number. Keep it after a refresh.
-- After the valid-until date, replace the form with who to contact for a new date.
+- After the valid-until date, replace the form with who to contact for an updated proposal.
 
 **Design & content notes:**
 

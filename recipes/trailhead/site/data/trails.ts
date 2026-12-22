@@ -61,7 +61,7 @@ export const trails: Trail[] = [
     park: "Parco Naturale Tre Cime",
     country: "Dolomites, Italy",
     nation: "Italy",
-    tagline: "A wide high-altitude loop around three iconic Dolomite towers.",
+    tagline: "A wide high-altitude loop around three pale Dolomite towers.",
     difficulty: "Moderate",
     shape: "Loop",
     distanceKm: 10,

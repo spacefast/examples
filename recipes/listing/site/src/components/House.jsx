@@ -148,7 +148,7 @@ export default function House() {
         </div>
         <Plan level={levels.find((l) => l.id === level)} at={at.level === level ? at : {}} onPick={go} />
         <p className="guide__note">
-          Select any room on the plan to view its photograph. Schematic, not to scale.
+          Select any room on the plan to see its photo. Schematic, not to scale.
         </p>
       </div>
 

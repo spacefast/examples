@@ -14,7 +14,7 @@ export const property = {
   mlsId: "LJ-2406-1428",
   propertyType: "Single Family Residence",
   tagline:
-    "Coastal contemporary rebuilt in 2019 above La Jolla Cove, with pocketing glass walls, an infinity pool, and ocean views across three levels.",
+    "Coastal home rebuilt in 2019 above La Jolla Cove, with ocean views on all three levels.",
 };
 
 // Each photo belongs to one room on the plan.
@@ -22,18 +22,18 @@ export const property = {
 export const photos = {
   pool: {
     id: "photo-1613490493576-7fde63acd811", w: 3, h: 2,
-    alt: "White two-storey house with timber ceilings and glass balconies behind a long dark-tiled pool",
+    alt: "White two-story house with timber ceilings and glass balconies behind a long dark-tiled pool",
     caption: "Infinity pool and terrace",
   },
   great: {
     id: "photo-1600566753086-00f18fb6b3ea", w: 3, h: 2,
-    alt: "Living room with blue-grey sofas, a wall of glass, an open oak staircase and a golden retriever on the rug",
+    alt: "Living room with blue-gray sofas, a wall of glass, an open oak staircase, and a golden retriever on the rug",
     caption: "Great room",
   },
   dining: {
     id: "photo-1779903726785-7cf25bed78f7", w: 3, h: 2,
     alt: "Oval dining table with tan leather chairs beside corner windows looking over the beach and ocean",
-    caption: "Dining room and the view",
+    caption: "Dining room and ocean view",
   },
   kitchen: {
     id: "photo-1682888813789-c39fe30921e2", w: 3, h: 2,
@@ -42,7 +42,7 @@ export const photos = {
   },
   office: {
     id: "photo-1764743111075-fb988af9ed75", w: 1, h: 1,
-    alt: "Home office with a built-in desk, wood panelling, open shelves and tall cabinets",
+    alt: "Home office with a built-in desk, wood paneling, open shelves, and tall cabinets",
     caption: "Office with built-in desk",
   },
   primary: {

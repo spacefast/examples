@@ -100,8 +100,8 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
       <h2 id="accept-title">Agreement</h2>
       <div class="agreement__text">
         <p class="agreement__sum">
-          {meta.preparedFor} accepts the <strong data-show="name">{chosen.name}</strong> option of the
-          {meta.project} for a total of <strong data-show="total">{money(chosen.price)}</strong>.
+          {meta.preparedFor} accepts the <strong data-show="name">{chosen.name}</strong> option for the
+          {meta.project} at <strong data-show="total">{money(chosen.price)}</strong>.
         </p>
         <ul class="payments">
           {
@@ -128,7 +128,7 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
         </div>
         <p class="sign">
           <input type="text" id="sign-input" name="signature" autocomplete="off" maxlength="120" required aria-describedby="sign-input-error" />
-          <label for="sign-input">Signature. Type your full name to sign.</label>
+          <label for="sign-input">Signature (type your full name)</label>
           <span class="error" id="sign-input-error"></span>
         </p>
         <p class="agree">
@@ -140,7 +140,7 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
         <p class="aside">Your acceptance is saved directly to {meta.preparedBy}'s private inbox.</p>
       </form>
 
-      <p id="expired" hidden>This proposal was valid until <span data-show="until"></span>. Email <a href={`mailto:${meta.contactEmail}`}>{meta.contactEmail}</a> for a new date.</p>
+      <p id="expired" hidden>This proposal was valid until <span data-show="until"></span>. Email <a href={`mailto:${meta.contactEmail}`}>{meta.contactEmail}</a> for an updated proposal.</p>
 
       <div id="accepted" role="status" tabindex="-1" hidden>
         <p class="stamp" id="stamp"><strong>Accepted</strong><span></span></p>

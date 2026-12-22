@@ -12,7 +12,7 @@ const when = dates();
   <p>RSVPs closed on <span data-date="replyByFull">{when.replyByFull}</span>. You can still send us a note below.</p>
 </div>
 
-<form data-rsvp novalidate>
+<form method="dialog" data-rsvp novalidate>
   <p class="error" role="alert" data-moved></p>
   <fieldset data-attendance>
     <legend>Will you join us?</legend>

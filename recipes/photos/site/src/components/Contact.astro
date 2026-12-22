@@ -11,7 +11,7 @@ const { tone }: { tone: string } = Astro.props;
     <p><a href={`mailto:${studio.email}`}>{studio.email}</a><br />{studio.base}</p>
   </div>
   <div>
-    <form id="contact-form" novalidate>
+    <form method="dialog" id="contact-form" novalidate>
       <p>
         <label for="cf-name">Your name</label>
         <input id="cf-name" name="name" type="text" required maxlength="120" autocomplete="name" />

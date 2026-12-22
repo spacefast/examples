@@ -55,6 +55,7 @@ CSS with a touch of vanilla JavaScript (no build step, no framework — just an
   calls and saves one row per submission ID.
 - Post the form to `/wp-json/spacepress/v1/actions/<mutation>`. Show success only
   after a 200. On an error, keep what the visitor typed and say what went wrong.
+  Give the form `method="dialog"`, so a click before the script loads can't put the answers in the URL.
 - Save the bed number with a request. Keep bed changes in a second private table, and add
   one public query that returns only each changed bed's number, status and whether someone
   has asked for it. It must never return a name, an email or a note.

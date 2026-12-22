@@ -26,6 +26,8 @@ export default async function Inbox() {
                 <div><dt>Email</dt><dd>{row.email}</dd></div>
                 <div><dt>Option</dt><dd>{row.tier}</dd></div>
                 <div><dt>Price</dt><dd>${row.price}</dd></div>
+                <div><dt>Proposal date</dt><dd>{row.sent}</dd></div>
+                <div><dt>Valid until</dt><dd>{row.until}</dd></div>
                 <div><dt>Signature</dt><dd>{row.signature}</dd></div>
                 <div><dt>Received</dt><dd>{row.createdAt} UTC</dd></div>
               </dl>

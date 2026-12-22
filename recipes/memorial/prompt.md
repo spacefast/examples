@@ -44,6 +44,7 @@ plain HTML & CSS site (a single `index.html`, no framework and no build step).
   calls and saves one row per submission ID. Entries are hidden by default. Give editors a **Show** button and a public query that returns only approved entries, without email addresses.
 - Post the form to `/wp-json/spacepress/v1/actions/<mutation>`. Show success only
   after a 200. On an error, keep what the visitor typed and say what went wrong.
+  Give the form `method="dialog"`, so a click before the script loads can't put the answers in the URL.
 - Give me an editor-only `/inbox` page and a CSV download.
 - Don't promise an email unless you have set up sending. [The private inbox
   guide](https://spacefast.com/docs/guides/request-inbox) has working code.

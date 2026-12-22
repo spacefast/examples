@@ -5,7 +5,7 @@ interface Props {
 const { id } = Astro.props;
 ---
 
-<form class="signup" id={`${id}-form`} data-signup novalidate>
+<form method="dialog" class="signup" id={`${id}-form`} data-signup novalidate>
   <label for={`${id}-email`}>Work email</label>
   <div class="row">
     <input

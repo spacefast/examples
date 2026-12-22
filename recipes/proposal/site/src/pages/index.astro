@@ -113,7 +113,7 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
         <ul class="terms">{terms.map((term) => <li>{term}</li>)}</ul>
       </div>
 
-      <form id="sign-form" novalidate>
+      <form id="sign-form" method="dialog" novalidate hidden>
         <div class="fields">
           <p>
             <label for="name-input">Full name</label>
@@ -140,9 +140,13 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
         <p class="aside">Your acceptance is saved directly to {meta.preparedBy}'s private inbox.</p>
       </form>
 
-      <div id="pending" hidden>
-        <p role="status"></p>
-        <button type="button" id="check">Check again</button>
+      <div id="pending">
+        <p role="status">Loading the signature section.</p>
+        <noscript>
+          <style>#pending [role=status] { display: none; }</style>
+          <p>Turn on JavaScript to sign on this page. Or email <a href={`mailto:${meta.contactEmail}`}>{meta.contactEmail}</a> to accept.</p>
+        </noscript>
+        <button type="button" id="check" hidden>Check again</button>
       </div>
 
       <p id="expired" tabindex="-1" hidden>This proposal was valid until <span data-show="until"></span>. Email <a href={`mailto:${meta.contactEmail}`}>{meta.contactEmail}</a> for an updated proposal.</p>
@@ -165,16 +169,13 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
   <script>
     import { postReply, saveReply } from '../lib/save-reply.js';
 
-    type Signed = { reference: string; tier: string; price: number; name: string; signature: string; signedAt: string };
-    // The dates on the letter that was signed, kept even if the proposal is edited later.
-    type Letter = { sent: string; until: string };
-    type Acceptance = Signed & Letter;
-    // A signature that was sent but not confirmed yet. The server may already have it.
-    type Attempt = Letter & { submissionId: string };
+    // What the server saved. `sent` and `until` are the dates on the letter that was signed.
+    type Signed = { submissionId: string; reference: string; tier: string; price: number; name: string; signature: string; sent: string; until: string; signedAt: string };
 
     const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
     const main = byId('top');
     const KEY = `proposal-signed-${main.dataset.no}`; // a new proposal needs a new signature
+    // The ID of a signature that was sent but not confirmed yet. The server may already have it.
     const TRY_KEY = `proposal-try-${main.dataset.no}`;
     const form = byId<HTMLFormElement>('sign-form');
     const accepted = byId('accepted');
@@ -191,8 +192,14 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
     until.setDate(until.getDate() + Number(main.dataset.validDays));
     until.setHours(23, 59, 59);
     const expired = () => new Date() > until;
-    write('sent', longDate(sent));
-    write('until', longDate(until));
+    const isoDate = (date: Date) =>
+      [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((part) => String(part).padStart(2, '0')).join('-');
+    const letter = { sent: isoDate(sent), until: isoDate(until) };
+    const dates = (from: { sent: string; until: string }) => {
+      write('sent', longDate(new Date(`${from.sent}T00:00`)));
+      write('until', longDate(new Date(`${from.until}T00:00`)));
+    };
+    dates(letter);
 
     /* ---------- The agreement follows the circled option ---------- */
     const picked = () => options.find((option) => option.checked) ?? options[0];
@@ -226,69 +233,72 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
     const open = () => view(expired() ? 'expired' : 'sign-form');
 
     let shown = '';
-    const show = (record: Acceptance) => {
+    const show = (record: Signed) => {
       // The circle may have moved while the reply was being saved, so go back to what was signed.
       options.forEach((option) => {
         option.checked = option.dataset.name === record.tier;
         label(option, option.checked ? record.price : priceOf(option));
       });
       agree(record.tier, record.price);
-      write('sent', record.sent);
-      write('until', record.until);
+      dates(record);
       byId('signed').textContent = record.signature;
       const date = longDate(new Date(record.signedAt));
       byId('stamp').querySelector('span')!.textContent = date;
       byId('accepted-body').textContent =
         `${record.name} accepted the ${record.tier} option (${money(record.price)}) on ${date}. Reference ${record.reference}.`;
-      shown = record.reference;
+      shown = record.submissionId;
       view('accepted');
       options.forEach((option) => (option.disabled = true));
     };
 
-    // Every tab reads the same records. Without browser storage they last until a reload.
-    let shared = true;
-    const store = (() => {
+    // Every tab reads the same records. What the browser won't store lasts until a reload.
+    const memory = new Map<string, string>();
+    const read = (key: string): string | null => {
+      if (memory.has(key)) return memory.get(key)!;
+      try { return localStorage.getItem(key); } catch { return null; }
+    };
+    const drop = (key: string) => {
+      memory.delete(key);
+      try { localStorage.removeItem(key); } catch {}
+    };
+    // Returns whether it will still be there after a reload.
+    const keep = (key: string, text: string) => {
       try {
-        localStorage.setItem(`${TRY_KEY}-test`, '');
-        localStorage.removeItem(`${TRY_KEY}-test`);
-        return localStorage;
+        localStorage.setItem(key, text);
+        memory.delete(key);
+        return true;
       } catch {
-        shared = false;
-        const memory = new Map<string, string>();
-        return {
-          getItem: (key: string) => memory.get(key) ?? null,
-          setItem: (key: string, text: string) => void memory.set(key, text),
-          removeItem: (key: string) => void memory.delete(key),
-        };
+        memory.set(key, text);
+        return false;
       }
-    })();
-    function read<T>(key: string): T | null {
-      try { return JSON.parse(store.getItem(key) ?? 'null'); } catch { return null; }
-    }
-    const signedBefore = () => {
-      const record = read<Acceptance>(KEY);
-      return record?.reference ? record : null;
+    };
+    const signedBefore = (): Signed | null => {
+      try {
+        const record = JSON.parse(read(KEY) ?? 'null');
+        return record?.submissionId ? record : null;
+      } catch { return null; }
     };
     // Tabs take turns, so two of them can't send the same agreement at once.
-    const inTurn = (job: () => Promise<Acceptance | null>): Promise<Acceptance | null> =>
-      shared && navigator.locks ? navigator.locks.request(TRY_KEY, job) : job();
+    const inTurn = (job: () => Promise<Signed | null>): Promise<Signed | null> => {
+      try { localStorage.length; } catch { return job(); } // nothing is shared when storage is blocked
+      return navigator.locks ? navigator.locks.request(TRY_KEY, job) : job();
+    };
 
-    const confirm = (attempt: Attempt, signed: Signed): Acceptance => {
-      const record = { ...signed, sent: attempt.sent, until: attempt.until };
-      store.setItem(KEY, JSON.stringify(record));
-      store.removeItem(TRY_KEY);
-      return record;
+    // If the full record doesn't fit, the ID stays behind to ask for it again after a reload.
+    const confirm = (signed: Signed) => {
+      if (keep(KEY, JSON.stringify(signed))) drop(TRY_KEY);
+      return signed;
     };
     // What was already signed in this browser, even if its confirmation was lost or the proposal has
     // expired since. Null means the server has no signature. It throws when the server can't be asked.
-    const earlier = async (): Promise<Acceptance | null> => {
+    const earlier = async (): Promise<Signed | null> => {
       const record = signedBefore();
-      const attempt = read<Attempt>(TRY_KEY);
-      if (record || !attempt) return record;
-      const response = await fetch(`/wp-json/spacepress/v1/actions/receipt?submissionId=${attempt.submissionId}`, { signal: AbortSignal.timeout(15000) }).catch(() => null);
+      const submissionId = read(TRY_KEY);
+      if (record || !submissionId) return record;
+      const response = await fetch(`/wp-json/spacepress/v1/actions/receipt?submissionId=${submissionId}`, { signal: AbortSignal.timeout(15000) }).catch(() => null);
       if (!response?.ok) throw new Error("We couldn't save that. Check your connection and try again.");
       const { data } = await response.json();
-      return data && confirm(attempt, data);
+      return data && confirm(data);
     };
 
     form.addEventListener('submit', async (event) => {
@@ -305,18 +315,14 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
         return;
       }
       const answers = { name: value('name-input'), email: value('email-input'), signature: value('sign-input'), tier: picked().value, price: priceOf(picked()) };
-      const record: Acceptance | null = await saveReply(form, () => inTurn(async () => {
+      const record: Signed | null = await saveReply(form, () => inTurn(async () => {
         const before = await earlier();
         if (before || expired()) return before;
         // The ID stays the same until a signature is confirmed, even if the answers change. If the
         // first one arrives late, the server keeps whichever came first and refuses the other.
-        const attempt = {
-          submissionId: read<Attempt>(TRY_KEY)?.submissionId ?? crypto.randomUUID(),
-          sent: longDate(sent),
-          until: longDate(until),
-        };
-        store.setItem(TRY_KEY, JSON.stringify(attempt));
-        return confirm(attempt, await postReply({ ...answers, submissionId: attempt.submissionId }));
+        const submissionId = read(TRY_KEY) ?? crypto.randomUUID();
+        keep(TRY_KEY, submissionId);
+        return confirm(await postReply({ ...answers, ...letter, submissionId }));
       }));
       if (record) {
         show(record);
@@ -326,7 +332,8 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
     });
 
     byId('reset').addEventListener('click', () => {
-      if (signedBefore()?.reference === shown) store.removeItem(KEY); // another tab may have signed since
+      if (signedBefore()?.submissionId === shown) drop(KEY); // another tab may have signed since
+      if (read(TRY_KEY) === shown) drop(TRY_KEY);
       accepted.classList.remove('is-new');
       options.forEach((option) => {
         option.disabled = false;
@@ -334,8 +341,7 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
         label(option, priceOf(option));
       });
       fill();
-      write('sent', longDate(sent));
-      write('until', longDate(until));
+      dates(letter);
       form.reset();
       open();
       byId('accept').scrollIntoView();
@@ -368,10 +374,8 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
 
     const saved = signedBefore();
     if (saved) show(saved);
-    else if (read(TRY_KEY)) {
-      check.hidden = true;
-      recover();
-    } else open();
+    else if (read(TRY_KEY)) recover();
+    else open();
 
     byId('print').addEventListener('click', () => print());
   </script>

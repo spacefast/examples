@@ -8,7 +8,7 @@ const when = dates();
     <h2 id="signup-title">Get <span data-date="next">{when.next}</span> updates</h2>
     <p>Leave your email to hear when <span data-date="next">{when.next}</span> dates and speakers are announced.</p>
   </div>
-  <form data-signup novalidate>
+  <form method="dialog" data-signup novalidate>
     <label for="signup-email">Email address</label>
     <div class="signup-row">
       <input id="signup-email" type="email" name="email" autocomplete="email" maxlength="191" required aria-describedby="signup-error" />

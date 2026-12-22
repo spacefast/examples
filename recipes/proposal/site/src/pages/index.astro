@@ -140,7 +140,12 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
         <p class="aside">Your acceptance is saved directly to {meta.preparedBy}'s private inbox.</p>
       </form>
 
-      <p id="expired" hidden>This proposal was valid until <span data-show="until"></span>. Email <a href={`mailto:${meta.contactEmail}`}>{meta.contactEmail}</a> for an updated proposal.</p>
+      <div id="pending" hidden>
+        <p role="status"></p>
+        <button type="button" id="check">Check again</button>
+      </div>
+
+      <p id="expired" tabindex="-1" hidden>This proposal was valid until <span data-show="until"></span>. Email <a href={`mailto:${meta.contactEmail}`}>{meta.contactEmail}</a> for an updated proposal.</p>
 
       <div id="accepted" role="status" tabindex="-1" hidden>
         <p class="stamp" id="stamp"><strong>Accepted</strong><span></span></p>
@@ -165,7 +170,7 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
     type Letter = { sent: string; until: string };
     type Acceptance = Signed & Letter;
     // A signature that was sent but not confirmed yet. The server may already have it.
-    type Attempt = Letter & { submissionId: string; answers: string };
+    type Attempt = Letter & { submissionId: string };
 
     const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
     const main = byId('top');
@@ -215,11 +220,12 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
     };
     const value = (id: string) => byId<HTMLInputElement>(id).value.trim();
 
-    const open = () => {
-      form.hidden = expired();
-      byId('expired').hidden = !expired();
-    };
+    // Exactly one of these shows at a time.
+    const view = (id: 'sign-form' | 'pending' | 'expired' | 'accepted') =>
+      ['sign-form', 'pending', 'expired', 'accepted'].forEach((other) => (byId(other).hidden = other !== id));
+    const open = () => view(expired() ? 'expired' : 'sign-form');
 
+    let shown = '';
     const show = (record: Acceptance) => {
       // The circle may have moved while the reply was being saved, so go back to what was signed.
       options.forEach((option) => {
@@ -234,34 +240,60 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
       byId('stamp').querySelector('span')!.textContent = date;
       byId('accepted-body').textContent =
         `${record.name} accepted the ${record.tier} option (${money(record.price)}) on ${date}. Reference ${record.reference}.`;
-      form.hidden = true;
-      accepted.hidden = false;
+      shown = record.reference;
+      view('accepted');
       options.forEach((option) => (option.disabled = true));
     };
 
-    let attempt: Attempt | null = null;
-    try { attempt = JSON.parse(localStorage.getItem(TRY_KEY) ?? 'null'); } catch {}
+    // Every tab reads the same records. Without browser storage they last until a reload.
+    let shared = true;
+    const store = (() => {
+      try {
+        localStorage.setItem(`${TRY_KEY}-test`, '');
+        localStorage.removeItem(`${TRY_KEY}-test`);
+        return localStorage;
+      } catch {
+        shared = false;
+        const memory = new Map<string, string>();
+        return {
+          getItem: (key: string) => memory.get(key) ?? null,
+          setItem: (key: string, text: string) => void memory.set(key, text),
+          removeItem: (key: string) => void memory.delete(key),
+        };
+      }
+    })();
+    function read<T>(key: string): T | null {
+      try { return JSON.parse(store.getItem(key) ?? 'null'); } catch { return null; }
+    }
+    const signedBefore = () => {
+      const record = read<Acceptance>(KEY);
+      return record?.reference ? record : null;
+    };
+    // Tabs take turns, so two of them can't send the same agreement at once.
+    const inTurn = (job: () => Promise<Acceptance | null>): Promise<Acceptance | null> =>
+      shared && navigator.locks ? navigator.locks.request(TRY_KEY, job) : job();
 
-    // Asks whether that signature arrived. This works after the proposal has expired too.
-    const receipt = async (): Promise<Signed | null> => {
-      if (!attempt) return null;
+    const confirm = (attempt: Attempt, signed: Signed): Acceptance => {
+      const record = { ...signed, sent: attempt.sent, until: attempt.until };
+      store.setItem(KEY, JSON.stringify(record));
+      store.removeItem(TRY_KEY);
+      return record;
+    };
+    // What was already signed in this browser, even if its confirmation was lost or the proposal has
+    // expired since. Null means the server has no signature. It throws when the server can't be asked.
+    const earlier = async (): Promise<Acceptance | null> => {
+      const record = signedBefore();
+      const attempt = read<Attempt>(TRY_KEY);
+      if (record || !attempt) return record;
       const response = await fetch(`/wp-json/spacepress/v1/actions/receipt?submissionId=${attempt.submissionId}`, { signal: AbortSignal.timeout(15000) }).catch(() => null);
       if (!response?.ok) throw new Error("We couldn't save that. Check your connection and try again.");
-      return (await response.json()).data;
-    };
-    const finish = (signed: Signed) => {
-      const record: Acceptance = { ...signed, sent: attempt!.sent, until: attempt!.until };
-      attempt = null;
-      try {
-        localStorage.setItem(KEY, JSON.stringify(record));
-        localStorage.removeItem(TRY_KEY);
-      } catch {}
-      show(record);
+      const { data } = await response.json();
+      return data && confirm(attempt, data);
     };
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      if (expired() && !attempt) return open(); // it ran out while the page was open
+      if (expired() && !signedBefore() && !read(TRY_KEY)) return open(); // it ran out while the page was open
       const failed = [
         fail('name-input', value('name-input') ? '' : 'Enter your full name.'),
         fail('email-input', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value('email-input')) ? '' : 'Enter a valid email address.'),
@@ -273,25 +305,28 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
         return;
       }
       const answers = { name: value('name-input'), email: value('email-input'), signature: value('sign-input'), tier: picked().value, price: priceOf(picked()) };
-      const signed: Signed | null = await saveReply(form, answers, async () => {
-        const earlier = await receipt();
-        if (earlier || expired()) return earlier;
-        const key = JSON.stringify(answers);
-        const submissionId = attempt?.answers === key ? attempt.submissionId : crypto.randomUUID();
-        attempt = { submissionId, answers: key, sent: longDate(sent), until: longDate(until) };
-        try { localStorage.setItem(TRY_KEY, JSON.stringify(attempt)); } catch {}
-        return postReply({ ...answers, submissionId });
-      });
-      if (signed) {
-        finish(signed);
+      const record: Acceptance | null = await saveReply(form, () => inTurn(async () => {
+        const before = await earlier();
+        if (before || expired()) return before;
+        // The ID stays the same until a signature is confirmed, even if the answers change. If the
+        // first one arrives late, the server keeps whichever came first and refuses the other.
+        const attempt = {
+          submissionId: read<Attempt>(TRY_KEY)?.submissionId ?? crypto.randomUUID(),
+          sent: longDate(sent),
+          until: longDate(until),
+        };
+        store.setItem(TRY_KEY, JSON.stringify(attempt));
+        return confirm(attempt, await postReply({ ...answers, submissionId: attempt.submissionId }));
+      }));
+      if (record) {
+        show(record);
         accepted.classList.add('is-new');
         accepted.focus();
       } else if (!form.querySelector('[data-save-error]')!.textContent) open(); // expired, and nothing was signed
     });
 
     byId('reset').addEventListener('click', () => {
-      try { localStorage.removeItem(KEY); } catch {}
-      accepted.hidden = true;
+      if (signedBefore()?.reference === shown) store.removeItem(KEY); // another tab may have signed since
       accepted.classList.remove('is-new');
       options.forEach((option) => {
         option.disabled = false;
@@ -307,16 +342,36 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
     });
 
     /* ---------- Coming back later ---------- */
-    let saved: Acceptance | null = null;
-    try { saved = JSON.parse(localStorage.getItem(KEY) ?? 'null'); } catch {}
-    if (saved?.reference) show(saved);
-    else {
-      open();
-      receipt().then((signed) => signed && finish(signed)).catch(() => {
-        form.hidden = false; // it may have arrived, so let them ask again
-        byId('expired').hidden = true;
-      });
-    }
+    // The form stays hidden until the server says whether an earlier signature arrived.
+    const status = byId('pending').querySelector('p')!;
+    const check = byId<HTMLButtonElement>('check');
+    let checking = false;
+    const recover = async () => {
+      checking = true;
+      status.textContent = 'Checking whether your signature reached us.';
+      view('pending');
+      try {
+        const record = await inTurn(earlier);
+        if (record) show(record);
+        else open();
+      } catch {
+        status.textContent = "Your earlier signature may have reached us, but we couldn't confirm it. Check your connection and try again.";
+        check.hidden = false;
+      }
+      checking = false;
+    };
+    check.addEventListener('click', async () => {
+      if (checking) return;
+      await recover();
+      [byId('name-input'), byId('expired'), accepted].find((node) => node.getClientRects().length)?.focus();
+    });
+
+    const saved = signedBefore();
+    if (saved) show(saved);
+    else if (read(TRY_KEY)) {
+      check.hidden = true;
+      recover();
+    } else open();
 
     byId('print').addEventListener('click', () => print());
   </script>

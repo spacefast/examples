@@ -10,7 +10,7 @@ export const replies = table(
     signature: f.text().max(120),
     tier: f.text().max(60),
     price: f.integer(),
-    submissionId: f.text().max(36),
+    submissionId: f.text().max(36).unique(),
     createdAt: f.timestamp().defaultNow(),
   },
   { agents: false, access: { read: "editor", create: false, update: false, delete: false } },

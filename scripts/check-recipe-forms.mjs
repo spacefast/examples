@@ -119,6 +119,11 @@ async function check(slug, port, browser) {
     await form.locator("[type=submit]").click();
     assert.equal((await saved).status(), 200);
     await alert.waitFor({ state: "hidden" });
+    if (slug === "proposal") {
+      await page.locator("#accepted").getByText("Reference ACME-0001.").waitFor();
+      assert.ok(!(await form.isVisible()), "The form is still open under the acceptance");
+      assert.ok(!(await page.locator("#expired, #pending").filter({ visible: true }).count()), "The acceptance has a second message");
+    }
     assert.deepEqual(errors, []);
 
     const signedOut = await context.request.get(`${origin}/inbox/`, { maxRedirects: 0 });

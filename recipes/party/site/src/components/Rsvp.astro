@@ -112,7 +112,8 @@ const when = dates();
   // The date changed under an open form. Keep what was typed, but an answer was for the old date.
   const moved = form.querySelector<HTMLElement>('[data-moved]')!;
   onMove(() => {
-    const started = form.querySelector<HTMLInputElement>('[name="name"]')!.value || form.querySelector(':checked[name="attendance"]');
+    const typed = [...form.querySelectorAll<HTMLInputElement>('input:not([type="radio"]), textarea')].some((field) => field.value.trim());
+    const started = typed || form.querySelector(':checked[name="attendance"]');
     form.querySelectorAll<HTMLInputElement>('[name="attendance"]').forEach((choice) => (choice.checked = false));
     moved.textContent = !started
       ? ''

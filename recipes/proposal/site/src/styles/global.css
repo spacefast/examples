@@ -106,7 +106,11 @@ form button:disabled { opacity: .6; cursor: progress; }
 .aside { font-size: 15px; color: var(--soft); }
 .error, [data-save-error] { display: block; margin-top: 5px; color: var(--red); font-weight: 600; }
 .error:empty, [data-save-error]:empty { display: none; }
-#expired { align-self: start; font: 400 21px/1.5 var(--caslon); }
+#expired, #pending { align-self: start; }
+#expired, #pending p { font: 400 21px/1.5 var(--caslon); }
+#expired:focus { outline: 0; }
+#check { min-height: 44px; margin-top: 16px; padding: 0 16px; border: 1px solid var(--navy); background: none; }
+#check:hover { background: var(--navy); color: #fff; }
 #accepted { position: relative; align-self: start; padding-top: 64px; }
 #accepted:focus { outline: 0; }
 #accepted .hand { padding-bottom: 8px; border-bottom: 2px solid var(--navy); font-size: clamp(28px, 3.2vw, 40px); overflow-wrap: anywhere; }
@@ -130,7 +134,7 @@ footer a { display: inline-block; padding: 9px 0; }
 @media print {
   body { font-size: 9.6pt; line-height: 1.45; }
   main { max-width: none; padding: 0; }
-  .screen, .letterhead button, form button, .aside, #reset, .option input, .error { display: none !important; }
+  .screen, .letterhead button, form button, .aside, #reset, #check, .option input, .error { display: none !important; }
   .paper { display: block; }
   section { padding-top: 9mm; }
   h1 { font-size: 30pt; } h2 { font-size: 16pt; break-after: avoid; } h3 { font-size: 9.6pt; break-after: avoid; }

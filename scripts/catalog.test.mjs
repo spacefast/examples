@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { renderCatalog, validFilePath } from "./build-catalog.mjs";
 import { readmes, sharedCopies } from "./sync-shared.mjs";
@@ -110,6 +112,73 @@ describe("example READMEs", () => {
     for (const [file, text] of await readmes()) {
       expect(await Bun.file(path.join(root, file)).text(), `${file}: run bun scripts/sync-shared.mjs`).toBe(text);
     }
+  });
+});
+
+describe("saving an example's source", () => {
+  // Stands in for the CLI and for the Space's git remote, so nothing leaves this machine.
+  function fixture({ remote, availability } = {}) {
+    const base = mkdtempSync(path.join(tmpdir(), "share-source-"));
+    const [bare, temp, log, sf] = ["space.git", "temp", "calls", "sf"].map((name) => path.join(base, name));
+    mkdirSync(temp);
+    writeFileSync(log, "");
+    Bun.spawnSync(["git", "init", "--quiet", "--bare", "--initial-branch=main", bare]);
+    writeFileSync(sf, `#!/usr/bin/env bash
+echo "$*" >> "${log}"
+case "$*" in
+  "git origin"*) git remote add origin "${remote ?? bare}" ;;
+  *--enable*) echo '{"data":{"enabled":true,"remixButton":true}}' ;;
+  "source availability"*) echo '${availability ?? '{"data":{"enabled":false,"remixButton":false}}'}' ;;
+esac
+`);
+    chmodSync(sf, 0o755);
+    const identity = { GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@example.com", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@example.com" };
+    const git = (cwd, ...args) => Bun.spawnSync(["git", "-C", cwd, ...args]).stdout.toString().trim();
+    return {
+      run: (directory) =>
+        Bun.spawnSync(["bash", path.join(root, "scripts/share-source.sh"), directory], {
+          cwd: base,
+          env: { ...process.env, ...identity, SF_BIN: sf, TMPDIR: temp },
+        }).exitCode,
+      calls: () => readFileSync(log, "utf8"),
+      leftovers: () => readdirSync(temp),
+      files: () => git(bare, "ls-tree", "-r", "main"),
+      commits: () => git(bare, "rev-list", "--count", "main"),
+      expected: (directory) => git(root, "ls-tree", "-r", `HEAD:${directory}`),
+    };
+  }
+
+  test("copies the committed folder once, to the Space that example belongs to", () => {
+    const space = fixture();
+    expect(space.run("recipes/dashboard/site")).toBe(0);
+    expect(space.run("recipes/dashboard/site")).toBe(0);
+    expect(space.files()).toBe(space.expected("recipes/dashboard/site"));
+    expect(space.commits()).toBe("1");
+    expect(space.calls()).toContain("--space brightside-growth-dashboard ");
+    expect(space.calls()).toContain("--enable --remix-button");
+    expect(space.leftovers()).toEqual([]);
+  });
+
+  test("refuses a folder that isn't an example before calling the CLI", () => {
+    for (const directory of ["", "/", ".", "recipes/dashboard", "recipes/nope/site", "../examples", "scripts"]) {
+      const space = fixture();
+      expect(space.run(directory), directory).not.toBe(0);
+      expect(space.calls(), directory).toBe("");
+    }
+  });
+
+  test("stops without sharing or leaving its folder when the source can't be read", () => {
+    const missing = path.join(tmpdir(), "no-such-space.git");
+    expect(existsSync(missing)).toBe(false);
+    const unreachable = fixture({ remote: missing });
+    expect(unreachable.run("coffee-flight")).not.toBe(0);
+    expect(unreachable.calls()).not.toContain("source availability");
+    expect(unreachable.leftovers()).toEqual([]);
+
+    const unclear = fixture({ availability: "{}" });
+    expect(unclear.run("coffee-flight")).not.toBe(0);
+    expect(unclear.calls()).not.toContain("--enable");
+    expect(unclear.leftovers()).toEqual([]);
   });
 });
 

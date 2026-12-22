@@ -52,7 +52,9 @@ export async function readmes() {
     if (prompt) links.push("[start from the prompt](./prompt.md)");
     const line = `${links.slice(0, -1).join(", ")} or ${links.at(-1)}.`;
     const [title, ...rest] = (await Bun.file(path.join(root, file)).text()).split("\n");
-    const body = rest.join("\n").replace(/^\n+/, "").replace(/^\[Open the live site\].*\n+/, "");
+    // Only a whole generated line is replaced, so words added after the links are kept.
+    const generated = /^\[Open the live site\]\([^)\n]*\)(, \[remix it\]\([^)\n]*\))? or \[(remix it|start from the prompt)\]\([^)\n]*\)\.\n+/;
+    const body = rest.join("\n").replace(/^\n+/, "").replace(generated, "");
     pages.set(file, `${title}\n\n${line}\n\n${body}`);
   };
   for (const slug of readdirSync(path.join(root, "recipes")).sort()) {

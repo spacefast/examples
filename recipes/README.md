@@ -22,12 +22,14 @@ its page carries that attribute.
 
 Every example shows the Space's own **Remix** button, so pages don't draw one.
 The button floats over the bottom left corner. Keep 172 by 64 pixels there
-clear of fixed controls and of anything at the very end of the page. Remix copies the
-source saved in the Space. After an example changes, commit it and save its
-source again.
+clear of fixed controls and of anything at the very end of the page.
+
+Remix copies the source saved in the Space, and publishing doesn't save it.
+After an example changes, commit it and save its source again.
 
 ```sh
-scripts/share-source.sh coffee-flight coffee-flight
+scripts/share-source.sh recipes/arcade/site
+scripts/share-source.sh coffee-flight
 ```
 
 The first run makes that folder public to copy, so check it for private files.

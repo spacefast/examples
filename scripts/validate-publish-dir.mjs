@@ -32,12 +32,12 @@ for (const file of htmlFiles) {
   const html = await Bun.file(file).text();
   const name = path.relative(root, file);
   // spacefast.com links to a live example only when its page carries this marker.
-  if (!html.includes(`data-example="${slug}"`)) {
+  if (!new RegExp(`<html\\b[^>]*\\sdata-example="${slug}"`).test(html)) {
     throw new Error(`${slug}: ${name} needs data-example="${slug}" on its <html> element`);
   }
   // The Space Bar already offers Remix, so a page must not draw a second one.
-  if (html.includes("spacefast.com/badge.js")) {
-    throw new Error(`${slug}: ${name} loads badge.js; the Space's Remix button replaces it`);
+  if (/(spacefast\.com\/|sf-)badge\.js/.test(html)) {
+    throw new Error(`${slug}: ${name} loads a badge; the Space's Remix button replaces it`);
   }
 }
 

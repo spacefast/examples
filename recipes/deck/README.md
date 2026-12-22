@@ -1,12 +1,12 @@
 # Northwind Seed Deck
 
-A presentable, browser-native investor pitch deck for a fictional seed-stage startup
-(Northwind — "the control plane for internal operations"), built as a no-build-step
-vanilla-JS app (`site/index.html` plus a CSS and JS file) on top of reveal.js loaded
-from a CDN. It walks the classic seed structure — title, problem, solution, market,
-traction, the ask, close — with bespoke data slides: a TAM/SAM/SOM concentric-ring
-diagram, an MRR bar chart, KPI tiles, use-of-funds bars, and a policy-snippet "how a
-write flows" slide. It ships speaker notes on every slide (press `S`), full keyboard
-navigation, a `?` help overlay, and PDF export (press `E`). `prompt.md` is the
-copy-paste prompt that recreates the deck from a few answers and publishes it live to
-Spacefast.
+A pitch deck for a fictional seed-stage company that turns a data warehouse into
+internal tools. Every slide is one sentence and one drawing, and one yellow crate
+flies from drawing to drawing, becoming two days of the week, a button, a market
+and a month of revenue.
+
+Ten slides cover title, problem, solution, market, traction, the ask, team and
+close. Supporting facts are in the speaker notes (press `S`). Press `?` for all
+shortcuts and `E` for a 16:9 PDF. It is one HTML file with inline SVG, a stylesheet
+and a small script on top of reveal.js from a CDN, with no build step. All figures
+are invented. `prompt.md` recreates it for your own company.

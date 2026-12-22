@@ -10,44 +10,49 @@ Build me a **savings-goal calculator** as a vanilla-JS app (a single static site
 
 **Then build a complete, polished, responsive site with:**
 
-- A short hero: the headline promise ("Know exactly what to save each month"), a one-line
-  explainer, and a warm savings photo (coins jar with a plant, or a piggy bank).
-- A **goal form**: target amount, "already saved" starting balance, a target month,
-  an expected-annual-return picker (0% cash / ~4.5% HYSA / ~7% investing / custom), and a
-  currency selector.
-- A **headline result card** that solves the one number that matters — the **required
-  monthly contribution** — plus the per-week equivalent, the months remaining, total you'll
-  contribute, and total interest earned. Round the monthly figure up to a clean auto-pay number.
-- A **compound-growth area chart** (inline SVG): the balance climbing toward a dashed goal
-  line, with the lighter band showing contributions and a glow on top showing interest. Add a
-  hover readout for any month.
-- A **"where the final balance comes from"** stacked bar: head start vs contributions vs interest.
-- A **what-if explorer** with sliders for monthly amount and annual return that keep the target
-  fixed and tell me the new date I'd actually hit the goal (faster/slower than my deadline).
-- A **year-by-year milestone table**: contributed, interest, balance, and % toward the goal at
-  the end of each year, with the final row marked as the goal.
-- A short "why" section and a footer with a "not financial advice / runs in your browser" note.
-- A **"Copy my plan"** button that puts a clean text summary on the clipboard.
+- **A jar that is the calculator.** Draw a glass jar in SVG with a ruler in money
+  up its left side and a dotted line at the goal. Fill it to the balance I'd have
+  in the target month, in three layers: starting balance, contributions and
+  interest, each labelled with its amount.
+- The monthly amount in very large type, sitting at the level of the money. A
+  round handle on that level can be dragged up and down, or moved with the arrow
+  keys. Dragging changes the monthly amount and the date I'd reach the goal.
+  Near the goal line it snaps to the exact amount needed.
+- One sentence under the jar, such as "Saving $416 per month reaches $20,000 by
+  December 2029.", then how far that is from my target month, the weekly amount
+  and the interest. A button goes back to the needed amount after I've dragged.
+- A **goal form** beside it: goal name, target amount, starting balance, target
+  month, expected annual return (0% cash, 4.5% savings, 7% investing or my own)
+  and currency. Changing the goal recalculates the amount. Changing the return
+  after a drag keeps my amount and moves the date.
+- **Balance over time**: an area chart (inline SVG) up to the goal line with
+  interest on top of contributions, and a sentence that reads out any month I
+  point at.
+- A **year-by-year table**: contributed, interest, balance and progress, with the
+  month the goal is reached marked.
+- A **"Copy plan"** button that puts a text summary on the clipboard and shows
+  the text to copy by hand if the browser refuses.
+- A note that these are estimates, not financial advice, and stay in the browser.
 
 **Design & content notes:**
 
-- Calm, trustworthy fintech mood: warm paper background, deep-teal ink, a confident green for
-  growth and a soft gold for interest. A serif display face (e.g. Fraunces) for headings, a clean
-  sans (Inter) for body, and a monospace (Space Mono) for the numbers.
+- Banknote colors: pale pink page, white glass, deep green money, strong pink for
+  interest. Print fine wave lines on the money like the engraving on a banknote.
+  Bitter for figures and headings, Assistant for everything else. No photos,
+  cards, coins or piggy banks.
+- On phones the jar comes first and the form follows.
 - Get the math exactly right. Contributions are end-of-month and interest compounds monthly:
   `FV = PV·(1+i)^n + PMT·((1+i)^n − 1)/i`, where `i` is the monthly rate and `n` the number of
-  months. Solve that for `PMT` to get the required monthly contribution; invert it (solve for `n`)
-  for the what-if "when would I hit it" date. Handle the easy edge cases too: a 0% rate, a start
-  balance that already meets the goal, and interest alone reaching the goal before the deadline.
-- Use realistic content based on my answers — never "lorem ipsum". Use my goal name, amounts, and
-  currency throughout, and format money with `Intl.NumberFormat`.
-- Use real images. Pull free photos that fit, e.g.
-  `https://picsum.photos/seed/savings-jar-1/1200/800` (vary the seed) or Pexels, and add descriptive
-  `alt` text.
-- Persist my inputs in `localStorage` so my plan is still here when I come back, and recompute
-  everything live as I type or drag.
-- Keep it accessible (semantic HTML, labelled fields, keyboard-friendly sliders and buttons, good
-  contrast) and mobile-first.
+  months. Solve that for `PMT` to get the required monthly contribution, rounded up to a whole
+  amount, and invert it (solve for `n`) for the date. Handle a 0% rate, a starting balance that
+  already meets the goal, interest alone reaching the goal, a month that has passed, an empty
+  target and an amount that never reaches the goal.
+- Use realistic content based on my answers, never "lorem ipsum", and format money with
+  `Intl.NumberFormat`.
+- Keep my inputs in `localStorage` so my plan is still here when I come back, and recompute
+  everything as I type or drag.
+- Keep it accessible: a real range input behind the handle that reads out the plan,
+  labelled fields, visible focus, AA contrast and mobile-first layout.
 
 **Add this exact line right before `</body>` so the site carries its badge:**
 

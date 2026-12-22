@@ -1,54 +1,22 @@
-// Number formatting helpers shared across the dashboard.
+export const usd = (n) =>
+  n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 
-export function currencyM(n) {
-  const m = n / 1_000_000;
-  // $14.2M, $1.88M, $0.6M
-  if (Math.abs(m) >= 10) return `$${m.toFixed(1)}M`;
-  return `$${m.toFixed(2).replace(/0$/, "")}M`;
+/** $14.20M, $612K */
+export function short(n) {
+  const size = Math.abs(n);
+  return size >= 1_000_000 ? `$${(size / 1_000_000).toFixed(2)}M` : `$${Math.round(size / 1000)}K`;
 }
 
-export function currency0(n) {
-  return n.toLocaleString("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  });
-}
+export const signed = (n) => `${n < 0 ? "−" : "+"}${short(n)}`;
 
-export function currencyK(n) {
-  const sign = n < 0 ? "−" : "";
-  const k = Math.abs(n) / 1000;
-  return `${sign}$${k % 1 === 0 ? k.toFixed(0) : k.toFixed(1)}K`;
-}
+export const pct = (n, digits = 0) => `${(n * 100).toFixed(digits)}%`;
 
-export function signedCurrencyM(n) {
-  const sign = n < 0 ? "−" : "+";
-  return `${sign}${currencyM(Math.abs(n))}`;
-}
+export const date = (iso) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
-export function pct(n, digits = 0) {
-  return `${(n * 100).toFixed(digits)}%`;
-}
-
-export function pct1(n) {
-  return pct(n, 1);
-}
-
-export function months(n) {
-  return `${n} mo`;
-}
-
-export function formatKpi(value, fmt) {
-  switch (fmt) {
-    case "currencyM":
-      return currencyM(value);
-    case "currency0":
-      return currency0(value);
-    case "pct":
-      return pct(value, 0);
-    case "months":
-      return months(value);
-    default:
-      return String(value);
-  }
+export function formatKpi(value, format) {
+  if (format === "currencyM") return short(value);
+  if (format === "currency0") return usd(value);
+  if (format === "months") return `${value} months`;
+  return pct(value, format === "pct1" ? 1 : 0);
 }

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 
-import { PreviewCard } from "@/components/PreviewCard";
+import { CopyJsonUrl } from "@/components/CopyJsonUrl";
+import { Previews } from "@/components/Previews";
+import { UnfurlForm } from "@/components/UnfurlForm";
 import { unfurl, UnfurlError, type UnfurlResult } from "@/lib/unfurl";
 
 /**
@@ -71,48 +73,88 @@ export default async function Result({ searchParams }: { searchParams: SearchPar
   }
 
   return (
-    <main className="page" id="main">
-      <div className="result-head">
+    <main id="main">
+      <div className="top">
         <h1>{result ? `Preview for ${result.domain}` : "Could not unfurl link"}</h1>
-        <a className="back-link" href="/">
-          Unfurl another
-        </a>
-      </div>
-
-      <div aria-live="polite">
-        {result ? (
-          result.empty ? (
-            <div className="notice">
-              <h2>No preview metadata</h2>
-              <p>
-                <code>{result.domain}</code> returned {result.status}, but no Open Graph tags,
-                Twitter Card tags, or title were found. Chat apps show a bare link for this page.
-              </p>
-            </div>
-          ) : (
-            <PreviewCard result={result} />
-          )
-        ) : (
-          <div className="notice">
-            <h2>{ERROR_TITLES[failure?.code ?? "fetch_failed"] ?? "Could not unfurl link"}</h2>
-            <p>{failure?.message}</p>
-            {failure && ERROR_TIPS[failure.code] ? (
-              <p className="notice-tip">{ERROR_TIPS[failure.code]}</p>
-            ) : null}
-          </div>
-        )}
+        <UnfurlForm value={target} />
       </div>
 
       {result ? (
-        <details className="raw">
-          <summary>Raw JSON (GET /api/unfurl)</summary>
-          <pre>{JSON.stringify(result, null, 2)}</pre>
-        </details>
-      ) : null}
-
-      <p className="rendered-note">
-        JSON endpoint: <code>/api/unfurl?url=https://example.com</code>
-      </p>
+        <Report result={result} />
+      ) : (
+        <section className="failure" aria-labelledby="failure">
+          <h2 id="failure">{ERROR_TITLES[failure?.code ?? "fetch_failed"] ?? "Could not unfurl link"}</h2>
+          <p>{failure?.message}</p>
+          {failure && ERROR_TIPS[failure.code] ? <p>{ERROR_TIPS[failure.code]}</p> : null}
+        </section>
+      )}
     </main>
+  );
+}
+
+function Report({ result }: { result: UnfurlResult }) {
+  const { sources } = result;
+  const missing = [
+    sources.title === "title" ? "Fallback to <title>" : null,
+    sources.description ? null : "No og:description",
+    result.image ? null : "No og:image",
+  ].filter((badge) => badge !== null);
+  const rows = [
+    { field: "Title", tag: sources.title === "title" ? "<title>" : sources.title, value: result.title },
+    { field: "Description", tag: sources.description, value: result.description },
+    { field: "Image", tag: sources.image, value: result.image },
+    { field: "Site name", tag: null, value: result.siteName },
+    { field: "Twitter card", tag: null, value: result.twitterCard },
+    { field: "Theme color", tag: null, value: result.themeColor },
+  ].filter((row) => row.value);
+  const json = `/api/unfurl?url=${encodeURIComponent(result.url)}`;
+
+  return (
+    <>
+      <section aria-labelledby="renders">
+        <div className="strip">
+          <h2 id="renders">How this link renders</h2>
+          {result.empty ? null : missing.map((badge) => <span key={badge}>{badge}</span>)}
+        </div>
+        {result.empty ? (
+          <div className="empty">
+            <h3>No preview metadata</h3>
+            <p>
+              <code>{result.domain}</code> returned {result.status}, but no Open Graph tags, Twitter
+              Card tags, or title were found. Chat apps show a bare link for this page.
+            </p>
+          </div>
+        ) : null}
+        <Previews page={result} />
+      </section>
+
+      <div className="details">
+        <p className="final">
+          <a href={result.finalUrl} rel="noreferrer nofollow ugc" target="_blank">
+            {result.finalUrl}
+          </a>
+        </p>
+        {rows.length > 0 ? (
+          <dl className="tags">
+            {rows.map((row) => (
+              <div key={row.field}>
+                <dt>
+                  {row.field}
+                  {row.tag ? <code>{row.tag}</code> : null}
+                </dt>
+                <dd>{row.value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+        <div className="json">
+          <CopyJsonUrl path={json} />
+          <details>
+            <summary>View raw JSON</summary>
+            <pre tabIndex={0}>{JSON.stringify(result, null, 2)}</pre>
+          </details>
+        </div>
+      </div>
+    </>
   );
 }

@@ -6,14 +6,10 @@ export const SITE = {
   description:
     "Field guide to six trails with distances, elevation profiles, permit rules, and trailhead notes.",
   url: "https://trailhead.view.fast",
-  heroPhoto: {
-    src: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4",
-    alt: "First light on a snow-covered summit rising above low cloud",
-    credit: "Unsplash",
-  } satisfies Photo,
-  fieldPhoto: {
-    src: "https://images.unsplash.com/photo-1533240332313-0db49b459ad6",
-    alt: "Hiker walking a narrow ridge trail above a mountain lake",
+  /** Cropped to the social card by the Site Accelerator. */
+  cardPhoto: {
+    src: "https://images.unsplash.com/photo-1726533870778-8be51bf99bb1",
+    alt: "Aerial view of banded rhyolite ridges and a switchback footpath at Landmannalaugar",
     credit: "Unsplash",
   } satisfies Photo,
 };

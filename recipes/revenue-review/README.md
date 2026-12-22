@@ -1,11 +1,15 @@
-# Lumen Analytics — FY2025 Revenue Review
+# Lumen Analytics: FY2025 Revenue Review
 
-An interactive end-of-year revenue review for a fictional Series B analytics SaaS,
-built as a self-contained Vite + React app with no chart libraries — every visual is
-inline SVG or CSS. It walks a board audience from the headline KPIs (ARR, net revenue
-retention, gross logo churn, ACV, CAC payback) through an ARR bridge waterfall that
-actually sums, monthly MRR movement, a cohort retention heatmap, the revenue mix by
-plan tier and segment, a churn breakdown with a logos-at-risk table, and a FY2026
-forecast you can flip between base, bull, and bear scenarios. The numbers are
-illustrative but internally reconciled, so it doubles as a template a real finance lead
-can fork and repopulate. See `prompt.md` to build your own; the source lives in `site/`.
+A year-end revenue review for a fictional analytics company, laid out like a
+board paper. The ARR bridge fills the first screen as a ledger, with each bar in
+its own row. Choosing a quarter moves the bridge along a fixed axis to where that
+quarter happened and marks the same months in the MRR table below.
+
+After the bridge come the executive summary, monthly MRR movement, cohort
+retention, revenue mix by plan or segment, churn reasons, accounts at risk, and a
+base, bull or bear forecast.
+
+The figures are illustrative and add up: months to quarters, quarters to the
+year. `site/src/data.js` holds them with checks that warn in development. It is a
+Vite and React app with no chart library: `npm install && npm run build` in
+`site/`. See `prompt.md` to build your own.

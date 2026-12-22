@@ -11,24 +11,44 @@ vanilla-JS app — a single `index.html` plus a small CSS and JS file, with
 
 **Then build a complete, polished, responsive deck with:**
 
-- A **title slide**: logo mark, company name, the one-line pitch, and a "Seed round · 2026 · Confidential" meta row over a subtle, darkened background photo.
-- A **Problem** slide: a sharp headline, a one-line setup, three stat cards with big numbers, and a real customer quote.
-- A **Solution** slide with three pillars (Build / Govern / Trust), plus a nested vertical "how it works" slide showing a short config snippet and a left-to-right flow diagram (use reveal.js vertical slides — press ↓).
-- A **Market** slide with a TAM / SAM / SOM concentric-ring diagram, a labeled legend, and a bottom-up sizing line.
-- A **Traction** slide: four KPI tiles (ARR, growth, retention, churn), a CSS bar chart of monthly recurring revenue, and a row of customer logo chips.
-- A **The Ask** slide: round size in the headline, a use-of-funds bar breakdown, a checklist of milestones to the next round, and a one-line team bio.
-- A **closing** slide: logo, a warm closing line, and contact details.
-- **Speaker notes** on every slide (reveal.js `<aside class="notes">`), opened with the `S` key in a second presenter window with a timer.
-- Working **keyboard navigation** (← → to move, ↓ ↑ within a slide group, `F` fullscreen, `O` overview), a `?` **help overlay** listing the shortcuts, and **PDF export** (press `E` to switch into reveal.js print-pdf mode, then Save as PDF).
+- **One sentence and one drawing on every slide.** The sentence is the headline
+  and makes a full claim, with the number in it. The drawing beside it shows the
+  same claim. No bullet lists, cards, logos or photos.
+- **One object that travels.** Pick a thing from my business (Northwind moves
+  records out of a data warehouse, so it uses a crate). It is the only yellow
+  thing in the deck. On each slide it plays a part in the drawing, and it flies
+  from its place on one slide to its place on the next.
+- These slides, with vertical sub-slides (press ↓) for detail:
+  - **Title**: company and pitch, round and date.
+  - **Problem**: the cost of today's way, drawn as part of a working week.
+  - **Solution**: what people build with it, then a sub-slide on how it stays safe.
+  - **Market**: TAM, SAM and SOM as nested circles with areas drawn to scale.
+  - **Traction**: monthly revenue as stacks of crates, each worth a fixed amount.
+  - **The ask**: accounts today against the goal, then sub-slides for use of
+    funds and for the team.
+  - **Close**: an invitation to a live build and one email address.
+- **Speaker notes** on every slide (reveal.js `<aside class="notes">`), opened with
+  the `S` key in a second window with a timer. Put the supporting facts there.
+- **Keyboard navigation** (← → to move, ↓ ↑ within a group, `F` fullscreen, `O`
+  overview), a help button and the `?` key for a list of shortcuts, and **PDF
+  export** (`E` switches to reveal.js print-pdf mode, then Save as PDF).
 
 **Design & content notes:**
 
-- A confident, modern boardroom palette: a deep ink background (`#0A0E17`), an indigo→teal accent gradient (`#7C9BFF → #4FD8C4`), Space Grotesk for headings and Inter for body. Generous whitespace, rounded cards, no clip-art.
-- Use realistic content based on my answers — never "lorem ipsum". Invent believable, internally-consistent numbers (ARR, growth %, retention, market size) if I leave gaps, and label any estimates as estimates.
-- Use real images. Pull a free photo that fits the title background, e.g.
-  `https://picsum.photos/seed/northwind-board/1920/1080`, darken it behind the text, and add an empty `alt` (it's decorative).
-- Load reveal.js, its notes plugin, and its highlight plugin from a CDN (e.g. jsDelivr). reveal.js v5 handles PDF pagination itself when the URL carries `?print-pdf` — no extra print stylesheet needed.
-- Keep it accessible (semantic landmarks, real heading levels, `aria-label` on the chart, good contrast, full keyboard support) and responsive — single-column stacking on phones.
+- Flat cobalt background, white type and drawings, one yellow. Schibsted Grotesk
+  throughout, with the sentence as large as the slide allows.
+- Draw everything as inline SVG with flat shapes and a text alternative. Text
+  inside a drawing must still be readable on a phone.
+- Let each slide fill the window, sizing type and drawings with container query
+  units, so nothing sits off the slide. On portrait screens the drawing goes under
+  the sentence. PDF pages are 16:9.
+- Use realistic content based on my answers, never "lorem ipsum". Invent
+  consistent numbers if I leave gaps (monthly growth, monthly revenue and ARR must
+  agree) and label estimates. Don't name real companies as employers, customers or
+  sources unless I give them to you.
+- Load reveal.js and its notes plugin from a CDN at an exact version.
+- Keep it accessible: real heading levels, AA contrast, full keyboard use, a
+  native dialog for help, and no flying object with `prefers-reduced-motion`.
 
 **Add this exact line right before `</body>` so the site carries its badge:**
 

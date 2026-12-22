@@ -1,198 +1,95 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="Split a restaurant bill with pre-tax tipping, separate sales tax, and optional whole-dollar rounding per person." />
-  <meta name="theme-color" content="#1d6f5c" />
+  <meta name="theme-color" content="#c4202f" />
   <title>Even Split | Restaurant bill splitter</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%231d6f5c'/%3E%3Cpath d='M30 34v32M30 34c0 0 0 14 8 14M46 34v32M62 34v14c0 8 8 8 8 0V34M70 48v18' stroke='%23fbf6ec' stroke-width='5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+  <link href="https://fonts.googleapis.com/css2?family=Asap:wght@400;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23c4202f' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23fff' d='M7 3h18v26h-5v-7h-1v7h-6v-7h-1v7H7z'/%3E%3Cpath stroke='%231b1b1b' stroke-width='2' d='M10 9h12M10 14h12'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <a class="skip-link" href="#calculator">Skip to the calculator</a>
-
-  <header class="topbar">
-    <a class="brand" href="#top" id="top" aria-label="Even Split home">
-      <span class="brand__mark" aria-hidden="true">
-        <svg viewBox="0 0 100 100" width="30" height="30">
-          <circle cx="50" cy="50" r="46" fill="currentColor" />
-          <path d="M30 34v32M30 34c0 0 0 14 8 14M46 34v32M62 34v14c0 8 8 8 8 0V34M70 48v18" stroke="#fbf6ec" stroke-width="5" stroke-linecap="round" fill="none" />
-        </svg>
-      </span>
-      <span class="brand__text">
-        <strong>Even Split</strong>
-      </span>
-    </a>
-    <nav class="topnav" aria-label="Primary">
-      <a href="#how">How it works</a>
-      <a href="#calculator" class="topnav__cta">Split a bill</a>
-    </nav>
-  </header>
-
   <main>
-    <!-- HERO -->
-    <section class="hero" aria-labelledby="hero-heading">
-      <div class="hero__copy">
-        <h1 id="hero-heading">Split a restaurant bill.</h1>
-        <p class="hero__lead">
-          Enter the <strong>pre-tax</strong> subtotal, tax, tip percentage, and number
-          of people to get each person's share.
-        </p>
-        <a class="btn btn--primary" href="#calculator">Split a bill</a>
+    <form class="slip" id="slip" novalidate>
+      <div class="paper">
+        <header>
+          <p class="name">Even Split</p>
+          <h1>Split a restaurant bill</h1>
+          <p class="hint">Tap any number on the slip to edit</p>
+        </header>
+
+        <div class="row">
+          <label for="bill">Subtotal</label>
+          <span class="entry"><span aria-hidden="true">$</span><input id="bill" type="text" inputmode="decimal" autocomplete="off" maxlength="10" placeholder="0.00" /></span>
+        </div>
+        <div class="row">
+          <label for="tax">Tax</label>
+          <span class="entry"><span aria-hidden="true">$</span><input id="tax" type="text" inputmode="decimal" autocomplete="off" maxlength="10" placeholder="0.00" /></span>
+        </div>
+        <div class="row">
+          <label for="tip">Tip</label>
+          <span class="entry percent"><input id="tip" type="text" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="0" /><span aria-hidden="true">%</span></span>
+          <output id="tipAmount"></output>
+        </div>
+        <div class="presets" id="presets" role="group" aria-label="Tip percentage">
+          <button type="button" data-tip="15">15%</button>
+          <button type="button" data-tip="18">18%</button>
+          <button type="button" data-tip="20">20%</button>
+          <button type="button" data-tip="25">25%</button>
+        </div>
+        <fieldset class="base">
+          <legend class="sr-only">Calculate tip on</legend>
+          <label><input type="radio" name="base" value="pre" checked /><span>Pre-tax tip</span></label>
+          <label><input type="radio" name="base" value="post" /><span>Post-tax tip</span></label>
+        </fieldset>
+        <div class="row total"><span>Total</span><output id="total"></output></div>
+        <div class="row">
+          <label for="people">Split</label>
+          <span class="stepper">
+            <button type="button" id="fewer" aria-label="One fewer person">−</button>
+            <input id="people" type="text" inputmode="numeric" autocomplete="off" maxlength="2" />
+            <button type="button" id="more" aria-label="One more person">+</button>
+          </span>
+        </div>
+        <label class="check"><input type="checkbox" id="round" /><span>Round up to nearest $1</span></label>
+        <div class="row cushion" id="cushionRow" hidden><span>Rounding cushion</span><output id="cushion"></output></div>
+
+        <div class="each">
+          <span>Each</span>
+          <output id="each" for="bill tax tip people"></output>
+        </div>
+        <p class="status" id="status" role="status"></p>
+        <div class="actions">
+          <button type="button" id="copy">Copy split</button>
+          <button type="button" id="clear">Clear bill</button>
+        </div>
+        <textarea id="copyText" readonly hidden aria-label="Split text to copy"></textarea>
       </div>
-      <figure class="hero__photo">
-        <img
-          src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1100&q=80"
-          alt="Plated dinner dish on a restaurant table beside wine glasses"
-          width="1100" height="733" loading="eager" />
-        <figcaption>Loma Verde dinner: $86.40 before tax.</figcaption>
-      </figure>
-    </section>
+      <div class="tabs" id="tabs" aria-hidden="true"></div>
+    </form>
 
-    <!-- CALCULATOR -->
-    <section id="calculator" class="calc" aria-labelledby="calc-heading">
-      <h2 id="calc-heading" class="section-title">The split</h2>
-
-      <div class="calc__grid">
-        <!-- CONTROLS -->
-        <form class="controls" id="splitForm" novalidate>
-          <!-- Bill -->
-          <div class="field field--money">
-            <label for="bill">Bill <span class="field__hint">subtotal before tax</span></label>
-            <div class="money-input">
-              <span class="money-input__sym" id="symBill" aria-hidden="true">$</span>
-              <input id="bill" name="bill" type="text" inputmode="decimal"
-                autocomplete="off" placeholder="0.00" value="86.40" aria-describedby="billHelp" />
-            </div>
-            <p id="billHelp" class="field__help">Food and drink subtotal from your receipt.</p>
-          </div>
-
-          <!-- Tip -->
-          <fieldset class="field field--tip">
-            <legend>Tip</legend>
-            <div class="tipgrid" id="tipGrid" role="radiogroup" aria-label="Tip percentage">
-              <button type="button" class="tipbtn" data-tip="15">15%</button>
-              <button type="button" class="tipbtn is-active" data-tip="18" aria-pressed="true">18%</button>
-              <button type="button" class="tipbtn" data-tip="20">20%</button>
-              <button type="button" class="tipbtn" data-tip="25">25%</button>
-              <label class="tipbtn tipbtn--custom" for="customTip">
-                <input id="customTip" name="customTip" type="number" min="0" max="100"
-                  step="1" inputmode="numeric" placeholder="0" aria-label="Custom tip percentage" />
-                <span aria-hidden="true">%</span>
-              </label>
-            </div>
-            <label class="switch">
-              <input type="checkbox" id="tipOnTotal" />
-              <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
-              <span class="switch__label">Tip on post-tax total instead</span>
-            </label>
-          </fieldset>
-
-          <!-- Tax -->
-          <div class="field field--money">
-            <label for="tax">Tax <span class="field__hint">optional, excluded from tip</span></label>
-            <div class="money-input">
-              <span class="money-input__sym" id="symTax" aria-hidden="true">$</span>
-              <input id="tax" name="tax" type="text" inputmode="decimal"
-                autocomplete="off" placeholder="0.00" value="7.13" />
-            </div>
-          </div>
-
-          <!-- People -->
-          <div class="field field--people">
-            <label id="peopleLabel">Split between</label>
-            <div class="stepper" role="group" aria-labelledby="peopleLabel">
-              <button type="button" class="stepper__btn" id="minusPeople" aria-label="One fewer person">−</button>
-              <div class="stepper__display">
-                <output id="peopleCount" aria-live="polite">4</output>
-                <span class="stepper__unit">people</span>
-              </div>
-              <button type="button" class="stepper__btn" id="plusPeople" aria-label="One more person">+</button>
-            </div>
-            <input type="range" id="peopleRange" min="1" max="20" step="1" value="4"
-              aria-label="Number of people" class="people-range" />
-          </div>
-
-          <!-- Round up -->
-          <label class="switch switch--block">
-            <input type="checkbox" id="roundUp" />
-            <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
-            <span class="switch__label">
-              Round each person up to the nearest dollar
-              <small>Extra cents go toward the tip.</small>
-            </span>
-          </label>
-
-          <div class="controls__actions">
-            <button type="reset" class="btn btn--ghost" id="resetBtn">Clear bill</button>
-          </div>
-        </form>
-
-        <!-- RECEIPT -->
-        <aside class="receipt" aria-labelledby="receipt-heading" aria-live="polite">
-          <div class="receipt__head">
-            <h3 id="receipt-heading">Each person pays</h3>
-            <div class="receipt__hero">
-              <span class="receipt__cur" id="symPer" aria-hidden="true">$</span>
-              <span class="receipt__per" id="perPerson">0.00</span>
-            </div>
-            <p class="receipt__sub" id="perSub">for 4 people</p>
-          </div>
-
-          <dl class="receipt__lines">
-            <div><dt>Bill (pre-tax)</dt><dd id="outBill">$0.00</dd></div>
-            <div><dt id="tipLineLabel">Tip (18%)</dt><dd id="outTip">$0.00</dd></div>
-            <div><dt>Tax</dt><dd id="outTax">$0.00</dd></div>
-            <div class="receipt__lines-total"><dt>Total</dt><dd id="outTotal">$0.00</dd></div>
-          </dl>
-
-          <div class="receipt__roundup" id="roundupRow" hidden>
-            <span>Rounding cushion</span>
-            <strong id="outCushion">$0.00</strong>
-          </div>
-
-          <p class="receipt__note" id="receiptNote">Tip calculated on pre-tax subtotal.</p>
-
-          <button type="button" class="btn btn--primary btn--wide" id="copyBtn">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            <span id="copyLabel">Copy split</span>
-          </button>
-        </aside>
-      </div>
-    </section>
-
-    <!-- HOW IT WORKS -->
-    <section id="how" class="how" aria-labelledby="how-heading">
-      <h2 id="how-heading" class="section-title">How tip is calculated</h2>
-      <div class="how__grid">
-        <article class="how__card">
-          <h3>Pre-tax tip by default</h3>
-          <p>Sales tax goes to the state, not the staff. Tip is calculated on food and drink unless you turn on post-tax tipping.</p>
-        </article>
-        <article class="how__card">
-          <h3>Full line-by-line slip</h3>
-          <p>The receipt shows the pre-tax bill, tip amount, tax, grand total, and each person's share side by side.</p>
-        </article>
-        <article class="how__card">
-          <h3>Whole-dollar rounding</h3>
-          <p>Turn on round-up so each person pays a whole dollar amount. Any extra cents appear on the slip as rounding cushion.</p>
-        </article>
-      </div>
-    </section>
-  </main>
-
-  <footer class="sitefoot">
-    <div class="sitefoot__inner">
-      <p class="sitefoot__brand"><strong>Even Split</strong></p>
-      <p class="sitefoot__note">All math runs locally in your browser.</p>
+    <div class="place">
+      <svg class="plate" viewBox="0 0 700 700" aria-hidden="true">
+        <circle cx="350" cy="350" r="345" fill="#fff" />
+        <circle cx="350" cy="350" r="330" fill="none" stroke="#1f3f8f" stroke-width="5" />
+        <circle cx="350" cy="350" r="318" fill="none" stroke="#1f3f8f" stroke-width="1.5" />
+        <circle cx="350" cy="350" r="232" fill="#f4f4f2" stroke="#dfe1e0" stroke-width="3" />
+      </svg>
+      <section class="note" aria-labelledby="how">
+        <h2 id="how">How tip is calculated</h2>
+        <p>Sales tax goes to the state, not the staff. Tip is calculated on food and drink unless you turn on post-tax tipping.</p>
+        <p>Turn on round-up so each person pays a whole dollar amount. Any extra cents appear on the slip as rounding cushion.</p>
+        <p>All math runs locally in your browser.</p>
+      </section>
     </div>
-  </footer>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <svg class="fork" viewBox="0 0 60 520" aria-hidden="true">
+      <path fill="#d9dde0" stroke="#8c9499" stroke-width="2" d="M8 4c2-4 7-4 8 0v96h5V4c1-4 7-4 8 0v96h5V4c1-4 7-4 8 0v96h4V4c2-4 7-4 8 0v120c0 26-16 34-17 52l5 300c1 38-25 38-24 0l5-300C22 158 8 150 8 124z" />
+    </svg>
+  </main>
 
   <script src="app.js"></script>
   <script src="https://spacefast.com/badge.js" data-example="tip"></script>

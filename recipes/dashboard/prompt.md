@@ -11,38 +11,44 @@ team pins to the office TV and glances at all day — as a self-contained static
 
 **Then build a complete, polished, responsive dashboard with:**
 
-- A header bar with the brand, a "Live" pill, a ticking clock, and a "last updated"
-  timestamp.
-- A row of KPI tiles — revenue today, revenue MTD vs. target (with a progress bar),
-  orders, average order value, and conversion rate — each with a sparkline and an
-  up/down delta vs. yesterday.
-- A revenue trend chart for the last 30 days: daily bars plus a 7-day moving-average
-  line, with date labels.
-- A "Traffic by source" donut (organic / paid / email / social / direct) with a
-  legend showing sessions and share.
-- A "Top products" table — five products with units sold and a revenue bar.
-- A "Marketing channels" leaderboard with spend and ROAS, color-coded by performance.
-- An "Email list" panel: total subscribers, new-today counter, and a daily-signups
-  sparkline.
-- Auto-refresh every several seconds: the numbers tick to new values with a subtle
-  animation and the "last updated" stamp resets.
+- A first screen that is one number. The chosen metric is set as wide as the
+  screen allows, with its name, its change against yesterday, and its last 30
+  days standing behind the digits as a pale chart that touches both edges.
+- A thin header with the brand, the date and time, and "Last updated". It says
+  "Reconnecting" when the browser is offline, and turns to the alert color when
+  the data is more than a minute old.
+- A strip of five buttons under the number: revenue today, revenue this month
+  against the goal, orders, average order and conversion rate, each with its
+  value and change. Pressing one puts it on the wall and saves the choice in the
+  URL (`?metric=orders`), so each TV can show a different one.
+- Daily totals as bars with a 7-day average line. Ratios as an area. The month
+  as a running total climbing toward a dotted goal line. Pointing at the chart
+  shows the day and value.
+- Below the first screen, for anyone who walks up to it:
+  - traffic by source as one full-width divided bar, with sessions and share
+  - a table of five products with units and revenue
+  - a table of marketing channels with spend, revenue and return on ad spend
+  - the email list: total, new today, and signups per day for 14 days
+- A refresh every 8 seconds that adds a few orders. The digits count to the new
+  value and every total still agrees with the others.
 
 **Design & content notes:**
 
-- "Wall TV" mood: dark, calm background; one warm accent color; a serif for big
-  numbers and headings, a clean sans for labels; tabular figures so digits don't
-  jiggle. Make it dense but legible from across the room.
-- Build the charts with inline SVG (or a tiny CDN charting lib) — no heavy framework.
-- Use realistic content based on my answers — never "lorem ipsum". Invent believable
-  product names, channel names, and a month of revenue history with weekend dips and
-  a couple of campaign spikes.
-- Use real images for the product thumbnails. Pull free photos that fit, e.g.
-  `https://picsum.photos/seed/<product>/80/80` (vary the seed per product), with
-  descriptive `alt` text.
-- Drive everything from a small data model at the top of the JS file, with clearly
-  named functions, so it's easy to swap in a real analytics/commerce API later.
-- Keep it accessible: semantic HTML, a skip link, labelled regions, good contrast,
-  and respect `prefers-reduced-motion` (no animation when it's set).
+- White page, one deep brand color for figures and charts, paler tints of the
+  same color for history. Keep the alert color for things that got worse:
+  a drop against yesterday, a channel returning less than 2x, a stale feed.
+- Barlow Condensed for figures and headings, Barlow for words. Tabular figures.
+- No cards, sparklines, icons or photos. Use ruled tables and space.
+- On phones the number still fills the width and the strip becomes a list.
+- Build the charts with inline SVG, no charting library.
+- Use realistic content based on my answers, never "lorem ipsum". Invent
+  believable product and channel names and a month of history with weekend dips
+  and a couple of campaign spikes.
+- Drive everything from a small data model at the top of the JS file, so it is
+  easy to swap in a real analytics or commerce API later.
+- Keep it accessible: semantic HTML, a skip link, labelled regions, AA contrast,
+  buttons that say which metric is showing, and no counting animation when
+  `prefers-reduced-motion` is set.
 
 **Add this exact line right before `</body>` so the site carries its badge:**
 

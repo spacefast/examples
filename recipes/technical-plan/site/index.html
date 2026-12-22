@@ -7,74 +7,110 @@
       name="description"
       content="Technical plan for Northstar Sync offline project sync using a local SQLite queue and server-authoritative replay."
     >
+    <meta name="theme-color" content="#ffffff">
     <title>Northstar Sync: offline project sync</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23114a8b' d='M0 0h32v32H0z'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='3' d='M5 10h9v12H5zM18 10h9v12h-9z'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&display=swap">
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
     <a class="skip-link" href="#content">Skip to plan</a>
-    <div class="document-shell">
-      <aside class="document-sidebar">
-        <div class="document-mark" aria-hidden="true">NS</div>
-        <div class="document-identity">
-          <p class="document-title">Northstar Sync</p>
-          <p class="document-version">Plan v1.3, 18 July 2026</p>
-        </div>
-        <nav aria-label="Technical plan sections">
-          <a href="#readout">Executive readout</a>
+    <nav aria-label="Technical plan sections">
+          <a href="#architecture">Architecture</a>
           <a href="#problem">Problem</a>
           <a href="#scope">Scope</a>
-          <a href="#architecture">Architecture</a>
           <a href="#milestones">Milestones</a>
           <a href="#risks">Risks</a>
           <a href="#decisions">Decisions</a>
           <a href="#open-questions">Open questions</a>
-          <a href="#review-checklist">Review checklist</a>
-        </nav>
-        <p class="sidebar-note">For Architecture Council and Mobile Platform.</p>
-      </aside>
+          <a href="#review-checklist">Checklist</a>
+    </nav>
 
+    <div class="document">
       <main id="content">
-        <header class="plan-header" id="readout">
-          <div>
-            <h1>Offline project sync</h1>
-            <p class="lede">
-              Reliable offline capture for field teams without turning every device into a
-              distributed database. Clients write to an encrypted local queue; the existing API
-              resolves conflicts on replay behind workspace-level rollout controls.
-            </p>
-          </div>
-          <dl class="plan-meta">
-            <div>
-              <dt>Owner</dt>
-              <dd>Maya Chen, Staff Engineer</dd>
-            </div>
-            <div>
-              <dt>Reviewers</dt>
-              <dd>Mobile, API, Security, Support</dd>
-            </div>
-            <div>
-              <dt>Target</dt>
-              <dd>Private beta, 30 October 2026</dd>
-            </div>
-            <div>
-              <dt>Confidence</dt>
-              <dd><span class="status status-medium">Medium</span></dd>
-            </div>
-          </dl>
+        <header>
+          <p class="edition"><b>Northstar Sync</b> Plan v1.3, 18 July. For Architecture Council and Mobile Platform.</p>
+          <h1>Offline project sync</h1>
+          <p class="lede">
+            Reliable offline capture for field teams without turning every device into a
+            distributed database. Clients write to an encrypted local queue; the existing API
+            resolves conflicts on replay behind workspace-level rollout controls.
+          </p>
         </header>
 
-        <section class="decision-callout" aria-labelledby="recommendation-title">
+        <section id="architecture">
+          <h2>Architecture</h2>
+          <p>Clients queue intent locally; the existing API remains the source of truth.</p>
+          <figure class="blueprint">
+            <ol>
+              <li class="device">
+                <svg viewBox="0 0 120 110" aria-hidden="true"><rect x="36" y="3" width="50" height="104" rx="8"/><path d="M36 18H86M36 92H86M46 32H76M46 44H76M46 56H64"/></svg>
+                <strong>Northstar mobile</strong>
+                <span>Validates input and assigns an idempotency key.</span>
+              </li>
+              <li class="device">
+                <svg viewBox="0 0 120 110" aria-hidden="true"><path d="M14 6V104H106V6"/><rect x="24" y="78" width="72" height="17"/><rect x="24" y="56" width="72" height="17"/><rect x="24" y="34" width="72" height="17"/><rect x="24" y="12" width="72" height="17" stroke-dasharray="5 5"/></svg>
+                <strong>Mutation queue</strong>
+                <span>Encrypted SQLite. Stores ordered intent and its base revision.</span>
+              </li>
+              <li class="service">
+                <svg viewBox="0 0 120 110" aria-hidden="true"><path d="M8 30H40V8H80V30H112M8 80H40V102H80V80H112M8 30V80M112 30V80"/><path d="M42 55L55 68L80 42"/></svg>
+                <strong>Sync API</strong>
+                <span>Existing service. Authenticates, deduplicates, and applies conflict rules.</span>
+              </li>
+              <li class="service">
+                <svg viewBox="0 0 120 110" aria-hidden="true"><path d="M20 4H100V106H20ZM20 24H100M20 44H100M20 64H100M20 84H100M38 4V106"/></svg>
+                <strong>Project event log</strong>
+                <span>System of record. Appends accepted changes and emits canonical state.</span>
+              </li>
+            </ol>
+            <p class="gap">Offline for up to 72 hours</p>
+            <p class="return">Canonical state returns to the device</p>
+            <figcaption>Dashed border: runs on device</figcaption>
+          </figure>
+          <div class="architecture-notes">
+            <article>
+              <h3>Replay and ordering</h3>
+              <p>
+                Each project queue replays in creation order. Different projects may sync in
+                parallel, capped at three to limit battery drain and API load.
+              </p>
+            </article>
+            <article>
+              <h3>Conflict policy</h3>
+              <p>
+                Status transitions follow domain rules; scalar task fields use revision-aware
+                last-write-wins; note bodies fork visibly when both sides changed.
+              </p>
+            </article>
+            <article>
+              <h3>Failure handling</h3>
+              <p>
+                Retry transient network failures with jitter. Stop on auth or validation errors,
+                keep the local draft, and show a specific recovery action.
+              </p>
+            </article>
+            <article>
+              <h3>Observability</h3>
+              <p>
+                Log queue age, attempt count, settle time, conflict class, and client version. Never
+                send note text or customer payloads to telemetry.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section class="recommendation" aria-labelledby="recommendation-title">
           <h2 id="recommendation-title">Recommended decision: approve queue-and-replay architecture for private beta</h2>
           <p>
             This keeps the API authoritative, reuses the existing project event log, and scopes the
             first release to task updates and inspection notes. Attachments and simultaneous editing
             stay deferred until beta telemetry shows the sync loop holds up in the field.
           </p>
-        </section>
-
-        <section class="success-section" aria-labelledby="success-title">
-          <h2 id="success-title">Beta exit targets</h2>
-          <dl class="success-grid">
+          <h3>Beta exit targets</h3>
+          <dl class="targets">
             <div>
               <dt>99.9%</dt>
               <dd>of queued mutations settle within 60 seconds of reconnecting</dd>
@@ -95,12 +131,8 @@
         </section>
 
         <section id="problem">
-          <div class="section-heading">
-            <div>
-              <h2>Problem</h2>
-              <p>Field edits drop silently on weak connections and only disappear on refresh.</p>
-            </div>
-          </div>
+          <h2>Problem</h2>
+          <p>Field edits drop silently on weak connections and only disappear on refresh.</p>
           <div class="two-column">
             <div>
               <h3>What users experience</h3>
@@ -122,11 +154,7 @@
         </section>
 
         <section id="scope">
-          <div class="section-heading">
-            <div>
-              <h2>Scope</h2>
-            </div>
-          </div>
+          <h2>Scope</h2>
           <div class="scope-grid">
             <div>
               <h3>In scope</h3>
@@ -175,81 +203,11 @@
           </dl>
         </section>
 
-        <section id="architecture">
-          <div class="section-heading">
-            <div>
-              <h2>Architecture</h2>
-              <p>Clients queue intent locally; the existing API remains the source of truth.</p>
-            </div>
-          </div>
-          <figure class="architecture-map">
-            <figcaption>
-              Mutation path from offline capture to project state. Dashed boxes run on the device.
-            </figcaption>
-            <ol class="architecture-flow">
-              <li class="device-boundary">
-                <span class="node-label">On device</span>
-                <strong>Northstar mobile</strong>
-                <span>Validates input and assigns an idempotency key.</span>
-              </li>
-              <li class="device-boundary">
-                <span class="node-label">Encrypted SQLite</span>
-                <strong>Mutation queue</strong>
-                <span>Stores ordered intent and its base revision.</span>
-              </li>
-              <li>
-                <span class="node-label">Existing service</span>
-                <strong>Sync API</strong>
-                <span>Authenticates, deduplicates, and applies conflict rules.</span>
-              </li>
-              <li>
-                <span class="node-label">System of record</span>
-                <strong>Project event log</strong>
-                <span>Appends accepted changes and emits canonical state.</span>
-              </li>
-            </ol>
-          </figure>
-          <div class="architecture-notes">
-            <article>
-              <h3>Replay and ordering</h3>
-              <p>
-                Each project queue replays in creation order. Different projects may sync in
-                parallel, capped at three to limit battery drain and API load.
-              </p>
-            </article>
-            <article>
-              <h3>Conflict policy</h3>
-              <p>
-                Status transitions follow domain rules; scalar task fields use revision-aware
-                last-write-wins; note bodies fork visibly when both sides changed.
-              </p>
-            </article>
-            <article>
-              <h3>Failure handling</h3>
-              <p>
-                Retry transient network failures with jitter. Stop on auth or validation errors,
-                keep the local draft, and show a specific recovery action.
-              </p>
-            </article>
-            <article>
-              <h3>Observability</h3>
-              <p>
-                Log queue age, attempt count, settle time, conflict class, and client version. Never
-                send note text or customer payloads to telemetry.
-              </p>
-            </article>
-          </div>
-        </section>
-
         <section id="milestones">
-          <div class="section-heading">
-            <div>
-              <h2>Milestones</h2>
-              <p>Each phase ends with a testable gate.</p>
-            </div>
-          </div>
-          <div class="table-scroll" tabindex="0" aria-label="Milestone plan">
-            <table>
+          <h2>Milestones</h2>
+          <p>Each phase ends with a testable gate.</p>
+          <div class="table-scroll">
+            <table class="milestones">
               <caption>Delivery phases and exit criteria</caption>
               <thead>
                 <tr>
@@ -302,14 +260,10 @@
         </section>
 
         <section id="risks">
-          <div class="section-heading">
-            <div>
-              <h2>Risks</h2>
-              <p>Ordered by remaining exposure after mitigation.</p>
-            </div>
-          </div>
-          <div class="table-scroll" tabindex="0" aria-label="Risk register">
-            <table>
+          <h2>Risks</h2>
+          <p>Ordered by remaining exposure after mitigation.</p>
+          <div class="table-scroll">
+            <table class="risks">
               <caption>Risk register</caption>
               <thead>
                 <tr>
@@ -324,35 +278,35 @@
                 <tr>
                   <th scope="row">Conflict rules surprise users</th>
                   <td>Likely</td>
-                  <td><span class="status status-high">High</span></td>
+                  <td><span class="level high">High</span></td>
                   <td>Test with real work orders; pause rollout if manual resolution exceeds 0.1%.</td>
                   <td>Priya</td>
                 </tr>
                 <tr>
                   <th scope="row">Queue payload exposed on lost device</th>
                   <td>Unlikely</td>
-                  <td><span class="status status-high">Critical</span></td>
+                  <td><span class="level high">Critical</span></td>
                   <td>Device-bound encryption and remote wipe; block beta if key extraction test fails.</td>
                   <td>Elena</td>
                 </tr>
                 <tr>
                   <th scope="row">Reconnect storm overloads API</th>
                   <td>Possible</td>
-                  <td><span class="status status-high">High</span></td>
+                  <td><span class="level high">High</span></td>
                   <td>Jitter, concurrency caps, and load testing at 10× forecast before team pilot.</td>
                   <td>Ishan</td>
                 </tr>
                 <tr>
                   <th scope="row">Support cannot diagnose stuck queues</th>
                   <td>Possible</td>
-                  <td><span class="status status-medium">Medium</span></td>
+                  <td><span class="level medium">Medium</span></td>
                   <td>Redacted queue diagnostics and drill; delay beta if median diagnosis exceeds 15 minutes.</td>
                   <td>Jon</td>
                 </tr>
                 <tr>
                   <th scope="row">Attachment demand expands scope</th>
                   <td>Likely</td>
-                  <td><span class="status status-low">Low</span></td>
+                  <td><span class="level low">Low</span></td>
                   <td>State the boundary in beta onboarding; revisit after core SLOs hold for four weeks.</td>
                   <td>Priya</td>
                 </tr>
@@ -362,14 +316,10 @@
         </section>
 
         <section id="decisions">
-          <div class="section-heading">
-            <div>
-              <h2>Decisions</h2>
-            </div>
-          </div>
+          <h2>Decisions</h2>
           <ol class="decision-log">
             <li>
-              <div class="decision-id">D-01 (Accepted)</div>
+              <p class="decision-id accepted">D-01 (Accepted)</p>
               <h3>Keep the server authoritative</h3>
               <dl>
                 <dt>Alternative</dt><dd>Replicate project state and resolve conflicts primarily on each client.</dd>
@@ -379,7 +329,7 @@
               </dl>
             </li>
             <li>
-              <div class="decision-id">D-02 (Accepted)</div>
+              <p class="decision-id accepted">D-02 (Accepted)</p>
               <h3>Use encrypted SQLite instead of a custom log</h3>
               <dl>
                 <dt>Alternative</dt><dd>Maintain a smaller custom append-only file format.</dd>
@@ -389,7 +339,7 @@
               </dl>
             </li>
             <li>
-              <div class="decision-id">D-03 (Accepted)</div>
+              <p class="decision-id accepted">D-03 (Accepted)</p>
               <h3>Fork conflicting notes instead of merging text</h3>
               <dl>
                 <dt>Alternative</dt><dd>Merge note bodies automatically with CRDTs or operational transforms.</dd>
@@ -399,7 +349,7 @@
               </dl>
             </li>
             <li>
-              <div class="decision-id">D-04 (Proposed)</div>
+              <p class="decision-id proposed">D-04 (Proposed)</p>
               <h3>Gate rollout by workspace</h3>
               <dl>
                 <dt>Alternative</dt><dd>Gate by account, user cohort, or mobile app version.</dd>
@@ -412,11 +362,7 @@
         </section>
 
         <section id="open-questions">
-          <div class="section-heading">
-            <div>
-              <h2>Open questions</h2>
-            </div>
-          </div>
+          <h2>Open questions</h2>
           <ul class="question-list">
             <li>
               <div>
@@ -450,11 +396,7 @@
         </section>
 
         <section id="review-checklist">
-          <div class="section-heading">
-            <div>
-              <h2>Pre-approval checklist</h2>
-            </div>
-          </div>
+          <h2>Pre-approval checklist</h2>
           <ul class="review-checklist">
             <li>Architecture Council signs off on server-authoritative replay (D-01) and workspace gating (D-04).</li>
             <li>Security confirms device-bound SQLite key storage and remote-wipe test criteria.</li>
@@ -464,10 +406,8 @@
           </ul>
         </section>
 
-        <footer class="plan-footer">
-          <div>
-            <h2>Requested approval: architecture, beta scope, and Phase 1 staffing</h2>
-          </div>
+        <footer id="sign-off">
+          <h2>Requested approval: architecture, beta scope, and Phase 1 staffing</h2>
           <ul>
             <li>Architecture Council records D-04 by 24 July.</li>
             <li>Security closes the device-key review by 31 July.</li>
@@ -475,6 +415,18 @@
           </ul>
         </footer>
       </main>
+
+      <aside class="decision" aria-label="Decision requested">
+        <p class="status">Status: Proposed</p>
+        <p class="ask">Approve queue-and-replay architecture for 30 Oct beta</p>
+        <dl>
+          <div><dt>Owner</dt><dd>Maya Chen, Staff Engineer</dd></div>
+          <div><dt>Reviewers</dt><dd>Mobile, API, Security, Support</dd></div>
+          <div><dt>Target</dt><dd>Private beta, 30 October</dd></div>
+          <div><dt>Confidence</dt><dd>Medium</dd></div>
+        </dl>
+        <a href="#sign-off">Sign-off dates</a>
+      </aside>
     </div>
     <script src="https://spacefast.com/badge.js" data-example="technical-plan"></script>
   </body>

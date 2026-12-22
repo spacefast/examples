@@ -1,15 +1,15 @@
-# Brightside Coffee — Growth Dashboard
+# Brightside Coffee: Growth dashboard
 
-A single-screen "wall TV" growth dashboard for a fictional DTC specialty-coffee
-subscription brand, built as a self-contained static site — one `index.html`, a
-stylesheet, and one vanilla-JS file, no build step and no framework. A small seeded
-data model drives live KPI tiles (revenue today, revenue MTD vs. a monthly target,
-orders, average order value, and conversion rate, each with a sparkline and an
-up/down delta), a 30-day revenue trend with a 7-day moving-average line, a traffic-by-
-source donut, a top-products table with revenue bars and real photo thumbnails, a
-marketing-channel ROAS leaderboard, and an email-list growth panel. Everything is
-inline SVG, the board auto-refreshes every few seconds with subtly animated counting
-numbers and a ticking "last updated" stamp, and it's mobile-first and accessible
-(skip link, semantic regions, tabular figures, good contrast, and `prefers-reduced-
-motion` support). Built from `prompt.md` and published to Spacefast — see `meta.json`
-for the live link.
+A growth dashboard for the office TV of a fictional coffee subscription company.
+The first screen is one number, as wide as the screen, with its last 30 days
+behind it. Five buttons underneath choose which number is on the wall: revenue
+today, revenue this month against the goal, orders, average order or conversion
+rate. The choice is kept in the URL, so `?metric=orders` can stay open on its
+own screen.
+
+Below that are traffic by source, top products, marketing channels and email
+signups as plain tables and bars. The numbers refresh every 8 seconds from a
+small seeded data model in `site/app.js`; replace `buildHistory()` and
+`takeOrders()` with your own API. Static HTML, CSS and JavaScript with inline
+SVG charts and no build step. Built from `prompt.md`; `meta.json` has the live
+link.

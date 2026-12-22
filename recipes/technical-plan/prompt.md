@@ -12,15 +12,19 @@ If I skip anything, choose a sensible default and tell me what you chose:**
 
 **Then build a complete, polished, responsive plan with:**
 
-- An **executive readout**: a one-paragraph recommendation plus compact metadata for
-  status, owner, reviewers, target window, and confidence. Follow it with 3–4
-  measurable success criteria.
+- A **decision box that follows the reader**: status, the one-line decision being
+  asked for, owner, reviewers, target, confidence and a link to the sign-off dates.
+  It stays beside the text on desktop and becomes a bar at the bottom of the
+  screen on phones.
+- The **architecture diagram as the main figure**, right after the title and a
+  short introduction. Draw it like a blueprint: each component as a line drawing
+  with its name and job, dashed borders for what runs on the device, solid for
+  services, the unreliable connection between them, and the path back. Follow it
+  with notes on ordering, conflicts, failure handling and observability. Make every
+  label match the prose.
+- The **recommendation** in one paragraph with 3–4 measurable targets.
 - A precise **problem statement** and a scope section that separates goals,
-  non-goals, target users, constraints, assumptions, and explicit boundaries.
-- A readable **architecture section**: system context, named components, data flow,
-  storage and trust boundaries, failure behavior, observability, and a diagram made
-  with semantic HTML/CSS or accessible inline SVG. Make every label consistent with
-  the prose.
+  non-goals, target users, constraints, assumptions and explicit boundaries.
 - A phased **milestone plan** with target dates, owners, dependencies, concrete
   deliverables, and exit criteria. Include discovery/prototyping, foundations,
   rollout, and hardening rather than pretending everything ships at once.
@@ -31,24 +35,22 @@ If I skip anything, choose a sensible default and tell me what you chose:**
   rationale, consequences, and the condition that would justify revisiting it.
 - An **open-questions queue** with an owner, due date, and a note on what each answer
   unblocks. Distinguish real unknowns from decisions that have already been made.
-- A short **review checklist** and next-step footer so a meeting can end with clear
-  actions instead of another round of vague comments.
+- A short **checklist** before approval, and a sign-off block with dated next steps.
 
 **Design & content notes:**
 
-- Treat it like a high-quality engineering RFC, not a marketing landing page:
-  restrained warm-neutral canvas, deep ink, one calm green accent, crisp typography,
-  subtle dividers, and generous whitespace. Use color for meaning, never decoration.
-- Add a compact document navigation that stays useful on desktop and becomes a
-  touch-friendly, horizontally scrollable section index on small screens.
+- White page, blueprint blue for the drawing and key figures, and one approve green
+  that appears only on the decision: the box, the proposed entry in the log and the
+  sign-off block. IBM Plex Serif for headings, IBM Plex Sans for everything else.
+- A bar of section links sticks to the top and scrolls sideways on small screens.
 - Use internally consistent, realistic content based on my answers — never "lorem
   ipsum." Pick one plausible product initiative and keep component names, dates,
   owners, metrics, dependencies, and risks consistent across every section.
 - Make the recommendation opinionated. Surface tradeoffs and rejected alternatives;
   do not present every option as equally good.
-- Use tables only where comparison matters (milestones and risks). Keep them
-  responsive without shrinking text below a readable size, and include captions and
-  proper row/column headers.
+- Use tables only where comparison matters (milestones and risks), with captions and
+  proper row and column headers. On phones, turn each row into a labelled block
+  instead of a sideways scroll.
 - Keep it accessible: semantic landmarks and headings, a skip link, visible keyboard
   focus, descriptive link text, strong contrast, no color-only status signals, and a
   print stylesheet that preserves the plan's structure.

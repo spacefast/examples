@@ -1,3 +1,14 @@
-# Milestone — savings-goal calculator
+# Milestone: savings goal calculator
 
-Milestone is a self-contained, vanilla-JavaScript savings-goal calculator: you enter a target amount, a deadline, what you've already saved, and an expected annual return, and it solves the one number that matters — the monthly contribution you need to set aside — alongside a per-week equivalent, a compound-growth area chart climbing toward the goal line, a breakdown of contributions versus interest, a what-if explorer whose sliders move the projected goal date in real time, and a year-by-year milestone table. The compound-interest math is exact (end-of-month contributions, monthly compounding) and inverted for the "when would I hit it" scenarios, with edge cases handled for 0% cash, an already-met goal, and interest-alone growth. Everything runs in the browser with no backend, inputs persist to `localStorage`, and the site ships as the Spacefast example `milestone-savings-calculator`.
+Milestone works out how much to save each month to reach a goal by a date. The
+answer is a jar with a ruler in money beside it. Its level is the balance you'd
+have by the target month, split into starting balance, contributions and
+interest. Drag the level and the monthly amount and the finish date change with it.
+
+Below the jar are the balance over time and a year-by-year table. Deposits land
+at the end of each month and interest compounds monthly. It handles 0% cash, a
+goal already met, growth from interest alone, a date that has passed and an
+amount that never gets there.
+
+Plain HTML, CSS and JavaScript with the jar and chart drawn in SVG. Inputs stay
+in `localStorage`. Built from `prompt.md`; `meta.json` has the live link.

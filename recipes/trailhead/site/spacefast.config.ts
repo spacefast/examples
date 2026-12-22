@@ -5,9 +5,9 @@ export default defineConfig({
   // The exported 404 page, wired up explicitly.
   fallback: { path: "/404.html", status: 404 },
   meta: {
-    title: "Trailhead — six walks worth the drive",
+    title: "Trailhead, six walks worth the drive",
     description:
-      "A field guide to six trails worth planning a trip around: real distances, real elevation, real permit systems.",
+      "Field guide to six trails with distances, elevation profiles, permit rules, and trailhead notes.",
     favicon: "/favicon.svg",
   },
 });

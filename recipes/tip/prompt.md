@@ -12,29 +12,36 @@ CSS and a JS file, no build step, no framework).
 
 **Then build a complete, polished, responsive calculator with:**
 
-- A **bill amount** field (the subtotal, before tax) with a big, easy-to-tap money input.
-- A **tip selector**: preset percentage buttons plus a custom-percent input, with the active choice clearly highlighted.
-- A **separate tax field**, so by default the tip is figured on the **pre-tax** bill — with a toggle to tip on the post-tax total instead.
-- A **split-by-people** control: a − / + stepper _and_ a slider, kept in sync, showing the count live.
-- A **live breakdown** that updates on every keystroke: the big per-person number up top, then bill, tip, tax, and total on a receipt-style card.
-- A **round-up-per-person** toggle that rounds each person to the next whole unit and shows the small extra "cushion" that lands on the tip.
-- A **"Copy the split"** button that copies a tidy text summary to the clipboard, and a **"New bill"** reset.
-- A short hero up top and a quick "why tip on the pre-tax bill" explainer below.
+- **A receipt that is the calculator.** One paper slip holds everything: subtotal,
+  tax, tip, total, split and each. Numbers I can change are written on the slip
+  in blue pen with a dotted line under them; everything worked out is printed in
+  black. There is no separate form.
+- **Tip**: an editable percentage with its amount beside it, four presets with a
+  pen circle around the chosen one, and a choice between pre-tax tip (the
+  default) and post-tax tip.
+- **Split**: the number of people, typed or stepped with − and +, from 1 to 20.
+- **Round up to nearest $1**, which prints a "Rounding cushion" line with the extra.
+- **Each** in very large type at the bottom, and under it the bottom edge of the
+  slip cut into one tear-off tab per person with that person's share.
+- **Copy split** puts a text summary on the clipboard, or shows the text to copy
+  by hand if the browser refuses. **Clear bill** empties the slip and puts the
+  cursor on the subtotal.
+- A short "How tip is calculated" note beside the slip, on a drawn plate.
 
 **Design & content notes:**
 
-- Warm, friendly, "restaurant receipt" mood: cream/paper background, a confident
-  green accent, a coral highlight, a monospace typeface for the dollar figures so
-  numbers feel like a printed check. Serif display headings, clean sans body.
-- Use realistic content based on my answers — never "lorem ipsum". Seed the
-  calculator with a believable sample bill so it looks alive on first load.
-- Use a real image. Pull a free photo that fits, e.g.
-  `https://picsum.photos/seed/dinner-1/1200/800` or
-  Pexels, with descriptive `alt` text.
-- All the math runs in the browser — no backend, no account. Compute on every input
-  change; format currency with `Intl.NumberFormat`.
-- Keep it accessible: semantic HTML, real `<label>`s, a labelled radio group for the
-  tip buttons, keyboard-operable stepper and slider, visible focus, and good contrast.
+- The page is a table seen from above: red gingham cloth, a white plate with a
+  blue rim, a fork, and the slip on top. Draw them with CSS and SVG, no photos.
+  Courier Prime for everything on the slip, Asap for the note.
+- On phones the slip fills the width and the plate comes below it.
+- Do the sums in cents. When they don't divide evenly, say how many people pay
+  one cent more, so the shares always add up to the total.
+- Tapping a number selects it, so typing replaces it. Work everything out again on
+  every change, and format money with `Intl.NumberFormat`.
+- Seed it with a believable sample bill, never "lorem ipsum".
+- All the math runs in the browser: no backend, no account.
+- Keep it accessible: real labels, radio buttons for the tip base, keyboard use,
+  results as text and not only on the tabs, visible focus and AA contrast.
 
 **Add this exact line right before `</body>` so the site carries its badge:**
 

@@ -1,5 +1,5 @@
 import { assertFetchableUrl, BlockedUrlError, normalizeUserUrl } from "./guard";
-import { parseMetadata } from "./parse";
+import { parseMetadata, type ParsedMetadata } from "./parse";
 
 /**
  * The one server-side operation this app exists for: fetch a stranger's URL,
@@ -47,7 +47,7 @@ export class UnfurlError extends Error {
   }
 }
 
-export type UnfurlResult = {
+export type UnfurlResult = ParsedMetadata & {
   /** The URL as the visitor gave it, after whitespace and scheme normalization. */
   url: string;
   /** Where the redirect chain actually ended. */
@@ -55,15 +55,6 @@ export type UnfurlResult = {
   /** Hostname of `finalUrl`, without a `www.` prefix — what the card shows. */
   domain: string;
   status: number;
-  title: string | null;
-  description: string | null;
-  siteName: string | null;
-  image: string | null;
-  imageAlt: string | null;
-  favicon: string | null;
-  themeColor: string | null;
-  type: string | null;
-  canonical: string | null;
   /** True when the page parsed but carried nothing worth putting on a card. */
   empty: boolean;
   fetchedAt: string;
@@ -173,6 +164,7 @@ async function fetchWithVettedRedirects(start: URL): Promise<Response> {
 export async function unfurl(rawUrl: string): Promise<UnfurlResult> {
   const normalized = normalizeUserUrl(rawUrl);
   if (!normalized) {
+    if (rawUrl.trim()) throw new UnfurlError("invalid_url", `"${rawUrl.trim()}" is not a valid URL.`);
     throw new UnfurlError("missing_url", "Enter a URL to unfurl.");
   }
 

@@ -229,7 +229,7 @@
         },
         {
           "path": "sp/app/contact/page.tsx",
-          "sha256": "6d1f4b58dc29df68ab36b7cdfa7a26117061ab56d42749c8705b491306ac3a45"
+          "sha256": "380734d78403ee0f0746ee9b8575e78ebbbbfa0c11d6e9f5a44798e5a33e3b36"
         },
         {
           "path": "sp/contact.ts",
@@ -456,21 +456,21 @@
       "kind": "recipe",
       "slug": "app",
       "title": "App prototype",
-      "summary": "A multi-view task app prototype — a draggable kanban board, a sortable list view, and a task detail drawer with subtasks, comments, filters, and search, all saved on your device.",
+      "summary": "A task app prototype where the sprint board fills the whole page: five draggable lanes, a sortable list, and a task drawer with subtasks and comments, all saved on your device.",
       "directory": "recipes/app/site"
     },
     {
       "kind": "recipe",
       "slug": "arcade",
       "title": "Arcade",
-      "summary": "A neon barcade site whose hero is a playable retro brick-breaker game, wrapped around a real cabinets list, draft beer menu, events, and hours.",
+      "summary": "A Philadelphia arcade bar whose first screen is a playable cabinet. Any key starts it, and the games, beers and tournaments are set like high-score tables.",
       "directory": "recipes/arcade/site"
     },
     {
       "kind": "recipe",
       "slug": "astro-zero",
       "title": "Astro blog with live comments",
-      "summary": "A prerendered Astro blog where every post has live comments and emoji reactions, with a page for editors to hide or delete comments, published as one Space.",
+      "summary": "A prerendered Astro blog where readers' live comments and emoji reactions sit in a real margin beside every post, with a page for editors to hide or delete comments, published as one Space.",
       "directory": "recipes/astro-zero/site"
     },
     {
@@ -498,14 +498,14 @@
       "kind": "recipe",
       "slug": "calories",
       "title": "Calorie tracker",
-      "summary": "A browser-only daily macro tracker — log meals, watch calorie and protein/carb/fat rings fill toward your goals, and keep quick-add favorites, all saved locally.",
+      "summary": "A food diary on a plate. Each food you log becomes a slice as wide as its share of the calorie goal, with protein, carbs and fat, quick-add foods and a week of small plates, all saved locally.",
       "directory": "recipes/calories/site"
     },
     {
       "kind": "recipe",
       "slug": "changelog",
       "title": "Changelog",
-      "summary": "A calm product changelog in the Linear / Stripe style — dated New/Improved/Fixed entries, live tag filtering, inline screenshots, and an RSS feed.",
+      "summary": "A product changelog with a sticky timeline ruler that marks every release at its date, New/Improved/Fixed filters, full-width feature pictures, and an RSS feed.",
       "directory": "recipes/changelog/site"
     },
     {
@@ -519,7 +519,7 @@
       "kind": "recipe",
       "slug": "conference",
       "title": "Conference site",
-      "summary": "A one-day, single-track web-dev conference site — hero with live countdown, speaker lineup, hour-by-hour schedule, ticket tiers, venue, and sponsors.",
+      "summary": "A one-day, single-track web conference drawn as one Lisbon horizon from doors to sunset. Drag the sun to see each talk, then read the programme, tickets, venue and conduct.",
       "directory": "recipes/conference/site"
     },
     {
@@ -533,287 +533,287 @@
       "kind": "recipe",
       "slug": "deck",
       "title": "Pitch deck",
-      "summary": "A presentable, browser-native reveal.js pitch deck with keyboard nav, speaker notes, PDF export, and bespoke data slides — TAM/SAM/SOM rings, an MRR chart, and use-of-funds bars.",
+      "summary": "A browser pitch deck where every slide is one sentence and one drawing, with keyboard navigation, speaker notes and PDF export.",
       "directory": "recipes/deck/site"
     },
     {
       "kind": "recipe",
       "slug": "docs",
       "title": "Docs site",
-      "summary": "A multi-page documentation site for an open-source library — grouped sidebar nav, getting-started and guides, an API reference, build-time syntax-highlighted code, a working ⌘K search, and a version dropdown.",
+      "summary": "A multi-page documentation site for an open-source library: a live query you can edit on the overview page, grouped sidebar nav, guides, an API reference, highlighted code, a working search, and a version menu.",
       "directory": "recipes/docs/site"
     },
     {
       "kind": "recipe",
       "slug": "foodtruck",
       "title": "Food truck",
-      "summary": "A mobile-first food-truck site whose centerpiece is a weekly schedule that auto-highlights where the truck is parked today, with one-tap map directions and a live \"we're here now\" banner.",
+      "summary": "A food-truck site that opens on a painted map of the week. The truck is parked at today's stop, with its hours, address and directions already open.",
       "directory": "recipes/foodtruck/site"
     },
     {
       "kind": "recipe",
       "slug": "fundraiser",
       "title": "Fundraiser",
-      "summary": "A one-page community-fundraiser site with an animated goal thermometer, a pledge form, and a donor wall that grows as organizers approve pledges.",
+      "summary": "A one-page fundraiser for a neighborhood mural. The wall is the progress bar: every $50 pledged paints another block, and organizers approve pledges before they count.",
       "directory": "recipes/fundraiser/site"
     },
     {
       "kind": "recipe",
       "slug": "game",
       "title": "Brick-breaker game",
-      "summary": "A fully playable neon-synthwave brick-breaker — bounce a glowing ball to smash brick walls across five levels, catching falling power-ups.",
+      "summary": "A brick-breaker in a dark room, where the ball is the only lamp and its light splits into a spectrum on the bricks. Five levels, five power-ups, keyboard, mouse and touch.",
       "directory": "recipes/game/site"
     },
     {
       "kind": "recipe",
       "slug": "garden",
       "title": "Community garden",
-      "summary": "A welcoming one-pager for a neighborhood community garden — plots and pricing, a waitlist signup, volunteer workdays, rules, and seasonal events.",
+      "summary": "A neighborhood community garden that opens on a plan of its 48 beds. Visitors pick an open bed to request it, or join the waitlist, then find prices, dates and rules.",
       "directory": "recipes/garden/site"
     },
     {
       "kind": "recipe",
       "slug": "generative-art",
       "title": "Generative art",
-      "summary": "A generative art toy — particles drift through a noise flow field painting ever-evolving line art, with live palette, density and speed controls, reseed, and one-click PNG export.",
+      "summary": "A flow-field drawing tool that fills the window and is already drawing when you arrive. Six palettes, three backdrops, density, speed, stroke and scale, shareable seeds and PNG export.",
       "directory": "recipes/generative-art/site"
     },
     {
       "kind": "recipe",
       "slug": "habits",
       "title": "Habit tracker",
-      "summary": "A habit tracker with GitHub-style year heatmaps, one-tap daily check-offs, and streak stats — all saved in your browser.",
+      "summary": "A habit tracker that draws the past year as one winding ribbon, with a strand of ink per habit. Tap a bar to mark a day done, follow streaks, and look back at any day. Saved in your browser.",
       "directory": "recipes/habits/site"
     },
     {
       "kind": "recipe",
       "slug": "hackathon",
       "title": "Hackathon",
-      "summary": "An energetic landing site for a 36-hour student hackathon — a live countdown to kickoff, a Saturday/Sunday schedule toggle, prize tracks, tiered sponsors, and an FAQ.",
+      "summary": "A 36-hour student hackathon laid out around a 36-hour clock, like a race bib. It shows what is on at every hour, prizes, a code of conduct, and a form that prints your own bib.",
       "directory": "recipes/hackathon/site"
     },
     {
       "kind": "recipe",
       "slug": "invitation",
       "title": "Wedding invite",
-      "summary": "An elegant multi-section wedding site — live countdown, our story, details, travel, gallery, registry, a validating RSVP form, and an FAQ.",
+      "summary": "A wedding invitation that arrives as a folded card and opens to the reply, with small insert cards for the day, travel, story, gifts and questions.",
       "directory": "recipes/invitation/site"
     },
     {
       "kind": "recipe",
       "slug": "links",
       "title": "Link-in-bio",
-      "summary": "A mobile-first link-in-bio page for a food creator — avatar and bio, a highlighted primary CTA, a stack of link buttons, a featured video, and social icons.",
+      "summary": "A food creator's links as a recipe card box. Every tabbed card is a link, and the front of the box takes newsletter signups.",
       "directory": "recipes/links/site"
     },
     {
       "kind": "recipe",
       "slug": "listing",
       "title": "Real-estate listing",
-      "summary": "An interactive single-listing site for one home — a photo gallery with lightbox, key stats, a live mortgage estimator, floor plan, and a tour-request form with a private inbox.",
+      "summary": "A single-listing site where the floor plan is the menu: tap a room to see its photo, then estimate the payment and request a tour.",
       "directory": "recipes/listing/site"
     },
     {
       "kind": "recipe",
       "slug": "memorial",
       "title": "Memorial",
-      "summary": "A quiet, dignified tribute page — a framed portrait with dates and epitaph, a life story and timeline, a black-and-white photo gallery with a lightbox, service details, and a working memory wall that saves visitors' messages.",
+      "summary": "A quiet memorial page: one portrait, a line she used to say, her life in dated sentences, the service, and memories that appear once the family approves them.",
       "directory": "recipes/memorial/site"
     },
     {
       "kind": "recipe",
       "slug": "menu",
       "title": "Restaurant menu",
-      "summary": "A single-page site for a neighborhood ramen shop — a photographed menu, the broth story, hours, and a map that makes you hungry on first scroll.",
+      "summary": "A Brooklyn ramen shop whose menu hangs on the wall as wooden strips, dish names reading down in Japanese with the English and the price below.",
       "directory": "recipes/menu/site"
     },
     {
       "kind": "recipe",
       "slug": "newsletter",
       "title": "Newsletter",
-      "summary": "A typographic home and archive for a curated weekly newsletter — featured issue, a full back catalogue, readable issue pages, and a subscribe form with a private subscriber list.",
+      "summary": "A weekly newsletter whose home page is the latest issue, with a one-line subscribe strip inside the letter, an archive, readable issue pages, and a private subscriber list.",
       "directory": "recipes/newsletter/site"
     },
     {
       "kind": "recipe",
       "slug": "notes",
       "title": "Digital garden",
-      "summary": "A warm, greenhouse-themed digital garden built with Astro — Markdown notes that link with wiki links, an automatic backlinks panel, a build-time link graph, instant search, and planted/growing/evergreen growth tags.",
+      "summary": "A digital garden built with Astro whose front page is its link graph, drawn as a glasshouse with one plant per note. Markdown notes with wiki links, automatic backlinks, a filter, and growth stages.",
       "directory": "recipes/notes/site"
     },
     {
       "kind": "recipe",
       "slug": "party",
       "title": "Party invite",
-      "summary": "A themed birthday-party invite with a live countdown, an embedded map and directions, a dress-code callout, and a validating RSVP form with guest count, a conditional +1, dietary needs, and a \"can't make it\" path.",
+      "summary": "A birthday invite with a dance floor that spells 30 and lights one more tile for every guest who says yes. It has a real RSVP form, the run of the night and directions.",
       "directory": "recipes/party/site"
     },
     {
       "kind": "recipe",
       "slug": "photos",
       "title": "Photo portfolio",
-      "summary": "A calm, image-first portfolio for a landscape and travel photographer, with named photo series, a full-screen lightbox, an about page, and a contact form.",
+      "summary": "A photographer's portfolio with one photo per screen, edge to edge. Each photo sets the colour of the page around it.",
       "directory": "recipes/photos/site"
     },
     {
       "kind": "recipe",
       "slug": "portfolio",
       "title": "Portfolio",
-      "summary": "An explorable pixel-art portfolio — walk a little avatar around a cozy room and step up to the desk, bookshelf, poster, and mailbox to reveal projects, an about, a resume, and contact links.",
+      "summary": "A pixel-art portfolio you walk around in: a lamp-lit room where the desk, bookshelf, poster, and mailbox open projects, an about, a resume, and contact.",
       "directory": "recipes/portfolio/site"
     },
     {
       "kind": "recipe",
       "slug": "proposal",
       "title": "Sales proposal",
-      "summary": "A personalized \"prepared for Acme Co.\" sales proposal — scope, a gated timeline, three selectable pricing tiers, and a working accept/sign CTA that recomputes the agreement and remembers the acceptance.",
+      "summary": "A client proposal laid out like a paper agreement: pick one of three options and a red pen circles the price, then sign on the line and it gets stamped.",
       "directory": "recipes/proposal/site"
     },
     {
       "kind": "recipe",
       "slug": "qr",
       "title": "QR landing",
-      "summary": "A mobile-first landing a printed QR code points to — a brand header, one featured product with a tap-to-copy promo code, a single primary call-to-action, secondary links, and a QR code the page renders itself.",
+      "summary": "The page a coffee bag's QR code opens, drawn as the bag itself. Pick a grind and reorder from the label, then scroll to the back panel for the brew guide and the bag's own QR code.",
       "directory": "recipes/qr/site"
     },
     {
       "kind": "recipe",
       "slug": "recipes",
       "title": "Recipe blog",
-      "summary": "A weeknight recipe blog with a searchable, filterable index and recipe pages that scale servings and print a clean card.",
+      "summary": "A weeknight recipe blog whose ingredients stay beside the method, scale with the servings and count what you've prepped. Every dish is drawn from its own ingredients.",
       "directory": "recipes/recipes/site"
     },
     {
       "kind": "recipe",
       "slug": "report",
       "title": "Annual report",
-      "summary": "A long-form annual community survey report — methodology, demographic charts, tool rankings, sentiment scales, and an editor's takeaways.",
+      "summary": "A survey report that asks one question at a time. One dot per respondent rearranges for each answer, followed by editor's notes, method and full counts.",
       "directory": "recipes/report/site"
     },
     {
       "kind": "recipe",
       "slug": "resume",
       "title": "Résumé",
-      "summary": "A clean single-page web resume with a contact header, an experience timeline, a skills sidebar with animated proficiency meters, and a print-to-PDF stylesheet behind a Download PDF button.",
+      "summary": "A one-page A4 resume that prints exactly as it looks on screen, and reads as one column on a phone.",
       "directory": "recipes/resume/site"
     },
     {
       "kind": "recipe",
       "slug": "revenue-review",
       "title": "Revenue analysis",
-      "summary": "An interactive year-end SaaS revenue review — an executive KPI strip, an ARR bridge waterfall that sums, MRR movement, cohort retention, revenue mix, churn, and a base/bull/bear forecast.",
+      "summary": "A year-end SaaS revenue review set like a board paper: an ARR bridge you can scrub by quarter, monthly MRR, cohort retention, revenue mix, churn and a base, bull or bear forecast.",
       "directory": "recipes/revenue-review/site"
     },
     {
       "kind": "recipe",
       "slug": "roi",
       "title": "ROI calculator",
-      "summary": "A B2B ROI / lead-gen calculator — enter your support spend, team size, and ticket volume and watch projected savings, payback, and reclaimed hours compute live with animated SVG charts, behind a gated \"email me the report\" CTA.",
+      "summary": "A B2B ROI calculator built around one sentence: change the agents, spend and tickets in it and the yearly saving rewrites itself, with the full sum shown and a lead form that saves the estimate.",
       "directory": "recipes/roi/site"
     },
     {
       "kind": "recipe",
       "slug": "saas",
       "title": "SaaS landing",
-      "summary": "A dark-mode B2B SaaS landing page for an issue tracker — hero screenshot, logo cloud, feature deep-dives, testimonials, pricing, and FAQ.",
+      "summary": "A light B2B SaaS landing page for an issue tracker, with a working issue list in the hero that you can drive from the keyboard, plus features, plans, an FAQ and an early-access signup.",
       "directory": "recipes/saas/site"
     },
     {
       "kind": "recipe",
       "slug": "savings",
       "title": "Savings calculator",
-      "summary": "A savings-goal calculator — set a target and a deadline, and it solves your monthly contribution and charts the compound growth toward the goal.",
+      "summary": "A savings-goal calculator you drag: a jar with a ruler shows the balance by your target month, and moving its level changes the monthly amount and the finish date.",
       "directory": "recipes/savings/site"
     },
     {
       "kind": "recipe",
       "slug": "soon",
       "title": "Coming-soon",
-      "summary": "A single-screen coming-soon teaser with a live launch countdown, an email signup saved to a private waitlist, a waitlist counter, and social links.",
+      "summary": "A single-screen coming-soon page where a mountain dawn brightens as launch day approaches, with a live countdown and an email signup saved to a private waitlist.",
       "directory": "recipes/soon/site"
     },
     {
       "kind": "recipe",
       "slug": "status",
       "title": "Status page",
-      "summary": "A public status page for an API product — overall-status banner, per-component 90-day uptime bars, an incident timeline, scheduled maintenance, and a subscribe box.",
+      "summary": "A public status page for an API product that answers yes or no first, then shows the active incident, one 90-day line per service, scheduled maintenance, incident history, and a subscribe form.",
       "directory": "recipes/status/site"
     },
     {
       "kind": "recipe",
       "slug": "studio",
       "title": "Design studio",
-      "summary": "A work-first portfolio for a brand & web design studio — statement hero, a JS-filtered project grid, a before/after case study, and a contact form.",
+      "summary": "A design studio portfolio where six identity projects are drawn at full width, each in its client's own colors, with a filter, a case study, and an inquiry form.",
       "directory": "recipes/studio/site"
     },
     {
       "kind": "recipe",
       "slug": "technical-plan",
       "title": "Technical planning",
-      "summary": "A decision-ready technical plan for a cross-platform offline sync initiative — problem and scope, system architecture, milestones, risks, decisions, and open questions.",
+      "summary": "A technical plan for an offline sync project: an architecture blueprint, a decision box that follows the reader, milestones, risks, a decision log and open questions.",
       "directory": "recipes/technical-plan/site"
     },
     {
       "kind": "recipe",
       "slug": "tip",
       "title": "Tip splitter",
-      "summary": "A fast bill-and-tip splitter — enter the bill, tap a tip, set the people, and get a clean per-person amount with tip figured on the pre-tax total.",
+      "summary": "A bill splitter that is the receipt: tap a number on the slip to change the subtotal, tax, tip or people, and tear off one tab per person.",
       "directory": "recipes/tip/site"
     },
     {
       "kind": "recipe",
       "slug": "trailhead",
       "title": "Hiking trail guide",
-      "summary": "A photo-led hiking guide built with the Next.js App Router, exported to flat HTML and served with accelerated images, redirects, and security headers.",
+      "summary": "A guide to six real trails with elevation profiles as the index, built with the Next.js App Router and exported to flat HTML with accelerated images, redirects and security headers.",
       "directory": "recipes/trailhead/site"
     },
     {
       "kind": "recipe",
       "slug": "unfurl",
       "title": "Link preview inspector",
-      "summary": "Paste any URL and the server fetches it, parses its OpenGraph and Twitter-card metadata, and renders the social preview card — a Next.js Route Handler plus an SSR page running on the Spacefast Functions runtime.",
+      "summary": "Paste any URL and see its card as Slack, Discord, iMessage and X show it. The server fetches the page and parses its OpenGraph and Twitter-card metadata with a Next.js Route Handler and SSR page on the Spacefast Functions runtime.",
       "directory": "recipes/unfurl/site"
     },
     {
       "kind": "recipe",
       "slug": "word-game",
       "title": "Word game",
-      "summary": "A daily five-letter word game — six guesses, green/yellow/gray tiles, streak stats, and a shareable emoji grid.",
+      "summary": "A daily five-letter word game with one huge row to write in. Six guesses, blue squares and orange circles that work for color-blind players, streak stats and a shareable result.",
       "directory": "recipes/word-game/site"
     },
     {
       "kind": "recipe",
       "slug": "wp-astro",
       "title": "WordPress + Astro",
-      "summary": "Turn public WordPress posts into a static Astro magazine using the Spacefast WordPress client. Each article includes a byline, categories and a reading time.",
+      "summary": "Turn public WordPress posts into a static newspaper front page with Astro and the Spacefast WordPress client: one lead story, text and picture columns, and a page for every article.",
       "directory": "recipes/wp-astro/site"
     },
     {
       "kind": "recipe",
       "slug": "wp-react",
       "title": "WordPress + React",
-      "summary": "Read and search a WordPress publication with the Spacefast WordPress SDK. Page through the archive, open a story by URL and retry failed requests.",
+      "summary": "Read a WordPress publication as a queue beside the open story, with the Spacefast WordPress SDK. Search and page through the archive, open a story by URL, and keep your place.",
       "directory": "recipes/wp-react/site"
     },
     {
       "kind": "recipe",
       "slug": "wp-zero",
       "title": "WordPress + live reactions",
-      "summary": "A magazine whose articles come from a public WordPress REST API at build time and render to static pages, with live emoji reactions on every article and search that runs on the server.",
+      "summary": "A magazine whose articles come from a public WordPress REST API at build time. The lead story is a cover in its photo's own color, readers' emoji reactions are stamped on it live, and search runs on the server.",
       "directory": "recipes/wp-zero/site"
     },
     {
       "kind": "recipe",
       "slug": "zero-perfect",
       "title": "Shared to-do list",
-      "summary": "A small full-stack to-do list that updates live for everyone, with a database, sign-in, items only their owner or an editor can change, and a status page backed by an HTTP endpoint.",
+      "summary": "A shared to-do list pinned to a fridge door. It updates as people change it, with a database, sign-in, items only their owner or an editor can change, and a status page backed by an HTTP endpoint.",
       "directory": "recipes/zero-perfect/site"
     },
     {
       "kind": "recipe",
       "slug": "zine",
       "title": "Web zine",
-      "summary": "A scrollable, art-directed riso web zine — seven full-viewport magazine spreads with custom display type, live film-grain and halftone texture, duotoned photos, and an \"issue-as-version\" colophon.",
+      "summary": "A scrollable, art-directed riso web zine: seven full-viewport magazine spreads with custom display type, live film grain and halftone, single-ink photos, and headlines printed out of register.",
       "directory": "recipes/zine/site"
     }
   ]

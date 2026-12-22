@@ -1,5 +1,5 @@
 // Tells visitors to this example that the form is live. Before using it for a real site, delete
-// this file and the <example-notice> element in the form.
+// the <example-notice> element from the form.
 customElements.define(
   "example-notice",
   class extends HTMLElement {

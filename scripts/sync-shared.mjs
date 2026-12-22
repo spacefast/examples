@@ -4,7 +4,7 @@
 //
 //   bun scripts/sync-shared.mjs
 
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -21,18 +21,19 @@ export async function sharedCopies() {
     const bundled = has("src");
     const saves = has("sp/replies.ts");
     if (saves) {
+      // The notice is in the same file as the code that saves, so a page can't save without it.
       // Pages without a build load it as a plain script, where export is a syntax error.
       copies.set(
         `${site}/${bundled ? "src/lib" : "public"}/save-reply.js`,
-        bundled ? reply : reply.replaceAll(/^export /gm, ""),
+        `${bundled ? reply : reply.replaceAll(/^export /gm, "")}\n${notice}`,
       );
       copies.set(`${site}/sp/csv.ts`, csv);
       copies.set(`${site}/sp/app/inbox/inbox.css`, inbox);
     }
-    if (saves || slug === "astro-zero") {
-      copies.set(`${site}/${bundled ? "src/lib" : "public"}/example-notice.js`, notice);
-    }
-    if (has("scripts/stage-app.mjs")) copies.set(`${site}/scripts/stage-app.mjs`, stage);
+    // Its comments have their own saving code.
+    if (slug === "astro-zero") copies.set(`${site}/src/lib/example-notice.js`, notice);
+    const build = has("package.json") && readFileSync(path.join(root, site, "package.json"), "utf8");
+    if (build && build.includes("scripts/stage-app.mjs")) copies.set(`${site}/scripts/stage-app.mjs`, stage);
   }
   return copies;
 }

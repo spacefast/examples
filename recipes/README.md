@@ -41,8 +41,8 @@ The catalog test fails if a copy differs.
 bun scripts/sync-shared.mjs
 ```
 
-Put `<example-notice></example-notice>` in each form that saves replies, and load
-`example-notice.js` next to `save-reply.js`.
+Put `<example-notice></example-notice>` in each form that saves replies. Its code
+is copied into `save-reply.js`, so a page can't save without showing the notice.
 
 Submit every form against a local Space. The check loses a response and
 retries, then opens the inbox as a visitor and as an editor. It needs `bun`

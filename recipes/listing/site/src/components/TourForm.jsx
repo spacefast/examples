@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { property, agent } from "../data.js";
-import "../lib/example-notice.js";
 import { postReply } from "../lib/save-reply.js";
 
 const isoDay = (d) =>

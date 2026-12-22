@@ -8,7 +8,6 @@ const GROUPS = [
   ["priority", "Priority", PRIORITY_ORDER.map((id) => [id, PRIORITIES[id].name])],
   ["label", "Labels", LABEL_ORDER.map((id) => [id, LABELS[id].name])],
 ];
-const quarter = Math.floor(new Date().getMonth() / 3) + 1;
 
 export default function Toolbar(props) {
   const { stats, view, setView, theme, toggleTheme, onReset, query, setQuery, counts } = props;
@@ -16,6 +15,7 @@ export default function Toolbar(props) {
   const [open, setOpen] = useState(false);
 
   const active = Object.values(filters).filter(Boolean).length;
+  const quarter = Math.floor(new Date().getMonth() / 3) + 1;
   const narrowed = active > 0 || query.trim() !== "";
 
   return (

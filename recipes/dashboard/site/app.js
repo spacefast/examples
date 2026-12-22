@@ -26,8 +26,7 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 /* ---------------------------- data model ---------------------------- */
 
 // Same numbers all day long, new ones tomorrow.
-const today = new Date();
-let seed = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
+let today, seed, history, now;
 const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
 const SOURCES = [
@@ -55,7 +54,7 @@ const CHANNELS = [
 ];
 const LOW_ROAS = 2;
 
-const email = { total: 24863, daily: Array.from({ length: 14 }, () => 18 + Math.round(random() * 26)) };
+const email = { total: 24863, daily: [] };
 
 // 31 days so the month to date is always complete. Weekends dip, two campaigns spike.
 function buildHistory() {
@@ -69,8 +68,15 @@ function buildHistory() {
     return { date, revenue, orders, sessions: Math.round(orders / (0.03 + random() * 0.006)) };
   });
 }
-const history = buildHistory();
-const now = history.at(-1);
+
+function startDay() {
+  today = new Date();
+  seed = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
+  email.daily = Array.from({ length: 14 }, () => 18 + Math.round(random() * 26));
+  history = buildHistory();
+  now = history.at(-1);
+}
+const dayIsOver = () => new Date().toDateString() !== today.toDateString();
 
 // Between refreshes a few more people visit and some of them buy.
 function takeOrders() {
@@ -295,6 +301,7 @@ function renderDetail() {
 let refreshedAt = Date.now();
 
 function tick() {
+  if (dayIsOver() && navigator.onLine) return refresh();
   const date = new Date();
   $("clock-date").textContent = date.toLocaleDateString(CONFIG.locale, { weekday: "long", month: "long", day: "numeric" });
   $("clock-time").textContent = date.toLocaleTimeString(CONFIG.locale, { hour: "numeric", minute: "2-digit" });
@@ -309,6 +316,7 @@ function tick() {
 
 function refresh() {
   if (!navigator.onLine) return;
+  if (dayIsOver()) startDay();
   takeOrders();
   refreshedAt = Date.now();
   renderMetricButtons();
@@ -317,6 +325,7 @@ function refresh() {
   tick();
 }
 
+startDay();
 buildMetricButtons();
 renderMetricButtons();
 renderWall();

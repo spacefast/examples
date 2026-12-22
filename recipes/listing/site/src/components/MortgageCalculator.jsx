@@ -23,11 +23,12 @@ export default function MortgageCalculator() {
     return { down, principal, piti, tax, insurance, total };
   }, [price, downPct, rate, term]);
 
-  const slider = (label, value, shown, set, min, max, step) => (
-    <label className="slide">
-      <span>{label}</span>
-      <output>{shown}</output>
+  const slider = (id, label, value, shown, set, min, max, step) => (
+    <div className="slide">
+      <label htmlFor={id}>{label}</label>
+      <output htmlFor={id}>{shown}</output>
       <input
+        id={id}
         type="range"
         min={min}
         max={max}
@@ -37,7 +38,7 @@ export default function MortgageCalculator() {
         style={{ "--at": `${((value - min) / (max - min)) * 100}%` }}
         onChange={(event) => set(Number(event.target.value))}
       />
-    </label>
+    </div>
   );
 
   return (
@@ -53,9 +54,9 @@ export default function MortgageCalculator() {
           </dl>
         </div>
         <form aria-label="Mortgage estimator inputs" onSubmit={(event) => event.preventDefault()}>
-          {slider("Home price", price, fmtUSD(price), setPrice, 2000000, 6000000, 5000)}
-          {slider("Down payment", downPct, `${downPct}% (${fmtUSD(result.down)})`, setDownPct, 5, 60, 1)}
-          {slider("Interest rate", rate, `${rate.toFixed(2)}%`, setRate, 3, 9, 0.05)}
+          {slider("home-price", "Home price", price, fmtUSD(price), setPrice, 2000000, 6000000, 5000)}
+          {slider("down-payment", "Down payment", downPct, `${downPct}% (${fmtUSD(result.down)})`, setDownPct, 5, 60, 1)}
+          {slider("interest-rate", "Interest rate", rate, `${rate.toFixed(2)}%`, setRate, 3, 9, 0.05)}
           <fieldset>
             <legend>Loan term</legend>
             {[15, 20, 30].map((years) => (

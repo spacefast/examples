@@ -97,7 +97,7 @@ button:disabled { background: #a9b1d6; cursor: default; }
 .saved { padding-left: 1.1rem; border-left: 4px solid #ffd2ae; }
 .saved h2 { font-size: 1.35rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1.25; }
 .saved p { margin-top: 0.3rem; color: #c9cee6; overflow-wrap: anywhere; }
-footer { display: flex; flex-wrap: wrap; gap: 0 1.5rem; align-items: center; color: #c9cee6; font-size: 0.95rem; padding-bottom: 2.5rem; }
+footer { display: flex; flex-wrap: wrap; gap: 0 1.5rem; align-items: center; color: #c9cee6; font-size: 0.95rem; padding-bottom: 5.5rem; } /* room for the Spacefast badge */
 footer a { display: inline-flex; align-items: center; min-height: 44px; }
 
 @media (min-width: 860px) {

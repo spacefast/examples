@@ -32,8 +32,15 @@
     const first = new Date(year, 8, 1).getDay();
     return new Date(year, 8, 1 + ((6 - first + 7) % 7) + 7, 23, 59, 59);
   }
-  const now = new Date();
-  const end = [foundersDay(now.getFullYear()), foundersDay(now.getFullYear() + 1)].find((day) => day > now);
+  function showDeadline() {
+    const now = new Date();
+    const end = [foundersDay(now.getFullYear()), foundersDay(now.getFullYear() + 1)].find((day) => day > now);
+    // Whole days from this morning, so a clock change can't move the count.
+    setText("[data-days-left]", Math.round((end - now.setHours(0, 0, 0, 0)) / 86400000));
+    setText("[data-end-date]", end.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }));
+  }
+  showDeadline();
+  setInterval(showDeadline, 60000);
 
   /* ---- totals and wall ---- */
   let confirmed = []; // pledges the organizers have shown, newest first
@@ -101,8 +108,6 @@
     const raised = total();
     setText("[data-raised-display]", money(raised));
     setText("[data-goal-display]", money(GOAL));
-    setText("[data-days-left]", Math.ceil((end - new Date()) / 86400000));
-    setText("[data-end-date]", end.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }));
     if (raised >= GOAL) {
       setText("#hero-title", "The Maple Street mural is funded.");
       $("[data-need]").hidden = true;
@@ -201,15 +206,16 @@
     if (wrong) return wrong[0].focus();
 
     const pledge = amount();
+    const donor = name.value.trim();
     const saved = await saveReply(form, {
-      name: name.value.trim(),
+      name: donor,
       email: email.value,
       amount: pledge,
       note: $("[name=note]").value.trim(),
       anonymous: $("[name=anon]").checked,
     });
     if (!saved) return;
-    setText("[data-success-title]", `Pledge saved, ${name.value.trim().split(/\s+/)[0]}.`);
+    setText("[data-success-title]", `Pledge saved, ${donor.split(/\s+/)[0]}.`);
     setText("[data-success-amount]", money(pledge));
     $("[data-done-blocks]").innerHTML = "<i></i>".repeat(Math.min(24, Math.max(1, Math.floor(pledge / BLOCK))));
     formView.hidden = true;

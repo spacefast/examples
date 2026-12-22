@@ -30,7 +30,8 @@ team pins to the office TV and glances at all day — as a self-contained static
   - a table of marketing channels with spend, revenue and return on ad spend
   - the email list: total, new today, and signups per day for 14 days
 - A refresh every 8 seconds that adds a few orders. The digits count to the new
-  value and every total still agrees with the others.
+  value and every total still agrees with the others. The screen stays on overnight, so
+  at midnight the figures and charts start the new day with the clock.
 
 **Design & content notes:**
 

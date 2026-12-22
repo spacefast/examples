@@ -24,7 +24,8 @@ html.print-pdf, html.print-pdf body { height: auto; }
 .flying { position: fixed; z-index: 20; left: 0; top: 0; background: var(--yellow); transform-origin: 0 0; pointer-events: none; }
 
 :focus-visible { outline: 4px solid #fff; outline-offset: 4px; }
-.reveal .controls { color: #fff; font-size: 12.5px; }
+/* The Spacefast badge sits bottom right. */
+.reveal .controls { color: #fff; font-size: 12.5px; bottom: 64px; }
 .reveal .progress { color: #fff; background: var(--deep); height: 6px; }
 .reveal .slide-number { background: none; font: 600 16px/1 var(--face); left: 74px; right: auto; bottom: 25px; padding: 0; }
 .reveal .slide-number a { color: #fff; text-decoration: none; }
@@ -42,12 +43,19 @@ dialog button { margin-top: 18px; min-height: 46px; padding: 0 22px; border: 0; 
 dialog :focus-visible { outline-color: #071c6b; }
 
 @container (max-aspect-ratio: 1) {
-  .frame { grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 4cqh; padding: 5cqh 5cqw 84px; }
+  .frame { grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 4cqh; padding: 5cqh 5cqw 136px; }
   .say h1, .say h2 { font-size: min(8.2cqw, 5.4cqh); }
   .say h1 { font-size: min(9.6cqw, 6cqh); }
   .small { margin-top: 1.6cqh; }
   .contact { font-size: min(6cqw, 4cqh); margin-top: 2cqh; }
   .frame > svg { max-height: none; min-height: 0; }
+}
+
+/* On a phone the badge spans the bottom edge, so everything moves up. */
+@media (max-width: 480px) {
+  #helpButton { bottom: 74px; }
+  .reveal .slide-number { bottom: 87px; }
+  .reveal .controls { bottom: 80px; }
 }
 
 html.print-pdf #helpButton, html.print-pdf .controls, html.print-pdf .slide-number { display: none !important; }

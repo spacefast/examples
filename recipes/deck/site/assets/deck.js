@@ -77,7 +77,10 @@ const toggleHelp = () => (help.open ? help.close() : help.showModal());
 document.getElementById("helpButton").addEventListener("click", toggleHelp);
 help.addEventListener("click", (event) => event.target === help && help.close());
 
-// Capture, so reveal.js doesn't change slides behind the open dialog.
+// A clicked button lets go of focus, so Space goes back to the slides.
+document.addEventListener("click", (event) => event.detail && event.target.closest("button")?.blur(), true);
+
+// Capture, so reveal.js doesn't change slides behind the open dialog or when Space presses a button.
 document.addEventListener(
   "keydown",
   (event) => {
@@ -86,7 +89,7 @@ document.addEventListener(
       event.preventDefault();
       event.stopPropagation();
       toggleHelp();
-    } else if (help.open) {
+    } else if (help.open || (event.key === " " && event.target.closest("button"))) {
       event.stopPropagation();
     } else if (event.key.toLowerCase() === "e") {
       if (printing) return window.print();

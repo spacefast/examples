@@ -42,7 +42,9 @@
     if (days < 365) return say(Math.round(days / 30.4), "month");
     return say(Math.floor(days / 365), "year");
   };
-  releases.forEach((r) => (r.node.querySelector(".ago").textContent = ago(r.time)));
+  const showAges = () => releases.forEach((r) => (r.node.querySelector(".ago").textContent = ago(r.time)));
+  showAges();
+  setInterval(showAges, 60000);
 
   /* ---- The ruler ------------------------------------------------------
      Whole months, from the first release to the last. A mark's height follows

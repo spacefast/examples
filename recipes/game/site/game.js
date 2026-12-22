@@ -537,7 +537,7 @@
     if (k === "arrowleft" || k === "a") { keys.left = true; pointerX = null; e.preventDefault(); }
     else if (k === "arrowright" || k === "d") { keys.right = true; pointerX = null; e.preventDefault(); }
     else if (k === " " || k === "enter") {
-      if (state !== "ready" && state !== "playing") return; // buttons handle the rest
+      if (e.target.closest("button, a")) return; // a focused control keeps its own keys
       e.preventDefault();
       if (!e.repeat) act();
     } else if (k === "p" || k === "escape") state === "paused" ? resume() : pause();

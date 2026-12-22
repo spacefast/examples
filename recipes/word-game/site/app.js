@@ -128,8 +128,11 @@
     const over = state.status !== "playing";
     $("keyboard").hidden = over;
     $("result").hidden = !over;
-    $("countdown").hidden = $("share-btn").hidden = practice;
-    $("today-btn").hidden = !practice;
+    const late = !practice && state.index !== todayIndex(); // finished after midnight
+    $("share-btn").hidden = practice;
+    $("countdown").hidden = practice || late;
+    $("today-btn").hidden = !practice && !late;
+    $("practice-btn").hidden = late;
     if (!over) return;
     $("result-title").textContent = state.status === "won" ? `Solved in ${state.guesses.length}` : `The word was ${state.answer}`;
     nowTiles.forEach((tile, i) => {
@@ -249,14 +252,22 @@
   }
 
   // ---- countdown to the next word ------------------------------------------------
-  const day = todayIndex();
+  let day = todayIndex();
   function tick() {
     const now = new Date();
     const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
     const s = Math.floor((next - now) / 1000);
     $("cd-time").textContent = [s / 3600, (s % 3600) / 60, s % 60].map((n) => String(Math.floor(n)).padStart(2, "0")).join(":");
+    if (todayIndex() === day) return;
+    day = todayIndex();
     // a new day deals a new word, but never in the middle of a round
-    if (todayIndex() !== day && !busy && (state.status !== "playing" || !state.guesses.length) && !typed) location.reload();
+    if (!practice && !busy && (state.status !== "playing" || !state.guesses.length)) dealToday();
+  }
+
+  function dealToday() {
+    practice = false;
+    state = dailyGame();
+    drawAll();
   }
 
   function startPractice() {
@@ -276,14 +287,13 @@
   addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector("dialog[open]")) return;
     if (e.key === "Backspace") press("BACK");
-    else if (/^[a-z]$/i.test(e.key)) press(e.key.toUpperCase());
-    else if (e.key === "Enter" && state.status === "playing") {
-      // Enter sends the guess, unless nothing is typed and a header button has focus
-      if (!typed && document.activeElement.closest(".top")) return;
-      e.preventDefault();
-      press("ENTER");
-    }
+    else if (/^[a-z]$/i.test(e.key)) {
+      document.activeElement.blur(); // so Enter sends the guess
+      press(e.key.toUpperCase());
+    } else if (e.key === "Enter" && !e.target.closest("button, a")) press("ENTER");
   });
+  // A clicked button lets go of focus, so Enter on a real keyboard still sends the guess.
+  document.addEventListener("click", (e) => { if (e.detail) e.target.closest("button")?.blur(); }, true);
   $("keyboard").addEventListener("click", (e) => {
     const key = e.target.closest(".key");
     if (key) press(key.dataset.key);
@@ -291,7 +301,7 @@
   $("help-btn").addEventListener("click", () => $("help-modal").showModal());
   $("stats-btn").addEventListener("click", openStats);
   $("share-btn").addEventListener("click", share);
-  $("today-btn").addEventListener("click", () => { practice = false; state = dailyGame(); drawAll(); });
+  $("today-btn").addEventListener("click", dealToday);
   document.querySelectorAll("[data-practice]").forEach((b) => b.addEventListener("click", startPractice));
   $("theme-btn").addEventListener("click", () => {
     const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";

@@ -23,7 +23,8 @@ no build step.
 - **Daily word** worked out from the date, so everyone gets the same one. Also offer
   practice words that don't count toward stats, and a way back to today's word.
 - When the round ends, the **result replaces the keyboard**: "Solved in 3" or "The word
-  was ...", a countdown to the next word, Share result and Play practice word.
+  was ...", a countdown to the next word, Share result and Play practice word. At
+  midnight an open page deals the new word, but a round in play can still be finished.
 - **Stats**: played, win rate, current and longest streak, and how many guesses each
   win took, with today's marked.
 - **Share result** makes a spoiler-free grid (🟦🟧⬛). Use the Web Share API on phones

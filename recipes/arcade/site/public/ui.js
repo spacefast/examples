@@ -4,21 +4,26 @@
   document.getElementById("year").textContent = new Date().getFullYear();
 
   // The bar closes as late as 2 AM, so its day runs until 3 AM in Philadelphia.
-  var name = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short" }).format(Date.now() - 3 * 3600 * 1000);
-  var day = String(["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(name));
-  document.querySelectorAll("[data-days]").forEach(function (row) {
-    if (row.dataset.days.split(",").includes(day)) row.classList.add("is-today");
-  });
-  var event = document.querySelector('.week [data-day="' + day + '"]');
-  event.classList.add("is-today");
-  var title = event.querySelector("th");
-  document.querySelector("#today h2").textContent = "Today: " + title.firstChild.textContent;
-  document.querySelector("#today p").textContent = "Starts at " + event.children[2].textContent + ". " + event.children[3].textContent + ".";
+  function showToday() {
+    var name = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short" }).format(Date.now() - 3 * 3600 * 1000);
+    var day = String(["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(name));
+    document.querySelectorAll("[data-days]").forEach(function (row) {
+      row.classList.toggle("is-today", row.dataset.days.split(",").includes(day));
+    });
+    document.querySelectorAll(".week [data-day]").forEach(function (row) {
+      row.classList.toggle("is-today", row.dataset.day === day);
+    });
+    var event = document.querySelector(".week .is-today");
+    document.querySelector("#today h2").textContent = "Today: " + event.querySelector("th").firstChild.textContent;
+    document.querySelector("#today p").textContent = "Starts at " + event.children[2].textContent + ". " + event.children[3].textContent + ".";
+    document.getElementById("bookForm").elements.date.min = new Date().toLocaleDateString("en-CA");
+  }
+  showToday();
+  setInterval(showToday, 60000);
 
   /* Back room form */
   var form = document.getElementById("bookForm");
   var success = document.getElementById("bookSuccess");
-  form.elements.date.min = new Date().toLocaleDateString("en-CA");
 
   function mark(field, wrong) {
     field.setAttribute("aria-invalid", String(wrong));

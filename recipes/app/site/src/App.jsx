@@ -21,6 +21,7 @@ export default function App() {
   const [openId, setOpenId] = useState(null);
   const [removed, setRemoved] = useState(null); // { task, index } while Undo is offered
   const [said, setSaid] = useState("");
+  const [today, setToday] = useState(() => new Date().toDateString());
   const refocus = useRef(null); // card to focus after it changes lane
 
   const { tasks, theme } = state;
@@ -32,6 +33,12 @@ export default function App() {
       .querySelector('meta[name="theme-color"]')
       .setAttribute("content", theme === "dark" ? "#24231f" : "#d9d6cf");
   }, [state, view, theme]);
+
+  // A board left open overnight redraws its due dates in the morning.
+  useEffect(() => {
+    const timer = setInterval(() => setToday(new Date().toDateString()), 60000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     if (!refocus.current) return;
@@ -153,7 +160,7 @@ export default function App() {
       overdue: count((t) => t.status !== "done" && dueInfo(t.due)?.days < 0),
       pct: tasks.length ? Math.round((done / tasks.length) * 100) : 0,
     };
-  }, [tasks]);
+  }, [tasks, today]);
 
   return (
     <div className={`app app--${view}`}>

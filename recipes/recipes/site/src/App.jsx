@@ -67,6 +67,7 @@ function Newsletter() {
     setState("sending");
     try {
       await postReply({ name, email });
+      setName(name); // thank the person who was sent, even if the field changed meanwhile
       setState("saved");
     } catch (problem) {
       setError(problem.message);

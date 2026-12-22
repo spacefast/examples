@@ -472,7 +472,7 @@
   addEventListener("keydown", (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey || document.querySelector("dialog[open]")) return;
     if (KEYS[event.code]) { held.add(KEYS[event.code]); event.preventDefault(); }
-    else if (near && !event.repeat && (event.code === "KeyE" || (["Enter", "Space"].includes(event.code) && !event.target.closest("button")))) { event.preventDefault(); use(near.id); }
+    else if (near && !event.repeat && (event.code === "KeyE" || (["Enter", "Space"].includes(event.code) && !event.target.closest("button, a")))) { event.preventDefault(); use(near.id); }
   });
   addEventListener("keyup", (event) => held.delete(KEYS[event.code]));
   addEventListener("blur", () => held.clear());

@@ -1,49 +1,52 @@
-Build me a **daily five-letter word-guessing game** (a Wordle-style puzzle) as a
-self-contained **vanilla-JS app** — plain `index.html`, `style.css`, and JS files,
-no framework and no build step.
+Build me a **daily five-letter word-guessing game** as a self-contained
+**vanilla-JS app** with plain `index.html`, `style.css` and JS files, no framework and
+no build step.
 
 **Before you build, ask me these questions in one message and wait for my answers. If I skip anything, choose a sensible default and tell me what you chose:**
 
 1. What should the game be named, and is there a theme for the word list (general English, movies, food, or your own custom word pack)?
-2. What accent color should the correct (green) tiles use to match your brand?
+2. Which two colors should mark right spot and different spot? The default is blue and orange, which color-blind players can tell apart.
 3. What hashtag or site name should appear when players share their result grid?
 4. Should it be a fresh word every day, or an unlimited "play again" practice mode?
 
-**Then build a complete, polished, responsive game with:**
+**Then build a complete, responsive game with:**
 
-- A **6×5 guess board** with flip-reveal tile animations — type a five-letter word,
-  press Enter, and each tile flips to reveal green (right letter, right spot),
-  yellow (right letter, wrong spot), or gray (not in the word).
-- An **on-screen QWERTY keyboard** that recolors each key by its best-known status,
-  plus full physical-keyboard support (letters, Enter, Backspace).
-- **Daily-word logic**: a deterministic word-of-the-day derived from the date, so
-  everyone gets the same puzzle each day. (Also offer the unlimited practice mode if
-  I asked for it.)
-- A **stats modal**: games played, win %, current streak, max streak, and a
-  guess-distribution bar chart that highlights today's result.
-- A **share button** that produces the spoiler-free emoji grid (🟩🟨⬛) and copies it
-  to the clipboard (use the Web Share API where available).
-- A **how-to-play modal** with example tiles, shown automatically on a player's first
-  visit.
-- **`localStorage` persistence** so refreshing keeps the in-progress board, stats,
-  streak, and theme, and a countdown to the next puzzle.
+- **One huge row to write in.** It stays in the same place just above the keyboard for
+  the whole game. Letters are as big as the screen allows and sit on five thick lines,
+  and the line for the next letter is blue. Finished guesses shrink and stack above it.
+  Never draw a grid of empty boxes.
+- **Answers by color and shape.** Enter turns the letters over one at a time: a blue
+  square for right letter and right spot, an orange circle for right letter and
+  different spot, and a plain grey letter for not in the word.
+- A **QWERTY keyboard as the footer**, across the full width on a phone. Each key takes
+  the same color and shape as its best-known answer. Physical keyboards work too.
+- **Daily word** worked out from the date, so everyone gets the same one. Also offer
+  practice words that don't count toward stats, and a way back to today's word.
+- When the round ends, the **result replaces the keyboard**: "Solved in 3" or "The word
+  was ...", a countdown to the next word, Share result and Play practice word. At
+  midnight an open page deals the new word, but a round in play, or a guess
+  being typed, can still be finished.
+- **Stats**: played, win rate, current and longest streak, and how many guesses each
+  win took, with today's marked.
+- **Share result** makes a spoiler-free grid (🟦🟧⬛). Use the Web Share API on phones
+  and the clipboard elsewhere.
+- **How to play** with three example words. On an empty board, say what to do and what
+  the two colors mean, so nobody has to close a dialog before playing.
+- Save the board, stats and theme in `localStorage`. Save each guess before its
+  animation runs, so closing the page never loses one.
 
-**Design & content notes:**
+**Design and content notes:**
 
-- Clean, modern, mobile-first: a calm dark theme by default with a light-mode toggle,
-  a serif display face for the wordmark and headings, a crisp sans for the UI, and the
-  green/yellow/gray tile palette as the visual signature.
-- Get the **duplicate-letter scoring right** — this is the part most clones get wrong.
-  Color greens first, then hand out yellows only while unused copies of a letter remain
-  in the answer, so a guessed letter never shows more times than it actually appears.
-- Use a real, curated five-letter word list (a few hundred answers is plenty) and a
-  larger set of accepted guesses; reject anything that isn't a valid word with a gentle
-  "Not in word list" shake. Never use "lorem ipsum".
-- Decorative imagery (the how-to-play card, social preview) can pull free photos that
-  fit, e.g. from Unsplash (`https://images.unsplash.com/...`) with scrabble-tile or bold
-  typographic themes and descriptive `alt` text.
-- Keep it accessible: semantic HTML, ARIA on the board and keys, labelled buttons, good
-  contrast in both themes, full keyboard play, and a `prefers-reduced-motion` fallback.
+- White page, near-black letters, blue `#0b57c2` and orange `#f59300`. Add a dark theme.
+  Use Lora for the name and every guessed letter, and Nunito for the rest.
+- Get **repeated letters** right. Mark right spots first, then give "different spot"
+  only while the answer still has an unused copy of that letter.
+- Use a curated list of a few hundred or more answers and a larger list of accepted
+  guesses. For anything else, shake the row and say "Not in word list".
+- No images.
+- Announce each result to screen readers, keep visible focus, AA contrast and labelled
+  buttons, and honour `prefers-reduced-motion`. It must fit without scrolling at 320 px
+  wide and on a phone held sideways.
 
 **Add this exact line right before `</body>` so the site carries its badge:**
 
@@ -58,10 +61,11 @@ Check the files for private data and leave out source files, credentials
 and local state. Run the Spacefast CLI from the same directory for updates.
 
 ```sh
-npx --yes spacefast@0.17.0 check ./dist
-npx --yes spacefast@0.17.0 publish ./dist --prebuilt --wait
+npx --yes spacefast@0.19.0 check ./dist
+npx --yes spacefast@0.19.0 publish ./dist --prebuilt --wait
 ```
 
-Give me the published URL. For an unclaimed Space, share the preview link,
-claim link and claim instructions with me privately. Keep `.spacefast/`
-out of Git.
+Give me the published URL. If I'm not signed in, the CLI starts a temporary
+account. Its Spaces are private and expire, so tell me to run
+`npx --yes spacefast@0.19.0 open --dashboard` and add my email before I share
+the link. Keep `.spacefast/` out of Git.

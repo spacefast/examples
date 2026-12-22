@@ -1,0 +1,40 @@
+---
+import { dates, day, dress, faqs, gifts, story, wedding } from '../data/wedding';
+const when = dates();
+---
+
+<div class="inserts">
+  <section class="insert insert--day" id="day" aria-labelledby="day-title">
+    <h2 id="day-title">The day</h2>
+    <ol class="hours">
+      {day.map((item) => <li><strong>{item.time}</strong><span>{item.what}</span></li>)}
+    </ol>
+    <p>{dress}</p>
+    <p>Share photos from the day with {wedding.hashtag}.</p>
+  </section>
+
+  <section class="insert insert--travel" id="travel" aria-labelledby="travel-title">
+    <h2 id="travel-title">Travel and stay</h2>
+    <p><strong>{wedding.venue}</strong><br />{wedding.address}<br /><a href={wedding.mapUrl} target="_blank" rel="noopener">Open in Maps</a></p>
+    <p>We have a room block at The Marrowstone Inn, 15 minutes from the estate. Use code MAYADANIEL when booking by <span data-date="replyBy">{when.replyBy}</span> for the group rate.</p>
+    <p>A shuttle leaves the inn at 3:45 PM and returns after the reception. Parking at the estate is free, and cars can stay overnight.</p>
+    <p>San Francisco and Oakland airports are about 75 minutes away. Sonoma County (STS) is 25 minutes away.</p>
+  </section>
+
+  <section class="insert insert--story" id="story" aria-labelledby="story-title">
+    <h2 id="story-title">Our story</h2>
+    <dl>
+      {story.map((item) => <div><dt>{item.year}</dt><dd>{item.body}</dd></div>)}
+    </dl>
+  </section>
+
+  <section class="insert insert--gifts" id="gifts" aria-labelledby="gifts-title">
+    <h2 id="gifts-title">Gifts</h2>
+    <p>{gifts}</p>
+  </section>
+
+  <section class="insert insert--questions" id="questions" aria-labelledby="questions-title">
+    <h2 id="questions-title">Questions</h2>
+    {faqs.map((item) => <details><summary>{item.q}</summary><p>{item.a}</p></details>)}
+  </section>
+</div>

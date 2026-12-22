@@ -1,17 +1,16 @@
-# State of Indie Web 2025
+# The state of the indie web 2025
 
-A long-form annual community survey report — the *State of the Indie Web 2025* — built as a
-small static Astro project for a fictional newsletter, **Off-Main-Thread**, reporting what
-4,812 solo founders, freelancers, and one-person dev shops said about how they build for the
-web. It opens on a bold hero with three headline numbers, then scrolls through a full report:
-a **methodology** note, **demographics** (years of experience as a vertical bar chart, team
-size and primary role as donut charts, country of residence as horizontal bars), a
-**usage-vs-satisfaction** chart for ten tools and frameworks, a **hosting popularity** race
-with year-over-year deltas (first-year entrant Spacefast lands at 18%), a ranked **pain
-points** list, a six-statement **Likert sentiment** chart with diverging bars, the editor's
-**takeaways** on what changed since last year, and an **appendix** of raw respondent counts.
-Every chart is server-rendered as inline SVG or CSS bars — no client-side charting library —
-and all numbers flow from a single `src/data/survey.ts` so the demographic breakdowns add up
-to the total. A floating table of contents tracks your scroll position; deep-ink palette,
-Space Grotesk over Inter, JetBrains Mono for every figure. Build with `bun install && bun run
-build`. The copy-paste prompt that produces it lives in [`prompt.md`](./prompt.md).
+An annual survey report for a fictional newsletter, Off-Main-Thread, about how
+people who make small websites work: hours per week, team size, what they would
+pay, how they build and host, where they get stuck and how they feel about it.
+
+The page draws one dot for each of its 4,812 respondents. The dots spell the
+total in the hero and rearrange themselves for each of eight questions. Choosing
+an answer turns the people who gave it blue. After the questions come the
+editor's notes, the method and the full counts.
+
+All results are sample data, and the page says so. Every number lives in
+`site/src/data/survey.ts`; `questions.ts` turns it into answer lists and
+`site/src/scripts/crowd.ts` draws the crowd on canvas. Each question's answers
+sum to the total. It is a static Astro site: `npm install && npm run build`.
+Built from [`prompt.md`](./prompt.md).

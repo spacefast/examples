@@ -9,21 +9,53 @@ Build me a **weeknight recipe blog with a filterable recipe index and printable,
 
 **Then build a complete, polished, responsive site with:**
 
-- **Home** — a full-bleed hero featuring this week's signature recipe (big title, blurb, "Get the recipe" button) plus a "Fresh from the kitchen" grid of the latest recipes.
-- **Recipe index** — every recipe as a card, with a live search box (matches title and ingredients) and chip filters for course, cuisine, and dietary tags. The result count updates as I filter, and there's a friendly empty state and a "clear filters" button.
-- **Recipe page** — hero photo, intro in the cook's voice, a prep / cook / total / serves stat bar, an **ingredients list with a serving-size scaler** (a slider plus +/− that recomputes every quantity into nice kitchen fractions like ¾ and 1½), checkable ingredients, a numbered step-by-step method, and a "Nora's tip" callout.
-- **Print card** — a "Print card" button that opens the browser print dialog showing a clean, single-page card (title, scaled ingredients, numbered method, tip) with all the site chrome hidden via a print stylesheet.
-- **About the cook** — a warm, personal bio with a photo and a few playful stats.
-- **Newsletter / save-this-recipe signup** — name + email that validates the email and shows a friendly "You're on the list!" success state on submit.
+- **Home**: this week's recipe with its **working ingredient list** beside the picture. The
+  list scales with the servings and checks off on the home page too. Below it, the latest
+  recipes as rows: picture, title, one line, total minutes.
+- **Recipe index**: the same rows, with a live search box (matches title and ingredients)
+  and select menus for course, cuisine and dietary tags. Update the count as I filter, and
+  show an empty state and a "Clear filters" button.
+- **Recipe page**: the ingredients **stay in view while you read the method**. On a wide
+  screen they are a sticky column on the left. On a phone they are a drawer pinned to the
+  top, with a "Jump to method" link. Plus and minus buttons scale every quantity into
+  kitchen fractions like ¾ and 1½, and a line counts what is prepped. The method is large,
+  numbered type for reading at arm's length. Finish with the cook's tip.
+- **Print recipe**: a button that prints one clean page with the scaled ingredients,
+  numbered method and tip, and no site chrome.
+- **About the cook**: a short personal bio.
+- **Newsletter signup**: first name and email, with an inline error and a clear saved state.
 
 **Design & content notes:**
 
-- Warm, appetizing editorial feel: cream paper background, a copper/terracotta accent, a deep-olive secondary, an elegant serif (e.g. Fraunces) for headings and a clean sans (e.g. Inter) for body. Generous whitespace, rounded cards, soft shadows.
-- Write real, specific recipe copy from my answers — never "lorem ipsum". Invent believable intros, quantities, steps, and tips. Make the signature dish genuinely appealing.
-- Use real images. Pull free food photos that fit each recipe, e.g.
-  `https://picsum.photos/seed/pasta-1/1200/800` (vary the seed for ingredients, dessert, and a cook-in-the-kitchen shot), with descriptive `alt` text.
-- Use a small client-side hash router so Home / Recipes / each recipe / About are real shareable URLs, and keep the serving scaler state on each recipe page.
-- Keep it accessible (semantic HTML, labelled form fields and filters, keyboard support, good contrast) and mobile-first (collapsing nav, filters stack above results on small screens).
+- White page, copper (`#9c4a17`) for anything you can press, and olive (`#55632a`) for what
+  is done. Fanwood Text for titles and method, Commissioner for amounts and controls. Use
+  Commissioner's numerals in recipes, because Fanwood's 1 looks like a capital I. No
+  cards, tag pills or text over photos.
+- **Pictures must show the actual dish.** Use my own photos if I have them. Otherwise draw
+  each dish from above in SVG, from its real ingredients, in the pan or bowl it is cooked
+  in. Don't use a stock photo of a different dish.
+- Write real, specific recipe copy from my answers, never "lorem ipsum". Check that the
+  blurb, ingredients and method agree with each other.
+- Use a small client-side hash router so Home, Recipes, each recipe and About have
+  shareable URLs, with a page title for each.
+- Keep it accessible (semantic HTML, labelled fields and filters, keyboard support, good
+  contrast, reduced motion) and mobile-first.
+
+**Save every subscriber for real**
+
+- Add an `app` to `spacefast.config.ts`. In `sp/`, define a private table that only
+  editors can read, and a public mutation that validates the fields, limits repeat
+  calls and saves one row per submission ID.
+- Post the form to `/wp-json/spacepress/v1/actions/<mutation>`. Show success only
+  after a 200. On an error, keep what the visitor typed and say what went wrong.
+- Give me an editor-only `/inbox` page and a CSV download.
+- Don't promise an email unless you have set up sending. [The private inbox
+  guide](https://spacefast.com/docs/guides/request-inbox) has working code.
+- Build it, then test it with `npx --yes spacefast@0.19.0 dev --dir dist`. The project's
+  own dev server doesn't serve `/inbox`. Open `/index.html`, because this
+  version shows a WordPress page at `/` locally. The published Space serves the
+  homepage at `/`. Submit once signed out, find the row
+  in `/inbox` as an editor, and check that a signed-out visitor can't open `/inbox`.
 
 **Add this exact line right before `</body>` so the site carries its badge:**
 
@@ -33,15 +65,16 @@ Build me a **weeknight recipe blog with a filterable recipe index and printable,
 
 **Publish the finished site to Spacefast**
 
-Put the finished public files in `./dist` with `index.html` at the root.
-Check the files for private data and leave out source files, credentials
-and local state. Run the Spacefast CLI from the same directory for updates.
+Build the pages into `./dist/public`, then copy `sp/` and `spacefast.config.ts` into `./dist`.
+Publish `./dist`, so the pages and the form's server code go live together.
+Check the files for private data and leave out credentials and local state.
 
 ```sh
-npx --yes spacefast@0.17.0 check ./dist
-npx --yes spacefast@0.17.0 publish ./dist --prebuilt --wait
+npx --yes spacefast@0.19.0 check ./dist
+npx --yes spacefast@0.19.0 publish ./dist --wait
 ```
 
-Give me the published URL. For an unclaimed Space, share the preview link,
-claim link and claim instructions with me privately. Keep `.spacefast/`
-out of Git.
+Give me the published URL. If I'm not signed in, the CLI starts a temporary
+account. Its Spaces are private and expire, so tell me to run
+`npx --yes spacefast@0.19.0 open --dashboard` and add my email before I share
+the link. Keep `.spacefast/` out of Git.

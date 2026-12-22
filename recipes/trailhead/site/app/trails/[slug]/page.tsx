@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { siteAcceleratorUrl } from "@spacefast/image";
+import { Profile } from "@/components/profile";
 import { trails } from "@/data/trails";
 import { distanceLabel, elevationLabel } from "@/lib/units";
 
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     alternates: { canonical: `/trails/${trail.slug}/` },
     openGraph: {
       type: "article",
-      title: `${trail.name} — ${trail.park}`,
+      title: `${trail.name}, ${trail.park}`,
       description,
       images: [
         {
@@ -57,28 +58,17 @@ export default async function TrailPage({ params }: PageProps) {
   return (
     <main id="main">
       <article>
-        <header className="trail-hero">
-          <div className="hero-media">
-            <Image
-              src={trail.photo.src}
-              alt={trail.photo.alt}
-              fill
-              sizes="100vw"
-              quality={80}
-              priority
-            />
-          </div>
-          <div className="shell">
-            <Link className="crumb" href="/#trails">
-              All trails
-            </Link>
-            <h1>{trail.name}</h1>
-            <p>{trail.tagline}</p>
-          </div>
-          <p className="hero-credit">Photo: {trail.photo.credit}</p>
+        <header className="trail-title">
+          <h1>{trail.name}</h1>
+          <p className="where">
+            {trail.park}, {trail.country}
+          </p>
+          <p className="tagline">{trail.tagline}</p>
         </header>
 
-        <dl className="stats">
+        <Profile trail={trail} names="all" />
+
+        <dl className="facts">
           <div>
             <dt>Distance</dt>
             <dd>{distanceLabel(trail.distanceKm)}</dd>
@@ -105,83 +95,82 @@ export default async function TrailPage({ params }: PageProps) {
           </div>
         </dl>
 
-        <div className="shell article">
-          <div>
-            <div className="prose">
-              {trail.intro.map((paragraph) => (
-                <p key={paragraph.slice(0, 40)}>{paragraph}</p>
-              ))}
-            </div>
+        <figure className="lead-photo">
+          <Image src={trail.photo.src} alt={trail.photo.alt} width={2000} height={1125} sizes="100vw" quality={80} priority />
+        </figure>
 
-            <figure className="figure">
-              <Image
-                src={trail.secondaryPhoto.src}
-                alt={trail.secondaryPhoto.alt}
-                width={1440}
-                height={960}
-                sizes="(min-width: 62rem) 44rem, 100vw"
-                quality={75}
-              />
-              <figcaption>
-                {trail.secondaryCaption}
-                <span className="credit">Photo: {trail.secondaryPhoto.credit}</span>
-              </figcaption>
-            </figure>
-
-            <section className="block">
-              <h2>The route</h2>
-              <ol className="legs">
-                {trail.route.map((leg) => (
-                  <li key={leg.name}>
-                    <p className="marker">{leg.marker}</p>
-                    <h3>{leg.name}</h3>
-                    <p>{leg.detail}</p>
-                  </li>
-                ))}
-              </ol>
-            </section>
-
-            <section className="block">
-              <h2>Know before you go</h2>
-              <ul className="checks warn">
-                {trail.knowBefore.map((item) => (
-                  <li key={item.slice(0, 40)}>{item}</li>
-                ))}
-              </ul>
-            </section>
+        <div className="columns">
+          <div className="prose">
+            {trail.intro.map((paragraph) => (
+              <p key={paragraph.slice(0, 40)}>{paragraph}</p>
+            ))}
           </div>
-
-          <aside className="aside">
-            <div>
-              <h2>Permits &amp; access</h2>
-              <ul>
-                {trail.access.map((item) => (
-                  <li key={item.slice(0, 40)}>{item}</li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h2>Season</h2>
-              <p>{trail.season}</p>
-            </div>
-            <div>
-              <h2>Trailhead</h2>
-              <p>{trail.trailhead}</p>
-            </div>
+          <aside>
+            <h2>Season</h2>
+            <p>{trail.season}</p>
+            <h2>Trailhead</h2>
+            <p>{trail.trailhead}</p>
           </aside>
         </div>
 
-        <nav className="shell pager" aria-label="More trails">
+        <section className="route" aria-labelledby="route">
+          <h2 id="route">The route</h2>
+          <ol>
+            {trail.route.map((leg) => (
+              <li key={leg.name}>
+                <div>
+                  <Profile trail={trail} leg={leg.km} />
+                  <p className="marker">{leg.marker}</p>
+                </div>
+                <div>
+                  <h3>{leg.name}</h3>
+                  <p>{leg.detail}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <div className="columns">
+          <section aria-labelledby="before">
+            <h2 id="before">Know before you go</h2>
+            <ul className="notes">
+              {trail.knowBefore.map((item) => (
+                <li key={item.slice(0, 40)}>{item}</li>
+              ))}
+            </ul>
+          </section>
+          <section aria-labelledby="access">
+            <h2 id="access">Permits &amp; access</h2>
+            <ul className="notes">
+              {trail.access.map((item) => (
+                <li key={item.slice(0, 40)}>{item}</li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
+        <figure className="second-photo">
+          <Image
+            src={trail.secondaryPhoto.src}
+            alt={trail.secondaryPhoto.alt}
+            width={1440}
+            height={960}
+            sizes="(min-width: 60rem) 60vw, 100vw"
+            quality={75}
+          />
+          <figcaption>{trail.secondaryCaption}</figcaption>
+        </figure>
+
+        <nav className="pager" aria-label="More trails">
           {previous ? (
             <Link href={`/trails/${previous.slug}/`}>
-              <span>Previous</span>
-              <strong>{previous.name}</strong>
+              <span>Less climbing</span> {previous.name}
             </Link>
           ) : null}
           {next ? (
-            <Link className="next" href={`/trails/${next.slug}/`}>
-              <span>Next</span>
-              <strong>{next.name}</strong>
+            <Link href={`/trails/${next.slug}/`}>
+              <span>More climbing</span> {next.name}
             </Link>
           ) : null}
         </nav>

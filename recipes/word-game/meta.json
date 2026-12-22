@@ -4,27 +4,24 @@
   "slug": "word-game",
   "vertical": "Tools, apps & games",
   "tech": "Vanilla JS",
-  "summary": "A daily five-letter word game — six guesses, green/yellow/gray tiles, streak stats, and a shareable emoji grid.",
+  "summary": "A daily five-letter word game with one huge row to write in. Six guesses, blue squares and orange circles that work for color-blind players, streak stats and a shareable result.",
   "order": 6,
   "live_url": "https://word-game.view.fast/",
   "setup_questions": [
     "What should the game be named, and is there a theme for the word list?",
-    "What accent color should the correct (green) tiles use?",
+    "Which two colors should mark right spot and different spot? The default is blue and orange, which color-blind players can tell apart.",
     "What hashtag or site name should appear when players share their result?",
     "Fresh word every day, or an unlimited practice mode?"
   ],
-  "photo_terms": [
-    "scrabble letter tiles flat lay",
-    "clean typographic poster bold letters",
-    "green and yellow color swatch palette"
-  ],
+  "photo_terms": [],
   "sections": [
-    "6x5 guess board with flip-reveal tile animations",
-    "On-screen QWERTY keyboard that recolors keys by best-known status",
-    "Daily-word logic (deterministic word-of-the-day from the date, same for everyone)",
-    "Stats modal: games played, win %, current streak, max streak, guess-distribution bars",
-    "Share button producing the spoiler-free emoji grid to clipboard",
-    "How-to-play modal with example tiles, plus localStorage so refreshing keeps your progress"
+    "One huge guess row above the keyboard, with finished guesses stacked over it",
+    "Blue squares for right spot, orange circles for different spot, plain letters for not in the word",
+    "On-screen keyboard as the footer, marked with what each letter is known to be",
+    "Daily word from the date, the same for everyone, plus practice words",
+    "Result in the footer with the answer, a countdown and Share result",
+    "Stats: played, win rate, streaks and guess distribution",
+    "How to play, light and dark theme, and saved progress"
   ],
-  "based_on": "Wordle (Josh Wardle / NYT) — one daily five-letter word, six guesses, green/yellow/gray letter feedback, an on-screen keyboard, streaks, and a shareable emoji-grid result."
+  "based_on": "Wordle (Josh Wardle): one daily five-letter word, six guesses and a shareable grid."
 }

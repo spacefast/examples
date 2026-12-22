@@ -25,7 +25,7 @@ function FlightBook() {
       {flights.map((flight) => (
         <a key={flight.id} href={`/flight/${flight.id}`}>
           <span>
-            {date(flight)} · {flight.cups.length} cups
+            {date(flight)}, {flight.cups.length} cups
           </span>
           <b>{stages[flight.stage]}</b>
         </a>
@@ -50,7 +50,7 @@ function Setup() {
       localStorage.setItem(prefix + key, JSON.stringify(prepare(samples)));
       location.replace(`/flight/${key}`);
     } catch {
-      setError("Allow storage on this site to save a tasting.");
+      setError("Allow browser storage to save a flight.");
     }
   }
 
@@ -61,17 +61,17 @@ function Setup() {
           <h1>
             Coffee
             <br />
-            Flight
+            flight
           </h1>
           <p>
-            Pour, taste and score blind. See which coffee you liked best when the cups are revealed.
+            Score numbered cups blind, then reveal which coffee is which.
           </p>
           <img src="/cups.svg" alt="" />
         </div>
         <form onSubmit={start}>
-          <h2>Set the table</h2>
+          <h2>Enter your coffees</h2>
           <p>
-            Ask a friend to label the cups. Pour the same coffee twice to see how consistent your
+            Ask a friend to label the cups. Pour the same coffee twice to check how consistent your
             scores are.
           </p>
           {Array.from({ length: size }, (_, i) => (
@@ -82,7 +82,7 @@ function Setup() {
                   name="coffee"
                   required
                   maxLength={70}
-                  placeholder={["e.g. Kayanza", "e.g. Huila"][i] ?? "Coffee name"}
+                  placeholder={["Kayanza", "Huila"][i] ?? "Coffee name"}
                 />
               </label>
               <label>
@@ -98,12 +98,12 @@ function Setup() {
           <div class="actions">
             {size < 6 && (
               <button type="button" onClick={() => setSize(size + 1)}>
-                + Add coffee
+                Add coffee
               </button>
             )}
             {size > 2 && (
               <button type="button" onClick={() => setSize(size - 1)}>
-                Remove last
+                Remove coffee
               </button>
             )}
           </div>
@@ -127,7 +127,7 @@ function Scorecard({ cup, update }) {
           rows="2"
           value={cup.notes}
           onInput={(e) => update({ notes: e.currentTarget.value })}
-          placeholder="Aroma, texture, finish…"
+          placeholder="Aroma, taste, finish"
         />
       </label>
       <div class="print-note">{cup.notes || "Notes"}</div>
@@ -150,7 +150,7 @@ function Notes({ cup }) {
   return (
     <div class="notes">
       <b>
-        Cup {cup.code} · {cup.score === "skip" ? "Skipped" : `${cup.score}/5`}
+        Cup {cup.code}, {cup.score === "skip" ? "Skipped" : `${cup.score}/5`}
       </b>
       <span>{cup.notes || "No notes"}</span>
     </div>
@@ -179,14 +179,14 @@ function Session({ initial }) {
   return (
     <section class="sheet">
       <header>
-        <a href="/">Coffee Flight</a>
+        <a href="/">Coffee flight</a>
         <button onClick={() => window.print()}>
           Print {["host key", "blind sheet", "blind sheet", "results"][stage]}
         </button>
       </header>
       <h1>{["Label the cups", "Taste blind", "Scores locked", "Flight results"][stage]}</h1>
       <p>
-        {date(flight)} · {cups.length} cups
+        {date(flight)}, {cups.length} cups
       </p>
       {stage === 0 && (
         <>
@@ -212,8 +212,8 @@ function Session({ initial }) {
       {stage === 1 && (
         <>
           <p>
-            Score each cup from 0 (not for me) to 5 (a favorite), or skip it. Notes are optional.
-            Locking makes your choices final.
+            Score each cup from 0 to 5, or skip it. Notes are optional. Locking makes your scores
+            final.
           </p>
           {cups.map((cup) => (
             <Scorecard
@@ -234,7 +234,7 @@ function Session({ initial }) {
                 {i + 1}. {name}
               </h2>
               <strong>
-                {count ? `${mean.toFixed(1)}/5` : "Unscored"} · {count} scored
+                {count ? `${mean.toFixed(1)}/5` : "Unscored"} ({count} scored)
               </strong>
               {cups.map((cup) => (
                 <Notes key={cup.code} cup={cup} />
@@ -259,10 +259,10 @@ function Session({ initial }) {
               window.scrollTo(0, 0);
             }}
           >
-            {["Start blind tasting", "Lock scores", "Reveal coffees"][stage]}
+            {["Start tasting", "Lock scores", "Reveal coffees"][stage]}
           </button>
         ) : (
-          <a href="/">Set up another flight</a>
+          <a href="/">Start another flight</a>
         )}
       </footer>
     </section>

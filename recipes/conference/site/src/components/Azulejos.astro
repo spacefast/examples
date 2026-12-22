@@ -1,0 +1,26 @@
+---
+// One tile per talk, each built from a quarter motif turned four times.
+const blue = '#123f8c', mid = '#2a66b6', lemon = '#f7b92e';
+const quarters = [
+  `<path fill="${blue}" d="M20 0h20v20H28v-8h-8z"/><path fill="${lemon}" d="M20 12h8v8h-8z"/>`,
+  `<path fill="${blue}" d="M20 20 40 0v20z"/><path fill="${mid}" d="M20 20 28 0h7z"/>`,
+  `<path fill="${blue}" d="M20 1h9a10 10 0 0 1 10 10v9h-9a10 10 0 0 1-10-10z"/><circle fill="${lemon}" cx="29.5" cy="10.5" r="4.5"/>`,
+  `<path fill="${blue}" d="M20 0a20 20 0 0 1 20 20H20z"/><path fill="#fff" d="M20 7a13 13 0 0 1 13 13H20z"/><path fill="${mid}" d="M20 13a7 7 0 0 1 7 7h-7z"/>`,
+  `<path fill="${mid}" d="M40 0v13A13 13 0 0 1 27 0z"/><path fill="${blue}" d="M20 20c0-11 5-16 16-16 0 11-5 16-16 16z"/>`,
+  `<path fill="${blue}" d="M20 20C20 6 28 0 40 0c0 12-6 20-20 20z"/><path fill="${lemon}" d="M24 16c1-7 5-11 12-12 0 7-4 11-12 12z"/>`,
+  `<path fill="${blue}" d="M20 0h7l13 13v7h-7L20 7z"/><path fill="${lemon}" d="M31 0h9v9z"/>`,
+  `<path fill="none" stroke="${blue}" stroke-width="3.6" d="M20 20 40 0M29 11V0M29 11h11"/><circle fill="${mid}" cx="22" cy="5" r="3.4"/>`,
+];
+---
+
+<svg width="0" height="0" class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    {quarters.map((quarter, i) => (
+      <pattern id={`tile-${i}`} width="32" height="32" patternUnits="userSpaceOnUse" viewBox="0 0 40 40">
+        <rect width="40" height="40" fill="#fff" />
+        {[0, 90, 180, 270].map((turn) => <g transform={`rotate(${turn} 20 20)`} set:html={quarter} />)}
+        <path fill="none" stroke="#c3d3ea" d="M0 0h40v40H0z" />
+      </pattern>
+    ))}
+  </defs>
+</svg>

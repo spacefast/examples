@@ -1,28 +1,20 @@
-// Everything the site shows lives here, so the whole portfolio updates from one
-// place. Swap a name, a series, or a photo seed and the pages follow.
+// Everything the site shows lives here. Swap a name, a series or a photo and the pages follow.
 
 export const studio = {
   name: 'Eliot Vance',
-  role: 'Landscape & travel photographer',
-  tagline: 'Quiet light, far places.',
-  // Where he's based / works out of — shown in the hero and footer.
+  role: 'Landscape and travel photographer',
   base: 'Reykjavík & Portland, Oregon',
-  email: 'hello@eliotvance.com',
-  instagram: 'eliot.vance',
-  instagramUrl: 'https://instagram.com/eliot.vance',
-  // A one-line intro used under the work index.
-  intro:
-    'A decade of chasing weather across the North Atlantic and the American West. I shoot for the hour before the light goes — the cold, patient end of the day when a place finally shows you what it is.',
-} as const;
+  email: 'hello@example.com',
+};
 
 export type Photo = {
-  // picsum seed → a stable, real image. Grayscale flag is honored for the B&W series.
-  seed: string;
+  id: string; // Unsplash photo ID. See `src` below to use your own files.
+  w: number;
+  h: number;
+  tone: string; // A colour picked from the photo. It becomes the page around it.
   alt: string;
-  // Optional caption shown in the lightbox and under featured frames.
-  caption?: string;
-  // 'tall' frames get extra height in the masonry to vary the rhythm.
-  shape?: 'tall' | 'wide';
+  caption: string;
+  focus?: string; // Which part to keep when a screen crops the photo.
 };
 
 export type Series = {
@@ -30,13 +22,23 @@ export type Series = {
   title: string;
   place: string;
   year: string;
-  // Short blurb shown on the series page and the work index card.
   blurb: string;
-  // The cover image for the work-index grid.
-  cover: { seed: string; alt: string };
-  grayscale?: boolean;
-  photos: Photo[];
+  photos: Photo[]; // The first one leads the series on the home page.
 };
+
+export const src = (photo: Photo, width: number) =>
+  `https://images.unsplash.com/${photo.id}?auto=format&fit=max&w=${width}&q=80`;
+export const srcset = (photo: Photo) =>
+  [640, 1080, 1600, 2400].map((width) => `${src(photo, width)} ${width}w`).join(', ');
+
+// Black or white text, whichever reads better on the photo's colour.
+export function textOn(tone: string) {
+  const [r, g, b] = [1, 3, 5].map((at) => {
+    const v = parseInt(tone.slice(at, at + 2), 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#000000' : '#ffffff';
+}
 
 export const series: Series[] = [
   {
@@ -44,57 +46,16 @@ export const series: Series[] = [
     title: 'The Cold Coast',
     place: 'Iceland',
     year: '2024',
-    blurb:
-      'Eleven days driving the ring road in shoulder season, when the tour buses are gone and the mountains keep disappearing into their own weather. Made on a 4x5 field camera and a beat-up Mamiya 7.',
-    cover: {
-      seed: 'eliot-vance-iceland-cover',
-      alt: 'A misty volcanic mountain rising out of low cloud in the Icelandic highlands',
-    },
+    blurb: 'Eleven days on the ring road in shoulder season, shot on a 4x5 field camera and a Mamiya 7.',
     photos: [
-      {
-        seed: 'eliot-vance-iceland-1',
-        alt: 'A black-sand valley with a single ribbon of river under flat grey light',
-        caption: 'Þórsmörk, first light — Iceland, 2024',
-        shape: 'wide',
-      },
-      {
-        seed: 'eliot-vance-iceland-2',
-        alt: 'A waterfall pouring off a moss-green cliff into mist',
-        caption: 'Seljalandsfoss from behind the curtain',
-      },
-      {
-        seed: 'eliot-vance-iceland-3',
-        alt: 'A lone red-roofed farmhouse beneath an enormous snow-streaked mountain',
-        caption: 'The last farm before the highlands',
-        shape: 'tall',
-      },
-      {
-        seed: 'eliot-vance-iceland-4',
-        alt: 'Glacial ice stranded on black volcanic sand at dusk',
-        caption: 'Diamond Beach, low tide',
-      },
-      {
-        seed: 'eliot-vance-iceland-5',
-        alt: 'Steam rising from a geothermal field into a slate-coloured sky',
-        caption: 'Hverir, before the wind turned',
-        shape: 'wide',
-      },
-      {
-        seed: 'eliot-vance-iceland-6',
-        alt: 'A narrow fjord road vanishing into fog between two dark headlands',
-        caption: 'The road to Seyðisfjörður',
-      },
-      {
-        seed: 'eliot-vance-iceland-7',
-        alt: 'A flock of birds wheeling over a grey sea below basalt cliffs',
-        caption: 'Látrabjarg, the westernmost edge',
-        shape: 'tall',
-      },
-      {
-        seed: 'eliot-vance-iceland-8',
-        alt: 'Snow blowing across an empty highland pass at golden hour',
-        caption: 'Kjölur, the long way home',
-      },
+      { id: 'photo-1500043357865-c6b8827edf10', w: 6000, h: 4000, tone: '#c3cad0', alt: 'Surf curving along a black sand beach below low cloud and a flat-topped cliff', caption: 'Black sand beach, Vík', focus: '40% 50%' },
+      { id: 'photo-1702712561802-6847c16c3c83', w: 4000, h: 6000, tone: '#3a4539', alt: 'A tall waterfall dropping off a mossy green cliff into mist', caption: 'Seljalandsfoss' },
+      { id: 'photo-1710179337706-f5e304f7740a', w: 6000, h: 4000, tone: '#d8e1d9', alt: 'A small red farmhouse on green grass by the water, snow-streaked mountains behind', caption: 'Farm across the fjord' },
+      { id: 'photo-1648116119723-3407f2c11568', w: 5184, h: 3456, tone: '#b8cce7', alt: 'Chunks of clear glacial ice scattered on black sand beside breaking waves', caption: 'Diamond Beach, low tide' },
+      { id: 'photo-1653506417602-efceb248ec7b', w: 4608, h: 3456, tone: '#6b4433', alt: 'Steam drifting over rust-colored ground under a heavy gray sky', caption: 'Hverir geothermal field' },
+      { id: 'photo-1683668608403-bdac56a8abaa', w: 5835, h: 3890, tone: '#a9abad', alt: 'An empty road winding between ochre slopes toward a hazy mountain', caption: 'Coast road in cloud' },
+      { id: 'photo-1498008122250-bcb854c8462d', w: 5472, h: 3648, tone: '#2a2b2e', alt: 'A white house with a dark red roof beneath a black volcanic peak and storm cloud', caption: 'House at Arnarstapi' },
+      { id: 'photo-1612142786931-0e069c20ffda', w: 6000, h: 4000, tone: '#1e2a45', alt: 'Jagged mountains above grassy black dunes and a strip of sea at dusk', caption: 'Vestrahorn from Stokksnes' },
     ],
   },
   {
@@ -102,106 +63,31 @@ export const series: Series[] = [
     title: 'Long Exposure',
     place: 'Oregon Coast',
     year: '2023',
-    blurb:
-      'A winter spent driving Highway 101 between Astoria and Bandon, waiting out the rain in the truck for the ten golden minutes it gave back. Sea stacks, fog, and a lot of cold coffee.',
-    cover: {
-      seed: 'eliot-vance-coast-cover',
-      alt: 'Sea stacks silhouetted against a glowing golden-hour sky on the Oregon coast',
-    },
+    blurb: 'A winter along Highway 101 between Astoria and Bandon. Sea stacks, rain breaks, and low tide.',
     photos: [
-      {
-        seed: 'eliot-vance-coast-1',
-        alt: 'Tall sea stacks catching the last orange light above a wet beach',
-        caption: 'Bandon, the gap in the clouds — Oregon, 2023',
-        shape: 'wide',
-      },
-      {
-        seed: 'eliot-vance-coast-2',
-        alt: 'A long-exposure surf smoothing into mist around a dark rock',
-        caption: 'Two minutes at f/16, Cape Kiwanda',
-        shape: 'tall',
-      },
-      {
-        seed: 'eliot-vance-coast-3',
-        alt: 'A lighthouse on a headland half-swallowed by incoming fog',
-        caption: 'Heceta Head in the haar',
-      },
-      {
-        seed: 'eliot-vance-coast-4',
-        alt: 'Sunlight breaking through cloud onto a wide empty beach',
-        caption: 'The break at Manzanita',
-        shape: 'wide',
-      },
-      {
-        seed: 'eliot-vance-coast-5',
-        alt: 'Wet sand mirroring a pink and amber sky at sunset',
-        caption: 'Low tide reflections, Cannon Beach',
-      },
-      {
-        seed: 'eliot-vance-coast-6',
-        alt: 'A weathered headland of layered rock dropping into the surf',
-        caption: 'Shore Acres, after the storm',
-        shape: 'tall',
-      },
-      {
-        seed: 'eliot-vance-coast-7',
-        alt: 'Silhouetted figures small against towering golden-hour cliffs',
-        caption: 'For scale — Samuel H. Boardman',
-      },
-      {
-        seed: 'eliot-vance-coast-8',
-        alt: 'A calm cove glowing amber as the sun drops below the horizon',
-        caption: "The day's last frame, Brookings",
-        shape: 'wide',
-      },
+      { id: 'photo-1504112931226-ee8aa9fefae1', w: 5847, h: 3898, tone: '#b9cbd6', alt: 'Haystack Rock mirrored in wet sand with mist at its base and two people far off', caption: 'Cannon Beach, low tide', focus: '38% 50%' },
+      { id: 'photo-1572968297391-de8e6455209f', w: 4085, h: 6128, tone: '#dccdab', alt: 'Two pointed sea stacks in shallow surf under a pale yellow evening sky', caption: 'Bandon at dusk' },
+      { id: 'photo-1638990590633-f67f3a8dbed5', w: 5125, h: 3417, tone: '#f1f1f1', alt: 'A white lighthouse on a brown grassy headland above rough water', caption: 'Yaquina Head' },
+      { id: 'photo-1698874036168-86f928fba630', w: 3456, h: 2304, tone: '#d3cac0', alt: 'A rocky cove fading into fog, brown rock in the foreground', caption: 'Cove in fog' },
+      { id: 'photo-1519508893192-5ff65c6ba2a7', w: 3888, h: 5184, tone: '#26332f', alt: 'White water churning through a narrow gap between fir-topped cliffs', caption: 'Samuel H. Boardman corridor' },
+      { id: 'photo-1601699233172-1bb3354b845b', w: 3994, h: 2668, tone: '#1f4149', alt: 'A dark headland catching the last red light above a teal sea', caption: 'Headland, last light' },
+      { id: 'photo-1623218492005-c015cfb0d8cc', w: 6240, h: 4160, tone: '#b7b1aa', alt: 'Dark rock islands in a flat gray sea with others half hidden by fog behind', caption: 'Sea stacks, morning fog' },
+      { id: 'photo-1572968317339-9341015b6098', w: 6222, h: 4148, tone: '#f8cfae', alt: 'The sun touching a line of waves, its reflection running down wet sand', caption: 'Bandon, sunset' },
     ],
   },
   {
     slug: 'portraits',
     title: 'In Studio',
     place: 'Black & White',
-    year: '2022–2024',
-    blurb:
-      'Between trips I keep a small north-light studio in Portland. These are the faces of the people I met on the road — guides, fishers, farmers — shot on a single soft window and a roll of Tri-X.',
-    grayscale: true,
-    cover: {
-      seed: 'eliot-vance-portrait-cover',
-      alt: 'A black-and-white studio portrait of a weathered face lit by a single window',
-    },
+    year: '2022 to 2024',
+    blurb: 'Portraits made in a north-light Portland studio on Tri-X film.',
     photos: [
-      {
-        seed: 'eliot-vance-portrait-1',
-        alt: 'A black-and-white portrait of an older fisherman in a wool sweater',
-        caption: 'Gunnar, harbourmaster — Höfn',
-        shape: 'tall',
-      },
-      {
-        seed: 'eliot-vance-portrait-2',
-        alt: 'A close black-and-white portrait of a young woman looking off-camera',
-        caption: 'Salka, glacier guide',
-      },
-      {
-        seed: 'eliot-vance-portrait-3',
-        alt: 'A black-and-white half-light portrait of a man with a deeply lined face',
-        caption: 'A study in north light',
-        shape: 'tall',
-      },
-      {
-        seed: 'eliot-vance-portrait-4',
-        alt: 'A black-and-white portrait of hands holding a coil of rope',
-        caption: 'Forty years of the same knot',
-      },
-      {
-        seed: 'eliot-vance-portrait-5',
-        alt: 'A soft black-and-white portrait of a child against a plain backdrop',
-        caption: 'Untitled, Tri-X',
-      },
-      {
-        seed: 'eliot-vance-portrait-6',
-        alt: 'A black-and-white profile of a woman with windblown hair',
-        caption: 'Between takes',
-        shape: 'tall',
-      },
+      { id: 'photo-1642290687545-8ab7e6002472', w: 3508, h: 3150, tone: '#242424', alt: 'Black-and-white portrait of a woman with wavy hair looking back over her shoulder', caption: 'Untitled, Tri-X', focus: '62% 40%' },
+      { id: 'photo-1728932976150-7e81ef17e734', w: 4016, h: 6016, tone: '#5a5a5a', alt: 'Black-and-white portrait of an older man in a buttoned dark shirt', caption: 'Portrait in north light' },
+      { id: 'photo-1624382251956-680c717ca9eb', w: 4594, h: 8528, tone: '#8e8e8e', alt: 'Black-and-white photo of arms holding a thick coil of rope', caption: 'Coiled line' },
+      { id: 'photo-1622038012495-ef45f24b2fe9', w: 3600, h: 2700, tone: '#333333', alt: 'Black-and-white close portrait of a man with a long wiry beard', caption: 'Close portrait' },
+      { id: 'photo-1660251406411-589fa0b05604', w: 4160, h: 6240, tone: '#101010', alt: 'Black-and-white profile of a woman with long dark hair against black', caption: 'Profile, window light' },
+      { id: 'photo-1567186937675-a5131c8a89ea', w: 4000, h: 6000, tone: '#f1f1f1', alt: 'Black-and-white profile of a bearded man in a hooded jacket against white', caption: 'Profile, Portland' },
     ],
   },
   {
@@ -209,88 +95,32 @@ export const series: Series[] = [
     title: 'From Above',
     place: 'Desert Aerials',
     year: '2023',
-    blurb:
-      'A week over the dune fields of the American Southwest, shot straight down from a small plane with the door off. At noon the desert is just sand; at the edges of the day it becomes a drawing.',
-    cover: {
-      seed: 'eliot-vance-dunes-cover',
-      alt: 'A minimalist aerial of rippling desert dunes with a single curving shadow line',
-    },
+    blurb: 'One week photographing dune fields and dry washes from a small plane.',
     photos: [
-      {
-        seed: 'eliot-vance-dunes-1',
-        alt: 'A near-abstract aerial of wind-rippled sand dividing light and shadow',
-        caption: 'White Sands at 1,200 feet — New Mexico, 2023',
-        shape: 'wide',
-      },
-      {
-        seed: 'eliot-vance-dunes-2',
-        alt: 'An overhead view of a lone curving dune ridge casting a long shadow',
-        caption: 'One ridge, one shadow',
-      },
-      {
-        seed: 'eliot-vance-dunes-3',
-        alt: 'A pattern of overlapping dune crests like brushstrokes from above',
-        caption: 'Brushwork, Great Sand Dunes',
-        shape: 'tall',
-      },
-      {
-        seed: 'eliot-vance-dunes-4',
-        alt: 'A minimalist aerial of pale sand meeting a dark dry riverbed',
-        caption: 'Where the wash runs dry',
-      },
-      {
-        seed: 'eliot-vance-dunes-5',
-        alt: 'Tiny vehicle tracks crossing an immense field of dunes',
-        caption: 'Scale, again',
-        shape: 'wide',
-      },
-      {
-        seed: 'eliot-vance-dunes-6',
-        alt: 'An overhead study of soft dune curves in warm late light',
-        caption: "The last pass before the light went",
-      },
+      { id: 'photo-1603693786247-08edd05f445c', w: 5472, h: 3648, tone: '#c9782f', alt: 'An orange dune ridge curving between bright sand and deep black shadow', caption: 'Single dune ridge, late afternoon', focus: '45% 60%' },
+      { id: 'photo-1722614662414-c4551c3d393e', w: 6000, h: 4000, tone: '#d6d5da', alt: 'Fine diagonal ripples across white sand', caption: 'White sand, midday' },
+      { id: 'photo-1549911511-2facc3f4593f', w: 3648, h: 5472, tone: '#2e2220', alt: 'Dark eroded ridges and gullies seen from the air', caption: 'Eroded ridges, first light' },
+      { id: 'photo-1708457642893-9eafc31ca8a8', w: 9504, h: 5346, tone: '#8d7d7a', alt: 'Branching dry channels spreading across a flat desert floor, from the air', caption: 'Dry wash' },
+      { id: 'photo-1704557621848-e7a5451e5a99', w: 4640, h: 6960, tone: '#a8734f', alt: 'A thin dark river winding away across brown desert, from the air', caption: 'River after rain' },
+      { id: 'photo-1753037589670-a97834dd0949', w: 6720, h: 3780, tone: '#5d4530', alt: 'Low sun picking out rippled brown dunes', caption: 'Last pass before sunset' },
     ],
   },
 ];
 
 export const about = {
-  headshot: {
-    seed: 'eliot-vance-headshot',
-    alt: 'A portrait of photographer Eliot Vance standing in a wool coat on a foggy coast',
-  },
-  // Paragraphs of bio, in his own voice.
+  photo: { id: 'photo-1499417267106-45cebb7187c9', w: 3509, h: 4867, tone: '#c4c4c4', alt: 'Black-and-white silhouette of a photographer with a backpack leaning over a camera on a tripod', caption: '' } satisfies Photo,
   bio: [
-    "I'm a landscape and travel photographer working between Reykjavík and Portland, Oregon. I came to photography sideways — I trained as a cartographer, and I've never really shaken the habit of trying to describe a place precisely. The camera turned out to be a better map.",
-    'My work lives at the edges of the day and the edges of the map: the North Atlantic in winter, the Pacific Northwest in the rain, the desert in the half-hour before it gives up its colour. I shoot mostly on film — a 4x5 field camera for the slow days, a Mamiya 7 for the cold ones — because the wait is the point.',
-    'Prints are made by hand in small editions on archival cotton rag. If you have seen my work in a magazine, it was probably while you were dreaming about going somewhere. That is the idea.',
-  ],
-  // Selected clients — believable for a working travel photographer.
-  clients: [
-    'National Geographic Traveler',
-    'Patagonia',
-    'Kinfolk',
-    'Icelandair',
-    'Field Mag',
-    'Herschel Supply Co.',
-    'Sunset Magazine',
-    'Visit Iceland',
-    'Filson',
-    'Travel Oregon',
-  ],
-  // Press / recognition line items.
-  press: [
-    { year: '2024', item: 'Solo show — “The Cold Coast,” Newspace Center for Photography, Portland' },
-    { year: '2023', item: 'Cover, National Geographic Traveler — “The North in Winter”' },
-    { year: '2022', item: 'Finalist, LensCulture Earth Awards' },
+    "I'm a landscape and travel photographer working between Reykjavík and Portland, Oregon. I trained as a cartographer before picking up a camera.",
+    'Most of my work is shot on film: a 4x5 field camera when weather slows down, and a Mamiya 7 in cold conditions. Prints are made to order on archival cotton rag.',
   ],
 };
 
 export const prints = {
-  blurb:
-    'Every image here is available as an open-edition archival print, made to order on cotton rag and shipped flat in a week or two. No frame, no fuss — just the photograph, ready for yours.',
+  blurb: 'Open-edition archival prints on cotton rag paper, unframed and shipped flat.',
+  // Width and height in inches. The page draws the three to scale.
   options: [
-    { size: '8 × 10″', price: '$45', note: 'Desk and shelf size.' },
-    { size: '16 × 20″', price: '$120', note: 'The one people stop in front of.' },
-    { size: '24 × 36″', price: '$280', note: 'Signed, numbered, the big quiet wall.' },
+    { size: '8 × 10″', w: 10, h: 8, price: '$45', note: 'Unsigned.' },
+    { size: '16 × 20″', w: 20, h: 16, price: '$120', note: 'Signed on the back.' },
+    { size: '24 × 36″', w: 36, h: 24, price: '$280', note: 'Signed on the back.' },
   ],
 };

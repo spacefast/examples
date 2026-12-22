@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Northpeak: Product metrics for small teams</title>
+  <meta name="description" content="Northpeak tracks revenue, activation, and churn for small product teams. Request early access." />
+  <meta name="theme-color" content="#0d1230" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Northpeak: Early access" />
+  <meta property="og:description" content="Revenue, activation, and churn on one screen for small product teams." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300..700&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f0a07c'/%3E%3Cpath d='M0 32 18 8l14 18v6z' fill='%230d1230'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#signup">Skip to early-access signup</a>
+
+  <!-- app.js colours the sky and sets the sun's height from the days left. -->
+  <div class="sky">
+    <svg class="ridge" viewBox="0 0 1440 460" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <radialGradient id="glow"><stop offset="0" class="glow-in" /><stop offset="1" class="glow-out" /></radialGradient>
+      </defs>
+      <g class="sun"><circle class="glow" cx="1010" cy="0" r="330" fill="url(#glow)" /><circle class="disc" cx="1010" cy="0" r="46" /></g>
+      <path class="far" d="M0 372 90 350l70 16 120-40 96 30 88-22 130 28 116-94 74 34 96-88 60 30 84-60 78 74 66-26 92 78 98-46 82 52v174H0z" />
+      <path class="mid" d="M0 392 130 350 222 380 368 314 468 360 586 326 690 240 748 262 860 150 900 168 992 70 1052 140 1090 132 1180 236 1236 224 1330 318 1392 300 1440 330V460H0z" />
+      <path class="face" d="M992 70 1052 140 1090 132 1180 236 1236 224 1330 318 1392 300 1440 330V460H1130L1080 372 1098 310 1030 262 1050 206 1006 150z" />
+      <path class="snow" d="M992 70 1052 140 1036 172 1014 148 998 188 974 142 950 154 940 125z" />
+      <path class="near" d="M0 424c120-12 220-44 330-40s160 34 280 22 170-60 300-56 210 48 310 44 150-26 220-22v90H0z" />
+    </svg>
+
+    <header>
+      <a class="brand" href="/">
+        <svg viewBox="0 0 32 24" width="32" height="24" aria-hidden="true"><path d="M0 24 18 0l14 18v6z" fill="currentColor" /></svg>
+        Northpeak
+      </a>
+    </header>
+
+    <section class="count" aria-label="Launch">
+      <p class="days"><span data-days></span> <span data-days-label></span></p>
+      <p class="clock" data-clock></p>
+      <p data-target></p>
+    </section>
+  </div>
+
+  <main class="ground">
+    <div>
+      <h1>Revenue, activation, and churn on one screen</h1>
+      <p class="promise">Northpeak tracks the daily product metrics small teams check each morning. Request early access before launch.</p>
+    </div>
+
+    <section id="signup" aria-label="Early access">
+      <form method="dialog" id="signup-form" novalidate>
+        <label for="email">Email address</label>
+        <div class="row">
+          <input type="email" id="email" name="email" autocomplete="email" placeholder="you@example.com" aria-describedby="form-msg" required />
+          <button type="submit">Request early access</button>
+        </div>
+        <example-notice></example-notice>
+        <p class="error" id="form-msg" role="alert"></p>
+      </form>
+      <div class="saved" id="success" role="status" hidden>
+        <h2>Early access request saved</h2>
+        <p id="success-sub"></p>
+      </div>
+    </section>
+
+    <footer>
+      <p>© <span data-year>2026</span> Northpeak Labs</p>
+      <a href="mailto:hello@northpeak.example">hello@northpeak.example</a>
+    </footer>
+  </main>
+
+  <script src="save-reply.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="https://spacefast.com/badge.js" data-example="soon"></script>
+</body>
+</html>

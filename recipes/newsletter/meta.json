@@ -4,7 +4,7 @@
   "slug": "newsletter",
   "vertical": "Personal & creative",
   "tech": "Plain HTML & CSS",
-  "summary": "A typographic home and archive for a curated weekly newsletter — featured issue, a full back catalogue, readable issue pages, and a working subscribe form.",
+  "summary": "A weekly newsletter whose home page is the latest issue, with a one-line subscribe strip inside the letter, an archive, readable issue pages, and a private subscriber list.",
   "order": 7,
   "live_url": "https://newsletter.view.fast/",
   "setup_questions": [
@@ -14,17 +14,15 @@
     "Give me 2-3 recent issue titles with a sentence of what each covered."
   ],
   "photo_terms": [
-    "minimal desk workspace flatlay",
-    "stack of design books on table",
-    "abstract textured paper background",
-    "author portrait at desk window light"
+    "cut paper strips drawing",
+    "stacked index cards drawing"
   ],
   "sections": [
-    "Home — what-it-is intro, sample, and email subscribe form",
-    "Issue archive — reverse-chronological list of numbered issues with date and one-line summary",
-    "Issue page — rendered issue with intro, curated links, and a 'tool of the week' section",
-    "About the author",
-    "Subscribe page with email capture"
+    "Home: the latest issue in full, with the subscribe strip after the opening paragraphs",
+    "Archive: numbered issues, newest first, with the readable ones on coloured strips",
+    "Issue pages: large title, a drawing, an essay, five links, and a tool of the week",
+    "About the author, with a drawing of what an offcut is",
+    "Subscribe page with the strip and plain answers about frequency, privacy, and leaving"
   ],
-  "based_on": "A curated weekly newsletter with a clean public archive in the Dense Discovery / The Browser mold — typographic, numbered issues, prominent subscribe."
+  "based_on": "An independent weekly letter with numbered issues and a public archive, where the current issue is the front page."
 }

@@ -11,9 +11,9 @@ export default defineConfig({
   },
   theme: {
     name: "The Margins",
-    accent: "#e25d33",
-    background: "#f1ede3",
-    font: "system-ui, sans-serif",
+    accent: "#2456a6",
+    background: "#ffffff",
+    font: "Alegreya Sans, system-ui, sans-serif",
   },
   redirects: [{ source: "/latest", destination: "/posts/the-useful-edge.html", status: 302 }],
   headers: [

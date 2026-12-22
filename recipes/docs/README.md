@@ -1,33 +1,28 @@
-# Ledger — Docs
+# Ledger docs
 
-A multi-page documentation site for **Ledger**, a fictional open-source library — "a tiny,
-type-safe reactive store for TypeScript." It's a realistic, Starlight-style docs experience:
-a marketing landing page that leads with the install command, a feature grid, and quick-look
-code panels, then a full documentation shell with a grouped left **sidebar** (Introduction /
-Guides / Reference), the article in the middle, and an **"On this page"** table of contents on
-the right that scroll-spies the section you're reading.
+A multi-page documentation site for **Ledger**, a fictional type-safe reactive store for
+TypeScript. The overview opens on a **live query**: edit the code and the result beside it
+updates, tick a record or insert one and it updates again.
 
-The content is real and believable: a **Getting started** page that walks from `npm install`
-to a first reactive query and a React hook; three **guides** (reactive queries, persistence
-with IndexedDB/localStorage, and schema migrations) full of prose, tables, and tip/note/warning
-callouts; an **API reference** with function signatures, options tables, and per-method anchor
-links; and a versioned **Changelog**. Every code block is syntax-highlighted at build time via
-Astro's built-in `<Code>` component and carries a filename bar, a language label, and a working
-**Copy** button.
+The code you type really runs. `site/src/lib/sandbox.ts` puts it in a sandboxed iframe with
+its own origin and a policy that blocks the network, inside a new worker for every run that is
+stopped after one second. Only text comes back to the page. `site/src/lib/ledger.js` is the
+small query engine it runs against.
 
-The header has a **version dropdown** that switches the displayed version and raises an
-"older docs" banner for non-latest versions, plus a **search** modal you open with the button
-or **⌘K** / `/` — it filters a static index by title and keywords with full arrow-key + Enter
-navigation. Everything is keyboard-accessible (skip link, `aria-current`, focus rings, a mobile
-sidebar drawer), and the whole thing builds to static HTML with `astro build` — no backend.
+The rest is a documentation shell: a grouped sidebar, the article, and an "On this page" list
+that follows your scroll. There is a **Getting started** page, three **guides**, an **API
+reference** and a **changelog**. Code blocks are highlighted at build time with Astro's
+`<Code>` and have a **Copy** button. The header has a **version menu** that shows a notice for
+older versions, and a **search** you open with the button, **⌘K** or `/`.
+
+White and graphite, with violet only for values in code. Geist and Geist Mono.
 
 ## Tech
 
-- **Astro 7**, static output — no SSR, no adapters, no runtime backend.
-- Build-time syntax highlighting via Astro's Shiki-powered `<Code>` component.
-- All navigation and the search index live in one `src/data/site.ts` file.
-- Two layouts (`Base`, `Docs`) plus small components: `TopNav`, `Sidebar`, `Search`,
-  `CodeBlock`, `Footer`.
+- **Astro 7**, static output, no runtime backend.
+- Navigation, the search index and the live query's records live in `site/src/data/site.ts`.
+- Two layouts (`Base`, `Docs`) and small components: `LiveQuery`, `TopNav`, `Sidebar`,
+  `Search`, `CodeBlock`, `Footer`.
 
 ## Develop
 
@@ -35,14 +30,14 @@ sidebar drawer), and the whole thing builds to static HTML with `astro build` �
 cd site
 bun install      # or npm install
 bun run dev      # local dev server
-bun run build    # static build → dist/
+bun run build    # static output in dist/
 ```
 
 ## Publish to Spacefast
 
 ```bash
 cd site && bun run build
-npx --yes spacefast@0.17.0 publish dist --prebuilt --wait
+npx --yes spacefast@0.19.0 publish dist --prebuilt --wait
 ```
 
 Keep any claim link private. See

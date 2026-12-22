@@ -1,0 +1,120 @@
+---
+import { schedule } from '../data/conf';
+import { across, END, gradient, START, sunHeight, toMinutes } from '../lib/sky';
+
+const slots = schedule.map((slot, i) => {
+  const from = toMinutes(slot.time);
+  const to = schedule[i + 1] ? toMinutes(schedule[i + 1].time) : END;
+  return { ...slot, from, to };
+});
+const first = slots.findIndex((slot) => slot.talk);
+const arc = Array.from({ length: 67 }, (_, i) => {
+  const minute = START + i * 10;
+  return `${(across(minute) * 100).toFixed(2)} ${(100 - Math.max(-6, sunHeight(minute) * 100)).toFixed(2)}`;
+}).join('L');
+---
+
+<div class="horizon" data-horizon>
+  <div class="scene" style={`background:${gradient('90deg')}`}>
+    <div class="air">
+      <svg class="arc" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={`M${arc}`} vector-effect="non-scaling-stroke" /></svg>
+      <span class="sun" data-sun></span>
+    </div>
+    <svg class="skyline" viewBox="0 0 1600 210" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <g fill="#123f8c">
+        <path opacity=".45" d="M0 210v-52c60-10 120-34 190-34s130 26 210 28 140-20 230-14 190 30 300 22 170-38 270-34 160 30 230 28 120-20 170-18v74z" />
+        <path d="M112 124h8V84h-4v-4h4V64l-20-4v-5l20 1v-6a6 6 0 0 1 12 0v6l20-1v5l-20 4v16h4v4h-4v40h8v10h-28z" />
+        <path d="M1130 210v-62h18v-14h16v14h12v-20h10v-8h8v8h10v26h20v-16h22v-10l12-12 12 12v10h16v22h24v-34h8l4-10 4 10h8v18h26v-24h30v40h18v-26c0-20 40-20 40 0v26h20v-14h26v24h22v-40h14v-16h6v-8h8v8h6v16h14v40h40v-12h46v52z" />
+        <path d="M0 210v-34h30v-12h26v18h34v-10h20v-14h16v24h36v-8h40v14h44v-10h30v14h44v18z" />
+      </g>
+      <g stroke="#123f8c" fill="none">
+        <path stroke-width="7" d="M300 160h980" /><path stroke-width="12" d="M620 200V34M646 200V34M954 200V34M980 200V34" />
+        <path stroke-width="4" d="M614 60h38M614 92h38M948 60h38M948 92h38M614 128h38M948 128h38" />
+        <path stroke-width="4" d="M300 158Q540 140 633 36 800 260 967 36 1060 140 1280 158" />
+        <path stroke-width="1.6" d="M480 158v-26M510 158v-40M540 158v-56M570 158v-74M600 158v-96M680 158V88M710 158v-40M740 158v-20M860 158v-20M890 158v-40M920 158V88M1000 158V66M1030 158V84M1060 158v-56M1090 158v-40M1120 158v-28" />
+      </g>
+    </svg>
+    <div class="river">
+      <span class="glint" data-glint></span>
+      <svg viewBox="0 0 1600 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" d="M80 20h120M340 44h200M640 22h90M860 56h170M1120 26h130M1360 50h180M190 68h90M560 74h120M1040 78h100" /><g fill="#fff"><path d="M748 40h96l-10 16h-76z" /><path d="M764 40V28h54v12z" /></g></svg>
+    </div>
+    <div class="quay" aria-hidden="true">
+      {slots.map((slot) => (
+        <span class:list={['cell', !slot.talk && 'cell--plain']} style={`left:${across(slot.from) * 100}%;width:${across(slot.to) * 100 - across(slot.from) * 100}%`} data-cell>
+          {slot.talk && <svg width="100%" height="100%"><rect width="100%" height="100%" fill={`url(#tile-${slot.talk.tile})`} /></svg>}
+        </span>
+      ))}
+    </div>
+    <input class="scrub" type="range" min={START} max={END} step="5" value={slots[first].from} aria-label="Full-day schedule from 08:30 to 19:30" data-scrub />
+  </div>
+  <div class="hours" aria-hidden="true">
+    {[9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].map((hour) => <span class:list={[hour % 3 !== 0 && 'minor']} style={`left:${across(hour * 60) * 100}%`}>{hour}:00</span>)}
+  </div>
+  <div class="now">
+    {slots.map((slot, i) => (
+      <article data-slot data-from={slot.from} data-to={slot.to} data-text={`${slot.time}, ${slot.title}${slot.talk ? `, ${slot.talk.speaker}` : ''}`} hidden={i !== first}>
+        <p class="now-time">{slot.time}</p>
+        <div><h2>{slot.title}</h2>{slot.talk && <p class="now-speaker"><strong>{slot.talk.speaker}</strong>, {slot.talk.role}</p>}</div>
+        <p class="now-note">{slot.note}</p>
+      </article>
+    ))}
+  </div>
+  <p class="hint" data-hint hidden>Drag the sun through the day.</p>
+</div>
+
+<script>
+  import { dates } from '../data/conf';
+  import { across, END, START, sunHeight } from '../lib/sky';
+
+  const root = document.querySelector<HTMLElement>('[data-horizon]')!;
+  const scrub = root.querySelector<HTMLInputElement>('[data-scrub]')!;
+  const sun = root.querySelector<HTMLElement>('[data-sun]')!;
+  const glint = root.querySelector<HTMLElement>('[data-glint]')!;
+  const slots = [...root.querySelectorAll<HTMLElement>('[data-slot]')];
+  const cells = [...root.querySelectorAll<HTMLElement>('[data-cell]')];
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let shown = START - 30;
+  let run = 0;
+
+  function place(minute: number) {
+    shown = minute;
+    const height = sunHeight(minute);
+    sun.style.left = glint.style.left = `${across(minute) * 100}%`;
+    sun.style.bottom = `${height * 100}%`;
+    glint.style.opacity = String(Math.max(0, Math.min(1, height * 6)));
+    sun.style.setProperty('--warm', `${Math.round(Math.max(0, Math.min(1, (minute - 900) / 200)) * 100)}%`);
+  }
+  function choose(minute: number) {
+    slots.forEach((slot, i) => {
+      const here = minute >= Number(slot.dataset.from) && (minute < Number(slot.dataset.to) || i === slots.length - 1);
+      slot.hidden = !here;
+      cells[i].classList.toggle('chosen', here);
+      if (here) scrub.setAttribute('aria-valuetext', slot.dataset.text!);
+    });
+  }
+  function travel(to: number, length: number) {
+    const from = shown;
+    const id = ++run;
+    if (still || !length) return place(to);
+    const start = performance.now();
+    requestAnimationFrame(function step(time) {
+      if (id !== run) return;
+      const share = Math.min(1, Math.max(0, (time - start) / length));
+      place(from + (to - from) * (1 - (1 - share) ** 3));
+      if (share < 1) requestAnimationFrame(step);
+    });
+  }
+
+  scrub.addEventListener('input', () => {
+    choose(scrub.valueAsNumber);
+    travel(scrub.valueAsNumber, Math.min(700, Math.abs(scrub.valueAsNumber - shown) * 4));
+  });
+  root.querySelector<HTMLElement>('[data-hint]')!.hidden = false;
+
+  // On the day itself, start at the current time in Lisbon.
+  const { today, minute } = dates();
+  if (today && minute >= START && minute <= END) scrub.value = String(minute);
+  choose(scrub.valueAsNumber);
+  place(shown);
+  travel(scrub.valueAsNumber, 1800);
+</script>

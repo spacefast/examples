@@ -82,9 +82,9 @@ export default function Schedule({ printed, live }: { printed: Workshop[]; live:
         {ready && <button onClick={() => window.print()}>Print schedule</button>}
       </div>
       <p class="source" role="status">
-        {published.length ? "Live schedule" : "Printed program"}
-        {offline && " · Can’t check for updates right now"}
-        {" · 90 minutes each · British Summer Time"}
+        {published.length ? "Live schedule" : "Printed schedule"}
+        {offline && " (offline, showing last copy)"}
+        . 90 minutes each, British Summer Time.
       </p>
       {ready && (
         <div class="tools">
@@ -99,7 +99,7 @@ export default function Schedule({ printed, live }: { printed: Workshop[]; live:
           <input
             type="search"
             aria-label="Search workshops"
-            placeholder="Workshop, tutor or place"
+            placeholder="Workshop, tutor, or place"
             value={query}
             onInput={(event) => setQuery(event.currentTarget.value)}
           />
@@ -110,11 +110,11 @@ export default function Schedule({ printed, live }: { printed: Workshop[]; live:
           const selected = saved.includes(workshop.slug);
           return (
             <li key={workshop.slug}>
-              {workshop.startTime ? <time>{workshop.startTime}</time> : <span>Time TBA</span>}
+              {workshop.startTime ? <time>{workshop.startTime}</time> : <span>Time to be set</span>}
               <div>
                 <h3>{workshop.title}</h3>
                 <span>
-                  {workshop.speaker} · {workshop.location}
+                  {workshop.speaker}, {workshop.location}
                 </span>
                 {selected && conflicts(workshop, agenda) && (
                   <strong>Overlaps another saved workshop</strong>
@@ -127,7 +127,7 @@ export default function Schedule({ printed, live }: { printed: Workshop[]; live:
                   aria-label={`Save ${workshop.title}`}
                   onClick={() => toggle(workshop.slug)}
                 >
-                  {selected ? "✓ Saved" : "+ Save"}
+                  {selected ? "Saved" : "Save"}
                 </button>
               )}
             </li>
@@ -138,11 +138,11 @@ export default function Schedule({ printed, live }: { printed: Workshop[]; live:
         <p role="status">
           {query ? (
             <>
-              No matches. <button onClick={() => setQuery("")}>Clear search</button>
+              No workshops match "{query}". <button onClick={() => setQuery("")}>Clear search</button>
             </>
           ) : (
             <>
-              Save a workshop to plan your day.{" "}
+              No saved workshops yet.{" "}
               <button onClick={() => setPersonal(false)}>See all workshops</button>
             </>
           )}
@@ -157,8 +157,8 @@ export default function Schedule({ printed, live }: { printed: Workshop[]; live:
             Saving doesn’t reserve a place.
           </p>
           {timed.length < agenda.length && <p>Workshops without times stay off the calendar.</p>}
-          {timed.length > 0 && <button onClick={download}>Download my day (.ics)</button>}
-          {exportError && <p role="alert">Download failed. Try again or print your schedule.</p>}
+          {timed.length > 0 && <button onClick={download}>Download calendar (.ics)</button>}
+          {exportError && <p role="alert">Couldn’t download the calendar. Try again or print the schedule.</p>}
         </div>
       )}
     </section>

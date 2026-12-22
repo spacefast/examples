@@ -1,33 +1,33 @@
 # Tasklane
 
-A polished multi-view task tracker built as a minimal Vite + React app — no
-backend, no accounts, everything saved in `localStorage`. It opens on a **kanban
-board** whose cards drag between workflow lanes (Backlog → To Do → In Progress →
-In Review → Done), each card showing labels, a priority dot, an assignee avatar,
-a relative due date, a subtask progress bar, and a comment count. A **List view**
-toggle shows the same tasks as a table you can sort by status, priority, or due
-date and group by lane, collapsing cleanly on mobile.
+A sprint board built with Vite and React. The board is the page: one bar at the
+top, then five lanes edge to edge (Backlog, To do, In progress, In review, Done).
+There is no backend and no account. Everything is saved in `localStorage`.
 
-Clicking any card opens a **detail drawer** that slides in from the right: edit
-the title inline, change status / assignee / priority / due date / labels, write
-a description, add and check off subtasks (with a live progress bar), and post
-comments to an activity thread. The toolbar adds full-text **search** and
-**filters** by person, priority, and label, and the header carries live sprint
-stats with a conic-gradient "cycle done" ring.
+Drag a card to another lane, or focus it and press Shift with an arrow key. Search
+and one Filters button narrow the board by person, priority and label. List view
+shows the same tasks as a table you can sort. Opening a card slides in a drawer
+where you change status, assignee, priority, due date, labels and description,
+check off subtasks and add comments. Deleting a task offers Undo.
 
-It seeds a believable "Orbit — Q3 mobile sprint" with five teammates and a dozen
-real tasks on first load, persists every edit (tasks, theme, and current view),
-and ships a **reset** button plus a light/dark theme. Mobile-first, fully
-keyboard-operable (Enter/Space opens a card, Esc closes the drawer), with good
-contrast in both themes. Built from `prompt.md` and published to Spacefast — see
-`meta.json` for the live link.
+The sample is a mobile sprint for "Orbit" with five teammates and 13 tasks, dated
+from today. Reset brings it back. Phones show one lane per screen with tabs.
+
+`prompt.md` is the prompt that builds it. The live link is in `meta.json`.
+
+## Files
+
+- `site/src/App.jsx`: state, filters, moves, delete and undo.
+- `site/src/components/`: bar, board, card, list, drawer and card wireframes.
+- `site/src/lib/seed.js`: the sample team and tasks.
+- `site/src/styles.css`: colours for both themes and all layout.
 
 ## Run it locally
 
 ```bash
 cd site
-bun install      # or npm install
-bun run dev      # or npm run dev
+bun install
+bun run dev
 ```
 
-Build the static bundle with `bun run build` — output lands in `site/dist/`.
+`bun run build` writes the static files to `site/dist/`.

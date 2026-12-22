@@ -1,59 +1,36 @@
-/* ============================================================
-   PRISM BREAKER — a neon-synthwave brick-breaker
-   Pure canvas + vanilla JS. No build step, no assets.
-   ============================================================ */
+/* Prism Breaker: a brick-breaker in a dark room.
+   The ball is the only lamp. Its light is white until it lands on a brick, where it
+   splits into a spectrum by distance. Plain canvas, no build step, no assets. */
 (function () {
   "use strict";
 
-  // ---------- Canvas ----------
-  const canvas = document.getElementById("game");
-  const ctx = canvas.getContext("2d");
-  const W = canvas.width;   // 800 (logical units)
-  const H = canvas.height;  // 600
-
-  // ---------- DOM ----------
   const $ = (id) => document.getElementById(id);
-  const els = {
-    score: $("scoreVal"), lives: $("livesVal"), level: $("levelVal"), best: $("bestVal"),
-    titleScreen: $("titleScreen"), titleBest: $("titleBest"),
-    messageScreen: $("messageScreen"), msgKicker: $("msgKicker"), msgHeading: $("msgHeading"),
-    msgScore: $("msgScore"), msgBest: $("msgBest"), msgBtn: $("msgBtn"),
-    pauseScreen: $("pauseScreen"), launchHint: $("launchHint"),
-    playBtn: $("playBtn"), howBtn: $("howBtn"), resumeBtn: $("resumeBtn"),
-    muteBtn: $("muteBtn"),
-    howModal: $("howModal"), howClose: $("howClose"), howScrim: $("howScrim"),
-    touchLeft: $("touchLeft"), touchRight: $("touchRight"), touchLaunch: $("touchLaunch"),
-  };
+  const canvas = $("game");
+  const ctx = canvas.getContext("2d");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const Audio = window.PrismAudio;
 
-  // ---------- Audio shim ----------
-  const Audio = window.PrismAudio || { play() {}, setMuted() {}, resume() {}, isMuted: () => false };
+  // ---------- Field ----------
+  // Logical units: always 800 wide. The height follows the window, so phones get
+  // a tall field instead of a tiny wide one.
+  const W = 800;
+  let H = 600;
+  let unit = 1;  // logical units per CSS pixel
+  let ratio = 1; // canvas pixels per logical unit
+  const wall = document.createElement("canvas");  // brick shapes, drawn when they change
+  const light = document.createElement("canvas"); // light in the room this frame
+  const wctx = wall.getContext("2d");
+  const lctx = light.getContext("2d");
 
-  // ---------- Persistent best ----------
-  const BEST_KEY = "prismbreaker.best.v1";
-  let best = 0;
-  try { best = parseInt(localStorage.getItem(BEST_KEY) || "0", 10) || 0; } catch (e) { best = 0; }
-
-  // ---------- Palette ----------
-  const COLORS = {
-    cyan: "#00f0ff", magenta: "#ff2e97", violet: "#9d4edd",
-    gold: "#ffd166", lime: "#b6ff3c", orange: "#ff7b3c",
-  };
-  // Brick colors by hit-points tier
-  const TIER = {
-    1: { fill: COLORS.cyan, glow: "rgba(0,240,255,0.6)", points: 50 },
-    2: { fill: COLORS.magenta, glow: "rgba(255,46,151,0.6)", points: 90 },
-    3: { fill: COLORS.gold, glow: "rgba(255,209,102,0.6)", points: 150 },
-  };
-
-  // ---------- Levels (13 columns) ----------
+  // ---------- Levels: hits needed per brick, 13 columns ----------
   const LEVELS = [
-    [ // 1 — The Wall
+    [
       "1111111111111",
       "1111111111111",
       "2222222222222",
       "1111111111111",
     ],
-    [ // 2 — Pyramid
+    [
       "......2......",
       ".....222.....",
       "....22122....",
@@ -61,14 +38,14 @@
       "..221111122..",
       ".22111111122.",
     ],
-    [ // 3 — Lattice
+    [
       ".1.1.1.1.1.1.",
       "1.2.2.2.2.2.1",
       ".2.3.3.3.3.2.",
       "1.2.2.2.2.2.1",
       ".1.1.1.1.1.1.",
     ],
-    [ // 4 — Fortress
+    [
       "3333333333333",
       "3...........3",
       "3.222222222.3",
@@ -77,7 +54,7 @@
       "3.222222222.3",
       "3333333333333",
     ],
-    [ // 5 — The Prism
+    [
       "1322222222231",
       "3.2.2.2.2.2.3",
       "23.2.3.3.2.32",
@@ -87,868 +64,541 @@
       "1322222222231",
     ],
   ];
-  const COLS = 13;
-  const FIELD_PAD = 46;
-  const BRICK_TOP = 62;
-  const BRICK_GAP = 6;
-  const BRICK_H = 26;
+  // The start screen's name, built from the same bricks.
+  const NAME = [
+    ".....1111.1111.111.1111.1...1.....",
+    ".....1..1.1..1..1..1....11.11.....",
+    ".....1111.1111..1..1111.1.1.1.....",
+    ".....1....1.1...1.....1.1...1.....",
+    ".....1....1..1.111.1111.1...1.....",
+    "..................................",
+    "1111.1111.1111.1111.1..1.1111.1111",
+    "1..1.1..1.1....1..1.1.1..1....1..1",
+    "111..1111.111..1111.11...111..1111",
+    "1..1.1.1..1....1..1.1.1..1....1.1.",
+    "1111.1..1.1111.1..1.1..1.1111.1..1",
+  ];
+  const POINTS = { 1: 50, 2: 90, 3: 150 };
+  const START_LIVES = 3;
+  const MAX_LIVES = 6;
 
-  // ---------- Game state ----------
-  const State = { TITLE: "title", READY: "ready", PLAYING: "playing", PAUSED: "paused", LEVELCLEAR: "levelclear", GAMEOVER: "gameover", WIN: "win" };
-  let state = State.TITLE;
+  // White at the lamp, then red to violet with distance.
+  const SPECTRUM = [
+    [0, "255,255,255", 1], [0.16, "255,255,255", 1], [0.28, "255,77,61", 1], [0.42, "255,160,30", 0.95],
+    [0.54, "255,230,70", 0.85], [0.66, "50,220,95", 0.75], [0.78, "24,200,255", 0.65], [0.9, "85,95,255", 0.5], [1, "170,70,255", 0],
+  ];
+  const reach = () => 330 * Math.sqrt(H / 600);
 
-  let score = 0, lives = 3, level = 1, combo = 1;
-  let bricks = [];
-  let balls = [];
-  let powerups = [];
-  let lasers = [];
-  let particles = [];
-  let floats = [];
-  let shake = 0;
+  // ---------- State ----------
+  const BEST_KEY = "prismbreaker.best.v1";
+  let best = 0;
+  try { best = parseInt(localStorage.getItem(BEST_KEY), 10) || 0; } catch (e) { /* private mode */ }
 
-  const paddle = {
-    w: 120, baseW: 120, h: 16,
-    x: W / 2, y: H - 42,
-    speed: 9,
-    laser: false,
-  };
-
-  const ballBaseR = 9;
-  let levelBaseSpeed = 6.0;
-
-  // timed power-up effects
+  let state = "title"; // title, ready, playing, paused, cleared, over, won
+  let score = 0, lives = START_LIVES, level = 1, combo = 1;
+  let bricks = [], balls = [], powerups = [], lasers = [], sparks = [], floats = [], rings = [], flashes = [];
+  let shake = 0, sinceRing = 0;
   const effects = { wide: 0, slow: 0, laser: 0 };
-
-  // input
+  const paddle = { w: 120, h: 16, x: W / 2, y: 0, speed: 9 };
   const keys = { left: false, right: false };
-  let pointerActive = false;
   let pointerX = null;
 
-  // ---------- Helpers ----------
-  function levelSpeed(lv) { return 5.6 + (lv - 1) * 0.55; }
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  // a touch screen shows the field smaller, so the ball, paddle and bricks grow
+  const bigger = () => clamp(unit * 0.62, 1, 1.4);
+  const ballR = () => 9 * bigger();
 
-  function makeBall(x, y, vx, vy, stuck) {
-    return { x, y, vx: vx || 0, vy: vy || 0, r: ballBaseR, stuck: !!stuck, trail: [] };
+  function resize() {
+    const box = $("field").getBoundingClientRect();
+    H = Math.round(clamp((W * box.height) / box.width, 440, 1500));
+    const css = Math.min(box.width, (box.height * W) / H);
+    unit = W / css;
+    ratio = (css / W) * Math.min(devicePixelRatio || 1, 2);
+    canvas.style.width = `${css}px`;
+    canvas.style.height = `${(css * H) / W}px`;
+    for (const c of [canvas, wall, light]) { c.width = Math.round(W * ratio); c.height = Math.round(H * ratio); }
+    paddle.y = H - 42;
+    for (const b of balls) b.y = Math.min(b.y, paddle.y - 30);
+    if (state === "title" || state === "won") buildName();
+    drawWall();
   }
 
-  function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
-
-  function setText(el, v) { el.textContent = v; }
-
-  function bump(el) { el.classList.remove("is-bump"); void el.offsetWidth; el.classList.add("is-bump"); }
-
-  // ---------- HUD ----------
-  function renderHud() {
-    setText(els.score, score.toLocaleString());
-    setText(els.level, level);
-    setText(els.best, best.toLocaleString());
-    els.lives.textContent = lives > 0 ? "●".repeat(lives) : "—";
+  // ---------- Bricks ----------
+  function build(rows, { pad, top, gap, h }) {
+    const cols = rows[0].length;
+    const w = (W - pad * 2 - gap * (cols - 1)) / cols;
+    bricks = rows.flatMap((row, r) => [...row].flatMap((ch, c) => {
+      const hp = Number(ch) || 0;
+      return hp ? [{ x: pad + c * (w + gap), y: top + r * (h + gap), w, h, hp, max: hp }] : [];
+    }));
+  }
+  function buildName() {
+    const h = clamp(H / 34, 17, 30);
+    build(NAME, { pad: 34, top: H * (state === "won" ? 0.06 : 0.16), gap: 3, h });
   }
 
-  function addScore(n, x, y) {
-    score += n;
-    bump(els.score);
-    setText(els.score, score.toLocaleString());
-    if (x != null) floats.push({ x, y, text: "+" + n, life: 1, vy: -0.6 });
-  }
-
-  // ---------- Level build ----------
-  function buildBricks(layout) {
-    bricks = [];
-    const areaW = W - FIELD_PAD * 2;
-    const bw = (areaW - BRICK_GAP * (COLS - 1)) / COLS;
-    for (let r = 0; r < layout.length; r++) {
-      const row = layout[r];
-      for (let c = 0; c < COLS && c < row.length; c++) {
-        const ch = row[c];
-        const hp = ch >= "1" && ch <= "3" ? parseInt(ch, 10) : 0;
-        if (!hp) continue;
-        bricks.push({
-          x: FIELD_PAD + c * (bw + BRICK_GAP),
-          y: BRICK_TOP + r * (BRICK_H + BRICK_GAP),
-          w: bw, h: BRICK_H,
-          hp, maxHp: hp, alive: true,
-        });
-      }
+  // A brick shows one bar for each hit it still needs.
+  function drawWall() {
+    wctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    wctx.clearRect(0, 0, W, H);
+    wctx.fillStyle = "#fff";
+    for (const b of bricks) {
+      const bar = (b.h - (b.hp - 1) * 4) / b.hp;
+      for (let i = 0; i < b.hp; i++) wctx.fillRect(b.x, b.y + i * (bar + 4), b.w, bar);
     }
-  }
-
-  function aliveBricks() {
-    let n = 0;
-    for (const b of bricks) if (b.alive) n++;
-    return n;
+    // the side walls and the ceiling catch light too
+    wctx.fillRect(0, 0, 3, H);
+    wctx.fillRect(W - 3, 0, 3, H);
+    wctx.fillRect(0, 0, W, 3);
   }
 
   // ---------- Flow ----------
+  function show(id) {
+    for (const s of ["titleScreen", "messageScreen", "pauseScreen", "launchHint"]) $(s).hidden = s !== id;
+    $("pauseBtn").hidden = state !== "playing";
+  }
+
+  function hud() {
+    $("scoreVal").textContent = score.toLocaleString();
+    $("levelVal").textContent = level;
+    $("bestVal").textContent = best.toLocaleString();
+    $("livesVal").innerHTML = `${"<i></i>".repeat(lives)}<span class="${lives ? "sr" : ""}">${lives}</span>`;
+  }
+
   function startGame() {
-    score = 0; lives = 3; level = 1; combo = 1;
+    score = 0; lives = START_LIVES; level = 1;
     Audio.resume();
     loadLevel();
   }
 
   function loadLevel() {
-    levelBaseSpeed = levelSpeed(level);
-    buildBricks(LEVELS[(level - 1) % LEVELS.length]);
-    powerups = []; lasers = []; particles = []; floats = [];
-    effects.wide = 0; effects.slow = 0; effects.laser = 0;
-    paddle.w = paddle.baseW; paddle.laser = false; paddle.x = W / 2;
-    balls = [resetBallOnPaddle()];
+    build(LEVELS[level - 1], { pad: 46, top: 62, gap: 6, h: 26 * clamp(H / 760, 1, 1.7) });
+    drawWall();
+    sparks = []; floats = []; flashes = []; rings = [];
+    paddle.x = W / 2;
+    newBall();
+    rings.push({ x: W / 2, y: paddle.y, r: 0 }); // a first look at the wall
+  }
+
+  function newBall() {
+    powerups = []; lasers = [];
+    effects.wide = effects.slow = effects.laser = 0;
     combo = 1;
-    state = State.READY;
-    hideAllOverlays();
-    els.launchHint.classList.add("is-active");
-    renderHud();
+    balls = [{ x: paddle.x, y: 0, vx: 0, vy: 0, stuck: true }];
+    state = "ready";
+    show("launchHint");
+    hud();
   }
 
-  function resetBallOnPaddle() {
-    return makeBall(paddle.x, paddle.y - paddle.h / 2 - ballBaseR - 1, 0, 0, true);
+  function launch() {
+    const a = Math.random() * 0.5 - 0.25;
+    for (const b of balls) if (b.stuck) { b.stuck = false; aim(b, Math.sin(a), -Math.cos(a)); }
+    state = "playing";
+    show(null);
+    Audio.play("launch");
   }
 
-  function launchBall() {
-    let launched = false;
-    for (const b of balls) {
-      if (b.stuck) {
-        const angle = (-Math.PI / 2) + (Math.random() * 0.5 - 0.25);
-        const spd = currentSpeed();
-        b.vx = Math.cos(angle) * spd;
-        b.vy = Math.sin(angle) * spd;
-        b.stuck = false;
-        launched = true;
-      }
-    }
-    if (launched) {
-      state = State.PLAYING;
-      els.launchHint.classList.remove("is-active");
-      Audio.play("launch");
-    }
+  // A tall field needs a faster ball to keep the same rhythm.
+  const speed = () => (5.6 + (level - 1) * 0.55) * Math.sqrt(H / 600) * (effects.slow > 0 ? 0.62 : 1);
+
+  function aim(b, x, y) {
+    const len = Math.hypot(x, y) || 1;
+    x /= len; y /= len;
+    if (Math.abs(y) < 0.18) y = y < 0 ? -0.18 : 0.18; // never bounce sideways for ever
+    const k = speed() / Math.hypot(x, y);
+    b.vx = x * k; b.vy = y * k;
   }
 
-  function currentSpeed() {
-    return levelBaseSpeed * (effects.slow > 0 ? 0.62 : 1);
-  }
-
-  function loseLife() {
+  function loseBall() {
     lives--;
-    shake = 14;
+    shake = calm.matches ? 0 : 14;
     Audio.play("lose");
-    renderHud();
-    if (lives <= 0) {
-      gameOver();
-    } else {
-      // soft reset: clear power-up effects and drops, keep bricks
-      powerups = []; lasers = [];
-      effects.wide = 0; effects.slow = 0; effects.laser = 0;
-      paddle.w = paddle.baseW; paddle.laser = false;
-      combo = 1;
-      balls = [resetBallOnPaddle()];
-      state = State.READY;
-      els.launchHint.classList.add("is-active");
-    }
-  }
-
-  function levelCleared() {
-    Audio.play("levelup");
-    if (level >= LEVELS.length) {
-      win();
-    } else {
-      state = State.LEVELCLEAR;
-      els.launchHint.classList.remove("is-active");
-      showMessage({
-        kicker: "Level " + level + " cleared",
-        heading: "NICE BREAK",
-        btn: "Next level →",
-        onBtn: () => { level++; loadLevel(); },
-      });
-    }
-  }
-
-  function gameOver() {
-    state = State.GAMEOVER;
-    commitBest();
+    if (lives > 0) return newBall();
+    finish("over", "Game over", "Play again", startGame);
     Audio.play("gameover");
-    els.launchHint.classList.remove("is-active");
-    showMessage({
-      kicker: "Game over",
-      heading: "WALL WINS",
-      btn: "Play again",
-      onBtn: () => startGame(),
-    });
   }
 
-  function win() {
-    state = State.WIN;
-    commitBest();
+  function clearLevel() {
     Audio.play("levelup");
-    els.launchHint.classList.remove("is-active");
-    showMessage({
-      kicker: "All five levels cleared",
-      heading: "PRISM MASTER",
-      btn: "Play again",
-      onBtn: () => startGame(),
-    });
+    if (level < LEVELS.length) return finish("cleared", `Level ${level} cleared`, "Next level", () => { level++; loadLevel(); });
+    finish("won", `All ${LEVELS.length} levels cleared`, "Play again", startGame);
+    buildName();
+    drawWall();
   }
 
-  function commitBest() {
+  let next = startGame;
+  function finish(to, heading, button, action) {
+    state = to;
+    next = action;
+    powerups = []; lasers = [];
+    balls = balls.slice(0, 1);
+    effects.wide = effects.slow = effects.laser = 0;
     if (score > best) {
       best = score;
-      try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) {}
+      try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) { /* private mode */ }
     }
-    renderHud();
+    hud();
+    $("msgHeading").textContent = heading;
+    $("msgScore").textContent = score.toLocaleString();
+    $("msgBest").textContent = best.toLocaleString();
+    $("msgBtn").textContent = button;
+    $("messageScreen").classList.toggle("panel--won", to === "won");
+    show("messageScreen");
+    $("msgBtn").focus();
   }
 
-  // ---------- Overlays ----------
-  function hideAllOverlays() {
-    els.titleScreen.classList.remove("is-active");
-    els.messageScreen.classList.remove("is-active");
-    els.messageScreen.setAttribute("aria-hidden", "true");
-    els.pauseScreen.classList.remove("is-active");
-    els.pauseScreen.setAttribute("aria-hidden", "true");
+  function pause() {
+    if (state !== "playing") return;
+    state = "paused";
+    show("pauseScreen");
+    $("resumeBtn").focus();
   }
-
-  let messageAction = null;
-  function showMessage({ kicker, heading, btn, onBtn }) {
-    hideAllOverlays();
-    setText(els.msgKicker, kicker);
-    setText(els.msgHeading, heading);
-    setText(els.msgScore, score.toLocaleString());
-    setText(els.msgBest, best.toLocaleString());
-    setText(els.msgBtn, btn);
-    messageAction = onBtn;
-    els.messageScreen.classList.add("is-active");
-    els.messageScreen.setAttribute("aria-hidden", "false");
-    els.msgBtn.focus();
-  }
-
-  function togglePause(force) {
-    if (state === State.PLAYING || force === true) {
-      if (state !== State.PLAYING) return;
-      state = State.PAUSED;
-      els.pauseScreen.classList.add("is-active");
-      els.pauseScreen.setAttribute("aria-hidden", "false");
-    } else if (state === State.PAUSED) {
-      state = State.PLAYING;
-      els.pauseScreen.classList.remove("is-active");
-      els.pauseScreen.setAttribute("aria-hidden", "true");
-    }
+  function resume() {
+    if (state !== "paused") return;
+    state = "playing";
+    show(null);
   }
 
   // ---------- Power-ups ----------
-  const POWER_TABLE = [
-    { type: "multi", color: COLORS.cyan, letter: "M", weight: 26 },
-    { type: "wide", color: COLORS.lime, letter: "W", weight: 24 },
-    { type: "slow", color: COLORS.violet, letter: "S", weight: 22 },
-    { type: "laser", color: COLORS.magenta, letter: "L", weight: 18 },
-    { type: "life", color: COLORS.gold, letter: "+", weight: 6 },
-  ];
-  const POWER_TOTAL = POWER_TABLE.reduce((s, p) => s + p.weight, 0);
+  const POWERS = [["M", 26], ["W", 24], ["S", 22], ["L", 18], ["+", 6]];
 
-  function maybeDropPower(x, y) {
-    if (Math.random() > 0.20) return;
-    let roll = Math.random() * POWER_TOTAL;
-    let pick = POWER_TABLE[0];
-    for (const p of POWER_TABLE) { if (roll < p.weight) { pick = p; break; } roll -= p.weight; }
-    powerups.push({ x, y, vy: 2.6, type: pick.type, color: pick.color, letter: pick.letter, w: 30, h: 18 });
+  function maybeDrop(x, y) {
+    if (Math.random() > 0.2) return;
+    let roll = Math.random() * POWERS.reduce((sum, p) => sum + p[1], 0);
+    const pick = POWERS.find((p) => (roll -= p[1]) < 0) || POWERS[0];
+    powerups.push({ x, y, letter: pick[0] });
   }
 
-  function applyPower(type) {
+  function take(letter) {
     Audio.play("power");
-    switch (type) {
-      case "multi": {
-        const live = balls.filter((b) => !b.stuck);
-        const src = live.length ? live : balls;
-        const additions = [];
-        for (const b of src) {
-          if (balls.length + additions.length >= 6) break;
-          for (let k = 0; k < 2; k++) {
-            if (balls.length + additions.length >= 6) break;
-            const spd = currentSpeed();
-            const ang = Math.atan2(b.vy || -1, b.vx || 0) + (k === 0 ? -0.45 : 0.45);
-            additions.push(makeBall(b.x, b.y, Math.cos(ang) * spd, Math.sin(ang) * spd, false));
-          }
-        }
-        balls = balls.concat(additions);
-        break;
+    if (letter === "M") {
+      for (const b of [...balls]) for (const turn of [-0.45, 0.45]) {
+        if (balls.length >= 6) return;
+        const a = Math.atan2(b.vy, b.vx) + turn;
+        const extra = { x: b.x, y: b.y, stuck: false };
+        aim(extra, Math.cos(a), Math.sin(a));
+        balls.push(extra);
       }
-      case "wide": effects.wide = 12 * 60; paddle.w = paddle.baseW * 1.6; break;
-      case "slow": effects.slow = 8 * 60; break;
-      case "laser": effects.laser = 10 * 60; paddle.laser = true; break;
-      case "life": lives = Math.min(lives + 1, 6); renderHud(); bump(els.lives); break;
     }
+    if (letter === "W") effects.wide = 12 * 60;
+    if (letter === "S") { effects.slow = 8 * 60; for (const b of balls) aim(b, b.vx, b.vy); }
+    if (letter === "L") effects.laser = 10 * 60;
+    if (letter === "+") { lives = Math.min(lives + 1, MAX_LIVES); hud(); }
   }
 
-  function fireLaser() {
-    if (!paddle.laser) return;
-    const y = paddle.y - paddle.h;
-    lasers.push({ x: paddle.x - paddle.w / 2 + 8, y, vy: -11 });
-    lasers.push({ x: paddle.x + paddle.w / 2 - 8, y, vy: -11 });
+  function fire() {
+    if (effects.laser <= 0) return;
+    for (const side of [-1, 1]) lasers.push({ x: paddle.x + side * (paddle.w / 2 - 8), y: paddle.y - 16 });
     Audio.play("laser");
   }
 
-  // ---------- Particles ----------
-  function burst(x, y, color, n) {
+  // ---------- Hits ----------
+  function spark(x, y, n) {
     for (let i = 0; i < n; i++) {
-      const a = Math.random() * Math.PI * 2;
-      const s = 1 + Math.random() * 4;
-      particles.push({
-        x, y,
-        vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1,
-        life: 1, color, size: 2 + Math.random() * 3,
-      });
+      const a = Math.random() * Math.PI * 2, s = 1 + Math.random() * 4;
+      const [, rgb] = SPECTRUM[2 + Math.floor(Math.random() * 6)];
+      sparks.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1, life: 1, rgb });
     }
   }
 
-  // ---------- Collision ----------
-  function damageBrick(b, x, y) {
+  function hit(b, x, y) {
     b.hp--;
-    if (b.hp <= 0) {
-      b.alive = false;
-      const pts = Math.round(TIER[b.maxHp].points * combo);
-      addScore(pts, b.x + b.w / 2, b.y);
-      burst(b.x + b.w / 2, b.y + b.h / 2, TIER[b.maxHp].fill, 14);
-      maybeDropPower(b.x + b.w / 2, b.y + b.h / 2);
-      Audio.play("brick");
-      combo = Math.min(combo + 0.25, 4);
-    } else {
-      burst(x, y, TIER[b.maxHp].fill, 5);
+    if (b.hp > 0) {
+      spark(x, y, 4);
       Audio.play("crack");
+    } else {
+      const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+      const points = Math.round(POINTS[b.max] * combo);
+      score += points;
+      combo = Math.min(combo + 0.25, 4);
+      bricks.splice(bricks.indexOf(b), 1);
+      floats.push({ x: cx, y: b.y, text: `+${points}`, life: 1 });
+      flashes.push({ x: cx, y: cy, life: 1 });
+      spark(cx, cy, 12);
+      maybeDrop(cx, cy);
+      Audio.play("brick");
+      $("scoreVal").textContent = score.toLocaleString();
     }
+    drawWall();
   }
 
-  // circle vs brick AABB; reflect ball, return true on hit
-  function ballBrickCollision(ball) {
+  function bounceOffBricks(ball, r) {
     for (const b of bricks) {
-      if (!b.alive) continue;
-      const nx = clamp(ball.x, b.x, b.x + b.w);
-      const ny = clamp(ball.y, b.y, b.y + b.h);
-      const dx = ball.x - nx;
-      const dy = ball.y - ny;
-      if (dx * dx + dy * dy <= ball.r * ball.r) {
-        // resolve along axis of least penetration
-        const overlapL = ball.x - b.x;          // dist from left
-        const overlapR = b.x + b.w - ball.x;    // dist to right
-        const overlapT = ball.y - b.y;
-        const overlapB = b.y + b.h - ball.y;
-        const minX = Math.min(overlapL, overlapR);
-        const minY = Math.min(overlapT, overlapB);
-        if (minX < minY) {
-          ball.vx = -ball.vx;
-          // push out along the shallower horizontal axis
-          ball.x += (overlapL < overlapR ? -1 : 1) * (minX + 0.5);
-        } else {
-          ball.vy = -ball.vy;
-          ball.y += (overlapT < overlapB ? -1 : 1) * (minY + 0.5);
-        }
-        damageBrick(b, nx, ny);
-        return true;
+      const nx = clamp(ball.x, b.x, b.x + b.w), ny = clamp(ball.y, b.y, b.y + b.h);
+      if ((ball.x - nx) ** 2 + (ball.y - ny) ** 2 > r * r) continue;
+      // turn back along the axis with the least overlap
+      const left = ball.x + r - b.x, right = b.x + b.w - (ball.x - r);
+      const top = ball.y + r - b.y, bottom = b.y + b.h - (ball.y - r);
+      if (Math.min(left, right) < Math.min(top, bottom)) {
+        const s = left < right ? -1 : 1;
+        ball.vx = s * Math.abs(ball.vx);
+        ball.x += s * Math.min(left, right);
+      } else {
+        const s = top < bottom ? -1 : 1;
+        ball.vy = s * Math.abs(ball.vy);
+        ball.y += s * Math.min(top, bottom);
       }
-    }
-    return false;
-  }
-
-  function ballPaddleCollision(ball) {
-    if (ball.vy <= 0) return;
-    const px = paddle.x - paddle.w / 2;
-    const top = paddle.y - paddle.h / 2;
-    if (
-      ball.y + ball.r >= top &&
-      ball.y - ball.r <= paddle.y + paddle.h / 2 &&
-      ball.x >= px - ball.r && ball.x <= px + paddle.w + ball.r
-    ) {
-      const rel = clamp((ball.x - paddle.x) / (paddle.w / 2), -1, 1);
-      const maxAngle = (60 * Math.PI) / 180;
-      const angle = rel * maxAngle;
-      const spd = currentSpeed();
-      ball.vx = Math.sin(angle) * spd;
-      ball.vy = -Math.cos(angle) * spd;
-      ball.y = top - ball.r - 0.5;
-      combo = 1;
-      Audio.play("paddle");
-    }
-  }
-
-  // ---------- Update ----------
-  function updatePaddle(dt) {
-    if (pointerActive && pointerX != null) {
-      // ease toward pointer
-      paddle.x += (pointerX - paddle.x) * Math.min(1, 0.35 * dt);
-    }
-    if (keys.left) paddle.x -= paddle.speed * dt;
-    if (keys.right) paddle.x += paddle.speed * dt;
-    const half = paddle.w / 2;
-    paddle.x = clamp(paddle.x, half + 2, W - half - 2);
-  }
-
-  function updateBalls(dt) {
-    for (const ball of balls) {
-      if (ball.stuck) {
-        ball.x = paddle.x;
-        ball.y = paddle.y - paddle.h / 2 - ball.r - 1;
-        continue;
-      }
-      // trail
-      ball.trail.push({ x: ball.x, y: ball.y });
-      if (ball.trail.length > 8) ball.trail.shift();
-
-      // substep to avoid tunneling
-      const stepDist = Math.hypot(ball.vx, ball.vy) * dt;
-      const steps = Math.max(1, Math.ceil(stepDist / (ball.r * 0.9)));
-      const sdt = dt / steps;
-      for (let s = 0; s < steps; s++) {
-        ball.x += ball.vx * sdt;
-        ball.y += ball.vy * sdt;
-        // walls
-        if (ball.x - ball.r < 0) { ball.x = ball.r; ball.vx = Math.abs(ball.vx); Audio.play("wall"); }
-        else if (ball.x + ball.r > W) { ball.x = W - ball.r; ball.vx = -Math.abs(ball.vx); Audio.play("wall"); }
-        if (ball.y - ball.r < 0) { ball.y = ball.r; ball.vy = Math.abs(ball.vy); Audio.play("wall"); }
-        ballBrickCollision(ball);
-        ballPaddleCollision(ball);
-        if (ball.y - ball.r > H) { ball.dead = true; break; }
-      }
-    }
-    // drop dead balls
-    const before = balls.length;
-    balls = balls.filter((b) => !b.dead);
-    if (balls.length === 0 && before > 0) {
-      loseLife();
+      if (state === "playing") hit(b, nx, ny);
       return;
     }
   }
 
-  function updatePowerups(dt) {
-    for (const p of powerups) {
-      p.y += p.vy * dt;
-      // caught?
-      const px = paddle.x - paddle.w / 2;
-      if (
-        p.y + p.h / 2 >= paddle.y - paddle.h / 2 &&
-        p.y - p.h / 2 <= paddle.y + paddle.h / 2 &&
-        p.x >= px - 8 && p.x <= px + paddle.w + 8
-      ) {
-        p.caught = true;
-        applyPower(p.type);
-        floats.push({ x: p.x, y: p.y, text: p.letter, life: 1, vy: -0.8, color: p.color });
+  function moveBall(ball, dt) {
+    const r = ballR();
+    const steps = Math.max(1, Math.ceil((Math.hypot(ball.vx, ball.vy) * dt) / (r * 0.8)));
+    for (let i = 0; i < steps; i++) {
+      ball.x += (ball.vx * dt) / steps;
+      ball.y += (ball.vy * dt) / steps;
+      if (ball.x < r) { ball.x = r; ball.vx = Math.abs(ball.vx); Audio.play(state === "playing" ? "wall" : ""); }
+      if (ball.x > W - r) { ball.x = W - r; ball.vx = -Math.abs(ball.vx); Audio.play(state === "playing" ? "wall" : ""); }
+      if (ball.y < r) { ball.y = r; ball.vy = Math.abs(ball.vy); Audio.play(state === "playing" ? "wall" : ""); }
+      bounceOffBricks(ball, r);
+      if (state !== "playing") {
+        if (ball.y > H - r) { ball.y = H - r; ball.vy = -Math.abs(ball.vy); }
+        continue;
       }
-    }
-    powerups = powerups.filter((p) => !p.caught && p.y - p.h < H);
-  }
-
-  function updateLasers(dt) {
-    for (const l of lasers) {
-      l.y += l.vy * dt;
-      for (const b of bricks) {
-        if (!b.alive) continue;
-        if (l.x >= b.x && l.x <= b.x + b.w && l.y <= b.y + b.h && l.y >= b.y) {
-          damageBrick(b, l.x, l.y);
-          l.dead = true;
-          break;
-        }
+      const top = paddle.y - paddle.h / 2;
+      if (ball.vy > 0 && ball.y + r >= top && ball.y - r <= paddle.y + paddle.h / 2 && Math.abs(ball.x - paddle.x) <= paddle.w / 2 + r) {
+        const a = clamp((ball.x - paddle.x) / (paddle.w / 2), -1, 1) * (Math.PI / 3);
+        ball.y = top - r - 0.5;
+        aim(ball, Math.sin(a), -Math.cos(a));
+        combo = 1;
+        if (sinceRing > 40) { rings.push({ x: ball.x, y: ball.y, r: 0 }); sinceRing = 0; }
+        Audio.play("paddle");
       }
+      if (ball.y - r > H) { ball.gone = true; return; }
     }
-    lasers = lasers.filter((l) => !l.dead && l.y > -10);
   }
 
-  function updateParticles(dt) {
-    for (const p of particles) {
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      p.vy += 0.18 * dt;
-      p.life -= 0.03 * dt;
-    }
-    particles = particles.filter((p) => p.life > 0);
-  }
-
-  function updateFloats(dt) {
-    for (const f of floats) {
-      f.y += f.vy * dt;
-      f.life -= 0.02 * dt;
-    }
-    floats = floats.filter((f) => f.life > 0);
-  }
-
-  function updateEffects(dt) {
-    if (effects.wide > 0) { effects.wide -= dt; if (effects.wide <= 0) paddle.w = paddle.baseW; }
-    if (effects.slow > 0) effects.slow -= dt;
-    if (effects.laser > 0) { effects.laser -= dt; if (effects.laser <= 0) paddle.laser = false; }
-  }
-
+  // ---------- Update ----------
   function update(dt) {
-    if (state === State.PLAYING) {
-      updatePaddle(dt);
-      updateBalls(dt);
-      if (state !== State.PLAYING) return; // life lost mid-update
-      updatePowerups(dt);
-      updateLasers(dt);
-      updateEffects(dt);
-      if (aliveBricks() === 0) { levelCleared(); }
-    } else if (state === State.READY) {
-      updatePaddle(dt);
-      updateBalls(dt); // keeps ball glued to paddle
+    if (state === "paused") return;
+    const playing = state === "playing";
+
+    if (playing || state === "ready") {
+      if (pointerX != null) paddle.x += (pointerX - paddle.x) * Math.min(1, 0.4 * dt);
+      if (keys.left) paddle.x -= paddle.speed * dt;
+      if (keys.right) paddle.x += paddle.speed * dt;
+      const wide = 120 * bigger() * (effects.wide > 0 ? 1.6 : 1);
+      paddle.w += (wide - paddle.w) * Math.min(1, 0.3 * dt);
+      paddle.x = clamp(paddle.x, paddle.w / 2 + 3, W - paddle.w / 2 - 3);
     }
-    updateParticles(dt);
-    updateFloats(dt);
-    if (shake > 0) shake = Math.max(0, shake - dt);
-  }
 
-  // ---------- Render ----------
-  function roundRect(x, y, w, h, r) {
-    r = Math.min(r, w / 2, h / 2);
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
-  }
-
-  function drawBackground() {
-    const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, "#0c0220");
-    g.addColorStop(1, "#05010f");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
-
-    // faint horizon grid near bottom
-    ctx.save();
-    ctx.globalAlpha = 0.10;
-    ctx.strokeStyle = COLORS.violet;
-    ctx.lineWidth = 1;
-    for (let x = 0; x <= W; x += 50) {
-      ctx.beginPath(); ctx.moveTo(x, H * 0.78); ctx.lineTo(W / 2 + (x - W / 2) * 2.2, H); ctx.stroke();
-    }
-    for (let i = 0; i < 5; i++) {
-      const y = H * 0.78 + i * i * 6 + 8;
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  function drawBricks() {
-    for (const b of bricks) {
-      if (!b.alive) continue;
-      const tier = TIER[b.maxHp];
-      ctx.save();
-      ctx.shadowColor = tier.glow;
-      ctx.shadowBlur = 12;
-      // body
-      const damaged = b.hp < b.maxHp;
-      ctx.globalAlpha = damaged ? 0.65 : 1;
-      const grad = ctx.createLinearGradient(b.x, b.y, b.x, b.y + b.h);
-      grad.addColorStop(0, tier.fill);
-      grad.addColorStop(1, shade(tier.fill, -0.35));
-      ctx.fillStyle = grad;
-      roundRect(b.x, b.y, b.w, b.h, 5);
-      ctx.fill();
-      ctx.restore();
-
-      // top highlight
-      ctx.save();
-      ctx.globalAlpha = 0.5;
-      ctx.fillStyle = "rgba(255,255,255,0.55)";
-      roundRect(b.x + 3, b.y + 3, b.w - 6, 3, 2);
-      ctx.fill();
-      ctx.restore();
-
-      // crack lines for damaged multi-hp bricks
-      if (damaged) {
-        ctx.save();
-        ctx.strokeStyle = "rgba(0,0,0,0.55)";
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(b.x + b.w * 0.3, b.y + 2);
-        ctx.lineTo(b.x + b.w * 0.45, b.y + b.h * 0.6);
-        ctx.lineTo(b.x + b.w * 0.6, b.y + b.h - 2);
-        ctx.moveTo(b.x + b.w * 0.7, b.y + 3);
-        ctx.lineTo(b.x + b.w * 0.55, b.y + b.h * 0.5);
-        ctx.stroke();
-        ctx.restore();
-      }
-    }
-  }
-
-  function drawPaddle() {
-    ctx.save();
-    ctx.shadowColor = "rgba(0,240,255,0.7)";
-    ctx.shadowBlur = 18;
-    const x = paddle.x - paddle.w / 2;
-    const y = paddle.y - paddle.h / 2;
-    const grad = ctx.createLinearGradient(x, 0, x + paddle.w, 0);
-    if (paddle.laser) {
-      grad.addColorStop(0, COLORS.magenta);
-      grad.addColorStop(0.5, "#fff");
-      grad.addColorStop(1, COLORS.magenta);
-    } else {
-      grad.addColorStop(0, COLORS.cyan);
-      grad.addColorStop(0.5, "#dffaff");
-      grad.addColorStop(1, COLORS.magenta);
-    }
-    ctx.fillStyle = grad;
-    roundRect(x, y, paddle.w, paddle.h, paddle.h / 2);
-    ctx.fill();
-    ctx.restore();
-
-    if (paddle.laser) {
-      ctx.save();
-      ctx.fillStyle = COLORS.magenta;
-      ctx.shadowColor = COLORS.magenta; ctx.shadowBlur = 10;
-      ctx.fillRect(x + 5, y - 6, 4, 6);
-      ctx.fillRect(x + paddle.w - 9, y - 6, 4, 6);
-      ctx.restore();
-    }
-  }
-
-  function drawBalls() {
     for (const ball of balls) {
-      // trail
-      for (let i = 0; i < ball.trail.length; i++) {
-        const t = ball.trail[i];
-        const a = (i / ball.trail.length) * 0.4;
-        ctx.save();
-        ctx.globalAlpha = a;
-        ctx.fillStyle = COLORS.cyan;
-        ctx.beginPath();
-        ctx.arc(t.x, t.y, ball.r * (i / ball.trail.length), 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+      if (ball.stuck) { ball.x = paddle.x; ball.y = paddle.y - paddle.h / 2 - ballR() - 1; }
+      else if (playing || ((state === "title" || state === "won") && !calm.matches)) moveBall(ball, dt);
+    }
+
+    if (playing) {
+      sinceRing += dt;
+      const slow = effects.slow > 0;
+      for (const k in effects) effects[k] = Math.max(0, effects[k] - dt);
+      if (slow && !effects.slow) for (const b of balls) aim(b, b.vx, b.vy);
+
+      for (const p of powerups) {
+        p.y += 2.6 * Math.sqrt(H / 600) * dt;
+        if (Math.abs(p.y - paddle.y) < 18 && Math.abs(p.x - paddle.x) < paddle.w / 2 + 14) { p.gone = true; take(p.letter); }
       }
-      ctx.save();
-      ctx.shadowColor = "rgba(0,240,255,0.9)";
-      ctx.shadowBlur = 16;
-      const g = ctx.createRadialGradient(ball.x - 2, ball.y - 2, 1, ball.x, ball.y, ball.r);
-      g.addColorStop(0, "#ffffff");
-      g.addColorStop(0.5, COLORS.cyan);
-      g.addColorStop(1, "#0aa6c9");
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+      powerups = powerups.filter((p) => !p.gone && p.y < H + 20);
+
+      for (const l of lasers) {
+        l.y -= 11 * dt;
+        const b = bricks.find((b) => l.x >= b.x && l.x <= b.x + b.w && l.y <= b.y + b.h && l.y + 14 >= b.y);
+        if (b) { l.gone = true; hit(b, l.x, l.y); }
+      }
+      lasers = lasers.filter((l) => !l.gone && l.y > -20);
+
+      balls = balls.filter((b) => !b.gone);
+      if (!bricks.length) clearLevel();
+      else if (!balls.length) loseBall();
     }
+
+    for (const s of sparks) { s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 0.18 * dt; s.life -= 0.03 * dt; }
+    for (const f of floats) { f.y -= 0.6 * dt; f.life -= 0.02 * dt; }
+    for (const f of flashes) f.life -= 0.045 * dt;
+    for (const r of rings) r.r += 13 * dt;
+    sparks = sparks.filter((s) => s.life > 0);
+    floats = floats.filter((f) => f.life > 0);
+    flashes = flashes.filter((f) => f.life > 0);
+    rings = rings.filter((r) => r.r < H + 500);
+    shake = Math.max(0, shake - dt);
   }
 
-  function drawPowerups() {
-    for (const p of powerups) {
-      ctx.save();
-      ctx.shadowColor = p.color; ctx.shadowBlur = 14;
-      ctx.fillStyle = p.color;
-      roundRect(p.x - p.w / 2, p.y - p.h / 2, p.w, p.h, 9);
-      ctx.fill();
-      ctx.restore();
-      ctx.save();
-      ctx.fillStyle = "#08001a";
-      ctx.font = "900 13px Orbitron, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(p.letter, p.x, p.y + 1);
-      ctx.restore();
-    }
+  // ---------- Light ----------
+  function shine(x, y, from, to, strength) {
+    const g = lctx.createRadialGradient(x, y, from, x, y, to);
+    for (const [at, rgb, a] of SPECTRUM) g.addColorStop(at, `rgba(${rgb},${a * strength})`);
+    lctx.fillStyle = g;
+    lctx.fillRect(x - to, y - to, to * 2, to * 2);
   }
 
-  function drawLasers() {
-    ctx.save();
-    ctx.shadowColor = COLORS.magenta; ctx.shadowBlur = 10;
-    ctx.strokeStyle = "#fff";
-    ctx.lineWidth = 3;
-    for (const l of lasers) {
-      ctx.beginPath();
-      ctx.moveTo(l.x, l.y);
-      ctx.lineTo(l.x, l.y + 14);
-      ctx.stroke();
+  function drawLight() {
+    lctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    lctx.globalCompositeOperation = "source-over";
+    lctx.clearRect(0, 0, W, H);
+    // Resting light: enough to read the name, to see what beat you, or for anyone
+    // who asked for less motion and so gets no moving rings.
+    const rest = state === "title" ? 0.42 : state === "won" ? 0.9 : state === "over" || state === "paused" ? 0.35 : calm.matches ? 0.3 : 0.08;
+    lctx.fillStyle = `rgba(255,255,255,${rest})`;
+    lctx.fillRect(0, 0, W, H);
+    lctx.globalCompositeOperation = "lighter";
+    for (const b of balls) shine(b.x, b.y, 6, reach(), 1);
+    for (const l of lasers) shine(l.x, l.y, 2, 70, 0.8);
+    if (!calm.matches) for (const f of flashes) shine(f.x, f.y, 0, 150, f.life * 0.7);
+    if (!calm.matches) for (const r of rings) {
+      const fade = clamp(1 - r.r / (H + 500), 0, 1) * 0.85;
+      const outer = r.r + 1, inner = Math.max(0, r.r - 230);
+      const g = lctx.createRadialGradient(r.x, r.y, inner, r.x, r.y, outer);
+      g.addColorStop(0, "rgba(170,70,255,0)");
+      SPECTRUM.slice(2, 8).reverse().forEach(([, rgb], i) => g.addColorStop(0.2 + i * 0.13, `rgba(${rgb},${fade * (0.35 + i * 0.12)})`));
+      g.addColorStop(1, "rgba(255,255,255,0)");
+      lctx.fillStyle = g;
+      lctx.fillRect(0, 0, W, H);
     }
-    ctx.restore();
+    // keep only what lands on something
+    lctx.setTransform(1, 0, 0, 1, 0, 0);
+    lctx.globalCompositeOperation = "destination-in";
+    lctx.drawImage(wall, 0, 0);
   }
 
-  function drawParticles() {
-    for (const p of particles) {
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, p.life);
-      ctx.fillStyle = p.color;
-      ctx.shadowColor = p.color; ctx.shadowBlur = 6;
-      ctx.fillRect(p.x, p.y, p.size, p.size);
-      ctx.restore();
-    }
-  }
+  // ---------- Draw ----------
+  function draw() {
+    drawLight();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (shake > 0) ctx.translate((Math.random() - 0.5) * shake * 0.5, (Math.random() - 0.5) * shake * 0.5);
+    ctx.drawImage(light, 0, 0);
+    ctx.scale(ratio, ratio);
 
-  function drawFloats() {
-    ctx.save();
-    ctx.font = "700 16px Rajdhani, sans-serif";
+    ctx.fillStyle = "#fff";
+    if (state === "ready" || state === "playing" || state === "paused") {
+      const x = paddle.x - paddle.w / 2, y = paddle.y - paddle.h / 2;
+      ctx.fillRect(x, y, paddle.w, paddle.h);
+      if (effects.laser > 0) { ctx.fillRect(x + 5, y - 9, 6, 9); ctx.fillRect(x + paddle.w - 11, y - 9, 6, 9); }
+    }
+
+    ctx.font = `800 ${13 * clamp(unit, 1.1, 1.7)}px Tektur, sans-serif`;
     ctx.textAlign = "center";
-    for (const f of floats) {
-      ctx.globalAlpha = Math.max(0, f.life);
-      ctx.fillStyle = f.color || "#fff";
-      ctx.fillText(f.text, f.x, f.y);
+    ctx.textBaseline = "middle";
+    const size = clamp(unit, 1.1, 1.7);
+    for (const p of powerups) {
+      ctx.fillStyle = "#fff";
+      ctx.beginPath();
+      ctx.roundRect(p.x - 17 * size, p.y - 10 * size, 34 * size, 20 * size, 10 * size);
+      ctx.fill();
+      ctx.fillStyle = "#000";
+      ctx.fillText(p.letter, p.x, p.y + size);
     }
-    ctx.restore();
-  }
 
-  function drawEffectBadges() {
-    const active = [];
-    if (effects.wide > 0) active.push(["WIDE", COLORS.lime, effects.wide]);
-    if (effects.slow > 0) active.push(["SLOW-MO", COLORS.violet, effects.slow]);
-    if (effects.laser > 0) active.push(["LASER", COLORS.magenta, effects.laser]);
-    let y = 8;
-    ctx.save();
-    ctx.font = "700 11px Rajdhani, sans-serif";
-    ctx.textBaseline = "top";
-    for (const [label, color, t] of active) {
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = color;
-      const secs = Math.ceil(t / 60);
-      const txt = label + " " + secs + "s";
-      const w = ctx.measureText(txt).width + 14;
-      ctx.globalAlpha = 0.18;
-      roundRect(8, y, w, 18, 6); ctx.fill();
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = color;
-      ctx.fillText(txt, 15, y + 4);
-      y += 24;
+    ctx.fillStyle = "#fff";
+    for (const l of lasers) ctx.fillRect(l.x - 2, l.y, 4, 16);
+    for (const s of sparks) { ctx.fillStyle = `rgba(${s.rgb},${s.life})`; ctx.fillRect(s.x, s.y, 4, 4); }
+
+    for (const b of state === "won" ? [] : balls) {
+      const r = ballR();
+      const g = ctx.createRadialGradient(b.x, b.y, r * 0.8, b.x, b.y, r * 5);
+      g.addColorStop(0, "rgba(255,255,255,0.35)");
+      g.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(b.x - r * 5, b.y - r * 5, r * 10, r * 10);
+      ctx.fillStyle = "#fff";
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, r, 0, Math.PI * 2);
+      ctx.fill();
     }
-    ctx.restore();
+
+    ctx.font = `600 ${15 * unit}px Tektur, sans-serif`;
+    for (const f of floats) { ctx.fillStyle = `rgba(255,255,255,${Math.min(1, f.life * 1.6)})`; ctx.fillText(f.text, clamp(f.x, 40, W - 40), f.y); }
+
+    ctx.fillStyle = "#fff";
+    ctx.textAlign = "left";
+    const on = [["Wide", effects.wide], ["Slow", effects.slow], ["Laser", effects.laser]].filter(([, t]) => t > 0);
+    ctx.fillText(on.map(([name, t]) => `${name} ${Math.ceil(t / 60)}s`).join("   "), 16, H - 14);
   }
 
-  function render() {
-    ctx.save();
-    if (shake > 0) {
-      const s = shake / 3;
-      ctx.translate((Math.random() - 0.5) * s, (Math.random() - 0.5) * s);
-    }
-    drawBackground();
-    drawBricks();
-    drawPowerups();
-    drawLasers();
-    drawParticles();
-    drawPaddle();
-    drawBalls();
-    drawFloats();
-    drawEffectBadges();
-    ctx.restore();
-  }
-
-  // ---------- Color shade util ----------
-  function shade(hex, amt) {
-    const c = hex.replace("#", "");
-    let r = parseInt(c.substring(0, 2), 16);
-    let g = parseInt(c.substring(2, 4), 16);
-    let b = parseInt(c.substring(4, 6), 16);
-    r = clamp(Math.round(r + r * amt), 0, 255);
-    g = clamp(Math.round(g + g * amt), 0, 255);
-    b = clamp(Math.round(b + b * amt), 0, 255);
-    return "rgb(" + r + "," + g + "," + b + ")";
-  }
-
-  // ---------- Loop ----------
-  let lastT = performance.now();
+  let last = performance.now();
   function frame(now) {
-    let dt = (now - lastT) / 16.6667; // normalize to 60fps units
-    lastT = now;
-    if (dt > 2.5) dt = 2.5; // clamp big gaps (tab switch)
-    update(dt);
-    render();
+    update(Math.min((now - last) / 16.6667, 2.5));
+    last = now;
+    draw();
     requestAnimationFrame(frame);
   }
 
-  // ============================================================
-  //  Input
-  // ============================================================
-  function onAction() {
-    // context-sensitive primary action (space / tap / launch button)
-    if (state === State.READY) launchBall();
-    else if (state === State.PLAYING) fireLaser();
-    else if (state === State.PAUSED) togglePause();
+  // ---------- Input ----------
+  function act() {
+    if (state === "ready") launch();
+    else if (state === "playing") fire();
   }
 
-  document.addEventListener("keydown", (e) => {
+  addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || $("howModal").open) return;
     const k = e.key.toLowerCase();
-    if (k === "arrowleft" || k === "a") { keys.left = true; pointerActive = false; e.preventDefault(); }
-    else if (k === "arrowright" || k === "d") { keys.right = true; pointerActive = false; e.preventDefault(); }
-    else if (e.key === " " || e.code === "Space") {
+    if (k === "arrowleft" || k === "a") { keys.left = true; pointerX = null; e.preventDefault(); }
+    else if (k === "arrowright" || k === "d") { keys.right = true; pointerX = null; e.preventDefault(); }
+    else if (k === " " || k === "enter") {
+      if (e.target.closest("button, a")) return; // a focused control keeps its own keys
       e.preventDefault();
-      if (state === State.TITLE) { startGame(); }
-      else onAction();
-    }
-    else if (k === "p") { if (state === State.PLAYING || state === State.PAUSED) togglePause(); }
-    else if (e.key === "Enter") {
-      if (state === State.TITLE) startGame();
-      else if (state === State.LEVELCLEAR || state === State.GAMEOVER || state === State.WIN) { if (messageAction) messageAction(); }
-    }
-    else if (k === "m") { toggleMute(); }
+      if (!e.repeat) act();
+    } else if (k === "p" || k === "escape") state === "paused" ? resume() : pause();
+    else if (k === "m") toggleMute();
   });
-
-  document.addEventListener("keyup", (e) => {
+  addEventListener("keyup", (e) => {
     const k = e.key.toLowerCase();
     if (k === "arrowleft" || k === "a") keys.left = false;
-    else if (k === "arrowright" || k === "d") keys.right = false;
+    if (k === "arrowright" || k === "d") keys.right = false;
   });
 
-  // mouse
-  function pointerToGameX(clientX) {
-    const rect = canvas.getBoundingClientRect();
-    return ((clientX - rect.left) / rect.width) * W;
+  const field = $("field");
+  const follow = (e) => {
+    const box = canvas.getBoundingClientRect();
+    pointerX = ((e.clientX - box.left) / box.width) * W;
+  };
+  field.addEventListener("pointermove", follow);
+  field.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button")) return;
+    follow(e);
+    act();
+  });
+
+  function hold(button, key) {
+    const set = (down) => (e) => { e.preventDefault(); keys[key] = down; if (down) pointerX = null; };
+    button.addEventListener("pointerdown", set(true));
+    for (const end of ["pointerup", "pointercancel", "pointerleave"]) button.addEventListener(end, set(false));
   }
-  canvas.addEventListener("mousemove", (e) => {
-    pointerActive = true;
-    pointerX = pointerToGameX(e.clientX);
-  });
-  canvas.addEventListener("mousedown", (e) => {
-    e.preventDefault();
-    pointerActive = true;
-    pointerX = pointerToGameX(e.clientX);
-    if (state === State.READY) launchBall();
-    else if (state === State.PLAYING) fireLaser();
-    else if (state === State.PAUSED) togglePause();
-  });
+  hold($("touchLeft"), "left");
+  hold($("touchRight"), "right");
+  $("touchLaunch").addEventListener("click", act);
+  $("touchpad").addEventListener("contextmenu", (e) => e.preventDefault());
 
-  // touch
-  canvas.addEventListener("touchstart", (e) => {
-    e.preventDefault();
-    pointerActive = true;
-    if (e.touches[0]) pointerX = pointerToGameX(e.touches[0].clientX);
-    if (state === State.READY) launchBall();
-    else if (state === State.PAUSED) togglePause();
-  }, { passive: false });
-  canvas.addEventListener("touchmove", (e) => {
-    e.preventDefault();
-    pointerActive = true;
-    if (e.touches[0]) pointerX = pointerToGameX(e.touches[0].clientX);
-  }, { passive: false });
-
-  // on-screen buttons (mobile)
-  function holdBtn(el, on, off) {
-    const start = (e) => { e.preventDefault(); on(); };
-    const end = (e) => { e.preventDefault(); off(); };
-    el.addEventListener("touchstart", start, { passive: false });
-    el.addEventListener("touchend", end);
-    el.addEventListener("touchcancel", end);
-    el.addEventListener("mousedown", start);
-    el.addEventListener("mouseup", end);
-    el.addEventListener("mouseleave", end);
+  function release(e, action) {
+    e.currentTarget.blur(); // so Space goes back to the game
+    action();
   }
-  holdBtn(els.touchLeft, () => { keys.left = true; pointerActive = false; }, () => { keys.left = false; });
-  holdBtn(els.touchRight, () => { keys.right = true; pointerActive = false; }, () => { keys.right = false; });
-  els.touchLaunch.addEventListener("click", (e) => { e.preventDefault(); onAction(); });
+  $("playBtn").addEventListener("click", (e) => release(e, startGame));
+  $("msgBtn").addEventListener("click", (e) => release(e, () => next()));
+  $("resumeBtn").addEventListener("click", (e) => release(e, resume));
+  $("pauseBtn").addEventListener("click", (e) => release(e, pause));
+  $("muteBtn").addEventListener("click", (e) => release(e, toggleMute));
+  $("howBtn").addEventListener("click", () => {
+    $("howModal").showModal();
+    $("howModal").focus();
+    $("howModal").scrollTop = 0;
+  });
 
-  // ---------- Buttons / overlays ----------
-  els.playBtn.addEventListener("click", () => startGame());
-  els.resumeBtn.addEventListener("click", () => togglePause());
-  els.msgBtn.addEventListener("click", () => { if (messageAction) messageAction(); });
-
-  function openHow() { els.howModal.classList.add("is-active"); els.howModal.setAttribute("aria-hidden", "false"); }
-  function closeHow() { els.howModal.classList.remove("is-active"); els.howModal.setAttribute("aria-hidden", "true"); }
-  els.howBtn.addEventListener("click", openHow);
-  els.howClose.addEventListener("click", closeHow);
-  els.howScrim.addEventListener("click", closeHow);
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeHow(); });
-
-  // ---------- Mute ----------
   function toggleMute() {
-    const next = !Audio.isMuted();
-    Audio.setMuted(next);
-    els.muteBtn.setAttribute("aria-pressed", String(next));
+    Audio.setMuted(!Audio.isMuted());
+    $("muteBtn").textContent = Audio.isMuted() ? "Sound off" : "Sound on";
   }
-  els.muteBtn.addEventListener("click", toggleMute);
 
-  // ---------- Boot ----------
-  els.titleBest.textContent = best > 0 ? "Best score: " + best.toLocaleString() : "";
-  renderHud();
-  requestAnimationFrame((t) => { lastT = t; requestAnimationFrame(frame); });
+  addEventListener("blur", () => { keys.left = keys.right = false; pause(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+  addEventListener("resize", resize);
+
+  // ---------- Start ----------
+  resize();
+  balls = [{ x: W * 0.36, y: H * 0.62, stuck: false }];
+  aim(balls[0], 0.62, -0.78);
+  hud();
+  requestAnimationFrame(frame);
 })();

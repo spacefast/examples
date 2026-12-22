@@ -1,10 +1,10 @@
 {
-  "name": "Northstar Sync — Technical Plan",
+  "name": "Northstar Sync: technical plan",
   "title": "Technical planning",
   "slug": "technical-plan",
   "vertical": "Data, internal & startup",
   "tech": "Plain HTML & CSS",
-  "summary": "A decision-ready technical plan for a cross-platform offline sync initiative — problem and scope, system architecture, milestones, risks, decisions, and open questions.",
+  "summary": "A technical plan for an offline sync project: an architecture blueprint, a decision box that follows the reader, milestones, risks, a decision log and open questions.",
   "order": 4,
   "live_url": "https://technical-plan.view.fast/",
   "setup_questions": [
@@ -15,13 +15,14 @@
   ],
   "photo_terms": [],
   "sections": [
-    "Executive readout with recommendation, confidence, owners, timing, and success measures",
-    "Problem statement, goals, non-goals, users, constraints, and scope boundaries",
-    "System architecture with components, data flow, trust boundaries, and operational notes",
-    "Phased milestones with exit criteria, dependencies, owners, and target dates",
-    "Ranked risk register with likelihood, impact, mitigations, triggers, and owners",
-    "Decision log with chosen options, rationale, consequences, and revisit conditions",
-    "Open questions with owners, due dates, and what each answer unblocks"
+    "Decision box with status, owner, reviewers, target and confidence",
+    "Architecture blueprint with components, data flow and trust boundary",
+    "Recommendation and measurable targets",
+    "Problem, goals, non-goals, users, constraints and scope",
+    "Milestones with exit criteria, dependencies, owners and dates",
+    "Risk register with likelihood, impact, mitigations, triggers and owners",
+    "Decision log with alternatives, rationale, consequences and revisit conditions",
+    "Open questions, checklist and sign-off dates"
   ],
   "based_on": "A real engineering RFC and delivery plan prepared for a cross-functional architecture review, shaped into a readable website that executives, product partners, and implementers can use to make decisions."
 }

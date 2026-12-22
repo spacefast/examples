@@ -2,15 +2,14 @@
 // Swap these and the whole site re-skins itself.
 export const site = {
   title: 'Margins',
-  tagline: 'Notes from the edges of building for the web.',
+  tagline: 'Frontend notes by Mara Ellison.',
   description:
-    'A writing and dev blog about the craft of software, the slow web, and the small details that make interfaces feel good. Essays and code by Mara Ellison.',
+    'Frontend engineering notes on HTML, CSS, JavaScript, and web performance by Mara Ellison.',
   author: {
     name: 'Mara Ellison',
-    role: 'Frontend engineer & occasional essayist',
-    bio: "I build interfaces for a living and read about typography for fun. Margins is where I keep the things I figure out — half of them are code, half of them are arguments with myself.",
+    role: 'Frontend engineer',
+    bio: 'Frontend engineer in Lisbon working on design systems and web performance.',
     location: 'Lisbon, Portugal',
-    avatar: 'https://i.pravatar.cc/240?img=47',
   },
   nav: [
     { label: 'Writing', href: '/' },
@@ -21,7 +20,7 @@ export const site = {
   social: [
     { label: 'GitHub', href: 'https://github.com' },
     { label: 'Mastodon', href: 'https://mastodon.social' },
-    { label: 'Email', href: 'mailto:hello@margins.blog' },
+    { label: 'Email', href: 'mailto:hello@margins.example' },
   ],
 };
 
@@ -35,6 +34,20 @@ export function formatDate(date: Date): string {
 
 export function isoDate(date: Date): string {
   return date.toISOString().slice(0, 10);
+}
+
+// Titles may contain `code`. Drop the backticks where markup isn't possible.
+export const plainTitle = (title: string): string => title.replace(/`/g, '');
+
+// The opening sentence of a post, shown in the margin of the contents page.
+export function firstLine(body: string): string {
+  const paragraph = body
+    .trim()
+    .split(/\n\s*\n/)[0]
+    .replace(/\s+/g, ' ')
+    .replace(/[`*_]/g, '')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');
+  return paragraph.match(/^.*?[.?!](?=\s|$)/)?.[0] ?? paragraph;
 }
 
 // A rough reading-time estimate from the raw markdown body. Good enough to

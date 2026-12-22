@@ -4,7 +4,7 @@
   "slug": "proposal",
   "vertical": "Data, internal & startup",
   "tech": "Astro",
-  "summary": "A personalized \"prepared for Acme Co.\" sales proposal — scope, a gated timeline, three selectable pricing tiers, and a working accept/sign CTA that recomputes the agreement and remembers the acceptance.",
+  "summary": "A client proposal laid out like a paper agreement: pick one of three options and a red pen circles the price, then sign on the line and it gets stamped.",
   "order": 300,
   "live_url": "https://proposal.view.fast/",
   "setup_questions": [
@@ -13,18 +13,15 @@
     "What are the scope bullets and the timeline (phases and rough weeks)?",
     "Who's it from and what are the dates (studio name, contact, proposal date, valid-until date)?"
   ],
-  "photo_terms": [
-    "business handshake meeting",
-    "clean office desk contract"
-  ],
+  "photo_terms": [],
   "sections": [
-    "Cover: 'prepared for Acme Co.' with project, dates, proposal number, and three outcome stat cards",
-    "Intro letter in the studio's voice, signed by a named person",
-    "Scope of work as workstream cards with fixed-scope deliverable checklists",
-    "Five-phase, gated project timeline with week ranges and milestones",
-    "Three selectable pricing tiers (Essential / Signature / Partner) with a recommended badge",
-    "Accept & sign CTA: tier-aware agreement summary + typed e-signature, success state, and localStorage persistence",
-    "FAQ and studio contact footer"
+    "Letterhead with proposal number, date, valid-until date, and a print button",
+    "Project title and a signed letter",
+    "Three options side by side; the chosen price is circled",
+    "Scope of work",
+    "14-week schedule drawn as a chart, with the gate that ends each phase",
+    "Questions",
+    "Agreement that fills in the chosen option, total, and payments, with one signature line, a saved acceptance, and a private inbox"
   ],
-  "based_on": "A realistic, evergreen example modeled on a common real-world need: the personalized client sales proposal a freelancer or studio sends to win a project — scope, timeline, tiered pricing, and an accept/sign button — the kind normally trapped in PandaDoc/Qwilr behind a login."
+  "based_on": "The paper agreement a studio puts in front of a client: headed paper, a pen, and a stamp."
 }

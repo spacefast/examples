@@ -1,17 +1,20 @@
 import * as React from "react";
 
-import { Layout } from "../components/layout";
+import { SharedHead, Layout } from "../components/layout";
+import { StreetMap } from "../components/street-map";
 
 export default function NotFoundPage() {
   return (
     <Layout>
-      <section className="not-found">
-        <p className="eyebrow">404 · Off the route</p>
-        <h1>This place isn't in the guide.</h1>
-        <a className="button" href="/">Back to Common Ground</a>
-      </section>
+      <div className="guide">
+        <div className="harbor">
+          <h1>Page not found</h1>
+          <a className="button" href="/">Back to the route</a>
+        </div>
+        <StreetMap route={false} />
+      </div>
     </Layout>
   );
 }
 
-export const Head = () => <title>Not found · Common Ground</title>;
+export const Head = () => <><title>Page not found - Common Ground</title><SharedHead /></>;

@@ -8,38 +8,59 @@ Build me an **energetic landing page for a student hackathon** as a vanilla-JS a
 3. What are the prize amounts and any sponsor track names?
 4. Who are your sponsors (a few names is fine)?
 
-**Then build a complete, polished, responsive site with:**
+**Then build a complete, responsive site where the clock is the layout:**
 
-- A bold hero with the event name, host school, dates, and a **live countdown timer**
-  that ticks down to kickoff (days / hours / minutes / seconds). Handle the moment it
-  goes live ("Hacking is live!") and after it ends ("That's a wrap — see you next year").
-- An **About** section explaining what a hackathon is, who can join, team size (1–4),
-  and that it's free — beginners explicitly welcome.
-- A **Schedule** with a Saturday / Sunday day toggle that swaps the agenda: opening
-  ceremony, workshops, meals, a midnight snack, judging, and the closing ceremony.
-- A **Prizes & tracks** section: a hero grand prize plus sponsor category tracks
-  (Best Beginner Hack, Best Use of AI, Best Hardware Hack, Best Design, etc.).
-- A **Sponsors** section with tiered logos (Title / Gold / Startup) and a "Sponsor us" CTA.
-- An **FAQ accordion** (do I need experience, what to bring, is travel reimbursed, can I come alone).
-- A **Register** banner with a short form (name + email) that validates and shows a
-  friendly "You're in!" success state.
-- A footer with the **MLH Code of Conduct** link and Discord / Instagram / X links.
+- The first screen is a **race bib**: white, square, with four pin holes showing the colour
+  behind it. In the middle, a large **dial** drawn in SVG with one segment per hour of the
+  event, daylight hours in orange and night hours in black, and an arc for the hours when
+  projects are built.
+- Every item of the **schedule** stands beside the dial, joined by a line to its true time.
+  Day one runs down the right side and day two climbs the left. Selecting an item, or a
+  place on the dial, turns the hand to it and shows the details in the middle. On a phone,
+  the dial comes first and the schedule follows as a full list.
+- In the middle of the dial: a short headline, the dates and city, and the time until
+  kickoff. During the event it shows the time until hacking begins, then until submissions
+  close, and what is up next.
+  After it, it says the event has ended, and the form becomes a waitlist for next year.
+- **Prizes** as a table with the amounts very large. They must add up to the total I give.
+- **Sponsors** as one line of type on the bib, plus a "Sponsor us" email link.
+- **Questions** that open one at a time: experience, what to bring, cost, coming alone,
+  travel and who can take part.
+- A short **code of conduct** of our own, with an address for reports. Mention Major League
+  Hacking, its badge or its code of conduct only if I say the event is a member.
+- **Register**: name, email, school and experience. After it is saved, print the person's
+  own bib with their first name set as large as it fits.
 
-**Design & content notes:**
+**Design and content notes:**
 
-- Dark, high-energy hackathon mood: near-black indigo background, an electric-lime
-  accent with a violet secondary and a coral pop, a faint dot-grid behind the hero,
-  geometric display type (e.g. Space Grotesk) with a mono face (JetBrains Mono) for
-  the countdown digits and timestamps.
-- Use realistic content based on my answers — never "lorem ipsum". Invent believable
-  schedule items, prize tracks, sponsor names, and FAQ answers.
-- Use real images. Pull free photos that fit, e.g.
-  `https://picsum.photos/seed/ramhacks-2026-1/1200/800` (vary the seed per image),
-  with descriptive `alt` text.
-- The countdown, the day toggle, the FAQ accordion, and the form all run in plain
-  vanilla JS — no framework, no build step, just three static files.
-- Keep it accessible (semantic HTML, labelled fields, keyboard-operable tabs and
-  accordion, good contrast, a skip link).
+- Safety orange, black and white, nothing else. Unica One for headings, times and numbers,
+  IBM Plex Sans for text. Square corners, no cards, no gradients, no emoji, no photos.
+- Use the sponsors I name and nothing else. If I leave gaps, make up names that are clearly
+  not real companies.
+- Keep the date in one constant and work everything else out from it in the event's own
+  time zone. If I give no date, use a yearly one, so the page never shows an expired event.
+  Check the date again before sending the form. If the event ended while the page was open,
+  keep what was typed and say what the button does now. Save the event's year and the list.
+- No build step: `index.html`, `styles.css` and `app.js`. Without JavaScript the schedule,
+  prizes and questions must still read.
+- Make the schedule real buttons, label the fields, keep AA contrast and visible focus, and
+  don't turn the hand under `prefers-reduced-motion`.
+
+**Save every registration for real**
+
+- Add an `app` to `spacefast.config.ts`. In `sp/`, define a private table that only
+  editors can read, and a public mutation that validates the fields, limits repeat
+  calls and saves one row per submission ID.
+- Post the form to `/wp-json/spacepress/v1/actions/<mutation>`. Show success only
+  after a 200. On an error, keep what the visitor typed and say what went wrong.
+  Give the form `method="dialog"`, so a click before the script loads can't put the answers in the URL.
+- Give me an editor-only `/inbox` page and a CSV download.
+- Don't promise an email unless you have set up sending. [The private inbox
+  guide](https://spacefast.com/docs/guides/request-inbox) has working code.
+- Test it with `npx --yes spacefast@0.19.0 dev`. Open `/index.html`, because this
+  version shows a WordPress page at `/` locally. The published Space serves the
+  homepage at `/`. Submit once signed out, find the row
+  in `/inbox` as an editor, and check that a signed-out visitor can't open `/inbox`.
 
 **Add this exact line right before `</body>` so the site carries its badge:**
 
@@ -49,15 +70,16 @@ Build me an **energetic landing page for a student hackathon** as a vanilla-JS a
 
 **Publish the finished site to Spacefast**
 
-Put the finished public files in `./dist` with `index.html` at the root.
-Check the files for private data and leave out source files, credentials
-and local state. Run the Spacefast CLI from the same directory for updates.
+Keep the pages in `public/`, with `sp/` and `spacefast.config.ts` next to that folder.
+Publish the project folder, so the pages and the form's server code go live together.
+Check the files for private data and leave out credentials and local state.
 
 ```sh
-npx --yes spacefast@0.17.0 check ./dist
-npx --yes spacefast@0.17.0 publish ./dist --prebuilt --wait
+npx --yes spacefast@0.19.0 check .
+npx --yes spacefast@0.19.0 publish . --wait
 ```
 
-Give me the published URL. For an unclaimed Space, share the preview link,
-claim link and claim instructions with me privately. Keep `.spacefast/`
-out of Git.
+Give me the published URL. If I'm not signed in, the CLI starts a temporary
+account. Its Spaces are private and expire, so tell me to run
+`npx --yes spacefast@0.19.0 open --dashboard` and add my email before I share
+the link. Keep `.spacefast/` out of Git.

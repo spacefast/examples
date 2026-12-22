@@ -1,3 +1,19 @@
 # Prism Breaker
 
-Prism Breaker is a fully playable neon-synthwave brick-breaker arcade game built as a self-contained HTML5 canvas site — no build step, no asset files. You bounce a glowing ball off a paddle to shatter colored brick walls across five hand-designed levels (The Wall, Pyramid, Lattice, Fortress, and The Prism), each ramping up the ball speed, while catching falling power-ups — multi-ball, wide paddle, slow-mo, laser, and the rare extra life — and chasing a best score that persists in `localStorage`. It runs at 60fps with real wall/paddle/brick collision physics, particle bursts, ball trails, screen shake, and Web Audio synth blips, and it plays with keyboard, mouse, or touch (on-screen controls appear on mobile). It's the canonical Spacefast "Tools, apps & games" example: a real game loop and state machine that's instantly verifiable by whether it's actually fun to play.
+A brick-breaker in a dark room. The ball is the only lamp: its light is white up
+close and splits into a spectrum by distance where it lands on bricks and walls.
+Every paddle hit sends a ring of light up the wall. Bricks show one bar for each hit
+they still need.
+
+There are five levels, three lives and five power-ups. Play with the keyboard, a
+mouse, a finger or the on-screen buttons. The best score is saved in `localStorage`.
+It is one canvas and plain JavaScript, with no build step and no asset files.
+
+`prompt.md` is the prompt that builds it and publishes it to Spacefast.
+
+## Files
+
+- `site/index.html`: score line, field, end screens, touch buttons, how to play.
+- `site/styles.css`: type and layout around the canvas.
+- `site/game.js`: levels, play, light and input.
+- `site/audio.js`: sounds made with Web Audio.

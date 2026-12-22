@@ -9,11 +9,8 @@ export default function Index() {
   return (
     <main>
       <img className="coast" src="/harbor.svg" alt="" width="900" height="250" />
-      <h1>Along the waterline</h1>
-      <p className="intro">
-        Short walks around the harbor. Pick a starting point, then tell us where the tide was when
-        you passed.
-      </p>
+      <h1>Harbor walks</h1>
+      <p className="intro">Pick a walk below, then report the tide when you pass.</p>
       <ol className="walks">
         {walks.map((walk) => (
           <li key={walk.slug}>

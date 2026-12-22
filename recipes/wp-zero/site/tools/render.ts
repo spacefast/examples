@@ -1,15 +1,15 @@
-// HTML rendering. No fetching here — this takes `Article[]` and returns pages.
+// HTML rendering. No fetching here. This takes `Article[]` and returns pages.
 //
-// Plain template strings on purpose. The composition (WordPress at build time,
-// Zero at request time) is the thing worth reading in this example; a framework
-// on top of it would be one more layer between you and that idea.
+// Everything from WordPress is escaped here except `contentHtml`, which
+// wordpress.ts has already sanitized.
 
+import { reactionKinds } from "../sp/shared";
 import { ACCENT, BADGE_SLUG, SITE_NAME, SITE_TAGLINE } from "./config";
 import type { Article } from "./wordpress";
 
-export const BADGE = `<script src="https://spacefast.com/badge.js" data-example="${BADGE_SLUG}"></script>`;
+const BADGE = `<script src="https://spacefast.com/badge.js" data-example="${BADGE_SLUG}"></script>`;
 
-export function escapeHtml(value: string): string {
+function escapeHtml(value: string): string {
   return value
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
@@ -19,7 +19,12 @@ export function escapeHtml(value: string): string {
 }
 
 function formatDate(date: Date): string {
-  return date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+  return date.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  });
 }
 
 function isoDate(date: Date): string {
@@ -33,31 +38,12 @@ export function articleUrl(article: Article): string {
 type PageInput = {
   title: string;
   description: string;
-  sourceHost: string;
-  sourceUrl: string;
+  source: URL;
   body: string;
-  /**
-   * The platform import map from the generated Zero app shell. Present only on
-   * pages that mount the reaction island; the index needs no client bundle.
-   */
-  importMap?: string;
   image?: string | null;
 };
 
-/**
- * One document template for every page.
- *
- * The interesting line is `importMap`. `sf build` writes the platform's
- * content-addressed module paths into its generated `/index.html`; any other
- * page that wants to load `/client.js` has to carry the same map, and it has to
- * come before the module script or the browser ignores it. `build.ts` reads it
- * out of the shell and passes it through here.
- */
 function page(input: PageInput): string {
-  const island = input.importMap
-    ? `\n    ${input.importMap}\n    <script type="module" src="/client.js" defer></script>`
-    : "";
-
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -70,17 +56,22 @@ function page(input: PageInput): string {
     <meta property="og:type" content="website">${
       input.image ? `\n    <meta property="og:image" content="${escapeHtml(input.image)}">` : ""
     }
-    <meta name="color-scheme" content="light">
-    <style>:root { --accent: ${ACCENT}; }</style>
-    <link rel="stylesheet" href="/assets/styles.css">${island}
+    <meta name="color-scheme" content="light">${input.image ? "" : `\n    <style>:root { --cover: ${ACCENT}; }</style>`}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap">
+    <link rel="stylesheet" href="/assets/styles.css">
+    <script type="module" src="/assets/cover.js"></script>
+    <script type="module" src="/assets/reactions.js"></script>
+    <noscript><style>.search, .island { display: none; }</style></noscript>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    ${masthead(input.sourceHost, input.sourceUrl)}
-    <main id="main">
 ${input.body}
-    </main>
-    ${colophon(input.sourceHost, input.sourceUrl)}
+    <footer class="colophon">
+      Articles from <a href="${escapeHtml(input.source.href)}" rel="noopener">${escapeHtml(input.source.host)}</a>.
+      Content belongs to its authors.
+    </footer>
     <script type="module" src="/assets/search.js"></script>
     ${BADGE}
   </body>
@@ -88,182 +79,156 @@ ${input.body}
 `;
 }
 
-function masthead(sourceHost: string, sourceUrl: string): string {
-  return `<header class="masthead">
-      <div class="shell masthead-inner">
-        <a class="wordmark" href="/">${escapeHtml(SITE_NAME)}</a>
-        <span class="masthead-rule" aria-hidden="true"></span>
+/** The strip above every cover, with the search box and the panel it opens. */
+function topbar(source: URL, home: boolean): string {
+  return `<div class="topbar">
+        ${
+          home
+            ? `<p>${escapeHtml(SITE_TAGLINE)}</p>`
+            : `<a class="wordmark" href="/">${escapeHtml(SITE_NAME)}</a>`
+        }
+        <p class="source-note">From <a href="${escapeHtml(source.href)}" rel="noopener">${escapeHtml(source.host)}</a></p>
         <form class="search" role="search" data-search>
           <label for="q">Search articles</label>
-          <input id="q" name="q" type="search" placeholder="Search articles…" autocomplete="off">
+          <input id="q" name="q" type="search" autocomplete="off">
         </form>
-        <p class="source-note">
-          Words from <a href="${escapeHtml(sourceUrl)}" rel="noopener">${escapeHtml(sourceHost)}</a>
-        </p>
       </div>
-    </header>
-    <section class="search-panel" id="search-panel" hidden aria-label="Search results">
-      <div class="shell">
-        <p class="search-meta" id="search-meta" role="status" aria-live="polite"></p>
-        <ol class="search-results" id="search-results"></ol>
-      </div>
-    </section>`;
+      <section class="search-panel" id="search-panel" hidden aria-label="Search results">
+        <p id="search-meta" role="status"></p>
+        <button type="button" id="search-clear">Clear search</button>
+        <ol id="search-results"></ol>
+      </section>`;
 }
 
-function colophon(sourceHost: string, sourceUrl: string): string {
-  return `<footer class="colophon">
-      <div class="shell colophon-grid">
-        <div>
-          <h2>Static half</h2>
-          <p>
-            Every word and image on this page was pulled from
-            <a href="${escapeHtml(sourceUrl)}" rel="noopener">${escapeHtml(sourceHost)}</a>
-            through the WordPress REST API when the site was built, and written to a flat
-            file. No server ran to show it to you.
-          </p>
-        </div>
-        <div>
-          <h2>Live half</h2>
-          <p>
-            The reaction bar and the search box talk to a Spacefast Zero capsule published
-            alongside these files — a database, a realtime query, and two HTTP endpoints,
-            from the same <code>sf publish</code>.
-          </p>
-        </div>
-        <div>
-          <h2>Colophon</h2>
-          <p>
-            Built with <a href="https://spacefast.com" rel="noopener">Spacefast</a>. Content
-            belongs to its authors. Try
-            <a href="/api/search?q=wordpress">/api/search?q=wordpress</a>.
-          </p>
-        </div>
-      </div>
-    </footer>`;
+function byline(article: Article, original = ""): string {
+  return `<p class="byline">By ${escapeHtml(article.author.name)}, <time datetime="${isoDate(article.date)}">${formatDate(article.date)}</time>. ${article.readingMinutes} min read.${original}</p>`;
 }
 
-function byline(article: Article, extra?: string): string {
-  const avatar = article.author.avatar
-    ? `<img src="${escapeHtml(article.author.avatar)}" alt="" width="22" height="22" loading="lazy">`
-    : "";
-  return `<p class="byline">
-            ${avatar}
-            <span>${escapeHtml(article.author.name)}</span>
-            <span class="sep" aria-hidden="true">/</span>
-            <time datetime="${isoDate(article.date)}">${formatDate(article.date)}</time>
-            <span class="sep" aria-hidden="true">/</span>
-            <span>${article.readingMinutes} min read</span>${extra ? `\n            ${extra}` : ""}
-          </p>`;
+/** WordPress cuts excerpts mid-sentence. End on the last whole one when there is one. */
+function brief(excerpt: string): string {
+  return excerpt.match(/^.{40,}[.!?](?=\s)/)?.[0] ?? excerpt;
 }
 
-function figure(article: Article, className: string): string {
-  if (!article.image) {
-    return `<div class="${className} is-empty" aria-hidden="true"></div>`;
-  }
-  return `<figure class="${className}">
-            <img src="${escapeHtml(article.image.url)}" alt="${escapeHtml(article.image.alt)}" loading="lazy" decoding="async">
-          </figure>`;
+function photo(article: Article, loading: "eager" | "lazy"): string {
+  if (!article.image) return "";
+  return `<img src="${escapeHtml(article.image.url)}" alt="${escapeHtml(article.image.alt)}" loading="${loading}" decoding="async">`;
 }
 
-function tags(names: string[]): string {
-  if (names.length === 0) return "";
-  return `<p class="tags">${names
-    .slice(0, 3)
-    .map((name) => escapeHtml(name))
-    .join(" · ")}</p>`;
+/** The photo with every reader's stamp on it. Without a photo the stamps land on the color. */
+function coverArt(article: Article, link: boolean): string {
+  const image = photo(article, "eager");
+  return `<div class="cover-art${image ? "" : " cover-art--plain"}">
+          ${link && image ? `<a href="${articleUrl(article)}" aria-hidden="true" tabindex="-1">${image}</a>` : image}
+          <div class="stamps" data-stamps aria-hidden="true"></div>
+        </div>`;
 }
 
-export function renderIndex(articles: Article[], sourceHost: string, sourceUrl: string): string {
+function coverSource(article: Article): string {
+  return `data-cover="${escapeHtml(article.image?.url ?? "")}"`;
+}
+
+function reactionBar(article: Article): string {
+  const buttons = reactionKinds.map(
+    ({ name, emoji, label }) => `
+            <button class="reaction" type="button" data-reaction="${name}" data-emoji="${emoji}" title="${label}" aria-label="${label}" aria-pressed="false" disabled>
+              <span class="reaction-emoji" aria-hidden="true">${emoji}</span>
+              <span class="reaction-count" data-count>&nbsp;</span>
+            </button>`,
+  );
+  return `<section class="island reactions" aria-label="Reactions" data-article="${escapeHtml(article.slug)}">
+          <div class="reaction-buttons" role="group" aria-label="React to this article">${buttons.join("")}
+          </div>
+          <p class="reactions-status" role="status" data-status>Loading reactions</p>
+        </section>`;
+}
+
+function story(article: Article): string {
+  return `<article class="story">
+            ${article.image ? `<a href="${articleUrl(article)}" aria-hidden="true" tabindex="-1">${photo(article, "lazy")}</a>` : ""}
+            <h3><a href="${articleUrl(article)}">${escapeHtml(article.title)}</a></h3>
+            <p>${escapeHtml(brief(article.excerpt))}</p>
+            ${byline(article)}
+          </article>`;
+}
+
+export function renderIndex(articles: Article[], source: URL): string {
   const [lead, ...rest] = articles;
   if (!lead) throw new Error("Cannot render an index with no articles.");
+  const pictured = rest.filter((article) => article.image);
+  const written = rest.filter((article) => !article.image);
 
-  const body = `      <div class="shell">
-        <p class="tagline">${escapeHtml(SITE_TAGLINE)}</p>
-
-        <article class="lead">
-          <div>
-            <p class="kicker">Lead story</p>
-            <h2><a href="${articleUrl(lead)}">${escapeHtml(lead.title)}</a></h2>
-            <p>${escapeHtml(lead.excerpt)}</p>
-            ${byline(lead)}
-          </div>
-          <a href="${articleUrl(lead)}" aria-hidden="true" tabindex="-1">
-            ${figure(lead, "lead-figure")}
-          </a>
-        </article>
-
-        <h2 class="section-head">More from the wire</h2>
-        <div class="cards">
-${rest
-  .map(
-    (article) => `          <article class="card">
-            <a href="${articleUrl(article)}" aria-hidden="true" tabindex="-1">
-              ${figure(article, "card-figure")}
-            </a>
-            ${tags(article.categories)}
-            <h3><a href="${articleUrl(article)}">${escapeHtml(article.title)}</a></h3>
-            <p>${escapeHtml(article.excerpt)}</p>
-            ${byline(article)}
-          </article>`,
-  )
-  .join("\n")}
+  const body = `    <header class="cover cover--front" ${coverSource(lead)}>
+      ${topbar(source, true)}
+      <h1 class="nameplate"><a href="/">${escapeHtml(SITE_NAME)}</a></h1>
+      <article class="cover-story" id="main" tabindex="-1">
+        ${coverArt(lead, true)}
+        <div class="cover-lines">
+          <h2><a href="${articleUrl(lead)}">${escapeHtml(lead.title)}</a></h2>
+          <p>${escapeHtml(brief(lead.excerpt))}</p>
+          ${byline(lead)}
+          ${reactionBar(lead)}
         </div>
-      </div>`;
+      </article>
+    </header>
+    <main class="inside">
+      <h2>More stories</h2>
+      <div class="stories${pictured.length && written.length ? "" : " stories--one"}">
+        ${[pictured, written]
+          .filter((column) => column.length > 0)
+          .map((column) => `<div>\n          ${column.map(story).join("\n          ")}\n        </div>`)
+          .join("\n        ")}
+      </div>
+    </main>`;
 
   return page({
-    title: `${SITE_NAME} — ${SITE_TAGLINE}`,
+    title: SITE_NAME,
     description: SITE_TAGLINE,
-    sourceHost,
-    sourceUrl,
+    source,
     body,
     image: lead.image?.url ?? null,
   });
 }
 
-export function renderArticle(
-  article: Article,
-  importMap: string,
-  sourceHost: string,
-  sourceUrl: string,
-): string {
-  const hero = article.image
-    ? `<figure class="hero">
-          <img src="${escapeHtml(article.image.url)}" alt="${escapeHtml(article.image.alt)}" fetchpriority="high" decoding="async">
-        </figure>`
-    : "";
+/** Posts often open with their own featured image. The cover already shows it. */
+function withoutCoverPhoto(article: Article): string {
+  const file = article.image?.url.split("?")[0]?.split("/").pop()?.replace(/(-scaled)?(-\d+x\d+)?\.\w+$/, "");
+  const first = article.contentHtml.slice(0, 4000).match(/<figure\b[\s\S]*?<\/figure>/)?.[0];
+  if (!file || !first?.includes(file) || first.indexOf("<figure", 1) > 0) return article.contentHtml;
+  return article.contentHtml.replace(first, "");
+}
 
-  const body = `      <article class="shell article">
-        <div class="article-header">
-          <a class="back" href="/">← ${escapeHtml(SITE_NAME)}</a>
-          ${tags(article.categories)}
-          <h1>${escapeHtml(article.title)}</h1>
-          <p class="standfirst">${escapeHtml(article.excerpt)}</p>
-          ${byline(
-            article,
-            article.sourceUrl
-              ? `<span class="sep" aria-hidden="true">/</span>
-            <a href="${escapeHtml(article.sourceUrl)}" rel="noopener">Original</a>`
-              : "",
-          )}
-        </div>
-        ${hero}
+export function renderArticle(article: Article, source: URL): string {
+  const original = article.sourceUrl ? ` <a href="${escapeHtml(article.sourceUrl)}" rel="noopener">Original</a>` : "";
+  const filed = article.categories.length > 0 ? ` Filed under ${escapeHtml(article.categories.slice(0, 3).join(", "))}.` : "";
+
+  const body = `    <main>
+      <article>
+        <header class="cover${article.image ? "" : " cover--plain"}" ${coverSource(article)}>
+          ${topbar(source, false)}
+          <div class="cover-story" id="main" tabindex="-1">
+            ${coverArt(article, false)}
+            <div class="cover-lines">
+              <h1>${escapeHtml(article.title)}</h1>
+              ${byline(article, filed + original)}
+            </div>
+          </div>
+        </header>
         <div class="prose">
-${article.contentHtml}
+${withoutCoverPhoto(article)}
         </div>
-        <!-- The one live element on this page. #root is where sf build's client
-             bundle mounts; data-slug tells it which article it is looking at. -->
-        <div class="island">
-          <div id="root" data-slug="${escapeHtml(article.slug)}"></div>
-        </div>
-      </article>`;
+        <footer class="back-cover">
+          <div class="stamps" data-stamps aria-hidden="true"></div>
+          ${reactionBar(article)}
+          <a href="/">Back to ${escapeHtml(SITE_NAME)}</a>
+        </footer>
+      </article>
+    </main>`;
 
   return page({
-    title: `${article.title} — ${SITE_NAME}`,
+    title: `${article.title} | ${SITE_NAME}`,
     description: article.excerpt.slice(0, 180),
-    sourceHost,
-    sourceUrl,
+    source,
     body,
-    importMap,
     image: article.image?.url ?? null,
   });
 }

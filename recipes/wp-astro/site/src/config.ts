@@ -3,9 +3,9 @@ export const WP_API_BASE = import.meta.env?.WORDPRESS_URL?.trim() || 'https://wo
 
 export const BLOG_TITLE = 'The WordPress Dispatch';
 
-export const TAGLINE = 'News, releases, and field notes from the open web.';
+export const TAGLINE = 'News and releases from WordPress.org.';
 
-export const ACCENT = '#0b6e4f';
+export const ACCENT = '#b3121d';
 
 // How many posts to pull at build time.
 export const POST_LIMIT = 12;

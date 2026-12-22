@@ -6,7 +6,7 @@ import "./radio.css";
 export const template = "blank";
 export const access = "anyone";
 export const metadata = {
-  title: "Daywave Status",
+  title: "Daywave status",
   description: "Service updates for Daywave radio listeners.",
 };
 export const search = { service: f.select(["Playback", "Search", "Library"]).optional() };
@@ -72,8 +72,8 @@ export default async function Status({ search }: PageProps) {
               <strong className={item.condition}>{item.condition}</strong>
             </div>
             <div>
-              <b>{item.service}</b>
               <h3>{item.title}</h3>
+              <b>{item.service}</b>
               <p>{item.message}</p>
             </div>
           </article>

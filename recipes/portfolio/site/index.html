@@ -1,875 +1,507 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-<title>Avery Chen — Explorable Portfolio</title>
-<meta name="description" content="Walk around Avery Chen's room and interact with objects to explore projects, about, resume, and contact. A playful pixel-art developer portfolio." />
-<meta property="og:title" content="Avery Chen — Explorable Portfolio" />
-<meta property="og:description" content="A cozy pixel-art room you can actually walk around. Visit the desk, bookshelf, poster, and mailbox to explore Avery's work." />
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Avery Chen, frontend engineer</title>
+<meta name="description" content="Interactive room portfolio for Avery Chen, frontend engineer. Visit the desk, bookshelf, poster, and mailbox." />
+<meta property="og:title" content="Avery Chen, frontend engineer" />
+<meta property="og:description" content="Walk around Avery Chen's room to view projects, background, resume, and contact links." />
 <meta property="og:type" content="website" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%237a9a93'/%3E%3Crect x='5' y='3' width='6' height='5' fill='%23f2c6a0'/%3E%3Crect x='4' y='2' width='8' height='3' fill='%233a2a22'/%3E%3Crect x='5' y='8' width='6' height='6' fill='%23c0573f'/%3E%3C/svg%3E" />
+<meta name="theme-color" content="#120e26" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23120e26' d='M0 0h16v16H0z'/%3E%3Cpath fill='%23ffd27a' d='M4 2h8v1h1v5H3V3h1z'/%3E%3Cpath fill='%23a77bd8' d='M7 8h2v5h3v1H4v-1h3z'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Jersey+15&display=swap" rel="stylesheet" />
 <style>
-  :root{
-    --bg:#14110f;
-    --panel:#1d1916;
-    --panel-2:#262019;
-    --ink:#f4ece0;
-    --muted:#b6a892;
-    --accent:#e08a4c;
-    --accent-2:#6fd3c9;
-    --line:#3a3128;
-    --rad:14px;
-    --shadow:0 18px 50px rgba(0,0,0,.55);
-    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
-    --sans:ui-rounded,"Segoe UI",system-ui,-apple-system,sans-serif;
+  :root {
+    --night: #120e26; --page: #efeaff; --ink: #1b1636; --lamp: #ffd27a; --violet: #5b34a8;
+    --pixel: "Jersey 15", ui-monospace, monospace;
   }
-  *{box-sizing:border-box}
-  html,body{margin:0;height:100%}
-  body{
-    background:
-      radial-gradient(1200px 700px at 50% -10%, #2a2018 0%, var(--bg) 60%),
-      var(--bg);
-    color:var(--ink);
-    font-family:var(--sans);
-    -webkit-font-smoothing:antialiased;
-    overflow:hidden;
-    touch-action:none;
+  * { box-sizing: border-box; margin: 0; }
+  [hidden] { display: none !important; }
+  body {
+    display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden;
+    background: var(--night); color: var(--page); font: 400 18px/1.5 "Atkinson Hyperlegible", system-ui, sans-serif;
   }
-  .stage{
-    position:fixed; inset:0;
-    display:flex; flex-direction:column;
-    align-items:center; justify-content:center;
-    padding:14px;
-    gap:12px;
-  }
-  .titlebar{
-    display:flex; align-items:center; gap:10px;
-    width:100%; max-width:960px;
-    color:var(--muted);
-    font-size:13px; letter-spacing:.04em;
-  }
-  .titlebar .dot{width:9px;height:9px;border-radius:50%;background:var(--accent)}
-  .titlebar b{color:var(--ink); font-weight:700; letter-spacing:0}
-  .titlebar .spacer{flex:1}
-  .titlebar a{color:var(--muted);text-decoration:none;border-bottom:1px dotted #564a3b}
-  .titlebar a:hover{color:var(--ink)}
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--lamp); outline-offset: 2px; }
 
-  .frame{
-    position:relative;
-    width:min(96vw, 960px);
-    max-height:74vh;
-    aspect-ratio:320/208;
-    border-radius:var(--rad);
-    box-shadow:var(--shadow);
-    background:#0c0a08;
-    border:1px solid #2c241c;
-    overflow:hidden;
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 0 26px; padding: 6px 20px; }
+  h1 { font: 400 34px/1.1 var(--pixel); }
+  header p { flex: 1; font-size: 16px; }
+  nav { display: flex; gap: 4px; }
+  nav button { min-height: 44px; padding: 0 12px; border: 0; background: none; font: 400 23px/1 var(--pixel); }
+  nav button:hover, nav button:focus-visible { background: var(--lamp); color: var(--ink); }
+
+  .stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+  canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; touch-action: manipulation; }
+  canvas:focus-visible { outline: 0; }
+  .stage:has(canvas:focus-visible)::after { content: ""; position: absolute; inset: 0; border: 3px solid var(--lamp); pointer-events: none; }
+  /* The label over the thing you're standing next to. It is a real button. */
+  #prompt {
+    position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 14px;
+    border: 0; background: var(--page); color: var(--ink); font: 400 25px/1 var(--pixel); white-space: nowrap;
+    box-shadow: 0 -4px var(--ink), 0 4px var(--ink), -4px 0 var(--ink), 4px 0 var(--ink);
   }
-  canvas#game{
-    display:block; width:100%; height:100%;
-    image-rendering:pixelated;
-    image-rendering:crisp-edges;
+  #prompt:hover { background: var(--lamp); }
+  kbd { padding: 3px 8px; background: var(--ink); color: var(--page); font: 400 20px/1.1 var(--pixel); }
+  .hint { position: absolute; left: 50%; bottom: 20px; width: max-content; max-width: calc(100% - 32px); padding: 8px 14px; background: var(--night); transform: translateX(-50%); font-size: 16px; text-align: center; transition: opacity .3s; }
+  .hint.is-done { opacity: 0; }
+
+  .pad { display: none; }
+  @media (pointer: coarse), (max-width: 760px) {
+    header { padding: 8px 16px 4px; }
+    header p { flex: none; width: 100%; line-height: 1.3; }
+    nav { order: 9; width: 100%; justify-content: space-between; margin: 0 -8px; }
+    nav button { padding: 0 8px; }
+    .hint { bottom: 10px; }
+    .hint .keys { display: none; }
+    .pad { display: grid; grid-template-columns: repeat(3, 54px) 1fr auto; grid-template-rows: repeat(2, 50px); gap: 4px; padding: 10px 16px 74px; }
+    .pad button { border: 0; background: #2c2450; touch-action: none; user-select: none; -webkit-user-select: none; }
+    .pad button.is-down { background: var(--lamp); color: var(--ink); }
+    .pad svg { display: block; width: 20px; margin: auto; fill: currentColor; }
+    [data-dir="up"] { grid-area: 1 / 2; } [data-dir="left"] { grid-area: 2 / 1; } [data-dir="down"] { grid-area: 2 / 2; } [data-dir="right"] { grid-area: 2 / 3; }
+    .pad #open { grid-area: 1 / 5 / 3; width: 104px; background: var(--lamp); color: var(--ink); font: 400 28px/1 var(--pixel); }
+    .pad #open:disabled { background: #2c2450; color: #a79fce; cursor: default; }
   }
 
-  /* Floating interaction prompt is drawn on canvas; this is the object label */
-  .hud{
-    position:absolute; left:50%; bottom:10px; transform:translateX(-50%);
-    background:rgba(20,16,12,.82); border:1px solid #4a3d2e;
-    color:var(--ink); padding:7px 13px; border-radius:999px;
-    font-size:13px; letter-spacing:.01em; pointer-events:none;
-    display:none; align-items:center; gap:8px; backdrop-filter:blur(3px);
-    white-space:nowrap;
-  }
-  .hud.show{display:flex}
-  .hud kbd{
-    font-family:var(--mono); font-size:11px; background:#3a2e20;
-    border:1px solid #5a4a36; border-bottom-width:2px;
-    border-radius:5px; padding:1px 6px; color:#ffd9a8;
-  }
+  @media (max-width: 370px) { nav button { padding: 0 6px; font-size: 21px; } .hint { top: 10px; bottom: auto; font-size: 15px; } }
 
-  /* ---- Intro / overlay panels ---- */
-  .overlay{
-    position:absolute; inset:0; z-index:20;
-    display:flex; align-items:center; justify-content:center;
-    padding:18px;
-    background:rgba(8,6,5,.55); backdrop-filter:blur(5px);
+  dialog {
+    width: min(660px, calc(100vw - 32px)); max-height: min(720px, calc(100dvh - 40px)); margin: auto; padding: 0; border: 0;
+    background: var(--page); color: var(--ink); overflow: auto; overscroll-behavior: contain;
   }
-  .overlay[hidden]{display:none}
-  .card{
-    width:min(560px,100%); max-height:100%;
-    background:linear-gradient(180deg,var(--panel),var(--panel-2));
-    border:1px solid #3a3026; border-radius:16px;
-    box-shadow:var(--shadow);
-    overflow:auto; -webkit-overflow-scrolling:touch;
-  }
-  .card .pad{padding:22px 22px 24px}
-  .eyebrow{
-    font-family:var(--mono); font-size:11px; letter-spacing:.18em;
-    text-transform:uppercase; color:var(--accent);
-    display:flex; align-items:center; gap:8px; margin:0 0 6px;
-  }
-  .eyebrow .ic{font-size:15px}
-  .card h2{margin:2px 0 4px; font-size:23px; letter-spacing:-.01em}
-  .card .lede{color:var(--muted); margin:0 0 16px; font-size:14px; line-height:1.5}
-  .closex{
-    position:sticky; top:10px; float:right; margin:10px 12px -28px 0;
-    width:30px;height:30px;border-radius:8px; z-index:2;
-    border:1px solid #4a3d2e; background:#2a2219; color:var(--muted);
-    cursor:pointer; font-size:16px; line-height:1;
-  }
-  .closex:hover{color:var(--ink); border-color:#6a583f}
-
-  /* intro */
-  .intro h1{font-size:30px; margin:4px 0 2px; letter-spacing:-.02em}
-  .intro .role{color:var(--accent-2); font-family:var(--mono); font-size:13px; margin:0 0 14px}
-  .keys{display:flex; flex-wrap:wrap; gap:10px; margin:16px 0 6px}
-  .keycap{
-    display:flex; align-items:center; gap:9px; flex:1 1 150px;
-    background:#221b14; border:1px solid #3a3026; border-radius:11px; padding:11px 12px;
-    font-size:13px; color:var(--muted);
-  }
-  .keycap b{color:var(--ink); font-weight:600}
-  .glyphs{display:flex; gap:3px}
-  .glyph{
-    font-family:var(--mono); font-size:12px; min-width:22px; text-align:center;
-    background:#372b1e; border:1px solid #574635; border-bottom-width:2px;
-    border-radius:6px; padding:3px 0; color:#ffd9a8;
-  }
-  .btn{
-    appearance:none; cursor:pointer; font:inherit; font-weight:700;
-    border:none; border-radius:11px; padding:12px 18px; margin-top:16px;
-    background:linear-gradient(180deg,#f0a05a,#e0823c); color:#241405;
-    box-shadow:0 6px 16px rgba(224,130,76,.32);
-  }
-  .btn:hover{filter:brightness(1.05)}
-  .btn:active{transform:translateY(1px)}
-
-  /* content panels */
-  .proj{border:1px solid #34291d; border-radius:12px; padding:14px; margin:0 0 12px; background:#211a13}
-  .proj:last-child{margin-bottom:0}
-  .proj h3{margin:0 0 3px; font-size:16px}
-  .proj p{margin:0 0 9px; color:var(--muted); font-size:13.5px; line-height:1.45}
-  .tags{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px}
-  .tag{font-family:var(--mono); font-size:11px; color:#cdbda4; background:#2e251a;
-       border:1px solid #463829; border-radius:999px; padding:3px 9px}
-  .proj a.link{color:var(--accent-2); text-decoration:none; font-size:13px; font-weight:600}
-  .proj a.link:hover{text-decoration:underline}
-  .proj a.link::after{content:" ↗"; opacity:.7}
-
-  .about p{color:#ded2c0; line-height:1.6; font-size:14.5px; margin:0 0 12px}
-  .about .sig{font-family:var(--mono); color:var(--accent); font-size:13px}
-
-  .skills{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:6px}
-  @media (max-width:460px){.skills{grid-template-columns:1fr}}
-  .skillcol h4{margin:0 0 8px; font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent)}
-  .skillcol ul{margin:0; padding:0; list-style:none}
-  .skillcol li{padding:5px 0; font-size:13.5px; color:#ded2c0; border-bottom:1px dashed #2c241b}
-  .skillcol li:last-child{border-bottom:none}
-  .meterrow{display:flex; align-items:center; justify-content:space-between; gap:10px}
-  .meter{flex:1; height:6px; background:#2c241b; border-radius:4px; overflow:hidden; margin-left:10px; max-width:110px}
-  .meter > i{display:block; height:100%; background:linear-gradient(90deg,var(--accent),var(--accent-2)); border-radius:4px}
-  .timeline{margin:14px 0 0; padding:0; list-style:none}
-  .timeline li{position:relative; padding:0 0 14px 18px; border-left:2px solid #34291d}
-  .timeline li:last-child{padding-bottom:0}
-  .timeline li::before{content:""; position:absolute; left:-6px; top:3px; width:10px;height:10px;border-radius:50%; background:var(--accent)}
-  .timeline b{font-size:14px}
-  .timeline .when{font-family:var(--mono); font-size:11px; color:var(--muted)}
-  .timeline p{margin:3px 0 0; color:var(--muted); font-size:13px}
-
-  .contacts{display:grid; gap:10px; margin-top:6px}
-  .contact{
-    display:flex; align-items:center; gap:13px; text-decoration:none;
-    background:#211a13; border:1px solid #34291d; border-radius:12px; padding:12px 14px;
-    color:var(--ink);
-  }
-  .contact:hover{border-color:#5a4a36; background:#261e15}
-  .contact .ci{width:34px;height:34px;border-radius:9px; display:grid; place-items:center;
-    background:#2e251a; border:1px solid #463829; font-size:17px}
-  .contact .meta{display:flex; flex-direction:column}
-  .contact .meta b{font-size:14px}
-  .contact .meta span{font-size:12.5px; color:var(--muted); font-family:var(--mono)}
-
-  /* mobile touch controls */
-  .touch{
-    position:absolute; inset:0; z-index:10; pointer-events:none;
-    display:none;
-  }
-  .touch.show{display:block}
-  .dpad{
-    position:absolute; left:14px; bottom:14px;
-    width:130px; height:130px; pointer-events:auto;
-    touch-action:none; user-select:none; -webkit-user-select:none;
-  }
-  .dbtn{
-    position:absolute; width:44px;height:44px; border-radius:11px;
-    background:rgba(40,32,24,.78); border:1px solid #54452f; color:#ffd9a8;
-    display:grid; place-items:center; font-size:18px;
-  }
-  .dbtn:active,.dbtn.on{background:rgba(224,130,76,.85); color:#241405}
-  .dbtn.up{left:43px; top:0}
-  .dbtn.down{left:43px; bottom:0}
-  .dbtn.left{left:0; top:43px}
-  .dbtn.right{right:0; top:43px}
-  .abtn{
-    position:absolute; right:18px; bottom:24px; pointer-events:auto;
-    width:74px;height:74px;border-radius:50%;
-    background:rgba(224,130,76,.9); border:none; color:#241405;
-    font-weight:800; font-size:13px; letter-spacing:.05em;
-    box-shadow:0 8px 20px rgba(0,0,0,.4); touch-action:none;
-  }
-  .abtn:active{transform:translateY(2px)}
-
-  @media (prefers-reduced-motion:no-preference){
-    .card{animation:pop .18s ease}
-    @keyframes pop{from{transform:translateY(10px) scale(.98); opacity:0}to{transform:none;opacity:1}}
-  }
-  .visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  dialog::backdrop { background: rgb(18 14 38 / .72); }
+  .panel__top { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 14px 14px 8px 28px; background: var(--page); }
+  dialog h2 { font: 400 46px/1 var(--pixel); }
+  dialog h2:focus { outline: 0; }
+  dialog :focus-visible { outline-color: var(--violet); }
+  .panel__top button { min-width: 44px; height: 44px; padding: 0 12px; border: 0; background: none; font: 400 23px/1 var(--pixel); }
+  .panel__top button:hover { background: var(--ink); color: var(--page); }
+  .panel { padding: 0 28px 32px; }
+  .panel > p + p { margin-top: 14px; }
+  .panel h3 { font: 400 30px/1.1 var(--pixel); }
+  .panel article { padding: 18px 0; border-top: 4px solid #cfc3f3; }
+  .panel article:first-of-type { margin-top: 14px; }
+  .panel article p + p { color: #4b4370; }
+  .panel dl { margin: 18px 0 0; }
+  .panel dl div { padding: 13px 0; border-top: 4px solid #cfc3f3; }
+  .panel dt { font-weight: 700; }
+  .panel dd { margin: 0; }
+  .skills { margin-top: 24px; }
+  .mail { display: inline-block; margin-top: 14px; padding: 10px 0; color: var(--violet); font: 400 clamp(24px, 6.4vw, 34px)/1.2 var(--pixel); text-underline-offset: 5px; }
+  @media (max-width: 480px) { .panel__top { padding-left: 20px; } .panel { padding: 0 20px 26px; } dialog h2 { font-size: 32px; } }
 </style>
 </head>
 <body>
-<div class="stage">
-  <div class="titlebar">
-    <span class="dot" aria-hidden="true"></span>
-    <span><b>Avery Chen</b> · creative frontend engineer</span>
-    <span class="spacer"></span>
-    <a href="#" id="helpLink">Controls</a>
-  </div>
+<header>
+  <h1>Avery Chen</h1>
+  <p>Creative frontend engineer</p>
+  <nav aria-label="Sections">
+    <button type="button" data-open="projects">Projects</button>
+    <button type="button" data-open="about">About</button>
+    <button type="button" data-open="resume">Resume</button>
+    <button type="button" data-open="contact">Contact</button>
+  </nav>
+</header>
 
-  <div class="frame">
-    <canvas id="game" width="320" height="208" role="img"
-      aria-label="A cozy pixel-art room with a desk and computer, a bookshelf, a framed poster, and a mailbox. Use the controls to walk Avery's avatar around and interact with objects."></canvas>
+<main class="stage" id="stage">
+  <canvas id="game" tabindex="0" role="application"
+    aria-label="Avery's room at night, with a desk, bookshelf, framed poster, mailbox and floor lamp. Move with the arrow keys and press E to open what you're next to. The buttons above open the same sections."></canvas>
+  <button type="button" id="prompt" hidden><span></span><kbd>E</kbd></button>
+  <p class="hint" id="hint"><span class="keys">Arrow keys or WASD to move. Press E or click an object.</span><span class="taps" hidden>Tap the floor to walk. Tap an object to open it.</span></p>
+</main>
 
-    <div class="hud" id="hud" aria-hidden="true">
-      <span id="hudLabel"></span>
-      <span><kbd>E</kbd> to open</span>
-    </div>
-
-    <!-- mobile touch controls -->
-    <div class="touch" id="touch" aria-hidden="true">
-      <div class="dpad" id="dpad">
-        <button class="dbtn up"    data-dir="up"    aria-label="Move up">▲</button>
-        <button class="dbtn down"  data-dir="down"  aria-label="Move down">▼</button>
-        <button class="dbtn left"  data-dir="left"  aria-label="Move left">◀</button>
-        <button class="dbtn right" data-dir="right" aria-label="Move right">▶</button>
-      </div>
-      <button class="abtn" id="abtn" aria-label="Interact">OPEN</button>
-    </div>
-
-    <!-- intro overlay -->
-    <div class="overlay" id="introOverlay">
-      <div class="card intro">
-        <div class="pad">
-          <p class="eyebrow"><span class="ic">✦</span> a portfolio you can walk around</p>
-          <h1>Welcome to Avery's room</h1>
-          <p class="role">// frontend · creative coding · design systems</p>
-          <p class="lede">Move the little avatar around the room and step up to objects to explore.
-            The <b>desk</b> shows my projects, the <b>bookshelf</b> tells my story,
-            the <b>poster</b> is my resume, and the <b>mailbox</b> has my links.</p>
-          <div class="keys">
-            <div class="keycap">
-              <span class="glyphs"><span class="glyph">←</span><span class="glyph">↑</span><span class="glyph">↓</span><span class="glyph">→</span></span>
-              <span>or <b>WASD</b> to walk</span>
-            </div>
-            <div class="keycap">
-              <span class="glyphs"><span class="glyph">E</span></span>
-              <span>or <b>tap an object</b> to interact</span>
-            </div>
-          </div>
-          <button class="btn" id="startBtn" autofocus>Enter the room →</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- content overlay (filled dynamically) -->
-    <div class="overlay" id="contentOverlay" hidden>
-      <div class="card" id="contentCard" role="dialog" aria-modal="true" aria-labelledby="cTitle" tabindex="-1">
-        <button class="closex" id="closeBtn" aria-label="Close">✕</button>
-        <div class="pad" id="contentBody"></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="titlebar" style="justify-content:center;font-size:12px;opacity:.75">
-    <span>Made with Spacefast · walk in, look around, say hi</span>
-  </div>
+<div class="pad" id="pad" role="group" aria-label="Walk">
+  <button type="button" data-dir="up" aria-label="Move up"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M4 2h2v2h2v2h2v2H0V6h2V4h2z"/></svg></button>
+  <button type="button" data-dir="left" aria-label="Move left"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 4h2V2h2V0h2v10H6V8H4V6H2z"/></svg></button>
+  <button type="button" data-dir="down" aria-label="Move down"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 2h10v2H8v2H6v2H4V6H2V4H0z"/></svg></button>
+  <button type="button" data-dir="right" aria-label="Move right"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 0h2v2h2v2h2v2H6v2H4v2H2z"/></svg></button>
+  <button type="button" id="open" disabled>Open</button>
 </div>
 
+<!-- The four panels. Edit the words here. -->
+<dialog id="projects" aria-labelledby="projects-title">
+  <div class="panel__top"><h2 id="projects-title" tabindex="-1">Projects</h2><button type="button" data-close>Close</button></div>
+  <div class="panel">
+    <p>Four projects, mostly open source.</p>
+    <article><h3>Lumen</h3><p>Collaborative whiteboard where cursors leave light trails. Built the CRDT sync layer and 120fps canvas renderer.</p><p>React, WebRTC, Canvas, Yjs</p></article>
+    <article><h3>Tidepool</h3><p>Generative-art tool: drag to stir fluid color that reacts to sound.</p><p>WebGL, GLSL, Web Audio, Vite</p></article>
+    <article><h3>Postcard</h3><p>Static-site generator that turns a folder of Markdown into a themed site in one command.</p><p>TypeScript, Node, esbuild</p></article>
+    <article><h3>Chiptune Studio</h3><p>Browser music tracker for 8-bit songs. Sequencer, synth voices, and client-side .wav export.</p><p>Svelte, Web Audio, WASM</p></article>
+  </div>
+</dialog>
+<dialog id="about" aria-labelledby="about-title">
+  <div class="panel__top"><h2 id="about-title" tabindex="-1">About</h2><button type="button" data-close>Close</button></div>
+  <div class="panel">
+    <p>I'm Avery. I build fast interfaces for the web, especially where tools and toys overlap.</p>
+    <p>I started making Flash games as a kid, spent a few years on design systems at a fintech, and came back to creative coding. I focus on software that responds quickly and works for everyone.</p>
+    <p>Outside work, I restore old mechanical keyboards, keep too many houseplants, and lose at online chess.</p>
+  </div>
+</dialog>
+<dialog id="resume" aria-labelledby="resume-title">
+  <div class="panel__top"><h2 id="resume-title" tabindex="-1">Resume</h2><button type="button" data-close>Close</button></div>
+  <div class="panel">
+    <p>Building frontend interfaces and design systems since 2018.</p>
+    <dl>
+      <div><dt>Senior Frontend Engineer</dt><dd>2023 to present</dd><dd>Design-system lead for a 30-person product team.</dd></div>
+      <div><dt>Frontend Engineer, fintech</dt><dd>2020 to 2023</dd><dd>Built the component library and accessibility program.</dd></div>
+      <div><dt>Independent developer</dt><dd>2018 to 2020</dd><dd>Interactive websites and generative art commissions.</dd></div>
+    </dl>
+    <h3 class="skills">Skills</h3>
+    <p>TypeScript and JavaScript, React and Svelte, Canvas, WebGL and GLSL, CSS and design systems, accessibility (WCAG), Node and build tooling, Figma to code, Web Audio and WASM.</p>
+  </div>
+</dialog>
+<dialog id="contact" aria-labelledby="contact-title">
+  <div class="panel__top"><h2 id="contact-title" tabindex="-1">Contact</h2><button type="button" data-close>Close</button></div>
+  <div class="panel">
+    <p>Open to collaborations and contract work.</p>
+    <p><a class="mail" href="mailto:avery@example.com">avery@example.com</a></p>
+  </div>
+</dialog>
+
 <script>
-/* =========================================================================
-   Avery Chen's Room — an explorable pixel-art portfolio rendered on canvas.
-   Pure vanilla JS, no assets: every sprite is drawn procedurally.
-   ========================================================================= */
 (() => {
   "use strict";
+  const $ = (id) => document.getElementById(id);
+  const W = 320, H = 200, WALL = 74; // the room, in its own pixels
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
-  // ---- The content. Swap these for your own. -------------------------------
-  const DATA = {
-    name: "Avery Chen",
-    role: "creative frontend engineer",
-    projects: [
-      { name:"Lumen", blurb:"A real-time collaborative whiteboard where cursors leave light trails. Built the CRDT sync layer and the buttery 120fps canvas renderer.",
-        stack:["React","WebRTC","Canvas","Yjs"], link:"https://github.com/averychen/lumen" },
-      { name:"Tidepool", blurb:"A generative-art toy: drag to stir a pool of living color that reacts to sound. A love letter to shaders.",
-        stack:["WebGL","GLSL","Web Audio","Vite"], link:"https://github.com/averychen/tidepool" },
-      { name:"Postcard", blurb:"A tiny static-site generator that turns a folder of Markdown into a fast, themed site in one command. Powers this very portfolio's blog.",
-        stack:["TypeScript","Node","esbuild"], link:"https://github.com/averychen/postcard" },
-      { name:"Chiptune Studio", blurb:"A browser music tracker for writing 8-bit songs. Sequencer, synth voices, and export to .wav — all client-side.",
-        stack:["Svelte","Web Audio","WASM"], link:"https://github.com/averychen/chiptune-studio" },
-    ],
-    about: [
-      "Hi — I'm Avery. I build playful, fast interfaces for the web, and I'm happiest when the line between “app” and “toy” gets blurry.",
-      "I started as a kid making Flash games, took a long detour through design systems at a fintech, and came back around to creative coding. These days I care about three things: things that feel alive, ship quickly, and stay accessible to everyone.",
-      "When I'm not pushing pixels you'll find me restoring an old mechanical keyboard, over-watering my plants, or losing at chess online.",
-    ],
-    skills: {
-      craft: [
-        ["TypeScript / JavaScript", 95],
-        ["React & Svelte", 90],
-        ["Canvas / WebGL / GLSL", 82],
-        ["CSS & design systems", 92],
-      ],
-      tools: [
-        ["Accessibility (WCAG)", 85],
-        ["Node & build tooling", 80],
-        ["Figma → code", 88],
-        ["Web Audio / WASM", 70],
-      ],
-    },
-    timeline: [
-      { when:"2023 — now", what:"Senior Frontend, Northlight Labs", note:"Design-system lead for a 30-person product team." },
-      { when:"2020 — 2023", what:"Frontend Engineer, Cardinal (fintech)", note:"Built the component library and a11y program." },
-      { when:"2018 — 2020", what:"Freelance / creative dev", note:"Interactive sites & generative art commissions." },
-    ],
-    contacts: [
-      { icon:"✉", label:"Email", value:"avery@averychen.dev", href:"mailto:avery@averychen.dev" },
-      { icon:"⌘", label:"GitHub", value:"github.com/averychen", href:"https://github.com/averychen" },
-      { icon:"in", label:"LinkedIn", value:"linkedin.com/in/averychen", href:"https://linkedin.com/in/averychen" },
-      { icon:"≈", label:"Bluesky", value:"@averychen.dev", href:"https://bsky.app/profile/averychen.dev" },
-    ],
-  };
-
-  // ---- Canvas setup --------------------------------------------------------
-  const W = 320, H = 208;
-  const canvas = document.getElementById("game");
-  const ctx = canvas.getContext("2d");
-  ctx.imageSmoothingEnabled = false;
-
-  // ---- World geometry ------------------------------------------------------
-  // Walls form a border; furniture footprints block movement.
-  const FLOOR = { x0:16, y0:42, x1:304, y1:194 }; // walkable bounds (foot box)
-
-  // Solid rectangles (collision) — furniture bases & inner walls.
-  const solids = [
-    {x:34,  y:36, w:64, h:14},   // desk base
-    {x:208, y:34, w:56, h:16},   // bookshelf base
-    {x:272, y:150,w:30, h:30},   // mailbox stand
-    {x:18,  y:150,w:24, h:30},   // potted plant (corner)
-    {x:286, y:44, w:18, h:34},   // floor lamp footprint
+  /* ---------- What stands where ----------
+     hit: where a tap counts. near: where Avery has to stand. solid: what blocks the feet. */
+  const things = [
+    { id: "projects", label: "Projects", hit: [12, 26, 98, 78], near: [22, 98, 92, 120], at: [58, 28] },
+    { id: "resume", label: "Resume", hit: [178, 12, 38, 48], near: [172, 78, 212, 104], at: [197, 15] },
+    { id: "about", label: "About", hit: [226, 6, 78, 84], near: [228, 82, 304, 108], at: [264, 18] },
+    { id: "contact", label: "Contact", hit: [260, 116, 38, 54], near: [246, 136, 306, 186], at: [278, 118] },
+    { id: "lamp", label: "Lamp", hit: [64, 100, 30, 68], near: [58, 150, 104, 188], at: [79, 100] },
   ];
+  const solids = [[14, 74, 102, 98], [226, 74, 304, 82], [212, 74, 226, 88], [20, 134, 62, 168], [73, 160, 86, 168], [270, 154, 288, 166], [168, 152, 192, 162]];
 
-  // Interactables: trigger zone (where player stands) + content key + label.
-  const interactables = [
-    { id:"projects", label:"Workstation",  zone:{x:40, y:50, w:54, h:22}, marker:{x:66, y:30} },
-    { id:"about",    label:"Bookshelf",    zone:{x:214,y:50, w:46, h:22}, marker:{x:236,y:28} },
-    { id:"resume",   label:"Framed poster",zone:{x:128,y:44, w:44, h:20}, marker:{x:150,y:18} },
-    { id:"contact",  label:"Mailbox",      zone:{x:244,y:152,w:26, h:30}, marker:{x:287,y:144} },
-  ];
-
-  // ---- Player --------------------------------------------------------------
-  const player = {
-    x:150, y:150,      // foot-box top-left
-    w:12, h:7,         // foot-box size (collision)
-    spd:0.95,
-    dir:"down",
-    moving:false,
-    anim:0, frame:0,
-    shirt:"#c0573f", hair:"#3a2a22", skin:"#f2c6a0",
-  };
-
-  // ---- Input ---------------------------------------------------------------
-  const keys = { up:false, down:false, left:false, right:false };
-  const KEYMAP = {
-    ArrowUp:"up", KeyW:"up", ArrowDown:"down", KeyS:"down",
-    ArrowLeft:"left", KeyA:"left", ArrowRight:"right", KeyD:"right",
-  };
-  let started = false;
-  let overlayOpen = false;
-
-  addEventListener("keydown", (e) => {
-    if (e.repeat) return;
-    if (KEYMAP[e.code]) { keys[KEYMAP[e.code]] = true; e.preventDefault(); }
-    else if (e.code === "KeyE" || e.code === "Space" || e.code === "Enter") {
-      if (started && !overlayOpen) { tryInteract(); e.preventDefault(); }
-    } else if (e.code === "Escape") {
-      if (overlayOpen) closeContent();
+  /* ---------- Drawing ---------- */
+  const canvas = $("game");
+  const view = canvas.getContext("2d");
+  const sheet = (w = W, h = H) => Object.assign(document.createElement("canvas"), { width: w, height: h });
+  const scene = sheet(), ctx = scene.getContext("2d");
+  let g = ctx;
+  const px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
+  const bitmap = (rows, colors, x, y, flip) => rows.forEach((row, j) => {
+    for (let i = 0; i < row.length; i++) {
+      const c = colors[row[flip ? row.length - 1 - i : i]];
+      if (c) px(x + i, y + j, 1, 1, c);
     }
   });
-  addEventListener("keyup", (e) => {
-    if (KEYMAP[e.code]) { keys[KEYMAP[e.code]] = false; e.preventDefault(); }
-  });
 
-  // Click / tap on canvas -> interact with object under pointer (or nearest).
-  canvas.addEventListener("pointerdown", (e) => {
-    if (!started || overlayOpen) return;
-    const r = canvas.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width  * W;
-    const py = (e.clientY - r.top)  / r.height * H;
-    // hit-test generous boxes around each marker / zone
-    for (const it of interactables) {
-      const z = it.zone;
-      const box = { x:z.x-12, y:z.y-26, w:z.w+24, h:z.h+30 };
-      if (px>=box.x && px<=box.x+box.w && py>=box.y && py<=box.y+box.h) {
-        openContent(it.id); return;
+  const drawShell = () => {
+    px(0, 0, W, WALL, "#6d86b5");
+    for (let x = 4; x < W; x += 12) px(x, 5, 4, WALL - 14, "#7891bf");
+    px(0, 0, W, 5, "#4d5f8d");
+    px(0, 65, W, 9, "#e7d6c4"); px(0, 65, W, 1, "#fff2e2"); px(0, 73, W, 1, "#8f7a72");
+    px(0, WALL, W, H - WALL, "#c98d57");
+    for (let r = 0, y = WALL; y < H; y += 14, r++) {
+      px(0, y, W, 1, "#a36a3c");
+      px(0, y + 1, W, 1, "#d89c65");
+      for (let x = (r * 47) % 90; x < W; x += 90) { px(x, y, 1, 14, "#a36a3c"); px(x + 34, y + 6, 11, 1, "#bb7f4b"); px(x + 50, y + 9, 6, 1, "#bb7f4b"); }
+    }
+    // rug, a stepped oval with rings
+    const rings = [["#7a2f55", 0], ["#e8a04f", 4], ["#a53d5e", 7], ["#a53d5e", 14], ["#f0c27b", 20], ["#7a2f55", 23]];
+    for (const [c, inset] of rings) for (let y = -30 + inset * 0.6; y <= 30 - inset * 0.6; y++) {
+      const half = Math.round((64 - inset) * Math.sqrt(1 - (y / (31 - inset * 0.6)) ** 2) / 2) * 2;
+      px(172 - half, 142 + y, half * 2, 1, c);
+    }
+    for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; px(172 + Math.cos(a) * 54 - 1, 142 + Math.sin(a) * 25 - 1, 3, 2, "#f0c27b"); }
+    // window frame and curtains; the sky is added after the lighting
+    px(108, 10, 60, 48, "#f0e3d6"); px(106, 57, 64, 4, "#e2cfbd"); px(106, 60, 64, 1, "#8f7a72");
+    for (const x of [100, 162]) { px(x, 7, 14, 54, "#c4506a"); for (let i = 2; i < 14; i += 4) px(x + i, 9, 1, 52, "#96385a"); px(x, 60, 14, 1, "#7a2f55"); }
+    px(96, 5, 84, 3, "#7d4a2e"); px(94, 4, 3, 5, "#e8a04f"); px(179, 4, 3, 5, "#e8a04f");
+    // poster
+    px(180, 13, 34, 46, "#4a2c23"); px(181, 14, 32, 44, "#e8a04f"); px(183, 16, 28, 40, "#f7efe2");
+    px(186, 19, 22, 14, "#2f7f8c"); px(186, 28, 22, 5, "#e0603f"); px(194, 21, 6, 6, "#ffd27a");
+    [22, 18, 21, 12, 19, 15].forEach((w, i) => px(186, 36 + i * 3, w, 1, i === 0 || i === 3 ? "#1b1636" : "#9a8fb0"));
+  };
+
+  const drawDesk = () => {
+    px(16, 96, 84, 4, "#8a5a36");
+    px(16, 70, 6, 28, "#8a4f2e"); px(94, 70, 6, 28, "#8a4f2e");
+    px(68, 72, 26, 24, "#9c5d36"); px(70, 75, 22, 8, "#b87243"); px(70, 85, 22, 8, "#b87243"); px(79, 78, 4, 2, "#f0c27b"); px(79, 88, 4, 2, "#f0c27b");
+    px(14, 62, 88, 9, "#c67d49"); px(14, 62, 88, 2, "#e09a62"); px(14, 70, 88, 2, "#7a4527");
+    px(36, 30, 44, 28, "#2a2445"); px(54, 58, 8, 4, "#1f1a36"); px(48, 61, 20, 2, "#1f1a36");
+    px(40, 64, 30, 4, "#efeaff"); for (let i = 0; i < 13; i++) px(42 + i * 2, 65, 1, 1, "#8f86b8"); px(74, 64, 4, 3, "#efeaff");
+    px(86, 54, 7, 8, "#3fa08f"); px(93, 56, 2, 4, "#3fa08f"); px(87, 54, 5, 1, "#3b2418");
+    px(20, 54, 9, 8, "#e0603f"); px(20, 54, 9, 2, "#f08560"); px(23, 44, 2, 10, "#4f9a55"); px(18, 46, 5, 3, "#5fb565"); px(25, 43, 6, 3, "#5fb565"); px(26, 49, 5, 3, "#4f9a55"); px(21, 41, 4, 4, "#5fb565");
+  };
+  const drawShelf = () => {
+    px(226, 82, 78, 3, "#8a5a36"); px(228, 12, 74, 71, "#7d4a2e"); px(231, 15, 68, 64, "#4a2c23");
+    const books = ["#e0603f", "#f0c27b", "#3fa08f", "#efeaff", "#8a6bd1", "#c4506a", "#e8a04f", "#5a8fd6"];
+    [31, 47, 63, 79].forEach((floor, s) => {
+      for (let x = 233, i = s * 5; x < 294; i++) {
+        const w = 3 + ((i * 7) % 3), h = 9 + ((i * 5) % 5);
+        if ((i * 3 + s) % 11 === 4) { x += 5; continue; }
+        px(x, floor - h, w, h, books[(i * 3) % 8]); px(x, floor - h + 2, w, 1, "#1b163655");
+        x += w + 1;
       }
-    }
-  });
+      px(231, floor, 68, 3, "#a8683f"); px(231, floor, 68, 1, "#c67d49");
+    });
+    px(228, 10, 74, 4, "#a8683f"); px(228, 10, 74, 1, "#c98d57");
+    px(282, 2, 12, 8, "#f0c27b"); px(279, 0, 6, 4, "#5fb565"); px(288, 0, 8, 3, "#4f9a55"); px(293, 3, 3, 9, "#5fb565"); px(279, 3, 2, 6, "#4f9a55");
+  };
+  const drawPlant = () => {
+    px(211, 86, 16, 3, "#8a5a36"); px(213, 74, 12, 13, "#5a8fd6"); px(213, 74, 12, 2, "#8db5ea");
+    [[217, 46, 3, 28], [212, 52, 3, 22], [223, 55, 3, 19]].forEach(([x, y, w, h]) => px(x, y, w, h, "#3d7f49"));
+    [[214, 42, 8, 6], [208, 49, 7, 5], [222, 51, 7, 5], [209, 58, 6, 5], [221, 60, 7, 4], [213, 52, 8, 5]].forEach(([x, y, w, h], i) => px(x, y, w, h, i % 2 ? "#4f9a55" : "#64bd6a"));
+  };
+  const drawChair = () => {
+    px(20, 166, 44, 4, "#8a5a36");
+    px(24, 120, 34, 30, "#3f8f86"); px(26, 118, 30, 3, "#5cb0a4"); px(24, 121, 34, 2, "#5cb0a4");
+    px(28, 142, 26, 14, "#5cb0a4"); px(28, 142, 26, 2, "#86d3c6"); px(28, 155, 26, 9, "#2f6f69");
+    for (const x of [19, 54]) { px(x, 136, 9, 28, "#3f8f86"); px(x, 134, 9, 4, "#5cb0a4"); px(x + 2, 164, 4, 4, "#4a2c23"); }
+    px(32, 132, 16, 12, "#f0c27b"); px(34, 134, 12, 8, "#e8a04f"); px(38, 136, 4, 4, "#f7efe2");
+  };
+  const drawLamp = () => { px(71, 166, 18, 3, "#8a5a36"); px(78, 117, 3, 46, "#2a2445"); px(73, 162, 13, 4, "#2a2445"); px(73, 162, 13, 1, "#5a4f85"); };
+  const drawMailbox = () => {
+    px(264, 166, 30, 3, "#8a5a36"); px(277, 142, 5, 24, "#8a4f2e"); px(277, 142, 2, 24, "#b87243");
+    px(265, 124, 28, 19, "#c93f38"); px(267, 122, 24, 3, "#e8635a"); px(265, 124, 28, 2, "#e8635a"); px(265, 141, 28, 2, "#8e2730");
+    px(269, 129, 14, 9, "#8e2730"); px(270, 126, 12, 8, "#f7efe2"); px(270, 126, 12, 1, "#fff"); px(275, 129, 2, 2, "#e0603f");
+    px(293, 118, 2, 14, "#f0c27b"); px(295, 118, 5, 5, "#f0c27b");
+  };
+  const drawCat = (breath) => {
+    px(166, 161, 28, 2, "#6a2747"); px(169, 151 - breath, 21, 10 + breath, "#f2a35a"); px(167, 154, 25, 7, "#f2a35a");
+    for (const x of [175, 180, 185]) px(x, 151 - breath, 2, 5, "#cf7a38");
+    px(164, 149, 9, 8, "#f2a35a"); px(164, 147, 2, 2, "#f2a35a"); px(171, 147, 2, 2, "#f2a35a"); px(166, 153, 2, 1, "#4a2c23"); px(169, 153, 2, 1, "#4a2c23"); px(168, 155, 1, 1, "#c4506a");
+    px(172, 159, 18, 3, "#cf7a38");
+  };
 
-  // ---- Touch controls ------------------------------------------------------
-  const touch = document.getElementById("touch");
-  const isTouch = matchMedia("(pointer:coarse)").matches || "ontouchstart" in window;
-  if (isTouch) touch.classList.add("show");
-
-  function bindHold(el, on, off){
-    const start=(e)=>{e.preventDefault(); on(); el.classList.add("on");};
-    const end=(e)=>{e&&e.preventDefault(); off(); el.classList.remove("on");};
-    el.addEventListener("pointerdown",start);
-    el.addEventListener("pointerup",end);
-    el.addEventListener("pointercancel",end);
-    el.addEventListener("pointerleave",end);
-  }
-  document.querySelectorAll(".dbtn").forEach((b) => {
-    const d = b.dataset.dir;
-    bindHold(b, () => keys[d]=true, () => keys[d]=false);
-  });
-  document.getElementById("abtn").addEventListener("pointerdown", (e) => {
-    e.preventDefault(); if (started && !overlayOpen) tryInteract();
-  });
-
-  // ---- Overlays ------------------------------------------------------------
-  const introOverlay   = document.getElementById("introOverlay");
-  const contentOverlay = document.getElementById("contentOverlay");
-  const contentBody    = document.getElementById("contentBody");
-  const contentCard    = document.getElementById("contentCard");
-  const hud            = document.getElementById("hud");
-  const hudLabel       = document.getElementById("hudLabel");
-
-  document.getElementById("startBtn").addEventListener("click", start);
-  document.getElementById("helpLink").addEventListener("click", (e) => { e.preventDefault(); introOverlay.hidden=false; started=false; });
-  document.getElementById("closeBtn").addEventListener("click", closeContent);
-  contentOverlay.addEventListener("pointerdown", (e) => { if (e.target===contentOverlay) closeContent(); });
-
-  function start(){ introOverlay.hidden = true; started = true; canvas.focus?.(); }
-
-  let activeInteractable = null;
-  function tryInteract(){ if (activeInteractable) openContent(activeInteractable.id); }
-
-  function openContent(id){
-    contentBody.innerHTML = renderPanel(id);
-    contentOverlay.hidden = false;
-    overlayOpen = true;
-    // reset movement so avatar doesn't drift while reading
-    keys.up=keys.down=keys.left=keys.right=false;
-    blip(id);
-    requestAnimationFrame(() => contentCard.focus());
-  }
-  function closeContent(){
-    contentOverlay.hidden = true;
-    overlayOpen = false;
-  }
-
-  // ---- Tiny WebAudio blip (optional, polish) -------------------------------
-  let actx;
-  const NOTE = { projects:523, about:392, resume:659, contact:466, intro:440 };
-  function blip(id){
-    try{
-      actx = actx || new (window.AudioContext||window.webkitAudioContext)();
-      const o = actx.createOscillator(), g = actx.createGain();
-      o.type="square"; o.frequency.value = NOTE[id]||440;
-      g.gain.value=0.0001; o.connect(g); g.connect(actx.destination);
-      const t=actx.currentTime;
-      g.gain.exponentialRampToValueAtTime(0.05,t+0.01);
-      g.gain.exponentialRampToValueAtTime(0.0001,t+0.16);
-      o.start(t); o.stop(t+0.17);
-    }catch(_){}
-  }
-
-  // ---- Panel renderers -----------------------------------------------------
-  function esc(s){ return String(s).replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c])); }
-
-  function renderPanel(id){
-    if (id==="projects"){
-      const items = DATA.projects.map((p)=>`
-        <article class="proj">
-          <h3>${esc(p.name)}</h3>
-          <p>${esc(p.blurb)}</p>
-          <div class="tags">${p.stack.map((t)=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
-          <a class="link" href="${esc(p.link)}" target="_blank" rel="noopener">View project</a>
-        </article>`).join("");
-      return `<p class="eyebrow"><span class="ic">🖥️</span> at the desk</p>
-        <h2 id="cTitle">Things I've built</h2>
-        <p class="lede">A few projects I keep coming back to — most are open source.</p>
-        ${items}`;
-    }
-    if (id==="about"){
-      const paras = DATA.about.map((p)=>`<p>${esc(p)}</p>`).join("");
-      return `<p class="eyebrow"><span class="ic">📚</span> from the bookshelf</p>
-        <h2 id="cTitle">A little about me</h2>
-        <div class="about">${paras}<p class="sig">— ${esc(DATA.name)}</p></div>`;
-    }
-    if (id==="resume"){
-      const col = (title, rows) => `
-        <div class="skillcol"><h4>${title}</h4><ul>
-        ${rows.map(([k,v])=>`<li class="meterrow"><span>${esc(k)}</span>
-          <span class="meter"><i style="width:${v}%"></i></span></li>`).join("")}
-        </ul></div>`;
-      const tl = DATA.timeline.map((t)=>`
-        <li><span class="when">${esc(t.when)}</span><br><b>${esc(t.what)}</b>
-          <p>${esc(t.note)}</p></li>`).join("");
-      return `<p class="eyebrow"><span class="ic">🪧</span> the framed poster</p>
-        <h2 id="cTitle">Resume &amp; skills</h2>
-        <p class="lede">Six years turning designs into fast, accessible interfaces.</p>
-        <div class="skills">${col("Craft",DATA.skills.craft)}${col("Toolkit",DATA.skills.tools)}</div>
-        <ul class="timeline">${tl}</ul>`;
-    }
-    if (id==="contact"){
-      const c = DATA.contacts.map((x)=>`
-        <a class="contact" href="${esc(x.href)}" ${x.href.startsWith("http")?'target="_blank" rel="noopener"':""}>
-          <span class="ci" aria-hidden="true">${esc(x.icon)}</span>
-          <span class="meta"><b>${esc(x.label)}</b><span>${esc(x.value)}</span></span>
-        </a>`).join("");
-      return `<p class="eyebrow"><span class="ic">📬</span> check the mailbox</p>
-        <h2 id="cTitle">Say hello</h2>
-        <p class="lede">I'm open to collaborations and the occasional good problem. Drop a line.</p>
-        <div class="contacts">${c}</div>`;
-    }
-    return "";
-  }
-
-  // =========================================================================
-  //  GAME LOOP
-  // =========================================================================
-  let last = performance.now();
-  function loop(now){
-    const dt = Math.min(34, now - last) / (1000/60); // normalized to 60fps steps
-    last = now;
-    if (started && !overlayOpen) update(dt);
-    render();
-    requestAnimationFrame(loop);
-  }
-
-  function update(dt){
-    let dx=0, dy=0;
-    if (keys.left)  dx-=1;
-    if (keys.right) dx+=1;
-    if (keys.up)    dy-=1;
-    if (keys.down)  dy+=1;
-
-    player.moving = (dx||dy)!==0;
-    if (dx||dy){
-      if (Math.abs(dx) > Math.abs(dy)) player.dir = dx<0?"left":"right";
-      else player.dir = dy<0?"up":"down";
-      // normalize diagonal
-      const len = Math.hypot(dx,dy) || 1;
-      const step = player.spd * dt;
-      moveAxis(dx/len*step, 0);
-      moveAxis(0, dy/len*step);
-      player.anim += dt*0.22;
-      player.frame = (Math.floor(player.anim)%4); // 0,1,2,3 walk cycle
+  /* ---------- Avery ---------- */
+  const COLORS = { H: "#2d1c33", h: "#472d4c", S: "#eeb184", s: "#d08f63", E: "#1b1636", M: "#b35a4c", T: "#f3b63f", t: "#cf8a2a", P: "#3a4a8c" };
+  const BODY = ["....TTTTTT....", "..TTTTTTTTTT..", "..TTTTTTTTTT..", "..StTTTTTTtS..", "...tTTTTTTt...", "...PPPPPPPP..."];
+  const HEAD = {
+    down: ["....HHHHHH....", "...HHhhHHHH...", "..HHhHHHHHHH..", "..HHHHHHHHHH..", "..HHSSSSSSHH..", "..HSSSSSSSSH..", "..HSESSSSESH..", "..HSESSSSESH..", "...SSSSSSSS...", "....sSMMSs...."],
+    up: ["....HHHHHH....", "...HHhhHHHH...", "..HHhHHHHHHH..", "..HHHHHHHHHH..", "..HHHHHHHHHH..", "..HHHHHHHHHH..", "..HHHHHHHHHH..", "..HHHHHHHHHH..", "...HHHHHHHH...", "....sHHHHs...."],
+    side: ["....HHHHHH....", "...HHhhHHHH...", "..HHhHHHHHHH..", "..HHHHHHHHHH..", "..HHHHSSSSS...", "..HHHSSSSSS...", "..HHSSSSESS...", "..HHSSSSESS...", "...HSSSSSSS...", "....sSSSSM...."],
+  };
+  const SIDE_BODY = ["....TTTTTT....", "...TTTTTTTT...", "...TTtTTTTT...", "...TTtTTTTT...", "...tTSSTTTt...", "....PPPPPP...."];
+  const me = { x: 172, y: 188, dir: "up", step: 0, moving: false };
+  const drawAvery = () => {
+    const x = Math.round(me.x) - 7, foot = Math.round(me.y), phase = me.moving ? Math.floor(me.step) % 4 : 0;
+    const bob = phase % 2, y = foot - 20 + (bob ? 0 : 1), side = me.dir === "left" || me.dir === "right";
+    px(x + 2, foot - 1, 10, 2, "#1b163666");
+    const left = phase === 1 ? 2 : 0, right = phase === 3 ? 2 : 0;
+    if (side) {
+      const swing = phase === 1 ? 2 : phase === 3 ? -2 : 0;
+      px(x + 5 - swing, foot - 4, 3, 3, "#2c3870"); px(x + 5 - swing, foot - 1, 4, 1, "#1b1636");
+      px(x + 6 + swing, foot - 4, 3, 3, "#3a4a8c"); px(x + 6 + swing, foot - 1, 4, 1, "#1b1636");
     } else {
-      player.anim = 0; player.frame = 0;
+      px(x + 4, foot - 4, 3, 3 - left, "#3a4a8c"); px(x + 4, foot - 1 - left, 3, 1, "#1b1636");
+      px(x + 8, foot - 4, 3, 3 - right, "#3a4a8c"); px(x + 8, foot - 1 - right, 3, 1, "#1b1636");
     }
+    bitmap(HEAD[side ? "side" : me.dir], COLORS, x, y, me.dir === "left");
+    bitmap(side ? SIDE_BODY : BODY, COLORS, x, y + 10, me.dir === "left");
+  };
 
-    // figure out active interactable (player center inside a zone)
-    const cx = player.x + player.w/2, cy = player.y + player.h/2;
-    activeInteractable = null;
-    for (const it of interactables){
-      const z = it.zone;
-      if (cx>=z.x && cx<=z.x+z.w && cy>=z.y-6 && cy<=z.y+z.h+6){ activeInteractable = it; break; }
-    }
-    if (activeInteractable){ hudLabel.textContent = activeInteractable.label; hud.classList.add("show"); }
-    else hud.classList.remove("show");
-  }
-
-  function moveAxis(mx, my){
-    const nx = player.x + mx, ny = player.y + my;
-    const box = { x:nx, y:ny, w:player.w, h:player.h };
-    // bounds
-    if (box.x < FLOOR.x0 || box.x+box.w > FLOOR.x1) return;
-    if (box.y < FLOOR.y0 || box.y+box.h > FLOOR.y1) return;
-    // solids
-    for (const s of solids){
-      if (box.x < s.x+s.w && box.x+box.w > s.x && box.y < s.y+s.h && box.y+box.h > s.y) return;
-    }
-    player.x = nx; player.y = ny;
-  }
-
-  // =========================================================================
-  //  RENDER — everything drawn as pixel blocks
-  // =========================================================================
-  function px(x,y,w,h,c){ ctx.fillStyle=c; ctx.fillRect(x|0,y|0,w,h); }
-
-  function render(){
-    drawRoom();
-    // draw furniture & player in y-sorted order for simple depth
-    const drawables = [
-      { y:50,  fn:drawDesk },
-      { y:50,  fn:drawBookshelf },
-      { y:34,  fn:drawPoster },
-      { y:180, fn:drawMailbox },
-      { y:180, fn:drawPlant },
-      { y:78,  fn:drawLamp },
-      { y:player.y+player.h, fn:drawPlayer },
-      { y:60,  fn:drawRugTop }, // (rug already under floor; noop placeholder)
-    ].sort((a,b)=>a.y-b.y);
-    for (const d of drawables) d.fn();
-
-    drawMarkers();
-  }
-
-  function drawRoom(){
-    // upper wall (sage)
-    px(0,0,W,42,"#7f9a92");
-    // wall shading band
-    px(0,0,W,6,"#8fa9a0");
-    // wainscot (wood) strip just above floor line
-    px(0,32,W,10,"#7a4e2e");
-    px(0,32,W,2,"#8a5a36");
-    px(0,40,W,2,"#5e3a20");
-    // floor (warm wood)
-    px(0,42,W,H-42,"#c79a6b");
-    // plank lines
-    ctx.fillStyle="#b88a59";
-    for (let y=50;y<H;y+=12) ctx.fillRect(0,y,W,1);
-    for (let x=0;x<W;x+=2){ /* vertical seams staggered */ }
-    ctx.fillStyle="#bd9060";
-    for (let y=42;y<H;y+=12){
-      const off = ((y/12)|0)%2 ? 0 : 32;
-      for (let x=off;x<W;x+=64){ ctx.fillRect(x,y,1,12); }
-    }
-    // baseboard at very bottom
-    px(0,H-6,W,6,"#6b4226");
-    px(0,H-6,W,1,"#8a5a36");
-
-    // window on upper-left wall
-    drawWindow(112,6,52,24);
-
-    // rug (center)
-    drawRug(96,120,128,64);
-  }
-
-  function drawWindow(x,y,w,h){
-    px(x-2,y-2,w+4,h+4,"#5e7b73");       // frame outer
-    px(x,y,w,h,"#bfe6ef");               // sky
-    // gradient-ish sky bands
-    px(x,y,w,8,"#a9dbe8");
-    px(x,y+h-8,w,8,"#cfeef4");
-    // distant hills
-    px(x,y+h-12,w,12,"#9ed1c6");
-    px(x+8,y+h-16,16,8,"#8fc7bb");
-    px(x+w-22,y+h-15,18,7,"#8fc7bb");
-    // sun
-    px(x+w-14,y+5,7,7,"#ffe9a8");
-    // mullions
-    px(x+w/2-1,y,2,h,"#5e7b73");
-    px(x,y+h/2-1,w,2,"#5e7b73");
-    // sill
-    px(x-3,y+h+2,w+6,3,"#8a5a36");
-  }
-
-  function drawRug(x,y,w,h){
-    px(x,y,w,h,"#b14a39");
-    px(x+4,y+4,w-8,h-8,"#c75f44");
-    px(x+10,y+10,w-20,h-20,"#b14a39");
-    px(x+16,y+16,w-32,h-32,"#e0a05a");
-    // little diamonds
-    ctx.fillStyle="#8c3528";
-    for (let i=x+8;i<x+w-8;i+=20){ ctx.fillRect(i,y+2,3,3); ctx.fillRect(i,y+h-5,3,3); }
-  }
-
-  function drawDesk(){
-    const x=34,y=18;
-    // desk top
-    px(x,y+14,64,6,"#8a5a34");
-    px(x,y+14,64,2,"#9a6a40");
-    // legs
-    px(x+2,y+20,5,16,"#6e4524");
-    px(x+57,y+20,5,16,"#6e4524");
-    // monitor
-    px(x+18,y-6,28,20,"#26303a");
-    px(x+20,y-4,24,15,"#0e2a2e");
-    // screen code glow
-    const glow = ["#6fd3c9","#e0a05a","#9ad0ff","#6fd3c9","#cdbda4"];
-    for (let i=0;i<5;i++){ px(x+22, y-2+i*3, 4+((i*7)%14), 1, glow[i%glow.length]); }
-    px(x+30,y+14,4,4,"#1c242c"); // stand
-    px(x+24,y+18,16,2,"#1c242c");
-    // keyboard
-    px(x+24,y+20,22,3,"#d9d2c4");
-    // mug
-    px(x+52,y+9,5,5,"#d96b4a"); px(x+57,y+10,2,2,"#d96b4a");
-    // little plant on desk
-    px(x+6,y+8,6,6,"#b0633a"); px(x+6,y+3,2,5,"#5fa86a"); px(x+9,y+2,2,6,"#5fa86a"); px(x+12,y+4,2,4,"#5fa86a");
-  }
-
-  function drawBookshelf(){
-    const x=208,y=8;
-    px(x,y,56,42,"#6e4524");           // case
-    px(x+2,y+2,52,38,"#8a5a34");
-    // shelves
-    px(x+2,y+13,52,2,"#5e3a20");
-    px(x+2,y+26,52,2,"#5e3a20");
-    // books row 1
-    const cols=["#c0573f","#e0a05a","#6fa8c9","#7bb06a","#b07bc9","#d9c24a","#c0573f","#5f9ea0"];
-    function books(by){
-      let bx=x+4;
-      for (let i=0;bx<x+52;i++){ const w=2+((i*5)%4); px(bx,by,w,11,cols[(i*3)%cols.length]); px(bx,by,w,2,"#00000022"); bx+=w+1; }
-    }
-    books(y+2); books(y+15);
-    // bottom shelf: a plant + a framed photo
-    px(x+4,y+30,8,8,"#b0633a"); px(x+6,y+25,2,6,"#5fa86a"); px(x+9,y+26,2,5,"#5fa86a");
-    px(x+40,y+30,12,8,"#2a2018"); px(x+42,y+32,8,4,"#9ad0ff");
-  }
-
-  function drawPoster(){
-    const x=130,y=4;
-    px(x,y,40,28,"#caa24a");            // gold frame
-    px(x+2,y+2,36,24,"#243042");        // mat
-    // abstract generative art print
-    px(x+5,y+5,30,18,"#101820");
-    const c=["#e0824c","#6fd3c9","#9ad0ff","#f0c46a"];
-    for (let i=0;i<14;i++){
-      const rx=x+6+((i*11)%28), ry=y+6+((i*7)%16), s=1+(i%3);
-      px(rx,ry,s,s,c[i%4]);
-    }
-    px(x+6,y+19,28,1,"#e0824c");
-    // "title plate"
-    px(x+10,y+29,20,3,"#8a5a34");
-  }
-
-  function drawMailbox(){
-    const x=274,y=148;
-    // post
-    px(x+12,y+14,4,18,"#6e4524");
-    // box body (rounded-ish red)
-    px(x+2,y+2,24,16,"#b03a2e");
-    px(x+2,y+2,24,4,"#c75f44");
-    px(x+4,y+18,4,3,"#5e3a20");
-    // door slot
-    px(x+6,y+8,14,2,"#7a221a");
-    // flag (up = you've got mail vibe)
-    px(x+24,y,3,10,"#e0a05a");
-    px(x+26,y,4,4,"#e0824c");
-    // a couple letters peeking
-    px(x+9,y-2,8,4,"#f4ece0"); px(x+11,y-3,8,4,"#fff");
-  }
-
-  function drawPlant(){
-    const x=18,y=150;
-    px(x+2,y+18,16,12,"#b0633a");       // pot
-    px(x+2,y+18,16,3,"#c2784a");
-    // leaves
-    const g="#4f9a5c", g2="#5fb06a";
-    px(x+8,y+2,3,18,g);
-    px(x+4,y+6,3,12,g2); px(x+12,y+6,3,12,g2);
-    px(x+1,y+10,3,9,g); px(x+15,y+10,3,9,g);
-    px(x+6,y,3,8,g2); px(x+10,y,3,8,g2);
-  }
-
-  function drawLamp(){
-    const x=286,y=44;
-    // soft warm glow on wall/floor
-    ctx.globalAlpha=0.16; px(x-8,y-6,30,46,"#ffd98a"); ctx.globalAlpha=1;
-    px(x+7,y+8,3,30,"#3a3026");         // pole
-    px(x+2,y+34,12,4,"#2a2218");        // base
-    // shade
-    px(x+1,y,15,9,"#e0a05a");
-    px(x+1,y,15,3,"#f0c46a");
-    px(x+3,y+9,11,2,"#ffe9a8");
-  }
-
-  function drawRugTop(){ /* depth placeholder, rug drawn in drawRoom */ }
-
-  // ---- Avatar with 4-dir walk cycle ----------------------------------------
-  function drawPlayer(){
-    const x = Math.round(player.x - 1); // sprite slightly wider than foot box
-    const footY = player.y + player.h;
-    const y = Math.round(footY - 20);   // sprite is ~20px tall
-    const f = player.moving ? player.frame : 0;
-    const legSwing = (f===1?1:f===3?-1:0);
-
-    // shadow
-    ctx.globalAlpha=0.22; px(player.x-1, footY-2, player.w+2, 4, "#000"); ctx.globalAlpha=1;
-
-    const { skin, hair, shirt } = player;
-    const pants="#3a4a6a", shoe="#2a2218";
-
-    // legs (animated)
-    px(x+3, y+14, 3, 6, pants);
-    px(x+8, y+14, 3, 6, pants);
-    px(x+3+(legSwing>0?-1:0), y+19, 3, 2, shoe);
-    px(x+8+(legSwing<0?1:0), y+19, 3, 2, shoe);
-
-    // body / shirt
-    px(x+2, y+8, 10, 7, shirt);
-    px(x+2, y+8, 10, 2, lighten(shirt));
-
-    // arms depending on direction
-    if (player.dir==="left"){ px(x+1, y+9, 2, 5, shirt); }
-    else if (player.dir==="right"){ px(x+11, y+9, 2, 5, shirt); }
-    else { px(x+1, y+9, 2, 5, shirt); px(x+11, y+9, 2, 5, shirt); }
-
-    // head
-    px(x+3, y+1, 8, 8, skin);
-    // hair
-    px(x+2, y, 10, 4, hair);
-    if (player.dir==="left"){ px(x+2,y,3,8,hair); }
-    else if (player.dir==="right"){ px(x+9,y,3,8,hair); }
-    else { px(x+2,y,2,6,hair); px(x+10,y,2,6,hair); }
-
-    // face (only when facing down or sideways)
-    if (player.dir==="down"){
-      px(x+5, y+4, 1, 2, "#2a2018"); px(x+8, y+4, 1, 2, "#2a2018"); // eyes
-      px(x+6, y+6, 2, 1, "#b06a55"); // mouth
-    } else if (player.dir==="left"){
-      px(x+4, y+4, 1, 2, "#2a2018");
-    } else if (player.dir==="right"){
-      px(x+9, y+4, 1, 2, "#2a2018");
-    }
-  }
-
-  function drawMarkers(){
-    // floating "!" bubble over the active object
-    if (!started || overlayOpen) return;
-    const it = activeInteractable;
-    if (!it) {
-      // gentle ambient bobbing dot over each object so they read as interactive
-      const t = performance.now()/400;
-      for (const o of interactables){
-        const by = o.marker.y + Math.sin(t + o.marker.x)*1.5;
-        ctx.globalAlpha=0.55;
-        px(o.marker.x-1, by, 2, 2, "#fff7e0");
-        ctx.globalAlpha=1;
+  /* ---------- Light ----------
+     Night is multiplied over the room. Each light is stepped and dithered so it stays pixel art. */
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  const lightMap = (lampOn) => {
+    const map = sheet(), c = map.getContext("2d"), data = c.createImageData(W, H);
+    const lights = [
+      [58, 48, 74, 58, [40, 150, 175]], [197, 34, 34, 40, [150, 110, 60]], [264, 44, 58, 54, [120, 84, 50]], [280, 138, 44, 36, [95, 70, 50]],
+      ...(lampOn ? [[79, 122, 178, 118, [205, 150, 78]], [79, 118, 62, 48, [70, 60, 30]]] : []),
+    ];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const at = (y * W + x) * 4, grain = (BAYER[(y % 4) * 4 + (x % 4)] + 0.5) / 16;
+      const rgb = lampOn ? [84, 82, 138] : [72, 76, 140];
+      for (const [lx, ly, rx, ry, color] of lights) {
+        const fall = Math.max(0, 1 - Math.hypot((x - lx) / rx, (y - ly) / ry));
+        const level = Math.floor(fall * 7 + grain) / 7;
+        for (let i = 0; i < 3; i++) rgb[i] += color[i] * level * 1.35;
       }
-      return;
+      const slide = x - (y - WALL) * 0.55; // moonlight through the window
+      if (y > 84 && y < 138 && ((slide > 112 && slide < 134) || (slide > 138 && slide < 160)) && (y < 108 || y > 112)) { rgb[0] += 40; rgb[1] += 56; rgb[2] += 80; }
+      data.data.set([rgb[0], rgb[1], rgb[2], 255], at);
     }
-    const m = it.marker;
-    const t = performance.now()/220;
-    const by = m.y - 4 + Math.sin(t)*1.6;
-    // bubble
-    px(m.x-4, by, 8, 8, "#fff7e0");
-    px(m.x-4, by, 8, 2, "#ffd98a");
-    px(m.x-1, by+1, 2, 4, "#e0824c"); // exclamation
-    px(m.x-1, by+6, 2, 1, "#e0824c");
-    px(m.x-1, by+8, 2, 2, "#fff7e0"); // tail
-  }
+    c.putImageData(data, 0, 0);
+    return map;
+  };
+  const maps = [lightMap(false), lightMap(true)];
+  let lampOn = true;
 
-  function lighten(hex){
-    const n=parseInt(hex.slice(1),16); let r=(n>>16)+24,g=((n>>8)&255)+24,b=(n&255)+24;
-    r=Math.min(255,r);g=Math.min(255,g);b=Math.min(255,b);
-    return "#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
-  }
+  const drawGlow = (now) => {
+    // sky
+    px(111, 13, 54, 42, "#1d2a63"); px(111, 34, 54, 12, "#2d3f86"); px(111, 44, 54, 11, "#4a5fae");
+    [[117, 18], [131, 24], [122, 30], [158, 31], [139, 16], [127, 37], [161, 18]].forEach(([x, y], i) => px(x, y, 1, 1, !calm.matches && Math.floor(now / 700 + i * 1.7) % 6 === 0 ? "#7f8fd0" : "#fff"));
+    px(146, 18, 10, 10, "#fff3cf"); px(145, 20, 12, 6, "#fff3cf"); px(148, 17, 6, 12, "#fff3cf"); px(149, 20, 3, 2, "#e8d5a8"); px(152, 24, 2, 2, "#e8d5a8");
+    [[111, 48, 9], [120, 43, 8], [128, 47, 11], [139, 41, 7], [146, 46, 10], [156, 49, 9]].forEach(([x, y, w], i) => { px(x, y, w, 55 - y, "#131a45"); px(x + 2, y + 3, 1, 1, "#ffd27a"); if (i % 2) px(x + 5, y + 5, 1, 1, "#ffd27a"); });
+    px(137, 13, 2, 42, "#b9aed0"); px(111, 33, 54, 2, "#b9aed0");
+    // monitor
+    px(38, 32, 40, 24, "#0f3b46");
+    const scroll = calm.matches ? 0 : Math.floor(now / 900) % 7;
+    for (let i = 0; i < 7; i++) { const n = i + scroll; px(41 + ((n * 3) % 4) * 2, 34 + i * 3, 8 + ((n * 11) % 17), 1, ["#7ff0dc", "#ffd27a", "#f59ab5", "#cfeeff"][n % 4]); }
+    // lamp
+    const [shade, edge, glow] = lampOn ? ["#ffd27a", "#fff3cf", "#ffb84f"] : ["#8a7550", "#a08a62", "#6b5a40"];
+    px(72, 104, 15, 4, shade); px(70, 108, 19, 5, shade); px(68, 113, 23, 5, glow); px(74, 103, 11, 1, edge); px(68, 118, 23, 1, edge);
+    // picture light over the poster, string lights on the shelf
+    px(190, 9, 14, 3, "#ffe9b0");
+    for (let i = 0; i < 9; i++) px(231 + i * 8, 13 + (i % 2) * 2, 2, 2, ["#ffd27a", "#f59ab5", "#7ff0dc"][i % 3]);
+  };
 
-  // ---- go ------------------------------------------------------------------
+  /* ---------- Fitting the window: whole-number scale, and a view that follows Avery ---------- */
+  const stage = $("stage");
+  let scale = 4, ratio = 1, cam = { x: 0, y: 0 }, shown = { w: W, h: H };
+  const fit = () => {
+    ratio = devicePixelRatio || 1;
+    const w = stage.clientWidth * ratio, h = stage.clientHeight * ratio, need = Math.max(w / W, h / H);
+    scale = Math.max(1, w < h * 1.2 ? Math.ceil(need - 0.1) : Math.floor(need + 0.1)); // tall screens fill up, wide ones show the whole room
+    shown = { w: Math.ceil(w / scale), h: Math.ceil(h / scale) };
+    canvas.width = shown.w; canvas.height = shown.h;
+    canvas.style.width = `${(shown.w * scale) / ratio}px`; canvas.style.height = `${(shown.h * scale) / ratio}px`;
+  };
+  new ResizeObserver(fit).observe(stage);
+  fit();
+  const aim = (at, room, size) => (size >= room ? Math.round((room - size) / 2) : Math.max(0, Math.min(room - size, Math.round(at - size / 2))));
+
+  /* ---------- Moving ---------- */
+  const held = new Set();
+  const KEYS = { ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right" };
+  let goal = calm.matches ? null : { x: 172, y: 176 }; // Avery walks in as the page opens
+  if (calm.matches) { me.y = 176; me.dir = "down"; }
+  let next = null, stuck = 0;
+  const free = (x, y) => x > 8 && x < W - 8 && y > 78 && y < H - 4 && !solids.some(([l, t, r, b]) => x + 5 > l && x - 5 < r && y > t && y - 4 < b);
+  const move = (dx, dy, dt) => {
+    const length = Math.hypot(dx, dy);
+    if (!length) return false;
+    const reach = 1.25 * dt, x = me.x + (dx / length) * reach, y = me.y + (dy / length) * reach;
+    me.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : dy < 0 ? "up" : "down";
+    let moved = false;
+    if (free(x, me.y)) { moved ||= Math.abs(x - me.x) > 0.05; me.x = x; }
+    if (free(me.x, y)) { moved ||= Math.abs(y - me.y) > 0.05; me.y = y; }
+    return moved;
+  };
+  const inside = ([l, t, r, b], x, y) => x >= l && x <= r && y >= t && y <= b;
+  const box = ([x, y, w, h]) => [x, y, x + w, y + h];
+
+  const prompt = $("prompt"), openButton = $("open");
+  let near = null;
+  const setNear = (thing) => {
+    if (thing === near) return;
+    near = thing;
+    prompt.hidden = !thing;
+    openButton.disabled = !thing;
+    if (thing) prompt.firstElementChild.textContent = thing.label;
+  };
+  const update = (dt) => {
+    let dx = held.has("right") - held.has("left"), dy = held.has("down") - held.has("up");
+    if (dx || dy) { goal = next = null; $("hint").classList.add("is-done"); }
+    else if (goal) {
+      dx = goal.x - me.x; dy = goal.y - me.y;
+      if (Math.hypot(dx, dy) < 1.4) { goal = null; dx = dy = 0; if (!next) me.dir = "down"; }
+    }
+    me.moving = move(dx, dy, dt);
+    stuck = goal && !me.moving ? stuck + dt : 0;
+    if (stuck > 12) goal = null;
+    if (me.moving) me.step += dt * 0.13;
+    setNear(things.find((thing) => inside(thing.near, me.x, me.y)) ?? null);
+    if (next && !goal) { const { id } = next; next = null; use(id); }
+  };
+
+  /* ---------- Drawing one frame ---------- */
+  const layers = [[98, drawDesk], [83, drawShelf], [88, drawPlant], [168, drawChair], [167, drawLamp], [166, drawMailbox]];
+  const shell = sheet(); g = shell.getContext("2d"); drawShell(); g = ctx;
+  const render = (now) => {
+    ctx.globalCompositeOperation = "source-over";
+    ctx.drawImage(shell, 0, 0);
+    const breath = calm.matches ? 0 : Math.floor(now / 1100) % 2;
+    for (const [, draw] of [...layers, [162, () => drawCat(breath)], [me.y, drawAvery]].sort((a, b) => a[0] - b[0])) draw();
+    ctx.globalCompositeOperation = "multiply";
+    ctx.drawImage(maps[+lampOn], 0, 0);
+    ctx.globalCompositeOperation = "source-over";
+    drawGlow(now);
+    if (me.y > 100 && me.y < 124 && Math.abs(me.x - 79) < 20) drawAvery();
+    cam = { x: aim(me.x, W, shown.w), y: aim(me.y - 14, H, shown.h) };
+    view.fillStyle = "#120e26";
+    view.fillRect(0, 0, shown.w, shown.h);
+    view.drawImage(scene, -cam.x, -cam.y);
+    // Spare space beside the room: repeat the outer 12 pixels of wall and floor.
+    const left = -cam.x, right = left + W, top = -cam.y, bottom = top + H;
+    for (let x = left - 12; x > -12; x -= 12) view.drawImage(scene, 0, 0, 12, H, x, top, 12, H);
+    for (let x = right; x < shown.w; x += 12) view.drawImage(scene, W - 12, 0, 12, H, x, top, 12, H);
+    if (top > 0) view.drawImage(canvas, 0, top, shown.w, 1, 0, 0, shown.w, top);
+    if (bottom < shown.h) view.drawImage(canvas, 0, bottom - 1, shown.w, 1, 0, bottom, shown.w, shown.h - bottom);
+    if (near) {
+      const unit = scale / ratio, half = prompt.offsetWidth / 2 + 8;
+      const x = Math.max(half, Math.min(stage.clientWidth - half, (near.at[0] - cam.x) * unit));
+      const y = Math.max(10, (near.at[1] - cam.y) * unit - 52);
+      prompt.style.transform = `translate(${Math.round(x - prompt.offsetWidth / 2)}px, ${Math.round(y)}px)`;
+    }
+  };
+  let last = performance.now();
+  const loop = (now) => {
+    const dt = Math.min(3, (now - last) / 16.7);
+    last = now;
+    if (!document.querySelector("dialog[open]")) update(dt);
+    render(now);
+    requestAnimationFrame(loop);
+  };
+
+  /* ---------- Opening things ---------- */
+  let audio;
+  const blip = (frequency) => {
+    try {
+      audio ??= new AudioContext();
+      const tone = audio.createOscillator(), gain = audio.createGain(), t = audio.currentTime;
+      tone.type = "square"; tone.frequency.value = frequency;
+      gain.gain.setValueAtTime(0.03, t); gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+      tone.connect(gain).connect(audio.destination); tone.start(t); tone.stop(t + 0.15);
+    } catch {}
+  };
+  const use = (id) => {
+    held.clear();
+    $("hint").classList.add("is-done");
+    if (id === "lamp") { lampOn = !lampOn; blip(lampOn ? 330 : 220); return; }
+    blip({ projects: 523, about: 392, resume: 659, contact: 466 }[id]);
+    $(id).showModal();
+    $(id).querySelector("h2").focus();
+  };
+  document.querySelectorAll("[data-open]").forEach((button) => button.addEventListener("click", () => use(button.dataset.open)));
+  document.querySelectorAll("dialog").forEach((dialog) => dialog.addEventListener("click", (event) => {
+    if (event.target === dialog || event.target.closest("[data-close]")) dialog.close();
+  }));
+  prompt.addEventListener("click", () => near && use(near.id));
+  openButton.addEventListener("click", () => near && use(near.id));
+
+  addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey || document.querySelector("dialog[open]")) return;
+    if (KEYS[event.code]) { held.add(KEYS[event.code]); event.preventDefault(); }
+    else if (near && !event.repeat && (event.code === "KeyE" || (["Enter", "Space"].includes(event.code) && !event.target.closest("button, a")))) { event.preventDefault(); use(near.id); }
+  });
+  addEventListener("keyup", (event) => held.delete(KEYS[event.code]));
+  addEventListener("blur", () => held.clear());
+
+  // Tap an object to walk over and open it. Tap the floor to walk there.
+  const spot = (event) => [event.offsetX * ratio / scale + cam.x, event.offsetY * ratio / scale + cam.y];
+  const thingAt = (event) => things.find((thing) => inside(box(thing.hit), ...spot(event)));
+  canvas.addEventListener("pointermove", (event) => (canvas.style.cursor = thingAt(event) ? "pointer" : "default"));
+  canvas.addEventListener("click", (event) => {
+    const thing = thingAt(event), [x, y] = spot(event);
+    $("hint").classList.add("is-done");
+    if (!thing) { next = null; goal = { x: Math.max(10, Math.min(W - 10, x)), y: Math.max(82, Math.min(H - 6, y)) }; return; }
+    if (near === thing) return use(thing.id);
+    const [l, t, r, b] = thing.near;
+    goal = { x: Math.max(l + 4, Math.min(r - 4, me.x)), y: Math.max(t + 4, Math.min(b - 4, me.y)) };
+    next = thing;
+  });
+
+  document.querySelectorAll("[data-dir]").forEach((button) => {
+    const press = (down) => (event) => {
+      if (down) { event.preventDefault(); button.setPointerCapture(event.pointerId); }
+      held[down ? "add" : "delete"](button.dataset.dir);
+      button.classList.toggle("is-down", down);
+    };
+    button.addEventListener("pointerdown", press(true));
+    for (const end of ["pointerup", "pointercancel", "lostpointercapture"]) button.addEventListener(end, press(false));
+  });
+  if (matchMedia("(pointer: coarse)").matches) { document.querySelector(".keys").hidden = true; document.querySelector(".taps").hidden = false; prompt.querySelector("kbd").hidden = true; }
+
   requestAnimationFrame(loop);
 })();
 </script>

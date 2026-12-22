@@ -1,28 +1,19 @@
 :root {
-  --bg: #07090c;
-  --bg-soft: #0c1014;
-  --panel: #0f151a;
-  --panel-2: #131b21;
-  --line: rgba(255, 255, 255, 0.08);
-  --line-strong: rgba(255, 255, 255, 0.14);
+  --paper: #fcfcfa;
+  --ink: #14181c;
+  --ink-2: #4b545d;
+  --line: #d9dddb;
 
-  --ink: #eef4f2;
-  --ink-soft: #aab7b8;
-  --ink-faint: #6b7a7c;
+  --add: #0b6b3a;
+  --add-fill: #def6e5;
+  --add-gutter: #bfeccd;
+  --del: #a8221b;
+  --del-fill: #fde5e2;
+  --del-gutter: #f7cbc6;
 
-  --accent: #34e1c4; /* teal — "in sync" */
-  --accent-deep: #16a394;
-  --violet: #a78bfa;
-  --amber: #f6b45a;
-  --rose: #ff7a8a;
-
-  --display: 'Space Grotesk', system-ui, sans-serif;
-  --sans: 'Inter', system-ui, sans-serif;
-  --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-
-  --radius: 14px;
-  --radius-lg: 22px;
-  --wrap: 1120px;
+  --sans: 'Albert Sans', system-ui, sans-serif;
+  --mono: 'Martian Mono', ui-monospace, Menlo, monospace;
+  --gutter: clamp(1rem, 4vw, 3.5rem);
 }
 
 *,
@@ -30,144 +21,111 @@
 *::after {
   box-sizing: border-box;
 }
+[hidden] {
+  display: none !important;
+}
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
   -webkit-text-size-adjust: 100%;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  * {
-    animation-duration: 0.001ms !important;
-    transition-duration: 0.001ms !important;
-  }
 }
 
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--paper);
   color: var(--ink);
   font-family: var(--sans);
-  font-size: 16px;
-  line-height: 1.65;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-  overflow-x: hidden;
+  font-size: 1.0625rem;
+  line-height: 1.55;
 }
 
 h1,
 h2,
 h3,
-h4 {
-  font-family: var(--display);
-  line-height: 1.05;
-  letter-spacing: -0.02em;
+code {
+  font-family: var(--mono);
+  font-stretch: 75%;
+}
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+ol,
+ul {
   margin: 0;
+  padding: 0;
+}
+h2 {
+  font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
 a {
   color: inherit;
-  text-decoration: none;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
 }
-
-img,
-svg {
-  max-width: 100%;
-  display: block;
-}
-
-p {
-  margin: 0;
+a:hover {
+  text-decoration-thickness: 2px;
 }
 
 .wrap {
-  width: 100%;
-  max-width: var(--wrap);
+  max-width: 1360px;
   margin-inline: auto;
-  padding-inline: clamp(1.1rem, 4vw, 2rem);
+  padding-inline: var(--gutter);
 }
 
-.section {
-  padding-block: clamp(4rem, 9vw, 7.5rem);
-  position: relative;
+/* Heading on the left, content on the right, like an indented man page. */
+.entry {
+  display: grid;
+  gap: 1.75rem 3rem;
+  padding-block: clamp(3rem, 6vw, 5rem);
+}
+@media (min-width: 900px) {
+  .entry {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  }
 }
 
-.grad-text {
-  background: linear-gradient(100deg, var(--accent), var(--violet) 80%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  font-family: var(--mono);
-  font-size: 0.74rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin: 0 0 1rem;
-}
-.eyebrow::before {
-  content: '';
-  width: 22px;
-  height: 1px;
-  background: var(--accent);
-  opacity: 0.6;
-}
-
-.section-head {
-  max-width: 56ch;
-  margin-bottom: clamp(2.2rem, 5vw, 3.4rem);
-}
-.section-head h2 {
-  font-size: clamp(1.9rem, 4.5vw, 2.9rem);
-  font-weight: 700;
-}
-.section-head p {
-  margin-top: 1rem;
-  color: var(--ink-soft);
-  font-size: clamp(1rem, 2.2vw, 1.12rem);
-}
-
-/* ---- buttons ---- */
 .btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
-  font-family: var(--display);
-  font-weight: 600;
-  font-size: 0.98rem;
-  padding: 0.78rem 1.4rem;
-  border-radius: 999px;
-  border: 1px solid transparent;
-  background: var(--accent);
-  color: #04201c;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 1px solid var(--add);
+  border-radius: 4px;
+  background: var(--add);
+  color: #fff;
+  font: 600 1rem/1 var(--sans);
+  text-decoration: none;
   cursor: pointer;
-  transition:
-    transform 0.16s ease,
-    background 0.16s ease,
-    box-shadow 0.16s ease;
-  box-shadow: 0 8px 30px -12px rgba(52, 225, 196, 0.6);
 }
 .btn:hover {
-  transform: translateY(-2px);
-  background: #4cead0;
+  background: #07522b;
 }
-.btn--ghost {
+.btn--plain {
   background: transparent;
+  border-color: var(--ink);
   color: var(--ink);
-  border-color: var(--line-strong);
-  box-shadow: none;
 }
-.btn--ghost:hover {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: var(--accent);
+.btn--plain:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.btn:disabled {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--ink-2);
+  cursor: default;
 }
 
 .skip-link {
@@ -175,67 +133,25 @@ p {
   left: -999px;
   top: 0;
   z-index: 100;
-  background: var(--accent);
-  color: #04201c;
-  padding: 0.6rem 1rem;
-  border-radius: 0 0 10px 0;
-  font-weight: 600;
+  background: var(--ink);
+  color: #fff;
+  padding: 0.8rem 1rem;
 }
 .skip-link:focus {
   left: 0;
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 3px solid var(--ink);
   outline-offset: 3px;
-  border-radius: 4px;
 }
 
-/* ---- shared code-panel chrome (Shiki output lives inside) ---- */
-.code-card {
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--panel);
-  overflow: hidden;
-  box-shadow: 0 30px 80px -50px rgba(0, 0, 0, 0.9);
-}
-.code-card__bar {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  padding: 0.7rem 1rem;
-  border-bottom: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.02);
-}
-.code-card__dots {
-  display: flex;
-  gap: 0.4rem;
-}
-.code-card__dots i {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--line-strong);
-}
-.code-card__name {
-  font-family: var(--mono);
-  font-size: 0.76rem;
-  color: var(--ink-faint);
-}
-/* Astro's <Code> renders a <pre class="astro-code">; tame its padding here. */
-.code-card pre.astro-code {
-  margin: 0;
-  padding: 1.15rem 1.25rem;
-  font-family: var(--mono);
-  font-size: 0.82rem;
-  line-height: 1.7;
-  overflow-x: auto;
-  background: transparent !important;
-}
-.code-card pre.astro-code code {
-  font-family: var(--mono);
-}
-
-footer a:hover {
-  color: var(--accent);
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
 }

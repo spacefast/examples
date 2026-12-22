@@ -4,13 +4,21 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Signal Desk", template: "%s · Signal Desk" },
-  description: "A server-rendered Next.js field log on Spacefast.",
+  title: { default: "Signal Desk", template: "%s - Signal Desk" },
+  description: "Server-rendered requests, session cookies, and API routes.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400..600&family=Work+Sans:wght@400..600&display=swap"
+        />
+      </head>
       <body>
         <header className="site-header">
           <a className="brand" href="/">
@@ -24,8 +32,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         </header>
         <main>{children}</main>
         <footer>
-          <span>Request-aware by design.</span>
-          <span>Next.js runtime → Spacefast</span>
+          <span>Signal Desk</span>
         </footer>
       </body>
     </html>

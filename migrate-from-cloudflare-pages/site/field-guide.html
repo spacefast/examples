@@ -7,8 +7,15 @@
       name="description"
       content="A compact field guide for a safe day on the North Ridge trails."
     />
-    <title>Field guide · North Ridge</title>
-    <link rel="stylesheet" href="/assets/style.css" />
+    <title>Field guide - North Ridge</title>
+    <link rel="icon" href="/assets/icon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Overpass:wght@400..800&display=swap"
+    />
+    <link rel="stylesheet" href="/assets/style.css?v=2" />
   </head>
   <body>
     <header>
@@ -17,29 +24,17 @@
         <a href="/">Conditions</a>
         <a aria-current="page" href="/field-guide">Field guide</a>
       </nav>
-      <span class="online"><i aria-hidden="true"></i> Crew maintained</span>
-      <details class="mobile-nav">
-        <summary>Menu</summary>
-        <div>
-          <a href="/">Conditions</a>
-          <a aria-current="page" href="/field-guide">Field guide</a>
-        </div>
-      </details>
+      <span class="online">Crew maintained</span>
     </header>
 
-    <main>
-      <section class="hero">
-        <p class="eyebrow">Field guide · Read before leaving</p>
-        <h1>Carry less. Notice more.</h1>
-        <p>
-          The small kit, trail etiquette, and turnaround rules our crew uses on
-          every North Ridge sweep.
-        </p>
-      </section>
+    <main class="guide">
+      <h1>North Ridge field guide</h1>
+      <p class="intro">
+        Kit, trail etiquette, and turnaround rules from the North Ridge crew.
+      </p>
 
-      <section class="guide-grid" aria-label="North Ridge field guide">
+      <section class="guide-list" aria-label="North Ridge field guide">
         <article>
-          <span>01</span>
           <h2>Pack for the pause</h2>
           <p>
             Bring one warm layer even in August. A mechanical issue becomes a
@@ -53,7 +48,6 @@
         </article>
 
         <article>
-          <span>02</span>
           <h2>Protect the tread</h2>
           <p>
             Stay on the established line. If you meet standing water, pass
@@ -67,7 +61,6 @@
         </article>
 
         <article>
-          <span>03</span>
           <h2>Turn around early</h2>
           <p>
             Weather moves fast above Granite Marker 12. Low cloud, thunder, or a
@@ -82,7 +75,7 @@
       </section>
 
       <aside class="emergency-note">
-        <p class="eyebrow">If something goes wrong</p>
+        <h2>Emergencies</h2>
         <p>
           Call local emergency services first. Trail markers show a route name
           and number; include both, then send a second report to the volunteer
@@ -92,8 +85,7 @@
     </main>
 
     <footer>
-      <a href="/">← Back to trail conditions</a>
-      <span>Cloudflare Pages → Spacefast</span>
+      <a href="/">Back to trail conditions</a>
     </footer>
   </body>
 </html>

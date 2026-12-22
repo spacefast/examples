@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { renderCatalog, validFilePath } from "./build-catalog.mjs";
+import { sharedCopies } from "./sync-shared.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const bun = process.execPath;
@@ -91,6 +92,19 @@ describe("CLI catalog", () => {
   });
 });
 
+describe("shared recipe code", () => {
+  test("is the same in every recipe that uses it", async () => {
+    const copies = await sharedCopies();
+    for (const [file, text] of copies) {
+      expect(await Bun.file(path.join(root, file)).text(), `${file}: run bun scripts/sync-shared.mjs`).toBe(text);
+    }
+    const tracked = Bun.spawnSync(["git", "ls-files", "--cached", "--others", "--exclude-standard", "recipes"], { cwd: root });
+    const names = /\/(save-reply\.js|example-notice\.js|sp\/csv\.ts|inbox\/inbox\.css|stage-app\.mjs)$/;
+    const found = tracked.stdout.toString().split("\n").filter((file) => names.test(file));
+    expect(found.sort()).toEqual([...copies.keys()].sort());
+  });
+});
+
 describe("canonical recipe catalog", () => {
   test("builds a recipe feed containing Technical planning", async () => {
     expect(manifestBuild.exitCode).toBe(0);
@@ -107,14 +121,14 @@ describe("canonical recipe catalog", () => {
     }
   });
 
-  test("describes Zero recipes as runtime projects", async () => {
+  test("marks a recipe that needs a server runtime", async () => {
     expect(manifestBuild.exitCode).toBe(0);
     const manifest = await Bun.file(path.join(root, "dist/manifest.json")).json();
     expect(manifest).toContainEqual(
       expect.objectContaining({
-        slug: "zero-perfect",
-        runtime: "zero",
-        liveUrl: "https://zero-perfect.view.fast/",
+        slug: "unfurl",
+        runtime: "functions",
+        liveUrl: "https://unfurl.view.fast/",
       }),
     );
   });
@@ -187,9 +201,9 @@ describe("Technical planning recipe output", () => {
     const document = await inspectHtml(html, selectors);
 
     expect(document.get("html")?.[0]?.attributes.lang).toBe("en");
-    expect(document.get("title")?.[0]?.text).toBe("Northstar Sync — Technical Plan");
+    expect(document.get("title")?.[0]?.text).toBe("Northstar Sync: offline project sync");
     expect(document.get("meta[name=viewport]")?.length).toBe(1);
-    expect(document.get("main h1")?.[0]?.text).toContain("Technical plan");
+    expect(document.get("main h1")?.[0]?.text).toContain("project sync");
     for (const id of sectionIds) {
       expect(document.get(`main section#${id} h2`)?.length, id).toBe(1);
       expect(document.get(`nav a[href="#${id}"]`)?.length, id).toBe(1);
@@ -204,7 +218,7 @@ describe("Technical planning recipe output", () => {
       "Owner",
     ]);
     expect(document.get("#scope .constraints dt")?.map((entry) => entry.text)).toEqual(
-      expect.arrayContaining(["Goals", "Target users", "Assumptions and boundaries"]),
+      expect.arrayContaining(["Goals", "Target users", "Assumptions", "Security", "Compatibility", "Operations"]),
     );
     expect(document.get("#decisions li")?.length).toBeGreaterThanOrEqual(3);
     expect(document.get("#decisions dt")?.map((entry) => entry.text)).toEqual(

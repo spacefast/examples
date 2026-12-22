@@ -4,30 +4,25 @@
   "slug": "fundraiser",
   "vertical": "Personal & creative",
   "tech": "Vanilla JS",
-  "summary": "A one-page community-fundraiser site with an animated goal thermometer, a working donate button and modal, and a live donor wall that grows as people give.",
+  "summary": "A one-page fundraiser for a neighborhood mural. The wall is the progress bar: every $50 pledged paints another block, and organizers approve pledges before they count.",
   "order": 300,
   "live_url": "https://fundraiser.view.fast/",
   "setup_questions": [
     "What's the cause and who does it help? (Name, one-line summary, and a few sentences of story.)",
     "What's the goal amount and how much is raised so far — and when does the campaign end?",
-    "What payment link should the \"Donate\" button use (Stripe / PayPal / GoFundMe)? Leave it as a demo if you don't have one yet.",
+    "What payment link should the \"Donate\" button use (Stripe / PayPal / GoFundMe)? Without one, the page collects pledges.",
     "List a handful of real donors (name + amount, optional note) to seed the donor wall, plus a 4–6 line budget breakdown."
   ],
-  "photo_terms": [
-    "community mural painting on a neighborhood brick wall",
-    "volunteers working together on a neighborhood project",
-    "children painting at an outdoor art workshop",
-    "neighbors gathered together at a community center"
-  ],
+  "photo_terms": [],
   "sections": [
-    "Hero with a community photo, the cause, an emotional lede, and the live fundraising widget",
-    "Animated progress bar with dollars raised, goal, percentage, donor count, and days left",
-    "Cause story with an organizer pull-quote, a 'where the money goes' budget, and a photo gallery",
-    "Ways-to-give tiers that open the donate form pre-filled",
-    "Donate button + modal (preset/custom amount, name, note, anonymous) with a thank-you state",
-    "Donor wall of cards that updates instantly and persists across refreshes",
-    "Share section with a working copy-link button and X / Facebook / email links",
-    "Footer with org name, contact, and nonprofit fine print"
+    "The mural wall, painted block by block up to the amount pledged",
+    "Amount pledged, goal, days left and the pledge button",
+    "Ways to pledge as four paint chips that open the form pre-filled",
+    "Pledge form with preset or custom amount, name, note and anonymous option",
+    "Cause story with a quote from the artist",
+    "Where the money goes, as a budget table with bars",
+    "Supporters list that lights up each person's blocks on the wall",
+    "Share buttons and footer with contact and nonprofit details"
   ],
-  "based_on": "A realistic, evergreen neighborhood-fundraiser page in the vein of a GoFundMe / community-grant campaign — story, animated goal thermometer, donate flow, and a growing donor wall (the pattern every cause page reaches for)."
+  "based_on": "A neighborhood association's campaign page for a community mural, with pledges, a public budget and a supporters list."
 }

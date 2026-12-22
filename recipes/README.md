@@ -25,6 +25,35 @@ bun scripts/build-catalog.mjs
 bun test scripts/catalog.test.mjs
 ```
 
+## Recipes that take replies
+
+A recipe with a form keeps its server code in `site/sp/`. Editors read the
+replies at `/inbox`. Hand-written pages go in `site/public/`. Astro and Vite
+recipes copy `sp/` into `dist/` after the build.
+
+Every recipe is published and copied as its own folder, so it can't import from
+outside it. The code they have in common lives in [`shared/`](../shared/): the
+form sender, the CSV writer, the inbox styles, the build step and the notice
+that tells visitors a form is live. Edit it there, then copy it into the recipes.
+The catalog test fails if a copy differs.
+
+```sh
+bun scripts/sync-shared.mjs
+```
+
+Put `<example-notice></example-notice>` in each form that saves replies. Its code
+is copied into `save-reply.js`, so a page can't save without showing the notice.
+
+Submit every form against a local Space. The check loses a response and
+retries, then opens the inbox as a visitor and as an editor. It needs `bun`
+and a Chromium browser.
+
+```sh
+npm ci --prefix volunteer-roster/test
+npx --prefix volunteer-roster/test playwright install chromium
+node scripts/check-recipe-forms.mjs garden
+```
+
 On `master`, changes to prompts, metadata or the feed generator publish the
 manifest. Changes under a recipe’s `site/` publish that site. A push that
 also changes the publishing workflow skips both releases. Use a manual run

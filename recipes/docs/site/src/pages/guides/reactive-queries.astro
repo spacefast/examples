@@ -16,9 +16,9 @@ const overdue = db.tasks
   .sort('due', 'asc')
   .limit(20);
 
-// A query is lazy — nothing runs until you read it…
+// A query is lazy; nothing runs until you read it
 const rows = overdue.all();    // snapshot, runs now
-// …or subscribe to it:
+// or subscribe to it:
 const handle = overdue.live().subscribe(render);`;
 
 const live = `const activeCount = db.tasks.where((t) => !t.done).live();
@@ -56,12 +56,10 @@ const myDone = mine.where((t) => t.done).live();
   description="Filters, sorting, derived queries, and how live subscriptions stay efficient."
   headings={headings}
 >
-  <span class="eyebrow">Guides</span>
   <h1>Reactive queries</h1>
   <p class="lead">
-    Queries are the heart of Ledger. They're plain, type-safe descriptions of the
-    data you want — and when you make them live, they keep your UI in sync without
-    a single manual refresh.
+    Queries describe the records you want from a collection. Make a query live to
+    update subscribers whenever matching records change.
   </p>
 
   <h2 id="the-query-builder">The query builder</h2>
@@ -79,7 +77,7 @@ const myDone = mine.where((t) => t.done).live();
       <tr><td><code>where(fn)</code></td><td>Keep records where the predicate returns true.</td></tr>
       <tr><td><code>sort(key, dir?)</code></td><td>Order by a field or a comparator. Chain for tie-breakers.</td></tr>
       <tr><td><code>limit(n)</code></td><td>Cap the number of results.</td></tr>
-      <tr><td><code>offset(n)</code></td><td>Skip the first <code>n</code> results — handy for pagination.</td></tr>
+      <tr><td><code>offset(n)</code></td><td>Skip the first <code>n</code> results for pagination.</td></tr>
       <tr><td><code>all()</code></td><td>Run once and return a snapshot array.</td></tr>
       <tr><td><code>live()</code></td><td>Return a subscribable that re-emits on change.</td></tr>
     </tbody>
@@ -92,8 +90,7 @@ const myDone = mine.where((t) => t.done).live();
   </p>
   <CodeBlock code={live} lang="ts" />
   <div class="callout callout--tip">
-    <span class="callout__icon" aria-hidden="true">💡</span>
-    <p>Prefer the framework bindings (<code>useQuery</code>) in components — they call <code>subscribe</code> on mount and clean up automatically.</p>
+    <p>Use framework bindings (<code>useQuery</code>) in components. They call <code>subscribe</code> on mount and clean up on unmount.</p>
   </div>
 
   <h2 id="sorting-and-limiting">Sorting and limiting</h2>
@@ -102,8 +99,8 @@ const myDone = mine.where((t) => t.done).live();
 
   <h2 id="derived-queries">Derived queries</h2>
   <p>
-    Because queries are values, you can build one from another. Ledger evaluates the shared
-    parent once and fans the result out to each child — no duplicated work.
+    Because queries are values, you can derive one from another. Ledger evaluates the shared
+    parent once and fans the result out to each child.
   </p>
   <CodeBlock code={derived} lang="ts" />
 
@@ -116,7 +113,6 @@ const myDone = mine.where((t) => t.done).live();
     <li>Notifies a subscriber <strong>only</strong> if its result actually changed.</li>
   </ol>
   <div class="callout callout--note">
-    <span class="callout__icon" aria-hidden="true">ℹ️</span>
-    <p>A query over 10,000 records that no longer matches a mutated row costs a single predicate check — not a full re-scan. This is what keeps large local datasets snappy.</p>
+    <p>A query over 10,000 records that no longer matches a mutated row runs a single predicate check rather than a full re-scan.</p>
   </div>
 </Docs>

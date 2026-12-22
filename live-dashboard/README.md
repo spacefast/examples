@@ -79,7 +79,7 @@ account resets that permission.
 
 | State | When | What the page shows |
 | --- | --- | --- |
-| `loading` | First request in flight | "Reading rates…" |
+| `loading` | First request in flight | "Loading rates…" |
 | `ok` | Bound, connected, serving | Four rate tiles with 30-day sparklines |
 | `pairing_required` | Local browser has not paired with `sf dev` | Instructions to open the one-time pairing link |
 | `sign_in_required` | A tool requires a signed-in viewer | A **Sign in** link when available |
@@ -116,7 +116,7 @@ import { space } from "./spacefast.generated";
 export function Rates() {
   const latest = useConnector(space.connectors.rates["currentRates.getLatest"], {}, { every: "60s" });
 
-  if (latest.state === "loading") return <p>Reading rates…</p>;
+  if (latest.state === "loading") return <p>Loading rates…</p>;
   if (!latest.data) return <p>{latest.message}</p>;
   return (
     <ul>

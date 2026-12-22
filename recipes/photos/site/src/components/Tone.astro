@@ -1,0 +1,11 @@
+---
+// A part of the page that sits on one photo's colour.
+import { textOn } from '../data/portfolio';
+interface Props { tone: string; id?: string; class?: string; label?: string }
+const { tone, id, label, class: name } = Astro.props;
+const text = textOn(tone);
+---
+
+<section id={id} class={name} aria-label={label} data-tone={tone} data-text={text} style={`background:${tone};color:${text}`}>
+  <slot />
+</section>

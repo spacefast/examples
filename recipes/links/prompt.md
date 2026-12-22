@@ -10,21 +10,47 @@ self-contained HTML file with CSS (no build step, no framework).
 
 **Then build a complete, polished, responsive one-pager with:**
 
-- A centered profile header: round avatar (with a tasteful gradient ring), name with a small verified check, handle, a short bio, and a couple of topic "tags".
-- One **highlighted primary CTA** card at the top that stands out from everything else (e.g. "Get my free meal-prep guide") with a kicker, title, and one-line subtitle.
-- A vertical **stack of tappable link buttons** — each with a small thumbnail or icon, a title, a meta line, and a chevron. Add small "New" / "Pre-order" pills where it helps.
-- A **featured latest video/reel** card: a 16:9 thumbnail with a play button overlay, a title, and a short caption, linking out.
-- A row of **social icons** (Instagram, TikTok, YouTube, Pinterest — whichever I pick) as inline SVG, no icon library.
-- A small **newsletter signup** (just an email field) that validates the address and shows a friendly "You're on the list" success state, and remembers it in `localStorage`.
-- A subtle **footer** with a contact email.
+- My name large and a one-line bio.
+- **A recipe card box.** Each link is an index card standing in the box, with a labelled
+  tab sticking out (Recipes, Cookbook, Video). Each card shows a title and one line about
+  it, and the whole card is the link. Overlap the cards so they read as a stack, stagger
+  the tabs, and lift a card slightly when it is hovered or focused.
+- The **one thing I want clicked now** is the first card, pulled up far enough to show a
+  photo.
+- The **front of the box holds the newsletter signup**: a labelled email field that
+  validates the address, a clear "You're on the list" state, and a saved signup that is
+  remembered on return.
+- A footer with a contact email and my social links as words.
 
 **Design & content notes:**
 
-- Warm, appetizing, editorial mood: cream background, a terracotta accent with a sage secondary, a serif display face (e.g. Fraunces) for headings and a clean sans (e.g. Inter) for body. Soft cards with gentle shadows and rounded corners; tasteful hover lift and a subtle entrance animation.
-- Mobile-first: it should feel made for a phone — a single narrow column, big tap targets, then look great centered on desktop too.
-- Write real-sounding copy from my answers — never "lorem ipsum". Invent believable recipe titles, link labels, follower counts, and a real-feeling bio voice.
-- Use real images. Pull free food photos that fit from Unsplash, e.g. `https://images.unsplash.com/...` (food creator portrait, healthy meal-prep bowls, hands plating food, cozy kitchen herbs) or `https://picsum.photos/seed/food-links-1/240/240`, each with descriptive `alt` text.
-- Keep it accessible (semantic HTML, a labelled email field, keyboard support, good contrast, `prefers-reduced-motion`). No build step — one `index.html`.
+- It should look like it lives in a kitchen: gochujang red box (`#bd2616`), rice-white
+  cards (`#fbfbf6`) with ruled lines, and scallion-green tabs (`#b9d98a`), all with a dark
+  outline. Caprasimo for names and titles, DM Sans for notes. No pills, icon tiles or
+  gradients.
+- Mobile-first: big tap targets and one column. On a desktop, my name stands beside the box.
+- Write real-sounding copy from my answers, never "lorem ipsum". Don't invent follower
+  counts, badges or reviews. Use example.com for any link I haven't given you.
+- Use one real food photo that matches its card, for example from Unsplash. Open it before
+  you use it and write `alt` text for what it shows.
+- Keep it accessible (semantic HTML, a labelled email field, keyboard support, good
+  contrast, `prefers-reduced-motion`). No build step: one `index.html`.
+
+**Save every subscriber for real**
+
+- Add an `app` to `spacefast.config.ts`. In `sp/`, define a private table that only
+  editors can read, and a public mutation that validates the fields, limits repeat
+  calls and saves one row per submission ID.
+- Post the form to `/wp-json/spacepress/v1/actions/<mutation>`. Show success only
+  after a 200. On an error, keep what the visitor typed and say what went wrong.
+  Give the form `method="dialog"`, so a click before the script loads can't put the answers in the URL.
+- Give me an editor-only `/inbox` page and a CSV download.
+- Don't promise an email unless you have set up sending. [The private inbox
+  guide](https://spacefast.com/docs/guides/request-inbox) has working code.
+- Test it with `npx --yes spacefast@0.19.0 dev`. Open `/index.html`, because this
+  version shows a WordPress page at `/` locally. The published Space serves the
+  homepage at `/`. Submit once signed out, find the row
+  in `/inbox` as an editor, and check that a signed-out visitor can't open `/inbox`.
 
 **Add this exact line right before `</body>` so the site carries its badge:**
 
@@ -34,15 +60,16 @@ self-contained HTML file with CSS (no build step, no framework).
 
 **Publish the finished site to Spacefast**
 
-Put the finished public files in `./dist` with `index.html` at the root.
-Check the files for private data and leave out source files, credentials
-and local state. Run the Spacefast CLI from the same directory for updates.
+Keep the pages in `public/`, with `sp/` and `spacefast.config.ts` next to that folder.
+Publish the project folder, so the pages and the form's server code go live together.
+Check the files for private data and leave out credentials and local state.
 
 ```sh
-npx --yes spacefast@0.17.0 check ./dist
-npx --yes spacefast@0.17.0 publish ./dist --prebuilt --wait
+npx --yes spacefast@0.19.0 check .
+npx --yes spacefast@0.19.0 publish . --wait
 ```
 
-Give me the published URL. For an unclaimed Space, share the preview link,
-claim link and claim instructions with me privately. Keep `.spacefast/`
-out of Git.
+Give me the published URL. If I'm not signed in, the CLI starts a temporary
+account. Its Spaces are private and expire, so tell me to run
+`npx --yes spacefast@0.19.0 open --dashboard` and add my email before I share
+the link. Keep `.spacefast/` out of Git.

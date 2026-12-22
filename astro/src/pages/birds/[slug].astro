@@ -17,15 +17,14 @@ const { bird, next } = Astro.props;
   <article>
     <Plate bird={bird} />
     <section>
-      <p class="label">{bird.habitat}</p>
       <h1>{bird.name}</h1>
-      <p><i>{bird.latin}</i></p>
+      <p><i>{bird.latin}</i>, {bird.habitat.toLowerCase()}</p>
       <h2>Listen for</h2>
       <p>{bird.call}</p>
       <h2>Look for</h2>
       <p>{bird.fieldMark}</p>
       <p>{bird.tip}</p>
-      <nav><a href="/">All birds</a><a href={`/birds/${next.slug}/`}>{next.name} →</a></nav>
+      <nav><a href="/">All birds</a><a href={`/birds/${next.slug}/`}>Next: {next.name}</a></nav>
     </section>
   </article>
 </Guide>

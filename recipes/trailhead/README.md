@@ -1,9 +1,9 @@
-# Trailhead — Next.js static export on Spacefast
+# Trailhead: Next.js static export on Spacefast
 
-A photo-led hiking guide: an index of six real trails and a generated page for
-each one. It exists to be the canonical **Next.js static export** example —
-`output: "export"`, `generateStaticParams`, Site Accelerator images, and
-`_redirects` / `_headers` shipped as files.
+A guide to six real trails whose index is their elevation profiles, drawn to one
+height scale, and a generated page for each trail. It is also the example for a
+**Next.js static export**: `output: "export"`, `generateStaticParams`, Site
+Accelerator images, and `_redirects` / `_headers` shipped as files.
 
 **Live:** <https://trailhead.view.fast/>
 
@@ -57,20 +57,22 @@ re-exports the package loader.
 - **One data file.** `site/data/trails.ts` holds all six trails; the index, the
   detail pages, `generateStaticParams`, and the OG cards all read from it.
 - **Numbers are stored once.** Distances and elevations are canonical metric
-  numbers; `site/lib/units.ts` renders `"5.4 mi / 8.7 km"` from them, and the
-  hero's totals are summed from the same fields, so the two unit systems cannot
-  drift apart.
-- **No CSS framework, no web fonts.** `app/globals.css` is one hand-written
-  stylesheet driven by custom properties, including a warm dark mode behind
-  `prefers-color-scheme`. Nothing is fetched at build time, so the build is
-  hermetic.
+  numbers; `site/lib/units.ts` renders `"5.4 mi / 8.7 km"` from them, so the two
+  unit systems cannot drift apart.
+- **Profiles come from the data.** Each trail lists published heights at named
+  points, plus a few unnamed points that shape the line between them.
+  `site/components/profile.tsx` draws them as SVG at build time with one height
+  scale and a contour every 100 m. Each leg of a route reuses the same profile
+  with its own stretch filled in.
+- **No CSS framework.** `app/globals.css` is one hand-written stylesheet. Vollkorn
+  and Cabin Condensed load from Google Fonts in the browser, so the build fetches
+  nothing.
 - **No client JavaScript of our own.** Every page is server-rendered at build
   time; the only script in the HTML is the shared Spacefast badge, rendered as a
   plain `<script>` in the root layout. `next/script` would have injected it at
   runtime and left it out of the export.
-- **Figures use one display ratio.** Sources are a mix of 3:2, 4:3 and portrait;
-  `aspect-ratio: 3 / 2` with `object-fit: cover` reserves exactly the right box
-  so nothing shifts as photos land.
+- **Photos live on the trail pages.** The index is drawings only. Each photo has a
+  fixed `aspect-ratio`, so nothing shifts as it loads.
 - **Photo credits name Unsplash, not photographers.** Unsplash doesn't require
   attribution and the photographer for a bare `images.unsplash.com/photo-…` URL
   can't be verified from the URL alone. Crediting the source is honest;

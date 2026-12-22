@@ -166,7 +166,7 @@ try {
   step = "a refused edit saves nothing";
   const kept0 = await read(a, dep.id);
   const refused = a.request("actions/updateTask", { id: dep.id, title: privateTitle, blockedBy: next[0].id, notes: "x".repeat(601) });
-  await assert.rejects(refused, /test actions\/updateTask 4/);
+  await assert.rejects(refused, /test actions\/updateTask 422/);
   assert.equal((await read(a, dep.id)).blockedBy, kept0.blockedBy);
 
   step = "save a form opened before completion";
@@ -211,7 +211,7 @@ try {
   await form.locator("#edit-assignee").selectOption("");
   await form.locator("#edit-visibility").selectOption("team");
   await form.getByRole("button", { name: "Save changes" }).click();
-  await a.tab.locator("form.inspector__card").getByText("Saved changes.").waitFor();
+  await a.tab.locator("form.inspector__card").getByText("Changes saved.").waitFor();
   const cleared = await read(b, plan.id);
   assert.deepEqual([cleared.notes, cleared.url, cleared.assigneeId], [null, null, null]);
   assert.equal(cleared.blockedBy, blocker.id);
@@ -224,7 +224,7 @@ try {
   await b.tab.goto(origin + "/?view=all&task=" + plan.id);
   await b.tab.locator("#edit-title").fill(planTitle + " v3");
   await b.tab.getByRole("button", { name: "Save changes" }).click();
-  await b.tab.locator("form.inspector__card").getByText("Saved changes.").waitFor();
+  await b.tab.locator("form.inspector__card").getByText("Changes saved.").waitFor();
   assert.equal((await read(a, plan.id)).blockedBy, blocker.id);
 
   step = "clear the schedule and blocker";
@@ -233,7 +233,7 @@ try {
   await a.tab.locator("#edit-recurring").fill("");
   await a.tab.locator("#edit-blocker").selectOption("");
   await a.tab.getByRole("button", { name: "Save changes" }).click();
-  await a.tab.locator("form.inspector__card").getByText("Saved changes.").waitFor();
+  await a.tab.locator("form.inspector__card").getByText("Changes saved.").waitFor();
   const open = await read(a, plan.id);
   assert.deepEqual([open.scheduledAt, open.recurringDays, open.blockedBy], [null, 0, null]);
 
@@ -271,7 +271,7 @@ try {
     .first()
     .waitFor();
   // The board updates before the save finishes its own page change, which would cancel the click.
-  await a.tab.locator("form.inspector__card").getByText("Saved changes.").waitFor();
+  await a.tab.locator("form.inspector__card").getByText("Changes saved.").waitFor();
   await a.tab.getByRole("link", { name: "Full page" }).click();
   await a.tab.waitForURL("**/tasks/**");
   await a.tab.getByRole("link", { name, exact: true }).click();

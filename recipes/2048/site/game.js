@@ -1,209 +1,154 @@
-/* 2048 — a faithful vanilla-JS remake.
- * Tile-object model with stable ids so moves animate smoothly via CSS transforms.
- * Controls: arrow keys + swipe. Score + best (localStorage). Win/lose + restart. Undo. */
+/* 2048 in plain JavaScript.
+ * Tile objects keep stable ids, so a move is a CSS transform on the same element.
+ * Arrow keys, WASD, HJKL or swipe. Undo, saved game and best score. */
 
 (() => {
   "use strict";
 
-  // ---- config (tweak these to re-theme / resize the board) ----
+  // ---- config (change these to resize or recolour the game) ----
   const SIZE = 4;          // board is SIZE x SIZE
   const WIN_VALUE = 2048;  // the tile you're chasing
-  const START_TILES = 2;   // tiles seeded on a new game
+  const START_TILES = 2;   // tiles on a new game
   const STORE_KEY = "spacefast-2048";
+  const SLIDE_MS = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 110;
+  // one enamel per doubling: 2, 4, 8 ... then two darker ones past the goal
+  const PLATES = [
+    "#f4eddd", "#ecdcae", "#ecc979", "#ecb549", "#eb9d2f", "#e98527",
+    "#e66c24", "#e25422", "#d93b20", "#cd261f", "#bd101c", "#8c0c22", "#5a0a22",
+  ];
+  const DARK_FROM = 8; // plates from this index carry white numbers
 
-  // ---- DOM ----
+  const $ = (id) => document.getElementById(id);
   const els = {
-    board: document.getElementById("board"),
-    gridBg: document.getElementById("gridBg"),
-    tiles: document.getElementById("tiles"),
-    score: document.getElementById("score"),
-    best: document.getElementById("best"),
-    scoreAdd: document.getElementById("scoreAdd"),
-    moves: document.getElementById("moves"),
-    goalLabel: document.getElementById("goalLabel"),
-    overlay: document.getElementById("overlay"),
-    overlayTitle: document.getElementById("overlayTitle"),
-    overlayText: document.getElementById("overlayText"),
-    newGame: document.getElementById("newGame"),
-    keepGoing: document.getElementById("keepGoing"),
-    tryAgain: document.getElementById("tryAgain"),
-    undoBtn: document.getElementById("undoBtn"),
+    board: $("board"), wells: $("gridBg"), tiles: $("tiles"), pile: $("pile"), said: $("said"),
+    score: $("score"), best: $("best"), highest: $("highest"), moves: $("moves"), scoreAdd: $("scoreAdd"),
+    overlay: $("overlay"), overlayTitle: $("overlayTitle"), overlayText: $("overlayText"),
+    newGame: $("newGame"), keepGoing: $("keepGoing"), tryAgain: $("tryAgain"), undoBtn: $("undoBtn"),
   };
 
   document.documentElement.style.setProperty("--size", SIZE);
-  els.goalLabel.textContent = WIN_VALUE;
 
   // ---- state ----
-  let grid;            // 2D array [r][c] of tile objects or null
-  let tileEls;         // Map<id, HTMLElement>
+  let grid;              // grid[r][c] is a tile or null
+  let tileEls = new Map();
   let nextId = 1;
   let score = 0;
-  let best = loadBest();
   let moves = 0;
-  let won = false;     // reached WIN_VALUE
+  let won = false;
   let keepPlaying = false;
   let over = false;
-  let history = null;  // single-level undo snapshot
-  let busy = false;    // ignore input mid-animation
+  let history = null;    // one snapshot for Undo
+  let settle = null;     // finishes the move that is still sliding
 
-  els.best.textContent = best;
+  const saved = load();
+  let best = Number(saved.best) || 0;
 
-  // build the static background cells
-  (function buildBg() {
-    const frag = document.createDocumentFragment();
-    for (let i = 0; i < SIZE * SIZE; i++) {
-      const c = document.createElement("div");
-      c.className = "cell";
-      frag.appendChild(c);
+  // ---- plates ----
+  const level = (value) => Math.log2(value);
+  const plate = (n) => Math.min(n, PLATES.length) - 1;
+  const dark = (n) => plate(n) >= DARK_FROM;
+
+  // The edge under a face: every plate this tile was built from, newest first.
+  function edges(n) {
+    const out = [];
+    for (let i = 1; i <= n; i++) {
+      const colour = PLATES[plate(n - i + 1)];
+      out.push(`0 calc(var(--plate) * ${i - 0.28}) 0 color-mix(in srgb, ${colour} 86%, #000)`);
+      out.push(`0 calc(var(--plate) * ${i}) 0 color-mix(in srgb, ${colour} 52%, #000)`);
     }
-    els.gridBg.appendChild(frag);
-  })();
-
-  // ---------- helpers ----------
-  function emptyGrid() {
-    return Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
+    return `inset 0 2px 0 rgb(255 255 255 / 0.45), ${out.join(", ")}`;
   }
 
-  function cellsAvailable() {
-    for (let r = 0; r < SIZE; r++)
-      for (let c = 0; c < SIZE; c++)
-        if (!grid[r][c]) return true;
-    return false;
+  for (let i = 0; i < SIZE * SIZE; i++) {
+    const well = document.createElement("div");
+    well.className = "well";
+    els.wells.append(well);
+  }
+  for (let n = 1; 2 ** n <= WIN_VALUE; n++) {
+    const li = document.createElement("li");
+    li.textContent = 2 ** n;
+    li.style.setProperty("--of", PLATES[plate(n)]);
+    li.style.setProperty("--on", dark(n) ? "#fff" : "#17241d");
+    els.pile.append(li);
   }
 
-  function randomEmptyCell() {
-    const empties = [];
-    for (let r = 0; r < SIZE; r++)
-      for (let c = 0; c < SIZE; c++)
-        if (!grid[r][c]) empties.push({ r, c });
-    if (!empties.length) return null;
-    return empties[Math.floor(Math.random() * empties.length)];
-  }
+  // ---- grid helpers ----
+  const emptyGrid = () => Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
+  const inBounds = (r, c) => r >= 0 && r < SIZE && c >= 0 && c < SIZE;
+  const allTiles = () => grid.flat().filter(Boolean);
 
   function addRandomTile() {
-    const cell = randomEmptyCell();
-    if (!cell) return;
-    const value = Math.random() < 0.9 ? 2 : 4;
-    const tile = { id: nextId++, value, r: cell.r, c: cell.c, isNew: true, merged: false };
-    grid[cell.r][cell.c] = tile;
+    const open = [];
+    for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) if (!grid[r][c]) open.push([r, c]);
+    if (!open.length) return;
+    const [r, c] = open[Math.floor(Math.random() * open.length)];
+    grid[r][c] = { id: nextId++, value: Math.random() < 0.9 ? 2 : 4, r, c, isNew: true, merged: false };
   }
 
-  // ---------- rendering ----------
-  function tileClass(tile) {
-    const len = String(tile.value).length;
-    let cls = `tile len${len}`;
-    if (tile.value > 2048) cls += " super";
-    if (tile.isNew) cls += " new";
-    if (tile.merged) cls += " merged";
-    return cls;
+  // ---- drawing ----
+  function place(el, r, c) {
+    el.style.setProperty("--r", r);
+    el.style.setProperty("--c", c);
   }
 
-  function positionStyle(tile) {
-    // translate in units of the tile's own size (100%) plus the gap between cells
-    const x = `calc(${tile.c} * 100% + ${tile.c} * var(--gap))`;
-    const y = `calc(${tile.r} * 100% + ${tile.r} * var(--gap))`;
-    return `translate(${x}, ${y})`;
-  }
-
-  function createTileEl(tile) {
-    const el = document.createElement("div");
-    el.style.width = `calc((100% - ${SIZE - 1} * var(--gap)) / ${SIZE})`;
-    el.style.height = `calc((100% - ${SIZE - 1} * var(--gap)) / ${SIZE})`;
-    const inner = document.createElement("div");
-    inner.className = "tile-inner";
-    el.appendChild(inner);
-    els.tiles.appendChild(el);
-    return el;
-  }
-
-  function render() {
-    const seen = new Set();
-    for (let r = 0; r < SIZE; r++) {
-      for (let c = 0; c < SIZE; c++) {
-        const tile = grid[r][c];
-        if (!tile) continue;
-        seen.add(tile.id);
-        let el = tileEls.get(tile.id);
-        if (!el) {
-          el = createTileEl(tile);
-          tileEls.set(tile.id, el);
-          // place a brand-new tile at its cell WITHOUT animating in from the corner
-          el.style.transition = "none";
-          el.style.transform = positionStyle(tile);
-          void el.offsetWidth; // force reflow so the no-transition placement sticks
-          el.style.transition = "";
-        }
-        el.className = tileClass(tile);
-        el.dataset.val = tile.value;
-        el.querySelector(".tile-inner").textContent = tile.value;
-        el.style.transform = positionStyle(tile);
+  function draw() {
+    const live = new Set();
+    for (const tile of allTiles()) {
+      live.add(tile.id);
+      let el = tileEls.get(tile.id);
+      if (!el) {
+        el = document.createElement("div");
+        el.append(document.createElement("div"));
+        el.className = "tile placed";
+        place(el, tile.r, tile.c);
+        els.tiles.append(el);
+        tileEls.set(tile.id, el);
+      }
+      const n = level(tile.value);
+      const face = el.firstChild;
+      place(el, tile.r, tile.c);
+      el.className = `tile d${String(tile.value).length}${tile.isNew ? " new" : ""}${tile.merged ? " merged" : ""}`;
+      el.style.setProperty("--h", Math.min(n, PLATES.length));
+      face.className = dark(n) ? "face light" : "face";
+      if (face.textContent !== String(tile.value)) {
+        face.textContent = tile.value;
+        face.style.background = PLATES[plate(n)];
+        face.style.boxShadow = edges(Math.min(n, PLATES.length));
       }
     }
-    // remove DOM nodes for tiles that no longer exist (merged away)
-    for (const [id, el] of tileEls) {
-      if (!seen.has(id)) {
-        el.remove();
-        tileEls.delete(id);
-      }
-    }
+    for (const [id, el] of tileEls) if (!live.has(id)) { el.remove(); tileEls.delete(id); }
+
+    const highest = Math.max(...allTiles().map((t) => t.value));
     els.score.textContent = score;
     els.best.textContent = best;
     els.moves.textContent = moves;
+    els.highest.textContent = highest;
     els.undoBtn.disabled = !history;
+    [...els.pile.children].forEach((li, i) => li.classList.toggle("has", 2 ** (i + 1) <= highest));
   }
 
-  function flashScore(delta) {
-    if (delta <= 0) return;
-    els.scoreAdd.textContent = "+" + delta;
+  function showGain(gained) {
+    els.scoreAdd.textContent = `+${gained}`;
     els.scoreAdd.classList.remove("run");
-    // reflow to restart the animation
-    void els.scoreAdd.offsetWidth;
+    void els.scoreAdd.offsetWidth; // restart the animation
     els.scoreAdd.classList.add("run");
   }
 
-  // ---------- movement ----------
-  // Build the ordered list of cell coordinates to traverse for a given direction.
-  const VECTORS = {
-    left:  { dr: 0,  dc: -1 },
-    right: { dr: 0,  dc: 1 },
-    up:    { dr: -1, dc: 0 },
-    down:  { dr: 1,  dc: 0 },
-  };
-
-  function traversals(dir) {
-    const rows = [...Array(SIZE).keys()];
-    const cols = [...Array(SIZE).keys()];
-    if (dir === "right") cols.reverse();
-    if (dir === "down") rows.reverse();
-    return { rows, cols };
-  }
-
-  function findFarthest(r, c, vec) {
-    let prev;
-    do {
-      prev = { r, c };
-      r += vec.dr;
-      c += vec.dc;
-    } while (inBounds(r, c) && !grid[r][c]);
-    return { farthest: prev, next: inBounds(r, c) ? { r, c } : null };
-  }
-
-  function inBounds(r, c) {
-    return r >= 0 && r < SIZE && c >= 0 && c < SIZE;
-  }
+  // ---- moving ----
+  const VECTORS = { left: [0, -1], right: [0, 1], up: [-1, 0], down: [1, 0] };
 
   function move(dir) {
-    if (busy || over) return;
-    const vec = VECTORS[dir];
-    const { rows, cols } = traversals(dir);
+    if (settle) settle(); // a fast second key finishes the first move at once
+    if (over || !els.overlay.hidden) return;
 
-    // clear per-move flags
-    for (let r = 0; r < SIZE; r++)
-      for (let c = 0; c < SIZE; c++) {
-        if (grid[r][c]) { grid[r][c].isNew = false; grid[r][c].merged = false; }
-      }
+    const [dr, dc] = VECTORS[dir];
+    const order = [...Array(SIZE).keys()];
+    const rows = dir === "down" ? order.toReversed() : order;
+    const cols = dir === "right" ? order.toReversed() : order;
+    for (const t of allTiles()) t.isNew = t.merged = false;
 
-    const snapshot = serialize();
+    const before = snapshot();
+    const grown = [];
     let moved = false;
     let gained = 0;
 
@@ -211,236 +156,174 @@
       for (const c of cols) {
         const tile = grid[r][c];
         if (!tile) continue;
-        const { farthest, next } = findFarthest(r, c, vec);
-        const target = next ? grid[next.r][next.c] : null;
+        let toR = r, toC = c;
+        while (inBounds(toR + dr, toC + dc) && !grid[toR + dr][toC + dc]) { toR += dr; toC += dc; }
+        const hit = inBounds(toR + dr, toC + dc) ? grid[toR + dr][toC + dc] : null;
 
-        if (target && target.value === tile.value && !target.merged) {
-          // merge tile into target
-          target.value *= 2;
-          target.merged = true;
-          gained += target.value;
-          grid[tile.r][tile.c] = null;
-          // move the merging tile's element onto the target cell, then drop it
-          const movingEl = tileEls.get(tile.id);
-          if (movingEl) {
-            movingEl.style.transform = positionStyle({ r: next.r, c: next.c });
-            movingEl.style.zIndex = "1";
-          }
-          // retire the merged-away tile id after the slide completes
-          retireTile(tile.id);
-          if (target.value === WIN_VALUE && !won) {
-            won = true;
-          }
-          moved = true;
-        } else if (farthest.r !== r || farthest.c !== c) {
+        if (hit && hit.value === tile.value && !hit.merged) {
+          hit.merged = true;
+          grown.push(hit);
+          gained += hit.value * 2;
           grid[r][c] = null;
-          tile.r = farthest.r;
-          tile.c = farthest.c;
-          grid[farthest.r][farthest.c] = tile;
+          place(tileEls.get(tile.id), hit.r, hit.c); // slides over, then draw() removes it
+          moved = true;
+        } else if (toR !== r || toC !== c) {
+          grid[r][c] = null;
+          grid[toR][toC] = tile;
+          tile.r = toR;
+          tile.c = toC;
+          place(tileEls.get(tile.id), toR, toC);
           moved = true;
         }
       }
     }
-
     if (!moved) return;
 
-    history = snapshot;
+    history = before;
     moves++;
-    if (gained > 0) {
-      score += gained;
-      if (score > best) { best = score; saveBest(best); }
-      flashScore(gained);
-    }
+    for (const t of tileEls.values()) t.classList.remove("new", "merged");
 
-    busy = true;
-    render();
-
-    // after the slide animation, spawn a new tile and re-check end state
-    window.setTimeout(() => {
-      addRandomTile();
-      render();
-      busy = false;
-      checkEndState();
-    }, 120);
-  }
-
-  function retireTile(id) {
-    // element is removed on next render() once the id is gone from the grid,
-    // but we keep it during the slide so it visibly travels to the merge cell.
-    window.setTimeout(() => {
-      const el = tileEls.get(id);
-      if (el) { el.remove(); tileEls.delete(id); }
-    }, 120);
-  }
-
-  // ---------- end-state ----------
-  function movesAvailable() {
-    if (cellsAvailable()) return true;
-    for (let r = 0; r < SIZE; r++) {
-      for (let c = 0; c < SIZE; c++) {
-        const t = grid[r][c];
-        if (!t) continue;
-        for (const key in VECTORS) {
-          const v = VECTORS[key];
-          const nr = r + v.dr, nc = c + v.dc;
-          if (inBounds(nr, nc) && grid[nr][nc] && grid[nr][nc].value === t.value)
-            return true;
-        }
+    const timer = setTimeout(() => settle(), SLIDE_MS);
+    settle = () => {
+      clearTimeout(timer);
+      settle = null;
+      for (const t of grown) {
+        t.value *= 2;
+        if (t.value === WIN_VALUE) won = true;
       }
-    }
-    return false;
+      score += gained;
+      best = Math.max(best, score);
+      addRandomTile();
+      draw();
+      if (gained) showGain(gained);
+      els.said.textContent = gained ? `Score ${score}. Highest tile ${els.highest.textContent}.` : "";
+      checkEnd();
+      save();
+    };
   }
 
-  function checkEndState() {
-    if (won && !keepPlaying) {
-      showOverlay("win");
-      return;
-    }
-    if (!movesAvailable()) {
-      over = true;
-      showOverlay("lose");
-    }
+  // ---- win and lose ----
+  function canMove() {
+    return grid.some((row, r) => row.some((t, c) =>
+      !t || Object.values(VECTORS).some(([dr, dc]) => inBounds(r + dr, c + dc) && grid[r + dr][c + dc]?.value === t.value)));
+  }
+
+  function checkEnd() {
+    over = !canMove();
+    if (won && !keepPlaying) showOverlay("win");
+    else if (over) showOverlay("lose");
   }
 
   function showOverlay(kind) {
+    const win = kind === "win";
     els.overlay.hidden = false;
-    els.overlay.classList.remove("win", "lose");
-    els.overlay.classList.add(kind);
-    if (kind === "win") {
-      els.overlayTitle.textContent = "You win! 🎉";
-      els.overlayText.textContent = `You reached the ${WIN_VALUE} tile. Keep going for a higher score?`;
-      els.keepGoing.hidden = false;
-    } else {
-      els.overlayTitle.textContent = "Game over";
-      els.overlayText.textContent = `No moves left. You scored ${score}.`;
-      els.keepGoing.hidden = true;
-    }
+    els.overlay.className = `overlay ${kind}`;
+    els.board.classList.toggle("stuck", !win);
+    els.overlayTitle.textContent = win ? `You reached ${WIN_VALUE}` : "Game over";
+    els.overlayText.textContent = win ? `Score: ${score}. Keep going or start a new game.` : `No moves left. Final score: ${score}.`;
+    els.keepGoing.hidden = !win || over;
+    (els.keepGoing.hidden ? els.tryAgain : els.keepGoing).focus({ preventScroll: true });
   }
 
   function hideOverlay() {
     els.overlay.hidden = true;
-    els.overlay.classList.remove("win", "lose");
+    els.board.classList.remove("stuck");
   }
 
-  // ---------- serialize / undo ----------
-  function serialize() {
-    return {
-      grid: grid.map(row => row.map(t => (t ? { id: t.id, value: t.value, r: t.r, c: t.c } : null))),
-      score, moves, won, keepPlaying, over, nextId,
-    };
-  }
+  // ---- snapshots, undo, storage ----
+  const snapshot = () => ({
+    cells: grid.map((row) => row.map((t) => (t ? t.value : 0))),
+    score, moves, won, keepPlaying,
+  });
 
-  function restore(snap) {
-    grid = snap.grid.map(row => row.map(t => (t ? { ...t, isNew: false, merged: false } : null)));
-    score = snap.score;
-    moves = snap.moves;
-    won = snap.won;
-    keepPlaying = snap.keepPlaying;
-    over = snap.over;
-    nextId = snap.nextId;
+  function restore(s) {
+    for (const el of tileEls.values()) el.remove();
+    tileEls.clear();
+    grid = s.cells.map((row, r) => row.map((value, c) => (value ? { id: nextId++, value, r, c, isNew: false, merged: false } : null)));
+    ({ score, moves, won, keepPlaying } = s);
+    over = false;
+    hideOverlay();
   }
 
   function undo() {
-    if (!history || busy) return;
-    // wipe current tile elements so positions re-seat cleanly
-    for (const [, el] of tileEls) el.remove();
-    tileEls.clear();
+    if (settle) settle();
+    if (!history) return;
     restore(history);
     history = null;
-    over = false;
-    hideOverlay();
-    render();
+    draw();
+    save();
+    els.board.focus({ preventScroll: true });
   }
 
-  // ---------- lifecycle ----------
   function newGame() {
-    grid = emptyGrid();
-    tileEls = new Map();
-    nextId = 1;
-    score = 0;
-    moves = 0;
-    won = false;
-    keepPlaying = false;
-    over = false;
-    history = null;
-    busy = false;
-    // clear any lingering DOM
-    els.tiles.innerHTML = "";
-    hideOverlay();
+    if (settle) settle();
+    // Undo also brings back a game that was still going
+    const previous = grid && moves > 0 && !over ? snapshot() : null;
+    restore({ cells: emptyGrid().map((row) => row.map(() => 0)), score: 0, moves: 0, won: false, keepPlaying: false });
+    history = previous;
     for (let i = 0; i < START_TILES; i++) addRandomTile();
-    render();
-    els.board.focus();
+    draw();
+    save();
+    els.board.focus({ preventScroll: true });
   }
 
-  // ---------- input ----------
-  const KEY_DIR = {
-    ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down",
-    a: "left", d: "right", w: "up", s: "down",
-    h: "left", l: "right", k: "up", j: "down", // vim
-  };
+  function load() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch { return {}; }
+  }
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify({ best, game: snapshot() })); } catch { /* private mode */ }
+  }
+  function usable(game) {
+    const cells = game?.cells;
+    return Array.isArray(cells) && cells.length === SIZE &&
+      cells.every((row) => Array.isArray(row) && row.length === SIZE && row.every((v) => v === 0 || (v >= 2 && Number.isInteger(Math.log2(v))))) &&
+      cells.flat().some(Boolean);
+  }
 
-  window.addEventListener("keydown", (e) => {
+  // ---- input ----
+  const KEYS = {
+    arrowleft: "left", arrowright: "right", arrowup: "up", arrowdown: "down",
+    a: "left", d: "right", w: "up", s: "down",
+    h: "left", l: "right", k: "up", j: "down",
+  };
+  addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    const dir = KEY_DIR[e.key];
-    if (dir) {
-      e.preventDefault();
-      move(dir);
-    } else if (e.key.toLowerCase() === "u") {
-      undo();
-    } else if (e.key.toLowerCase() === "r") {
-      newGame();
-    }
+    const key = e.key.toLowerCase();
+    if (KEYS[key]) { e.preventDefault(); move(KEYS[key]); }
+    else if (key === "u") undo();
+    else if (key === "r" && !e.repeat) newGame();
   });
 
-  // swipe
-  let touch = null;
-  els.board.addEventListener("touchstart", (e) => {
-    const t = e.changedTouches[0];
-    touch = { x: t.clientX, y: t.clientY };
-  }, { passive: true });
+  let start = null;
+  els.board.addEventListener("pointerdown", (e) => {
+    start = { x: e.clientX, y: e.clientY };
+    els.board.setPointerCapture(e.pointerId);
+  });
+  els.board.addEventListener("pointermove", (e) => {
+    if (!start) return;
+    const dx = e.clientX - start.x, dy = e.clientY - start.y;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+    start = null; // one move per swipe, made as soon as the direction is clear
+    move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : dy > 0 ? "down" : "up");
+  });
+  for (const end of ["pointerup", "pointercancel"]) els.board.addEventListener(end, () => { start = null; });
 
-  els.board.addEventListener("touchmove", (e) => {
-    // prevent the page from scrolling while swiping the board
-    if (touch) e.preventDefault();
-  }, { passive: false });
-
-  els.board.addEventListener("touchend", (e) => {
-    if (!touch) return;
-    const t = e.changedTouches[0];
-    const dx = t.clientX - touch.x;
-    const dy = t.clientY - touch.y;
-    const adx = Math.abs(dx), ady = Math.abs(dy);
-    const THRESH = 24;
-    if (Math.max(adx, ady) > THRESH) {
-      if (adx > ady) move(dx > 0 ? "right" : "left");
-      else move(dy > 0 ? "down" : "up");
-    }
-    touch = null;
-  }, { passive: true });
-
-  // buttons
   els.newGame.addEventListener("click", newGame);
   els.tryAgain.addEventListener("click", newGame);
   els.undoBtn.addEventListener("click", undo);
   els.keepGoing.addEventListener("click", () => {
     keepPlaying = true;
     hideOverlay();
-    els.board.focus();
+    save();
+    els.board.focus({ preventScroll: true });
   });
 
-  // ---------- storage ----------
-  function loadBest() {
-    try {
-      const raw = localStorage.getItem(STORE_KEY);
-      if (!raw) return 0;
-      const v = JSON.parse(raw);
-      return Number(v.best) || 0;
-    } catch { return 0; }
+  // ---- start ----
+  if (usable(saved.game)) {
+    restore({ score: 0, moves: 0, won: false, keepPlaying: false, ...saved.game });
+    draw();
+    checkEnd();
+  } else {
+    newGame();
   }
-  function saveBest(v) {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify({ best: v })); } catch {}
-  }
-
-  // boot
-  newGame();
 })();

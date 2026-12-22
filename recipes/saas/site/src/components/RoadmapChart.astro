@@ -1,0 +1,93 @@
+---
+import { roadmap } from "../data/site";
+const pct = (n: number) => `${(n / roadmap.months.length) * 100}%`;
+---
+
+<div class="road">
+  <div class="months" aria-hidden="true">
+    {roadmap.months.map((m) => <span>{m}</span>)}
+  </div>
+  <ul>
+    {
+      roadmap.projects.map((p) => (
+        <li>
+          <span class="name">{p.name}</span>
+          <span class="track" aria-hidden="true">
+            <span class="span" style={`left:${pct(p.start)};width:${pct(p.end - p.start)}`}>
+              <span style={`width:${(p.closed / p.total) * 100}%`} />
+            </span>
+          </span>
+          <span class="count">
+            {p.closed} of {p.total} closed
+          </span>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .road {
+    --name: 13rem;
+    --count: 8rem;
+  }
+  .months {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin-inline: var(--name) var(--count);
+    color: var(--ink-2);
+    font-size: 0.95rem;
+  }
+  .months span {
+    padding: 0 0.6rem 0.3rem;
+    border-left: 1px solid var(--line);
+  }
+  li {
+    display: grid;
+    grid-template-columns: var(--name) 1fr var(--count);
+    align-items: center;
+    min-height: 58px;
+    border-top: 1px solid var(--line);
+  }
+  .name {
+    font-weight: 600;
+  }
+  .count {
+    text-align: right;
+    color: var(--ink-2);
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .track {
+    position: relative;
+    height: 100%;
+    background: linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / calc(100% / 3) 100%;
+  }
+  .span {
+    position: absolute;
+    top: 50%;
+    height: 24px;
+    margin-top: -12px;
+    border-radius: 4px;
+    background: var(--water);
+    overflow: hidden;
+  }
+  .span span {
+    display: block;
+    height: 100%;
+    background: var(--tide);
+  }
+  @media (max-width: 760px) {
+    .months {
+      margin-inline: 0;
+    }
+    li {
+      grid-template-columns: 1fr auto;
+      padding-top: 0.7rem;
+    }
+    .track {
+      grid-area: 2 / 1 / 3 / 3;
+      height: 44px;
+    }
+  }
+</style>

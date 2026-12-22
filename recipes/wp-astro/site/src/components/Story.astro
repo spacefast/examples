@@ -1,0 +1,35 @@
+---
+import type { Post } from '../lib/wp';
+import { formatDate } from '../lib/wp';
+
+interface Props {
+  post: Post;
+  lead?: boolean;
+}
+
+// A story prints its own opening. It gets a picture only when WordPress has one.
+const { post, lead = false } = Astro.props;
+---
+
+<article class={lead ? 'story story--lead' : 'story'}>
+  {
+    post.image && (
+      <img
+        src={post.image.url}
+        alt={post.image.alt}
+        loading={lead ? 'eager' : 'lazy'}
+        decoding="async"
+        width="1200"
+        height="750"
+      />
+    )
+  }
+  <h2><a href={`/${post.slug}/`}>{post.title}</a></h2>
+  <p class="story__by">
+    By {post.author.name}, <time datetime={post.date.toISOString()}>{formatDate(post.date)}</time>
+  </p>
+  <div class="story__text">
+    {post.opening.slice(0, lead ? 3 : 1).map((text) => <p>{text}</p>)}
+  </div>
+  {lead && <a class="story__more" href={`/${post.slug}/`}>Read full story</a>}
+</article>

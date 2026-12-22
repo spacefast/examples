@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Archive, Offcuts</title>
+  <meta name="description" content="Back issues of Offcuts, newest first. Weekly notes on design, print, and the web by Mara Ellison." />
+  <meta property="og:title" content="Archive, Offcuts" />
+  <meta property="og:description" content="Back issues of Offcuts, newest first. Weekly notes on design, print, and the web by Mara Ellison." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="masthead">
+    <a class="brand" href="index.html" aria-label="Offcuts home"><span data-text="Offcuts">Offcuts</span></a>
+    <nav class="nav" aria-label="Primary">
+      <a href="index.html">Latest issue</a>
+      <a href="archive.html" aria-current="page">All 87 issues</a>
+      <a href="about.html">About</a>
+      <a href="subscribe.html">Subscribe</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <header class="page-head">
+      <h1>Archive</h1>
+      <p>87 weekly issues since 2023, newest first. Issues 85 to 87 are online in full.</p>
+    </header>
+    <ol class="backlist">
+        <li class="online">
+          <span class="no">87</span>
+          <h2><a href="issues/issue-87.html">The long undo</a></h2>
+          <p>Keeping old drafts, the Kept diff viewer, and five links on revision.</p>
+          <time data-issue="87">25 Jun 2026</time>
+        </li>
+        <li class="online">
+          <span class="no">86</span>
+          <h2><a href="issues/issue-86.html">Soft edges</a></h2>
+          <p>Why interface corners got rounder, nested radii, and a CSS squircle generator.</p>
+          <time data-issue="86">18 Jun 2026</time>
+        </li>
+        <li class="online">
+          <span class="no">85</span>
+          <h2><a href="issues/issue-85.html">Paper brains</a></h2>
+          <p>Index cards for thinking, plain text for keeping, and Slipbox.</p>
+          <time data-issue="85">11 Jun 2026</time>
+        </li>
+        <li>
+          <span class="no">84</span>
+          <h2>The forty-hour logo</h2>
+          <p>A studio shares every rejected sketch for one mark, and what made the final version work.</p>
+          <time data-issue="84">04 Jun 2026</time>
+        </li>
+        <li>
+          <span class="no">83</span>
+          <h2>Loud quiet</h2>
+          <p>Interfaces that work better by leaving controls out, plus notes on museum wall labels.</p>
+          <time data-issue="83">28 May 2026</time>
+        </li>
+        <li>
+          <span class="no">82</span>
+          <h2>Hand-set</h2>
+          <p>A week at a letterpress shop in St Pauls and what metal spacing teaches about optical kerning.</p>
+          <time data-issue="82">21 May 2026</time>
+        </li>
+        <li>
+          <span class="no">81</span>
+          <h2>The demo is the spec</h2>
+          <p>Why a rough HTML prototype settles arguments faster than a twenty-page design document.</p>
+          <time data-issue="81">14 May 2026</time>
+        </li>
+        <li>
+          <span class="no">80</span>
+          <h2>Greyscale first</h2>
+          <p>Laying out screens in black and white before choosing a palette so hierarchy holds on its own.</p>
+          <time data-issue="80">07 May 2026</time>
+        </li>
+        <li>
+          <span class="no">79</span>
+          <h2>Repair culture</h2>
+          <p>Maintaining old software and furniture instead of replacing them every three years.</p>
+          <time data-issue="79">30 Apr 2026</time>
+        </li>
+        <li>
+          <span class="no">78</span>
+          <h2>Margins</h2>
+          <p>Page proportions in printed books and how generous margins change reading pace on screens.</p>
+          <time data-issue="78">23 Apr 2026</time>
+        </li>
+        <li>
+          <span class="no">77</span>
+          <h2>The index card studio</h2>
+          <p>How three illustrators sequence book spreads on a corkboard before opening layout software.</p>
+          <time data-issue="77">16 Apr 2026</time>
+        </li>
+        <li>
+          <span class="no">76</span>
+          <h2>Slow tools</h2>
+          <p>Small single-purpose desktop apps you open, finish a job in, and close.</p>
+          <time data-issue="76">09 Apr 2026</time>
+        </li>
+        <li>
+          <span class="no">75</span>
+          <h2>The good default</h2>
+          <p>Most users never open preferences, which makes default settings the actual product.</p>
+          <time data-issue="75">02 Apr 2026</time>
+        </li>
+        <li>
+          <span class="no">74</span>
+          <h2>Texture</h2>
+          <p>Subtle paper grain, physical surfaces, and why completely flat UIs lose depth cues.</p>
+          <time data-issue="74">26 Mar 2026</time>
+        </li>
+    </ol>
+    <section class="strip" aria-label="Subscribe">
+          <form method="dialog" class="strip__form" novalidate data-subscribe>
+            <label for="email-archive">Get Thursday's issue by email</label>
+            <input id="email-archive" type="email" name="email" required autocomplete="email" placeholder="you@example.com" />
+            <button type="submit">Subscribe</button>
+            <example-notice></example-notice>
+          </form>
+          <p class="strip__done" role="status" tabindex="-1" hidden>
+            <span>Subscribed <strong data-email></strong>. Saved to Mara's list for Issue 88.</span>
+            <button type="button" data-again>Use another address</button>
+          </p>
+        </section>
+  </main>
+
+  <footer class="foot">
+    <span>© <span data-year>2026</span> Offcuts, Mara Ellison</span>
+    <a href="mailto:mara@offcuts.example">mara@offcuts.example</a>
+  </footer>
+
+  <script src="save-reply.js"></script>
+  <script src="script.js"></script>
+  <script src="https://spacefast.com/badge.js" data-example="newsletter"></script>
+</body>
+</html>

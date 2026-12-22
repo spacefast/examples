@@ -178,13 +178,13 @@ async function assertResolvesPublicly(hostname: string): Promise<void> {
     // A resolver that is simply unavailable in this runtime is not a verdict
     // about the hostname; a real NXDOMAIN is.
     if (code === "ENOTFOUND" || code === "EAI_AGAIN" || code === "ENODATA") {
-      throw new BlockedUrlError("unresolvable_host", `Couldn't resolve ${hostname}.`);
+      throw new BlockedUrlError("unresolvable_host", `Could not resolve ${hostname}.`);
     }
     return;
   }
 
   if (answers.length === 0) {
-    throw new BlockedUrlError("unresolvable_host", `Couldn't resolve ${hostname}.`);
+    throw new BlockedUrlError("unresolvable_host", `Could not resolve ${hostname}.`);
   }
   for (const answer of answers) {
     if (isBlockedAddress(answer.address)) {
@@ -206,19 +206,19 @@ export async function assertFetchableUrl(raw: string): Promise<URL> {
   try {
     url = new URL(raw);
   } catch {
-    throw new BlockedUrlError("invalid_url", `"${raw}" isn't a URL.`);
+    throw new BlockedUrlError("invalid_url", `"${raw}" is not a valid URL.`);
   }
 
   if (!ALLOWED_PROTOCOLS.has(url.protocol)) {
     throw new BlockedUrlError(
       "unsupported_scheme",
-      `${url.protocol} isn't supported — use http or https.`,
+      `${url.protocol} is not supported. Use http or https.`,
     );
   }
 
   const hostname = url.hostname.toLowerCase();
   if (hostname === "") {
-    throw new BlockedUrlError("invalid_url", "That URL has no hostname.");
+    throw new BlockedUrlError("invalid_url", "URL has no hostname.");
   }
   if (BLOCKED_HOSTNAMES.has(hostname)) {
     throw new BlockedUrlError("blocked_host", `${hostname} is a private host.`);
@@ -236,7 +236,7 @@ export async function assertFetchableUrl(raw: string): Promise<URL> {
 
   // A single-label name ("router", "gitlab") can only be an intranet host.
   if (!hostname.includes(".")) {
-    throw new BlockedUrlError("blocked_host", `${hostname} isn't a public hostname.`);
+    throw new BlockedUrlError("blocked_host", `${hostname} is not a public hostname.`);
   }
 
   await assertResolvesPublicly(hostname);

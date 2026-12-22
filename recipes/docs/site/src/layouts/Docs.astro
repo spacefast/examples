@@ -13,8 +13,10 @@ interface Props {
   title: string;
   description?: string;
   headings?: Heading[];
+  /** Use the space of the table of contents for the page itself. */
+  wide?: boolean;
 }
-const { title, description, headings = [] } = Astro.props;
+const { title, description, headings = [], wide = false } = Astro.props;
 
 const path = Astro.url.pathname;
 const norm = (p: string) => (p.length > 1 ? p.replace(/\/$/, '') : p);
@@ -25,7 +27,7 @@ const next = idx >= 0 && idx < flat.length - 1 ? flat[idx + 1] : null;
 ---
 
 <Base title={title} description={description}>
-  <div class="docs">
+  <div class:list={["docs", { "docs--wide": wide }]}>
     <Sidebar path={path} />
 
     <main class="content" id="main">
@@ -37,17 +39,17 @@ const next = idx >= 0 && idx < flat.length - 1 ? flat[idx + 1] : null;
         (prev || next) && (
           <nav class="pager" aria-label="Pagination">
             {prev ? (
-              <a class="pager__card pager__card--prev" href={prev.href}>
-                <span class="pager__dir">← Previous</span>
-                <span class="pager__name">{prev.title}</span>
+              <a class="pager__prev" href={prev.href}>
+                <span>Previous</span>
+                <strong>{prev.title}</strong>
               </a>
             ) : (
               <span />
             )}
             {next ? (
-              <a class="pager__card pager__card--next" href={next.href}>
-                <span class="pager__dir">Next →</span>
-                <span class="pager__name">{next.title}</span>
+              <a class="pager__next" href={next.href}>
+                <span>Next</span>
+                <strong>{next.title}</strong>
               </a>
             ) : (
               <span />
@@ -55,31 +57,26 @@ const next = idx >= 0 && idx < flat.length - 1 ? flat[idx + 1] : null;
           </nav>
         )
       }
+      <Footer />
     </main>
 
-    <nav class="toc" aria-label="On this page">
-      {
-        headings.length > 0 && (
-          <>
-            <p class="toc__title">On this page</p>
-            {headings
-              .filter((h) => h.depth === 2 || h.depth === 3)
-              .map((h) => (
-                <a href={`#${h.slug}`} data-depth={h.depth} data-toc-link>
-                  {h.text}
-                </a>
-              ))}
-          </>
-        )
-      }
-    </nav>
+    {
+      headings.length > 0 && (
+        <nav class="toc" aria-label="On this page">
+          <p>On this page</p>
+          {headings.map((h) => (
+            <a href={`#${h.slug}`} data-toc-link>
+              {h.text}
+            </a>
+          ))}
+        </nav>
+      )
+    }
   </div>
-
-  <Footer />
 </Base>
 
 <script>
-  // Add a copy button + permalink anchor to every heading and code block.
+  // Add a permalink to every heading.
   document.querySelectorAll('.prose h2[id], .prose h3[id]').forEach((h) => {
     const a = document.createElement('a');
     a.className = 'heading-anchor';
@@ -89,18 +86,15 @@ const next = idx >= 0 && idx < flat.length - 1 ? flat[idx + 1] : null;
     h.appendChild(a);
   });
 
-  // Code-block copy buttons live in the .codeblock__bar (rendered by CodeBlock).
-  document.querySelectorAll('[data-copy]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const wrap = btn.closest('.codeblock');
-      const code = wrap?.querySelector('pre')?.innerText || '';
-      navigator.clipboard?.writeText(code).then(() => {
-        const prev = btn.textContent;
-        btn.textContent = 'Copied!';
-        setTimeout(() => (btn.textContent = prev), 1400);
-      });
+  // A table wider than the screen scrolls, so let the keyboard reach it.
+  const tables = document.querySelectorAll<HTMLTableElement>('.prose table');
+  const reach = () =>
+    tables.forEach((t) => {
+      if (t.scrollWidth > t.clientWidth) t.tabIndex = 0;
+      else t.removeAttribute('tabindex');
     });
-  });
+  reach();
+  addEventListener('resize', reach);
 
   // Scroll-spy for the "On this page" table of contents.
   const tocLinks = Array.from(document.querySelectorAll('[data-toc-link]'));
@@ -114,8 +108,8 @@ const next = idx >= 0 && idx < flat.length - 1 ? flat[idx + 1] : null;
       (entries) => {
         entries.forEach((e) => {
           if (e.isIntersecting) {
-            tocLinks.forEach((l) => l.removeAttribute('data-active'));
-            map.get(e.target.id)?.setAttribute('data-active', '');
+            tocLinks.forEach((l) => l.removeAttribute('aria-current'));
+            map.get(e.target.id)?.setAttribute('aria-current', 'true');
           }
         });
       },

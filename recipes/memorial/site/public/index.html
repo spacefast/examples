@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Eleanor Hayes (1942–2026)</title>
+<meta name="description" content="Eleanor Margaret Hayes, 1942–2026. Her life, the memorial service, and a place to leave a memory." />
+<meta name="theme-color" content="#faf9f7" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='%23a07c98' fill-opacity='.75'%3E%3Ccircle cx='16' cy='8' r='7'/%3E%3Ccircle cx='24' cy='14' r='7'/%3E%3Ccircle cx='21' cy='23' r='7'/%3E%3Ccircle cx='11' cy='23' r='7'/%3E%3Ccircle cx='8' cy='14' r='7'/%3E%3C/g%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root { --paper: #faf9f7; --ink: #45403c; --soft: #6b645e; --line: #cfc9c2; --mauve: #7a5573; }
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.3125rem/1.55 "EB Garamond", Garamond, Georgia, serif; }
+  h1, h2, p, ol, blockquote, figure { margin: 0; padding: 0; font-weight: 400; }
+  ol { list-style: none; }
+  a { color: var(--mauve); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+  a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 2px solid var(--mauve); outline-offset: 4px; }
+  main { width: min(1040px, 100% - 40px); margin: 0 auto; }
+
+  .opening { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 48px clamp(40px, 8vw, 104px); align-items: center; min-height: min(100svh, 860px); padding: 48px 0; }
+  .portrait svg { display: block; width: 100%; height: auto; }
+  h1 { font-size: clamp(1.9rem, 1.5rem + 1.4vw, 2.5rem); line-height: 1.15; }
+  .years { color: var(--soft); font-size: 1.5rem; font-variant-numeric: oldstyle-nums; }
+  blockquote { margin-top: clamp(28px, 5vw, 56px); font-size: clamp(2.3rem, 1.5rem + 3.4vw, 4.1rem); line-height: 1.12; letter-spacing: -0.01em; color: var(--mauve); text-wrap: balance; text-indent: -0.42em; }
+
+  .part { padding-top: clamp(72px, 10vw, 136px); }
+  .part > h2, .leave h2 { font-size: 2rem; line-height: 1.2; }
+
+  .life { position: relative; }
+  .life ol { display: grid; gap: 26px; margin-top: 30px; }
+  .life li { display: grid; grid-template-columns: 6.5rem minmax(0, 32em); gap: 0 28px; }
+  .life time { color: var(--soft); font-variant-numeric: oldstyle-nums; }
+  .rose { position: absolute; right: -20px; top: 90px; width: 250px; height: auto; mix-blend-mode: multiply; }
+
+  .service p { max-width: 34em; margin-top: 18px; }
+
+  .memories li { max-width: 27em; padding-top: 44px; font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2rem); line-height: 1.38; }
+  .memories li:nth-child(even) { margin-left: clamp(0px, 14vw, 210px); }
+  .memories li p { white-space: pre-line; overflow-wrap: anywhere; }
+  .memories cite { display: block; margin-top: 8px; font-style: normal; font-size: 1.3125rem; color: var(--soft); }
+  .wall-note { margin-top: 24px; color: var(--soft); }
+  .wall-note:empty { display: none; }
+
+  .leave { display: grid; gap: 24px; max-width: 35em; padding-bottom: 72px; }
+  form { display: grid; gap: 22px; }
+  .field { display: grid; gap: 4px; }
+  input, textarea { width: 100%; min-height: 50px; padding: 9px 12px; border: 1px solid #857d76; border-radius: 0; background: #fff; color: var(--ink); font: inherit; }
+  textarea { min-height: 9.5em; resize: vertical; }
+  ::placeholder { color: #756d66; opacity: 1; }
+  [aria-invalid="true"] { border-color: #8f2d3c; box-shadow: 0 0 0 1px #8f2d3c; }
+  .err, [data-save-error] { color: #8f2d3c; }
+  [data-save-error] { margin: 0; }
+  [data-save-error]:empty { display: none; }
+  button { justify-self: start; min-height: 52px; padding: 6px 28px 8px; border: 1px solid var(--mauve); border-radius: 0; background: var(--mauve); color: #fff; font: inherit; cursor: pointer; }
+  button:hover { background: #5f3f59; }
+  button:disabled { opacity: 0.7; cursor: progress; }
+  .saved { padding: 14px 0; border-top: 1px solid var(--mauve); border-bottom: 1px solid var(--mauve); }
+
+  footer { width: min(1040px, 100% - 40px); margin: 0 auto; padding: 28px 0 96px; border-top: 1px solid var(--line); color: var(--soft); }
+
+  @media (max-width: 800px) {
+    body { font-size: 1.25rem; }
+    .opening { grid-template-columns: minmax(0, 1fr); min-height: 0; padding: 32px 0 0; gap: 26px; }
+    .portrait { width: min(56vw, 240px); margin: 0 auto; }
+    blockquote { text-indent: 0; }
+    .life li { grid-template-columns: minmax(0, 1fr); }
+    .life { display: flex; flex-direction: column; }
+    .rose { position: static; order: 1; width: 170px; margin: 48px auto -28px; }
+  }
+  @media (min-width: 801px) and (max-width: 1000px) { .rose { width: 170px; } .life li { grid-template-columns: 4.5rem minmax(0, 24em); } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<main>
+  <section class="opening">
+    <div class="portrait">
+      <svg viewBox="0 0 320 400" role="img" aria-label="Cut-paper silhouette of Eleanor Hayes in profile, her hair in a low bun">
+        <ellipse cx="160" cy="200" rx="156" ry="196" fill="#ebe7e1"/>
+        <ellipse cx="160" cy="200" rx="147" ry="187" fill="none" stroke="#b8b0a7" stroke-width="1.5"/>
+        <path fill="#45403c" d="M160 76c-29-3-52 12-59 37-3 10-1 17-3 25-2 7-6 10-6 16 0 6 1 9-2 15-4 9-13 18-13 23 0 5 6 6 10 7 2 3 1 6-2 9-3 2-2 6 2 8-3 3-3 6 0 9 1 4-1 8 0 13 2 9 10 13 21 12 11-1 19-6 26-6 5 12 5 24 0 36-12 13-39 18-58 36 26 24 60 36 98 32 30-3 55-15 74-34-10-17-32-23-41-40-4-12-2-26 3-37 11 5 28 1 36-13 9-17 2-37-17-42 2-24-1-52-18-76-13-19-31-28-51-30z"/>
+        <g fill="none" stroke="#ebe7e1" stroke-width="1.6" stroke-linecap="round" opacity=".75"><path d="M113 112c14-14 40-20 62-10 25 12 40 38 46 72M108 126c18-14 42-14 60-2 20 13 34 34 46 58M107 140c20-8 38-4 54 10 16 13 32 28 46 42M212 200c4-10 18-14 25-5 6 9 0 22-11 24"/><path d="M100 322c22-6 40-16 52-30 14 10 34 16 56 20"/></g>
+        <circle cx="157" cy="222" r="3.6" fill="#ebe7e1"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Eleanor Hayes</h1>
+      <p class="years">1942–2026</p>
+      <blockquote>“Plant the trees whose shade you’ll never sit in.”</blockquote>
+    </div>
+  </section>
+
+  <section class="part life" id="story" aria-labelledby="life-title">
+    <h2 id="life-title">Her life</h2>
+    <svg class="rose" viewBox="0 0 260 420" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="#8b8a72" stroke-linecap="round"><path stroke-width="3" d="M128 128c10 70-4 150-34 278"/><path stroke-width="1.8" d="M131 214c22 4 40 0 58-14M121 268c-24 0-44-12-58-30M112 322c18 8 36 6 50-4"/></g>
+      <g fill="#8f9379" fill-opacity=".72" stroke="#6e7259" stroke-opacity=".5"><path d="M186 202c2-24 24-38 52-36-2 26-24 44-52 36z"/><path d="M172 206c12 12 14 32 4 48-16-10-18-34-4-48z"/><path d="M66 240c-26 6-46-6-56-30 26-8 50 4 56 30z"/><path d="M78 250c-4 18-18 30-36 30 2-18 16-32 36-30z"/><path d="M158 318c14-16 36-16 50-2-14 16-38 18-50 2z"/></g>
+      <g fill="#a07c98" fill-opacity=".5" stroke="#7a5573" stroke-opacity=".45">
+        <g id="petal"><path d="M128 112C92 98 70 56 92 24c14-14 26-8 36-2 12-8 28-10 38 6 18 34-2 72-38 84z"/><path fill="none" d="M128 108c-6-26-14-46-26-62M128 108c0-28 0-48-1-72M128 108c6-24 14-44 28-60"/></g>
+        <use href="#petal" transform="rotate(72 128 118)"/><use href="#petal" transform="rotate(146 128 118) scale(.98)"/><use href="#petal" transform="rotate(214 128 118)"/><use href="#petal" transform="rotate(288 128 118)"/>
+      </g>
+      <circle cx="128" cy="118" r="11" fill="#b69a63" fill-opacity=".8"/>
+      <g fill="#7d6536"><circle cx="110" cy="106" r="2.4"/><circle cx="121" cy="98" r="2.4"/><circle cx="136" cy="98" r="2.4"/><circle cx="147" cy="107" r="2.4"/><circle cx="150" cy="121" r="2.4"/><circle cx="143" cy="135" r="2.4"/><circle cx="128" cy="140" r="2.4"/><circle cx="113" cy="134" r="2.4"/><circle cx="106" cy="120" r="2.4"/></g>
+    </svg>
+    <ol>
+      <li><time>1942</time><p>Eleanor Margaret Hayes was born in March in Wexford, the second of four children. She lived there all her life.</p></li>
+      <li><time>1964</time><p>She began teaching nine-year-olds at Maple Street Primary, and stayed for thirty-one years. Former students kept writing to her long after she retired.</p></li>
+      <li><time>1968</time><p>She married Thomas Hayes. They raised three children, Claire, David, and Ruth, and later had seven grandchildren and two great-grandchildren.</p></li>
+      <li><time>1995</time><p>She retired, and spent the years after growing roses, reading, and playing Chopin on the upright piano.</p></li>
+      <li><time>2026</time><p>Eleanor died at home on 14 June, with her family.</p></li>
+    </ol>
+  </section>
+
+  <section class="part service" id="service" aria-labelledby="service-title">
+    <h2 id="service-title">Service</h2>
+    <p>A memorial service was held on 5 July 2026 at St. Brigid's Chapel in Wexford, followed by a reception at Wexford Hall.</p>
+    <p>In lieu of flowers, the family asks for gifts to the Wexford Library Literacy Fund.</p>
+  </section>
+
+  <section class="part" id="memories" aria-labelledby="memories-title">
+    <h2 id="memories-title">Memories</h2>
+    <ol class="memories" id="memoryList"></ol>
+    <p class="wall-note" id="wallNote" role="status">Loading memories...</p>
+  </section>
+
+  <section class="part leave" aria-labelledby="leave-title">
+    <h2 id="leave-title">Leave a memory</h2>
+    <form method="dialog" id="memoryForm" novalidate>
+      <div class="field">
+        <label for="mwName">Your name</label>
+        <input type="text" id="mwName" name="name" autocomplete="name" maxlength="120" placeholder="Margaret, former student" aria-describedby="errName" />
+        <p class="err" id="errName" hidden>Enter your name.</p>
+      </div>
+      <div class="field">
+        <label for="mwMessage">Your memory</label>
+        <textarea id="mwMessage" name="message" maxlength="2000" placeholder="Write a memory of Eleanor" aria-describedby="errMessage"></textarea>
+        <p class="err" id="errMessage" hidden>Write at least a few words.</p>
+      </div>
+      <example-notice></example-notice>
+      <button type="submit">Leave a memory</button>
+    </form>
+    <p class="saved" id="formSuccess" role="status" tabindex="-1" hidden>Memory saved. The family reviews each note before it appears here.</p>
+  </section>
+</main>
+
+<footer><p>Eleanor Margaret Hayes, 1942–2026</p></footer>
+
+<script src="save-reply.js"></script>
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+
+  /* Memories. Ones the family has approved come first, newest at the top. */
+  const early = [
+    { name: "Margaret O'Dell, class of 1972", message: "Mrs. Hayes taught me to read aloud without rushing. I became a teacher because of her." },
+    { name: "Daniel, grandson", message: "She always saved the corner piece of the cake for me on my birthday." },
+    { name: "The Carmody family", message: "Whenever anyone in our house was ill in winter, she left a pot of soup on the step." },
+  ];
+  function render(memories) {
+    $("memoryList").replaceChildren(...memories.map(({ name, message }) => {
+      const item = document.createElement("li");
+      const words = document.createElement("p");
+      const by = document.createElement("cite");
+      words.textContent = message;
+      by.textContent = name;
+      item.append(words, by);
+      return item;
+    }));
+  }
+  render(early);
+  fetch("/wp-json/spacepress/v1/actions/wall", { signal: AbortSignal.timeout(15000) })
+    .then((response) => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))))
+    .then(({ data }) => {
+      const all = [...data, ...early];
+      render(all);
+      $("wallNote").textContent = all.length ? "" : "No memories posted yet.";
+    })
+    .catch(() => {
+      $("wallNote").textContent = "We couldn't load the newest memories. Reload the page to try again.";
+    });
+
+  /* Leaving a memory. */
+  const form = $("memoryForm");
+  const name = $("mwName");
+  const message = $("mwMessage");
+  const check = (field, note, good) => {
+    note.hidden = good;
+    field.setAttribute("aria-invalid", String(!good));
+    return good;
+  };
+  const nameOk = () => check(name, $("errName"), name.value.trim() !== "");
+  const messageOk = () => check(message, $("errMessage"), message.value.trim().length >= 3);
+  name.addEventListener("input", () => $("errName").hidden || nameOk());
+  message.addEventListener("input", () => $("errMessage").hidden || messageOk());
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const goodName = nameOk();
+    const goodMessage = messageOk();
+    if (!goodName) return name.focus();
+    if (!goodMessage) return message.focus();
+    $("formSuccess").hidden = true;
+    if (!(await saveReply(form, { name: name.value.trim(), message: message.value.trim() }))) return;
+    form.reset();
+    $("formSuccess").hidden = false;
+    $("formSuccess").focus();
+  });
+})();
+</script>
+<script src="https://spacefast.com/badge.js" data-example="memorial"></script>
+</body>
+</html>

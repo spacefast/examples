@@ -13,18 +13,24 @@ feed (run `bun install && bun run build` at the end and confirm `dist/` exists).
 
 **Then build a complete, polished, responsive site with:**
 
-- A **post index** on the homepage: a short personal intro, a row of clickable
-  tag chips, and a clean reverse-chronological list of posts (date, title,
-  one-line description, tags, reading time).
-- **Article pages** with reading-first typography — a centered ~65-character
-  measure, a serif body face, a clear title/dek/byline, and previous/next post
-  links at the bottom.
-- **Code highlighting** on every fenced code block (use Astro's built-in Shiki),
-  plus nicely styled inline code, blockquotes, and lists.
-- **Tag pages**: an "all tags" index with post counts, and a page per tag listing
-  its posts.
-- An **About page** with the author photo, bio, what the blog is about, and links
-  to follow.
+- A **contents page** as the homepage, typeset like a book's table of contents.
+  A large plain heading and one sentence, then every post newest first: title,
+  a dotted leader, the date. Under each title list that post's own second-level
+  headings as links straight to those sections. Hovering or tabbing to a post
+  shows its opening sentence and reading time in the empty left margin; the
+  newest post's sentence shows by default. On phones print the sentence under
+  the title instead. No tag chips and no cards.
+- **Article pages** on the same grid: a wide left margin with the author, date,
+  reading time and a sticky list of the post's sections, and a text column of
+  about 65 characters. Tags, newer and older posts go at the end.
+- **Code highlighting** on every fenced code block (Astro's built-in Shiki, with
+  a light and a dark theme that follow the page), plus inline code, blockquotes,
+  and lists. Code blocks may run wider than the text.
+- **Tag pages**: an "all tags" page set like the index at the back of a book,
+  with the post titles under each tag, and a page per tag that reuses the
+  contents list.
+- An **About page** with the bio, what the blog is about, a few facts in the
+  margin, one photo, and links to follow.
 - An **RSS feed** at `/rss.xml` generated from the posts, linked from the
   document `<head>` so feed readers auto-discover it.
 - Write **5–6 real posts** based on my topic — actual paragraphs and real code
@@ -32,16 +38,15 @@ feed (run `bun install && bun run build` at the end and confirm `dist/` exists).
 
 **Design & content notes:**
 
-- Minimal reading-typography mood: a warm paper light theme and a calm "ink"
-  dark theme with a header toggle (remember the choice in `localStorage` and set
-  it before first paint to avoid a flash). One restrained accent color. A serif
-  for headings and article body (e.g. Newsreader), a clean sans for UI (e.g.
-  Inter), and a monospace for code (e.g. JetBrains Mono).
+- White page, black text, one link blue, and nothing else. Source Serif 4 for
+  titles and article text, Source Sans 3 for navigation, dates and notes, the
+  system monospace for code. Square corners, no shadows, one black rule.
+- A dark theme with a header toggle (remember the choice in `localStorage` and
+  set it before first paint to avoid a flash).
 - Use realistic content based on my answers — never "lorem ipsum". Invent
   believable post bodies, dates, and a bio if I leave gaps.
-- Use real images. Pull free photos that fit, e.g.
-  `https://picsum.photos/seed/blog-1/1200/800` (vary the seed), and add
-  descriptive `alt` text.
+- One photo at most, on the About page. Look at it before using it and describe
+  what is in it in the `alt` text. Without a fitting photo, leave it out.
 - Use **Astro content collections**: a `posts` collection of Markdown files with
   a typed frontmatter schema (title, description, pubDate, tags, draft), and
   `getCollection` to build the index, article, tag, and RSS routes. Keep it
@@ -62,10 +67,11 @@ Check the files for private data and leave out source files, credentials
 and local state. Run the Spacefast CLI from the same directory for updates.
 
 ```sh
-npx --yes spacefast@0.17.0 check ./dist
-npx --yes spacefast@0.17.0 publish ./dist --prebuilt --wait
+npx --yes spacefast@0.19.0 check ./dist
+npx --yes spacefast@0.19.0 publish ./dist --prebuilt --wait
 ```
 
-Give me the published URL. For an unclaimed Space, share the preview link,
-claim link and claim instructions with me privately. Keep `.spacefast/`
-out of Git.
+Give me the published URL. If I'm not signed in, the CLI starts a temporary
+account. Its Spaces are private and expire, so tell me to run
+`npx --yes spacefast@0.19.0 open --dashboard` and add my email before I share
+the link. Keep `.spacefast/` out of Git.

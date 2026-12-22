@@ -1,5 +1,8 @@
 import { cookies } from "next/headers";
 
+import { Lamp } from "./lamp";
+import { ReaderForm } from "./reader-form";
+
 async function toggleReader() {
   "use server";
 
@@ -22,54 +25,45 @@ export default async function Home() {
 
   return (
     <>
-      <section className="hero">
-        <div>
-          <p className="status">
-            <span aria-hidden="true" /> Live dispatch
+      <section className={returning ? "desk lit" : "desk"}>
+        <Lamp />
+        <div className="message">
+          <h1>Server request status</h1>
+          <p className="lede" aria-live="polite">
+            {returning
+              ? "Welcome back. The server received your reader cookie with this request."
+              : "Save a session cookie for this browser, then reload to see the server recognize it."}
           </p>
+          <ReaderForm
+            action={toggleReader}
+            label={returning ? "Forget this browser" : "Remember this browser"}
+          />
           <p className="stamp">
             Rendered on request
             <br />
             <time dateTime={now.toISOString()}>{renderedAt}</time>
           </p>
         </div>
-        <div>
-          <p className="eyebrow">Runtime report</p>
-          <h1>Signals from the server.</h1>
-          <p className="lede" aria-live="polite">
-            {returning
-              ? "Welcome back. The server received your reader cookie with this request."
-              : "Remember this browser for the session, then refresh to see the server recognize you."}
-          </p>
-          <form action={toggleReader}>
-            <button type="submit">
-              {returning ? "Forget this browser" : "Remember this browser"}
-            </button>
-          </form>
-        </div>
       </section>
-      <section className="grid" aria-label="Current signals">
+      <section className="signals" aria-label="Current signals">
         <article>
-          <p className="eyebrow">01 · Server action</p>
           <h2>Session cookie</h2>
           <p>
-            The form sets or clears a session cookie named <code>signal-reader</code>. The home page
+            Sets or clears an HTTP-only cookie named <code>signal-reader</code>. The home page
             checks it on every visit.
           </p>
         </article>
         <article>
-          <p className="eyebrow">02 · Route handler</p>
           <h2>
             JSON at <code>/api/pulse</code>
           </h2>
-          <p>Request the current host and the time the server answered.</p>
-          <a href="/api/pulse">Open endpoint ↗</a>
+          <p>Returns the current host and server timestamp as JSON.</p>
+          <a href="/api/pulse">Open /api/pulse</a>
         </article>
         <article>
-          <p className="eyebrow">03 · Dynamic route</p>
           <h2>Field notes by slug</h2>
-          <p>Read a note on choosing which pages to render at request time.</p>
-          <a href="/notes/runtime-boundaries">Read the note ↗</a>
+          <p>A short note on choosing which pages to render at request time.</p>
+          <a href="/notes/runtime-boundaries">Read field note</a>
         </article>
       </section>
     </>

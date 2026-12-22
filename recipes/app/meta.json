@@ -4,29 +4,24 @@
   "slug": "app",
   "vertical": "Tools, apps & games",
   "tech": "Vite + React",
-  "summary": "A multi-view task app prototype — a draggable kanban board, a sortable list view, and a task detail drawer with subtasks, comments, filters, and search, all saved on your device.",
+  "summary": "A task app prototype where the sprint board fills the whole page: five draggable lanes, a sortable list, and a task drawer with subtasks and comments, all saved on your device.",
   "order": 300,
   "live_url": "https://app.view.fast/",
   "setup_questions": [
     "What does the app track and who's it for (a product sprint, freelance client work, a content calendar)?",
-    "What are the workflow lanes/columns (e.g. Backlog → To Do → In Progress → In Review → Done)?",
-    "Who's on the team — 3–5 names with a role each — and what labels do you use (Design, Frontend, Bug, Growth)?",
+    "What are the workflow lanes/columns (e.g. Backlog, To do, In progress, In review, Done)?",
+    "Who's on the team: 3 to 5 names with a role each, and what labels do you use (Design, Frontend, Bug, Growth)?",
     "Seed it with a believable starter set of ~12 tasks across the lanes, or name a project and we'll invent realistic ones."
   ],
-  "photo_terms": [
-    "kanban board sticky notes overhead",
-    "team product planning workspace whiteboard",
-    "software team standup laptops desk",
-    "portrait headshot friendly colleague"
-  ],
+  "photo_terms": [],
   "sections": [
-    "Kanban board with draggable cards across workflow lanes",
-    "List view — sortable, grouped by status, mobile-friendly",
-    "Task detail drawer with inline edit, subtasks, and comments",
-    "Toolbar with full-text search and person/priority/label filters",
-    "Header with live sprint stats and a cycle-progress ring",
-    "Seeded sample data with a reset button",
-    "localStorage persistence and a light/dark theme"
+    "Sprint wall with five lanes, edge to edge, and draggable cards",
+    "One bar with sprint counts, search, a Filters button, view switch and New task",
+    "Filters by person, priority and label behind one control",
+    "List view as a table, sortable by status, priority or due date",
+    "Task drawer with a status strip, inline editing, labels, subtasks and comments",
+    "Phone layout with one lane per screen and lane tabs",
+    "Sample tasks with reset, undo after delete, localStorage and a light or dark theme"
   ],
-  "based_on": "A realistic, evergreen example modeled on a common real-world need — a small product team's task tracker in the vein of Trello / Linear / Height."
+  "based_on": "A small product team's sprint board, like a wall of cards in the room."
 }

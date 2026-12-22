@@ -1,7 +1,5 @@
-/* ============================================================
-   Prism Breaker — tiny WebAudio synth (no asset files)
-   Exposes window.PrismAudio with { play, setMuted, resume }.
-   ============================================================ */
+/* Prism Breaker sounds, made with Web Audio. No files.
+   window.PrismAudio: play, setMuted, isMuted, resume. */
 (function () {
   "use strict";
 

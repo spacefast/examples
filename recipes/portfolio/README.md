@@ -1,3 +1,5 @@
-# Avery Chen's Room — Explorable Portfolio
+# Avery Chen's Room: Explorable Portfolio
 
-A playful developer portfolio rendered as a tiny pixel-art game on an HTML5 canvas: walk a little avatar around a cozy room with the arrow keys (or an on-screen D-pad on mobile) and step up to objects to explore. The desk and computer open a Projects panel, the bookshelf tells the about-me story, the framed poster is the resume with skill bars and a work-history timeline, and the mailbox reveals contact and social links. Every sprite is drawn procedurally — there are no image assets, no build step, and no framework, just a single self-contained `index.html` with an inline game loop, keyboard input, AABB collision, proximity-triggered interaction zones, and accessible HTML overlay panels layered over the canvas.
+A developer portfolio you walk around in. It opens straight into a pixel-art room at night: use the arrow keys, tap the floor, or hold the on-screen buttons to move, then open the desk for projects, the bookshelf for the about text, the poster for the resume and the mailbox for contact. The floor lamp switches off and on. The bar at the top opens the same four panels without walking, so nothing depends on playing.
+
+Everything is one self-contained `site/index.html` with no build step, no framework and no image files. The furniture, the avatar and the cat are drawn in code on a 320 by 200 pixel canvas that is scaled by whole numbers, and the light is a dithered layer multiplied over the scene. The panels are ordinary HTML dialogs; edit the words there.

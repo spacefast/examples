@@ -1,74 +1,89 @@
-// Everything the invite says lives here, so changing one detail never means
-// hunting through markup. Swap a value and the whole page updates.
+// Everything the invite says lives here. Swap a value and the whole page updates.
+
+// Set your own date as 'YYYY-MM-DD'. While this is empty, the example uses the next fourth
+// Saturday in July that guests still have time to reply to.
+const DATE = '';
+const ZONE = 'America/New_York'; // the venue's time zone
+const REPLY_DAYS = 14; // replies close this many days before
+const DAY = 86400000;
+
+// The clock at the venue for a given moment, kept as if it were UTC.
+const clock = (time: number) =>
+  Date.parse(`${new Date(time).toLocaleString('sv-SE', { timeZone: ZONE }).replace(' ', 'T')}Z`);
+// The moment that clock shows a given time, in summer or winter.
+const moment = (time: number) => {
+  const near = 2 * time - clock(time);
+  return near + time - clock(near);
+};
+
+function fourthSaturday(year: number) {
+  const first = new Date(Date.UTC(year, 6, 1)).getUTCDay();
+  return Date.UTC(year, 6, 1 + ((6 - first + 7) % 7) + 21);
+}
+
+export function dates(now = new Date()) {
+  const today = Math.floor(clock(now.getTime()) / DAY) * DAY;
+  const year = new Date(today).getUTCFullYear();
+  let night = DATE ? Date.parse(DATE) : fourthSaturday(year);
+  if (!DATE && night - REPLY_DAYS * DAY < today) night = fourthSaturday(year + 1);
+  const show = (time: number, options: Intl.DateTimeFormatOptions) =>
+    new Date(time).toLocaleDateString('en-US', { ...options, timeZone: 'UTC' });
+  const replyBy = night - REPLY_DAYS * DAY;
+  return {
+    over: today > night,
+    day: new Date(night).toISOString().slice(0, 10),
+    start: moment(night + 19 * 3600000), // doors open at 7:00 PM
+    long: show(night, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }),
+    full: show(night, { month: 'long', day: 'numeric', year: 'numeric' }),
+    short: show(night, { month: 'long', day: 'numeric' }),
+    replyBy: show(replyBy, { month: 'long', day: 'numeric' }),
+    replyByLong: show(replyBy, { weekday: 'long', month: 'long', day: 'numeric' }),
+  };
+}
 
 export const party = {
   host: 'Mia',
   hostFull: 'Mia Castellano',
-  occasion: 'is turning 30',
-  // A short, punchy line under the name.
-  tagline: 'Thirty, flirty, and throwing a rooftop bash',
   hashtag: '#Mia30',
-
-  // The party start time as an ISO string in the venue's timezone (US Eastern,
-  // UTC-4 in July). The countdown ticks toward this exact moment.
-  dateISO: '2026-07-25T19:00:00-04:00',
-  dateLong: 'Saturday, July 25th, 2026',
-  dateShort: '07.25.26',
-  timeRange: '7:00 PM – late',
-  doorsNote: 'Doors at 7, toast at 8, cake when the sun goes down.',
-
+  timeRange: '7:00 PM to late',
   venueName: 'The Lantern Rooftop',
   venueFloor: '14th floor, above the Foundry Hotel',
   address: '88 Greenpoint Avenue, Brooklyn, NY 11222',
-  city: 'Brooklyn, New York',
-  // Plain map link + an embeddable query.
-  mapQuery: 'Foundry+Hotel+88+Greenpoint+Ave+Brooklyn+NY',
+  city: 'Brooklyn',
   mapUrl: 'https://maps.google.com/?q=88+Greenpoint+Avenue+Brooklyn+NY+11222',
-
-  dressCode: 'Cocktail glam',
-  dressCodeNote:
-    "Bring your sparkle. Sequins, a sharp suit, a bold lip, that jacket you never get to wear — this is the night for it. Heels are great on the dance floor but the rooftop has a few cobbles, so block heels or flats for the terrace are your friend.",
-
-  // The RSVP deadline.
-  rsvpBy: 'July 11th',
-  rsvpByLong: 'Friday, July 11th, 2026',
-
-  // Quiet little personal note from the host.
-  note:
-    "No gifts, please — your presence is the present. If you really must, a bottle of something bubbly or a song for the playlist will be received with great joy.",
 } as const;
 
-// The run of show — what's happening when, shown as a vertical timeline.
+// The run of show.
 export const schedule = [
-  { time: '7:00', title: 'Doors & welcome drinks', detail: 'Grab a glass, find the balloons, find me.' },
-  { time: '8:00', title: 'The toast', detail: 'Thirty seconds of feelings, then back to the fun. Be there.' },
-  { time: '8:30', title: 'Dinner from the grill', detail: 'Wood-fired flatbreads, skewers, and a very serious cheese situation.' },
-  { time: '9:30', title: 'Cake & the big wish', detail: 'Three tiers, far too many candles, one collective gasp.' },
-  { time: '10:00', title: 'Dance floor opens', detail: "DJ Remy takes over until the building politely asks us to stop." },
-  { time: 'Late', title: 'Last song', detail: "We'll know it when we hear it." },
+  { time: '7:00', title: 'Doors and welcome drinks', detail: 'Grab a drink on the terrace.' },
+  { time: '8:00', title: 'Toast', detail: 'Short toast on the rooftop.' },
+  { time: '8:30', title: 'Dinner from the grill', detail: 'Wood-fired flatbreads, skewers, and a cheese table.' },
+  { time: '9:30', title: 'Cake', detail: 'Three tiers and candles.' },
+  { time: '10:00', title: 'Dance floor opens', detail: 'DJ Remy plays until closing.' },
+  { time: 'Late', title: 'Last song', detail: 'Closing time on the terrace.' },
 ];
 
-// Practical details rendered as a tidy card grid.
+// What guests ask about.
 export const details = [
   {
-    icon: '🍸',
-    title: 'Open bar all night',
-    body: 'Signature "Mia at Midnight" cocktail, natural wines, local beer, and proper mocktails. Tip jar is purely decorative.',
+    title: 'Cocktail glam',
+    body: 'Sequins, a sharp suit, or something you rarely get to wear. The terrace has cobbles, so block heels or flats are easier.',
   },
   {
-    icon: '🔥',
-    title: 'Real food, not snacks',
-    body: 'A full spread off the grill plus late-night fries. Tell us in the RSVP if you have allergies and we will look after you.',
+    title: 'Open bar',
+    body: 'Signature "Mia at Midnight" cocktail, natural wines, local beer, and mocktails.',
   },
   {
-    icon: '🌆',
-    title: 'Rooftop, weather-proofed',
-    body: 'Heated, covered terrace with skyline views. It happens rain or shine — bring a layer for when the breeze picks up after dark.',
+    title: 'Dinner and late snacks',
+    body: 'Grilled flatbreads and skewers at 8:30, plus late-night fries. Note allergies in your RSVP.',
   },
   {
-    icon: '🎁',
-    title: 'No gifts, truly',
-    body: 'Your company is the whole point. A song for the playlist or a bottle of fizz is more than enough if you feel the urge.',
+    title: 'Covered rooftop',
+    body: 'Heated, covered terrace overlooking the skyline. Rain or shine; bring a layer for later.',
+  },
+  {
+    title: 'No gifts',
+    body: 'Just show up. Bring a bottle to share or add a song to the playlist if you want.',
   },
 ];
 
@@ -76,31 +91,23 @@ export const details = [
 export const directions = [
   {
     name: 'By subway',
-    body: 'Take the G to Greenpoint Avenue — the venue is a 3-minute walk, second exit. The L to Bedford then a short cab also works if you are coming from Manhattan.',
+    body: 'Take the G to Greenpoint Avenue, second exit, a 3-minute walk. The L to Bedford and a short cab also works from Manhattan.',
   },
   {
-    name: 'By car & rideshare',
-    body: 'Drop-off is right at the Foundry Hotel entrance on Greenpoint Ave. Street parking is easy after 7 PM, and there is a paid lot half a block east on West Street.',
+    name: 'By car and rideshare',
+    body: 'Drop-off is at the Foundry Hotel entrance on Greenpoint Ave. Street parking opens up after 7:00 PM, and there is a paid lot half a block east on West Street.',
   },
   {
     name: 'Getting upstairs',
-    body: 'Walk into the Foundry lobby and tell the host you are with the Castellano party — they will point you to the express elevator up to the 14th-floor rooftop.',
+    body: 'Walk into the Foundry lobby and tell the host you are with the Castellano party for the express elevator to the 14th-floor rooftop.',
   },
 ];
 
 // Meal / dietary options for the RSVP.
 export const meals = [
-  { value: 'everything', label: 'Everything, bring it on' },
+  { value: 'everything', label: 'Everything' },
   { value: 'vegetarian', label: 'Vegetarian' },
   { value: 'vegan', label: 'Vegan' },
   { value: 'gluten-free', label: 'Gluten-free' },
   { value: 'pescatarian', label: 'Pescatarian' },
-];
-
-// A handful of photos that set the mood.
-export const gallery = [
-  { seed: 'mia30-balloons', alt: 'A cluster of gold and blush balloons against a dark wall' },
-  { seed: 'mia30-rooftop', alt: 'A rooftop terrace strung with warm fairy lights at dusk' },
-  { seed: 'mia30-cheers', alt: 'Friends clinking champagne glasses in a toast' },
-  { seed: 'mia30-confetti', alt: 'Confetti raining down over a crowd on a dance floor' },
 ];

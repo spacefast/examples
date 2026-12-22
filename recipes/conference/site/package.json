@@ -1,11 +1,11 @@
 {
-  "name": "devhorizon-2026",
+  "name": "devhorizon",
   "type": "module",
   "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/stage-app.mjs",
     "preview": "astro preview"
   },
   "dependencies": {

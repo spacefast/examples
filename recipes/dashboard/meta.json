@@ -1,11 +1,11 @@
 {
-  "name": "Brightside Coffee — Growth Dashboard",
+  "name": "Brightside Coffee: Growth dashboard",
   "title": "Growth dashboard",
   "slug": "dashboard",
   "publish_slug": "brightside-growth-dashboard",
   "vertical": "Data, internal & startup",
   "tech": "Vanilla JS",
-  "summary": "A single-screen, auto-refreshing growth dashboard for an online store — live KPI tiles with sparklines, a revenue trend, traffic sources, top products, and a channel leaderboard.",
+  "summary": "An office TV dashboard for an online store: one metric at wall size with its 30-day history behind it, four more a click away, and tables for traffic, products, channels and email.",
   "order": 1,
   "live_url": "https://brightside-growth-dashboard.view.fast/",
   "setup_questions": [
@@ -15,19 +15,17 @@
     "What's your brand's primary accent color?"
   ],
   "photo_terms": [
-    "specialty coffee bag product flat lay",
-    "coffee roastery interior warm light",
-    "ecommerce packaging on wooden table",
-    "barista pouring latte overhead shot"
+    "office wall TV showing a dashboard",
+    "coffee roastery interior"
   ],
   "sections": [
-    "Top KPI tiles: revenue today, revenue MTD vs target, orders, average order value, conversion rate (each with a sparkline and up/down delta)",
-    "Revenue trend line chart for the last 30 days with a 7-day moving average",
-    "Traffic by source donut (organic / paid / email / social / direct)",
-    "Top 5 products table with units sold and revenue bars",
-    "Marketing channel leaderboard with ROAS and spend",
-    "Email list growth counter and new-subscriber sparkline",
-    "Auto-refresh clock and 'last updated' timestamp that ticks numbers with subtle animation"
+    "One wall-size metric with its 30-day chart behind it and its change against yesterday",
+    "Five metric buttons: revenue today, revenue this month vs goal, orders, average order, conversion rate",
+    "Traffic by source as one divided bar",
+    "Top 5 products table with units and revenue",
+    "Marketing channels table with spend, revenue and ROAS",
+    "Email list total and signups per day",
+    "Clock, last-updated line and a reconnecting state"
   ],
   "based_on": "A Geckoboard / Klipfolio-style single-screen growth dashboard for a direct-to-consumer ecommerce brand (a DTC specialty coffee subscription company), the kind a small team pins to the office TV and glances at all day."
 }

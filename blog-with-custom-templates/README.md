@@ -14,11 +14,13 @@ sf dev
 
 Open these paths on the local server. The previews use sample data, so you
 can test the access page even though [`spacefast.config.ts`](./spacefast.config.ts) declares public
-access. The `/latest` rule redirects to the newest essay with HTTP 302.
+access. The `/latest` rule redirects to the newest essay with HTTP 302
+on a published Space. `sf dev` returns 404 for it here, so check the rule with
+`sf routing inspect`.
 
 | Preview path | What to check |
 | --- | --- |
-| `/_spacefast/pages/404` | [`_pages/404.html`](./_pages/404.html) shows “There is no note here” and intentionally returns HTTP 404. |
+| `/_spacefast/pages/404` | [`_pages/404.html`](./_pages/404.html) shows “Page not found” and intentionally returns HTTP 404. |
 | `/_spacefast/pages/access` | [`_pages/access.html`](./_pages/access.html) keeps the required `<sf-access-lanes>` slot for sign-in and password forms. |
 | `/_spacefast/pages/index` | [`_layout.html`](./_layout.html) wraps the built-in file listing using a single `<sf-content>` slot. |
 

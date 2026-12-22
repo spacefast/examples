@@ -14,14 +14,13 @@ const { title, description } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <meta name="description" content={description} />
-    <title>{title} · Early Birds</title>
+    <title>{title} - Early Birds</title>
   </head>
   <body>
     <header>
       <a href="/">Early Birds</a>
-      <span>A pocket field guide</span>
     </header>
     <main><slot /></main>
-    <footer>Listen first. Keep your distance. Leave nests undisturbed.</footer>
+    <footer>Keep well back from nests.</footer>
   </body>
 </html>

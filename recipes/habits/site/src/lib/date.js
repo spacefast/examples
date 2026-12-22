@@ -1,5 +1,5 @@
 // All date math is done in the browser's local timezone so a "day" matches the
-// user's day. Keys are "YYYY-MM-DD" strings — stable, sortable, timezone-safe.
+// user's day. Keys are "YYYY-MM-DD" strings: stable and sortable.
 
 export function toKey(d) {
   const y = d.getFullYear();
@@ -52,11 +52,6 @@ export function monthShort(i) {
   return MONTH_SHORT[i];
 }
 
-export function prettyDate(key) {
-  const d = fromKey(key);
-  return `${WEEKDAY_SHORT[d.getDay()]}, ${MONTH_SHORT[d.getMonth()]} ${d.getDate()}`;
-}
-
 export function longDate(d) {
   const days = [
     "Sunday", "Monday", "Tuesday", "Wednesday",
@@ -69,8 +64,4 @@ export function longDate(d) {
   return `${days[d.getDay()]}, ${months[d.getMonth()]} ${d.getDate()}`;
 }
 
-// Snap a date back to the most recent week-start (0 = Sunday, 1 = Monday).
-export function startOfWeek(d, weekStart) {
-  const diff = (d.getDay() - weekStart + 7) % 7;
-  return addDays(startOfDay(d), -diff);
-}
+export const shortDate = (key) => `${MONTH_SHORT[fromKey(key).getMonth()]} ${fromKey(key).getDate()}`;

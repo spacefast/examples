@@ -4,28 +4,28 @@
   "slug": "menu",
   "vertical": "Local & small business",
   "tech": "Plain HTML & CSS",
-  "summary": "A single-page site for a neighborhood ramen shop — a photographed menu, the broth story, hours, and a map that makes you hungry on first scroll.",
+  "summary": "A Brooklyn ramen shop whose menu hangs on the wall as wooden strips, dish names reading down in Japanese with the English and the price below.",
   "order": 5,
   "live_url": "https://menu.view.fast/",
   "setup_questions": [
     "What's the shop's name and one-line vibe (e.g. \"rich 18-hour tonkotsu, counter seating\")?",
     "What's your signature ramen plus 3-4 other menu items with prices?",
     "What neighborhood/address are you in and what are your weekly hours?",
-    "Phone number and any Instagram or reservation link?"
+    "Phone number, email and any reservation link?"
   ],
   "photo_terms": [
-    "tonkotsu ramen bowl chashu soft egg overhead",
-    "steaming ramen bowl dark moody close up",
-    "pork gyoza dumplings on plate",
-    "japanese ramen shop interior wood counter lanterns"
+    "tonkotsu ramen chashu egg nori",
+    "tantanmen ground pork bok choy",
+    "clear shoyu ramen white bowl",
+    "chopsticks lifting ramen noodles dark"
   ],
   "sections": [
-    "Hero with a steaming tonkotsu bowl and 'Find us / View menu' buttons",
-    "Menu (ramen bowls, small plates/gyoza, rice bowls, drinks) with prices",
-    "Our story / about the broth",
-    "Photo gallery of dishes and the room",
-    "Hours + location with embedded map and address",
-    "Footer with phone, reservations note, and social links"
+    "Menu as hanging strips (ramen, small plates, rice and drinks, toppings) with prices",
+    "Open-now line, seat count and section links above the first rail",
+    "The broth story",
+    "Four dish photos with a full-size viewer",
+    "Hours, address, directions and an embedded map",
+    "Footer"
   ],
-  "based_on": "A neighborhood tonkotsu ramen-ya in the mold of JINYA Ramen Bar and Ippudo NY — counter seating, a tight signature menu, steaming bowls, warm wood-and-paper-lantern interior."
+  "based_on": "A neighborhood tonkotsu ramen counter with 22 stools and a short menu posted on wooden strips behind the bar."
 }

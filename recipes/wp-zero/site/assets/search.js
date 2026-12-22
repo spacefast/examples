@@ -1,17 +1,14 @@
-// The search box.
-//
-// No framework and no import map: `/api/search` is an ordinary HTTP endpoint on
-// the Zero capsule, so plain `fetch` is the whole client. The index it searches
-// was compiled from WordPress at build time and lives on the server, which is
-// why typing here downloads a handful of results instead of a corpus.
+// The search box. The server searches, so typing downloads a few results
+// instead of every article.
 
 const form = document.querySelector("[data-search]");
 const input = form?.querySelector("input");
 const panel = document.getElementById("search-panel");
 const meta = document.getElementById("search-meta");
 const list = document.getElementById("search-results");
+const clear = document.getElementById("search-clear");
 
-if (form && input && panel && meta && list) {
+if (form && input && panel && meta && list && clear) {
   let timer;
   let latest = 0;
 
@@ -21,17 +18,17 @@ if (form && input && panel && meta && list) {
     meta.textContent = "";
   };
 
-  const render = (payload) => {
+  const render = ({ query, indexed, results }) => {
     panel.hidden = false;
     list.replaceChildren();
 
-    if (payload.results.length === 0) {
-      meta.textContent = `Nothing for “${payload.query}” in ${payload.indexed} articles.`;
+    if (results.length === 0) {
+      meta.textContent = `No articles match "${query}".`;
       return;
     }
 
-    meta.textContent = `${payload.results.length} of ${payload.indexed} articles match “${payload.query}”.`;
-    for (const hit of payload.results) {
+    meta.textContent = `${results.length} of ${indexed} articles match "${query}".`;
+    for (const hit of results) {
       const item = document.createElement("li");
       const link = document.createElement("a");
       link.href = hit.url;
@@ -48,13 +45,14 @@ if (form && input && panel && meta && list) {
   const run = async (query) => {
     const ticket = ++latest;
     try {
-      const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`, {
-        headers: { accept: "application/json" },
-      });
+      const response = await fetch(
+        `/wp-json/spacepress/v1/actions/searchArticles?q=${encodeURIComponent(query)}`,
+        { signal: AbortSignal.timeout(15000) },
+      );
       if (!response.ok) throw new Error(String(response.status));
-      const payload = await response.json();
+      const { data } = await response.json();
       // A slow response for an older keystroke must never overwrite a newer one.
-      if (ticket === latest) render(payload);
+      if (ticket === latest) render(data);
     } catch {
       if (ticket !== latest) return;
       panel.hidden = false;
@@ -81,11 +79,17 @@ if (form && input && panel && meta && list) {
     if (query.length >= 2) void run(query);
   });
 
-  input.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      input.value = "";
-      latest++;
-      close();
-    }
-  });
+  const reset = () => {
+    clearTimeout(timer);
+    input.value = "";
+    latest++;
+    close();
+    input.focus();
+  };
+  clear.addEventListener("click", reset);
+  for (const place of [input, panel]) {
+    place.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") reset();
+    });
+  }
 }

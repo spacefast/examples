@@ -1,17 +1,29 @@
 # Mia's 30th
 
-A themed birthday-party invite for a fictional rooftop bash, built as a static Astro
-project (`site/`, builds to `dist/` with `astro build` — no backend). It opens on a
-full-screen hero with the guest of honor's name, the date and venue, a live countdown
-to the party, and a gentle confetti shower, then walks a guest through everything they
-need: a dress-code callout and a card grid of the practical details (open bar, real
-food, weather plan, the no-gifts ask), a host's note, an hour-by-hour run-of-show
-timeline, an embedded Google Map with written directions for transit, parking, and
-finding the door, and a genuinely working **RSVP form**. The form validates name and
-email, branches on accept/decline, reveals a guest count and a +1 name field only when
-someone's bringing a date, takes a dietary preference and a song request, and offers a
-"can't make it" path with a box to leave the host a birthday note — then shows a
-personalized confirmation and remembers the reply on return via `localStorage`. All the
-content lives in one `src/data/party.ts` file so changing a single detail updates the
-whole page. `prompt.md` is the copy-paste prompt that recreates the site from three
-answers and publishes it live to Spacefast.
+A birthday invite for a fictional rooftop party, built as a static Astro project. Under the
+headline is a dance floor whose tiles spell 30. Every guest who says yes lights one more.
+The RSVP form comes next: accept or decline, guest count, a +1 name when bringing someone, a
+dietary preference, allergies and a song, or a note for the host. Below it are the night
+hour by hour, the dress code and food, and directions with a drawing of the building.
+
+The content lives in [`src/data/party.ts`](site/src/data/party.ts). Set `DATE` there to your
+own day and `ZONE` to the venue's time zone. While it is empty, the example uses the next
+fourth Saturday in July that guests can still reply to, and moves on to the next year when
+replies close. With your own `DATE`, the page thanks everyone after the day and the form takes
+notes. An open page follows these changes and asks the guest to answer again. `prompt.md` is
+the copy-paste prompt that recreates the site.
+
+## Read the replies
+
+[`site/sp/replies.ts`](site/sp/replies.ts) stores each RSVP in a private table.
+Sign in to the Space as an editor and open `/inbox` to read them or download a CSV.
+The floor reads the `floor` query, which returns the number of guests for this party's date and nothing about them.
+The form sends no email. [Queue a notification](https://spacefast.com/docs/jobs) if you want one.
+Delete the `<example-notice>` element from the form before using this example for a real site.
+
+```sh
+cd site
+npm install
+npm run build
+npx --yes spacefast@0.19.0 publish dist --wait
+```

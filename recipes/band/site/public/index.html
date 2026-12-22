@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Tidal Wolves, Portland, OR</title>
+  <meta name="description" content="The Tidal Wolves, a four-piece folk band from Portland. Listen to five tracks from Low Tide Cathedral, see tour dates, and order records." />
+  <meta name="theme-color" content="#ffffff" />
+  <meta property="og:type" content="music.band" />
+  <meta property="og:title" content="The Tidal Wolves" />
+  <meta property="og:description" content="Four-piece folk band from Portland. Five tracks from Low Tide Cathedral." />
+  <link rel="icon" href="assets/wolf.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <!-- The wolf is drawn once and printed everywhere: poster, sleeve, tee and tote. -->
+  <svg width="0" height="0" class="defs" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="wolf" viewBox="0 0 400 320">
+        <path class="ink" d="M200 118 C178 112 160 112 146 116 L84 6 C70 52 62 96 62 142 L34 176 L54 180 L20 222 L46 222 L16 262 L48 260 L30 290 C62 300 104 304 138 304 L262 304 C296 304 338 300 370 290 L352 260 L384 262 L354 222 L380 222 L346 180 L366 176 L338 142 C338 96 330 52 316 6 L254 116 C240 112 222 112 200 118Z"/>
+        <path class="paper" d="M92 52 C84 84 82 112 84 134 L118 122Z M308 52 C316 84 318 112 316 134 L282 122Z"/>
+        <path class="paper" d="M104 196 C128 186 152 194 168 216 C144 222 120 216 104 196Z M296 196 C272 186 248 194 232 216 C256 222 280 216 296 196Z"/>
+        <path class="paper" d="M74 262 L100 238 L98 264 L122 246 L126 274 L160 256 L176 304 L138 304 C112 304 92 300 74 296Z M326 262 L300 238 L302 264 L278 246 L274 274 L240 256 L224 304 L262 304 C288 304 308 300 326 296Z"/>
+        <path class="ink" d="M172 268 C182 260 218 260 228 268 C230 284 214 300 200 304 C186 300 170 284 172 268Z"/>
+        <circle class="ink" cx="141" cy="206" r="8"/><circle class="ink" cx="259" cy="206" r="8"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top" id="top">
+    <h1><a href="#top">The Tidal Wolves</a></h1>
+    <nav aria-label="Primary">
+      <a href="#tour">Tour</a>
+      <a href="#merch">Merch</a>
+      <a href="#about">About</a>
+      <a href="#mailing">Join the list</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="music" id="music" aria-labelledby="music-title">
+      <h2 class="sr" id="music-title">Music</h2>
+      <!-- Swap each data-src for your own file. These are SoundHelix demo tracks. -->
+      <ol class="tracks" id="tracks">
+        <li><button type="button" data-src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3"><span>Saltwater Hymn</span></button></li>
+        <li><button type="button" data-src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3"><span>Ferry Lights</span></button></li>
+        <li><button type="button" data-src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3"><span>Cedar &amp; Smoke</span></button></li>
+        <li><button type="button" data-src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"><span>The Long Coast</span></button></li>
+        <li><button type="button" data-src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3"><span>Driftwood Choir</span></button></li>
+      </ol>
+
+      <!-- One player. It sits under the current track and docks when the list scrolls away. -->
+      <div class="player" id="player" role="group" aria-label="Audio player" hidden>
+        <button id="prev" type="button" aria-label="Previous track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg></button>
+        <button id="toggle" class="player__toggle" type="button" aria-label="Play">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M6 3l15 9-15 9z"/><path class="i-pause" d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg>
+        </button>
+        <button id="next" type="button" aria-label="Next track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h3v14h-3zM4 5l11 7-11 7z"/></svg></button>
+        <a class="player__title" id="title" href="#music"></a>
+        <input id="seek" type="range" min="0" max="100" value="0" step="0.1" aria-label="Seek" />
+        <p class="player__time"><span id="now">0:00</span> / <span id="length">0:00</span></p>
+        <p class="player__error" id="audio-error" role="status"></p>
+        <audio id="audio" preload="metadata"></audio>
+      </div>
+
+      <div class="release">
+        <p class="release__line">Low Tide Cathedral is out now. Five tracks recorded live to tape outside Astoria.</p>
+        <button class="solid" id="play-album" type="button">Play album</button>
+      </div>
+    </section>
+
+    <section class="tour" id="tour" aria-labelledby="tour-title">
+      <div class="tide" role="img" aria-label="Two-color print of a wolf's head rising out of the sea in front of a white moon">
+        <svg viewBox="0 0 640 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <defs>
+            <mask id="ripples"><g fill="none" stroke="#fff" stroke-width="13">
+              <path d="M0 508q40-9 80 0t80 0 80 0 80 0 80 0 80 0 80 0 80 0"/>
+              <path d="M0 534q40 9 80 0t80 0 80 0 80 0 80 0 80 0 80 0 80 0"/>
+              <path stroke-width="11" d="M0 562q40-10 80 0t80 0 80 0 80 0 80 0 80 0 80 0 80 0"/>
+              <path stroke-width="9" d="M0 592q40 10 80 0t80 0 80 0 80 0 80 0 80 0 80 0 80 0"/>
+              <path stroke-width="7" d="M0 624q40-11 80 0t80 0 80 0 80 0 80 0 80 0 80 0 80 0"/>
+              <path stroke-width="5" d="M0 658q40 11 80 0t80 0 80 0 80 0 80 0 80 0 80 0 80 0"/>
+            </g></mask>
+          </defs>
+          <circle class="paper" cx="320" cy="262" r="236"/>
+          <use href="#wolf" x="80" y="112" width="480" height="384"/>
+          <g mask="url(#ripples)">
+            <g transform="translate(0 956) scale(1 -1)"><use href="#wolf" x="80" y="112" width="480" height="384"/></g>
+          </g>
+          <g class="ink">
+            <path d="M0 488q40-13 80 0t80 0 80 0 80 0 80 0 80 0 80 0 80 0v8q-40 11-80 0t-80 0-80 0-80 0-80 0-80 0-80 0-80 0z"/>
+            <path d="M0 690q53-30 107 0t107 0 107 0 107 0 107 0 107 0v24q-53 26-107 0t-107 0-107 0-107 0-107 0-107 0z"/>
+            <path d="M0 744q53 30 107 0t107 0 107 0 107 0 107 0 107 0V800H0z"/>
+          </g>
+        </svg>
+      </div>
+      <div class="dates">
+        <h2 id="tour-title">Tour dates</h2>
+        <p id="tour-window"></p>
+        <ol id="shows"></ol>
+        <p>Booking another city? <a href="#contact">Contact Westwater Artists</a>.</p>
+      </div>
+    </section>
+
+    <section class="merch" id="merch" aria-labelledby="merch-title">
+      <h2 id="merch-title">Merch</h2>
+      <p>Small runs, shipped from Portland.</p>
+      <ul>
+        <li>
+          <svg viewBox="0 0 400 320" role="img" aria-label="Green vinyl record sliding out of a sleeve printed with the wolf">
+            <circle class="ink" cx="262" cy="160" r="122"/>
+            <g class="groove"><circle cx="262" cy="160" r="104"/><circle cx="262" cy="160" r="88"/><circle cx="262" cy="160" r="72"/><circle cx="262" cy="160" r="56"/></g>
+            <circle class="paper" cx="262" cy="160" r="36"/><circle class="ink" cx="262" cy="160" r="6"/>
+            <path class="fog" d="M16 30h260v260H16z"/><circle class="paper" cx="146" cy="142" r="86"/>
+            <use href="#wolf" x="56" y="84" width="180" height="144"/>
+            <path class="ink" d="M16 222q32-10 65 0t65 0 65 0 65 0v68H16z"/>
+          </svg>
+          <h3>Low Tide Cathedral LP</h3>
+          <p>180g sea-glass green vinyl, hand-numbered gatefold sleeve.</p>
+          <p class="buy"><strong>$32</strong> <a href="mailto:mgmt@example.com?subject=Order%3A%20Low%20Tide%20Cathedral%20LP&amp;body=Quantity%20and%20shipping%20address%3A">Order by email<span class="sr">: Low Tide Cathedral LP</span></a></p>
+        </li>
+        <li>
+          <svg viewBox="0 0 400 320" role="img" aria-label="T-shirt with the wolf printed on the chest">
+            <path class="fog" d="M146 22 L64 60 L24 142 L82 168 L104 130 L104 300 L296 300 L296 130 L318 168 L376 142 L336 60 L254 22 C240 52 160 52 146 22Z"/>
+            <path class="line" d="M146 22 C160 62 240 62 254 22"/>
+            <use href="#wolf" x="138" y="100" width="124" height="99"/>
+          </svg>
+          <h3>Tour tee, heather slate</h3>
+          <p>Cotton tee with the crest on the front and tour dates on the back.</p>
+          <p class="buy"><strong>$28</strong> <a href="mailto:mgmt@example.com?subject=Order%3A%20Tour%20tee%2C%20heather%20slate&amp;body=Quantity%2C%20size%20and%20shipping%20address%3A">Order by email<span class="sr">: Tour tee, heather slate</span></a></p>
+        </li>
+        <li>
+          <svg viewBox="0 0 400 320" role="img" aria-label="Canvas tote bag with the wolf above three printed waves">
+            <path class="line line--strap" d="M150 112 C150 -10 250 -10 250 112"/>
+            <path class="bag" d="M92 92h216l12 212H80z"/>
+            <use href="#wolf" x="130" y="122" width="140" height="112"/>
+            <g class="line"><path d="M128 246q18-10 36 0t36 0 36 0 36 0"/><path d="M128 262q18-10 36 0t36 0 36 0 36 0"/><path d="M128 278q18-10 36 0t36 0 36 0 36 0"/></g>
+          </svg>
+          <h3>Coast tote</h3>
+          <p>Heavy natural canvas with screen-printed crest. Fits two records.</p>
+          <p class="buy"><strong>$18</strong> <a href="mailto:mgmt@example.com?subject=Order%3A%20Coast%20tote&amp;body=Quantity%20and%20shipping%20address%3A">Order by email<span class="sr">: Coast tote</span></a></p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="mailing" id="mailing" aria-labelledby="mailing-title">
+      <div>
+        <h2 id="mailing-title">Mailing list</h2>
+        <p>Pre-sales, new tracks, and tour announcements.</p>
+      </div>
+      <form method="dialog" id="mailing-form" novalidate>
+        <div class="fields">
+          <p><label for="ml-name">First name</label><input id="ml-name" name="name" type="text" autocomplete="given-name" maxlength="120" required /></p>
+          <p><label for="ml-email">Email</label><input id="ml-email" name="email" type="email" autocomplete="email" maxlength="191" required /></p>
+          <button class="solid" type="submit">Join the list</button>
+        </div>
+        <example-notice></example-notice>
+        <p class="status" id="ml-status" role="status"></p>
+        <button class="again" id="ml-again" type="button" hidden>Add another address</button>
+      </form>
+    </section>
+
+    <section class="about" id="about" aria-labelledby="about-title">
+      <div>
+        <h2 id="about-title">About</h2>
+        <p>Four friends from Portland playing folk with close-harmony vocals, banjo, cello, and kick drum.</p>
+        <p>Low Tide Cathedral, their second record, was tracked live to two-inch tape in a converted dairy barn near Astoria. You can hear the rain on the roof in “Ferry Lights.”</p>
+      </div>
+      <ul class="members">
+        <li><strong>Della Marsh</strong> vocals and acoustic guitar</li>
+        <li><strong>Cormac Vane</strong> banjo, mandolin, and harmonies</li>
+        <li><strong>Ines Okafor</strong> cello and keys</li>
+        <li><strong>Søren Vale</strong> drums and percussion</li>
+      </ul>
+    </section>
+
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">Booking and press</h2>
+      <dl>
+        <div><dt>Booking</dt><dd>Westwater Artists</dd><dd><a href="mailto:booking@example.com">booking@example.com</a></dd></div>
+        <div><dt>Press and sync</dt><dd>Northbank PR</dd><dd><a href="mailto:press@example.com">press@example.com</a></dd></div>
+        <div><dt>Management</dt><dd>Harbor Light Mgmt</dd><dd><a href="mailto:mgmt@example.com">mgmt@example.com</a></dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <footer>
+    <p>© <span id="year">2026</span> The Tidal Wolves, Portland, OR</p>
+  </footer>
+
+  <script src="save-reply.js" defer></script>
+  <script src="assets/app.js" defer></script>
+  <script src="https://spacefast.com/badge.js" data-example="band"></script>
+</body>
+</html>

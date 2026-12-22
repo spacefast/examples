@@ -4,29 +4,24 @@
   "slug": "portfolio",
   "vertical": "Personal & creative",
   "tech": "HTML5 canvas game",
-  "summary": "An explorable pixel-art portfolio — walk a little avatar around a cozy room and step up to the desk, bookshelf, poster, and mailbox to reveal projects, an about, a resume, and contact links.",
+  "summary": "A pixel-art portfolio you walk around in: a lamp-lit room where the desk, bookshelf, poster, and mailbox open projects, an about, a resume, and contact.",
   "order": 6,
   "live_url": "https://portfolio.view.fast/",
   "setup_questions": [
     "What's your name and the one-line title you want under it (e.g. \"frontend engineer\")?",
     "Which 3-5 projects should the desk reveal — name, one-line description, tech stack, and link for each?",
     "What's the short \"about me\" the bookshelf should tell, and what are your top skills for the resume poster?",
-    "What contact and social links should the mailbox open (email, GitHub, LinkedIn)?"
+    "What email should the mailbox open, and are there any profile links you want in it?"
   ],
-  "photo_terms": [
-    "pixel art cozy room game asset",
-    "16-bit interior tileset desk bookshelf",
-    "retro game character sprite walk cycle",
-    "isometric pixel workspace plants lamp"
-  ],
+  "photo_terms": [],
   "sections": [
-    "Tile-based room with a movable avatar (keyboard + on-screen controls)",
-    "Interactable desk/computer → Projects panel (3-5 projects with stack + links)",
-    "Bookshelf → About me",
-    "Framed poster → Resume / skills",
-    "Mailbox → Contact & social links",
-    "Intro overlay with controls and a 'press E to interact' hint",
-    "Mobile fallback: tappable hotspots"
+    "Lamp-lit pixel-art room that fills the window, with an avatar you walk with keys, taps, or on-screen buttons",
+    "Desk: projects with a short description and stack",
+    "Bookshelf: about",
+    "Framed poster: work history and skills",
+    "Mailbox: contact",
+    "Floor lamp that switches off and on",
+    "Top bar that opens the same four panels without walking"
   ],
-  "based_on": "The 'explorable pixel-art room' developer portfolio trend (Bruno Simon-style interactive portfolios, scaled down to 2D) — walk an avatar around a room and interact with objects to reveal projects, about, resume, and contact."
+  "based_on": "16-bit adventure-game interiors: one lit room, drawn in code, where every object can be used."
 }

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Northwind Status</title>
+  <meta name="description" content="Operational status, 90-day uptime history, and incident reports for Northwind API, Dashboard, Webhooks, CDN, and Database." />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400..800&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23fff'/%3E%3Cpath d='M0 16h32' stroke='%230a0a0a' stroke-width='6'/%3E%3Cpath d='M21 5v22' stroke='%230a0a0a' stroke-width='6'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to status</a>
+
+  <header class="wrap top">
+    <a class="brand" href="/">Northwind Status</a>
+    <nav aria-label="Primary">
+      <a class="wide" href="https://example.com/#northwind-docs">Docs</a>
+      <a class="wide" href="https://example.com/#northwind-support">Support</a>
+      <a href="#subscribe">Subscribe</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- The answer. app.js derives it from the worst service below. -->
+    <section class="wrap answer" id="overall-banner" role="status" data-state="degraded">
+      <h1><span class="word" data-word>No.</span> <span class="why" data-why>Webhooks in <span class="nb">eu-central-1</span> are degraded.</span></h1>
+      <p>Last updated <time id="last-updated">just now</time>.</p>
+    </section>
+
+    <section class="wrap block now" id="active-incident" aria-labelledby="active-incident-h">
+      <h2 id="active-incident-h">Elevated webhook delivery latency in EU (eu-central-1)</h2>
+      <ol class="log">
+        <li>
+          <time data-minutes-ago="18"></time>
+          <p><b>Monitoring.</b> A fix has been deployed and webhook delivery times are back under 800&nbsp;ms across all EU consumers. We're watching the queue depth before we call this resolved.</p>
+        </li>
+        <li>
+          <time data-minutes-ago="49"></time>
+          <p><b>Identified.</b> The delay traces back to a backlogged retry queue on one of our EU webhook workers. We've scaled out additional workers and are draining the backlog now.</p>
+        </li>
+        <li>
+          <time data-minutes-ago="62"></time>
+          <p><b>Investigating.</b> We're investigating reports of delayed webhook deliveries for customers in the EU region. API requests, the Dashboard, and the CDN are unaffected.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="wrap block" aria-labelledby="components-h">
+      <div class="head">
+        <h2 id="components-h">Components</h2>
+        <p data-overall></p>
+      </div>
+      <div class="lines" id="lines">
+        <ul id="component-list"></ul>
+        <div class="axis" aria-hidden="true">
+          <span>90 days ago</span>
+          <span>Today</span>
+        </div>
+        <span class="cursor" data-cursor aria-hidden="true" hidden><span></span></span>
+      </div>
+      <p class="note">Uptime counts minutes of outage and degraded performance. Scheduled maintenance is left out.</p>
+      <noscript><p>Turn on JavaScript to see the current state of each service.</p></noscript>
+    </section>
+
+    <section class="wrap block" aria-labelledby="maint-h">
+      <h2 id="maint-h">Scheduled maintenance</h2>
+      <ol class="log">
+        <li>
+          <time data-days="-6" data-at="09:00"></time>
+          <div>
+            <h3>Database failover drill and minor-version upgrade</h3>
+            <p>We'll promote a read replica and upgrade Postgres to 16.4 in us-east-1. Expect up to two brief connection resets (under 5&nbsp;seconds each). Reads and writes recover automatically; no action needed on your side.</p>
+            <p class="window" data-window data-days="-6" data-at="09:00" data-length="60"></p>
+          </div>
+        </li>
+        <li>
+          <time data-days="-14" data-at="22:00"></time>
+          <div>
+            <h3>CDN edge cache migration (no expected downtime)</h3>
+            <p>We're moving static asset caching to a new edge provider for faster cold reads in APAC. Cache-control behavior is unchanged; you may see one-time cache misses as the new edges warm up.</p>
+            <p class="window" data-window data-days="-14" data-at="22:00" data-length="90"></p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="wrap block" aria-labelledby="history-h">
+      <h2 id="history-h">Incident history</h2>
+
+      <article class="past" id="incident-api" tabindex="-1">
+        <header>
+          <h3>API returned 503s for 14 minutes in us-east-1</h3>
+          <p><b class="is-down">Major outage</b>, <time data-days="7" data-at="08:13" data-date></time></p>
+        </header>
+        <ol class="log">
+          <li><time data-days="7" data-at="08:27"></time><p><b>Resolved.</b> A bad config push removed a connection-pool limit and saturated the primary database. We rolled back the change and added a guardrail to the deploy pipeline.</p></li>
+          <li><time data-days="7" data-at="08:19"></time><p><b>Identified.</b> Root cause identified as a configuration change to the API gateway. Rolling back now.</p></li>
+          <li><time data-days="7" data-at="08:13"></time><p><b>Investigating.</b> We're seeing a spike in 503 responses on the API and are investigating.</p></li>
+        </ol>
+      </article>
+
+      <article class="past" id="incident-dashboard" tabindex="-1">
+        <header>
+          <h3>Dashboard slow to load for some users</h3>
+          <p><b class="is-degraded">Degraded performance</b> for 38 minutes, <time data-days="19" data-at="17:08" data-date></time></p>
+        </header>
+        <ol class="log">
+          <li><time data-days="19" data-at="17:46"></time><p><b>Resolved.</b> A slow query in the analytics panel was caching incorrectly and pegging a worker pool. We shipped a query fix and the Dashboard is fully responsive again.</p></li>
+          <li><time data-days="19" data-at="17:31"></time><p><b>Monitoring.</b> Performance is recovering after we restarted the affected worker pool. Watching latency.</p></li>
+          <li><time data-days="19" data-at="17:08"></time><p><b>Investigating.</b> Some users report the Dashboard taking 5 to 10 seconds to load. The API itself is unaffected. Investigating.</p></li>
+        </ol>
+      </article>
+
+      <article class="past" id="incident-database" tabindex="-1">
+        <header>
+          <h3>Planned Postgres upgrade to 16.3</h3>
+          <p><b>Maintenance</b> for 52 minutes, <time data-days="32" data-at="03:00" data-date></time></p>
+        </header>
+        <ol class="log">
+          <li><time data-days="32" data-at="03:52"></time><p><b>Completed.</b> Database upgrade finished ahead of schedule with two brief connection resets, exactly as announced. No data was affected.</p></li>
+          <li><time data-days="32" data-at="03:00"></time><p><b>In progress.</b> Maintenance has started. The Database component is in a maintenance state during the upgrade window.</p></li>
+        </ol>
+      </article>
+    </section>
+
+    <section class="wrap block subscribe" id="subscribe" aria-labelledby="subscribe-h">
+      <div>
+        <h2 id="subscribe-h">Incident updates</h2>
+        <p>Save your email address for incident updates and scheduled maintenance notices.</p>
+      </div>
+      <div>
+        <form method="dialog" id="subscribe-form" novalidate>
+          <label for="email">Email address</label>
+          <div class="row">
+            <input type="email" id="email" name="email" autocomplete="email" placeholder="you@example.com" required aria-describedby="email-error" />
+            <button type="submit">Subscribe</button>
+          </div>
+          <example-notice></example-notice>
+          <p class="error" id="email-error" role="alert" hidden>Enter a valid email address.</p>
+        </form>
+        <p class="saved" id="subscribe-success" role="status" hidden>
+          Subscription saved for <strong id="success-email"></strong>.
+        </p>
+        <p class="other">Other channels: <a href="https://example.com/#northwind-rss">RSS feed</a> <a href="https://example.com/#northwind-webhook">Status webhook</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <p>© <span data-year>2026</span> Northwind, Inc.</p>
+    <a href="mailto:support@northwind.example">support@northwind.example</a>
+  </footer>
+
+  <script src="save-reply.js"></script>
+  <script src="app.js"></script>
+  <script src="https://spacefast.com/badge.js" data-example="status"></script>
+</body>
+</html>

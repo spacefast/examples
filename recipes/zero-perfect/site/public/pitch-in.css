@@ -1,0 +1,105 @@
+/* A list on the fridge door. Shared by the static home page and the pages in sp/app/. */
+:root {
+  color-scheme: light dark;
+  --door: light-dark(#e9edf0, #20262b);
+  --seam: light-dark(#cfd6db, #333c43);
+  --paper: light-dark(#ffffff, #12161a);
+  --ink: light-dark(#18222b, #f1f4f6);
+  --soft: light-dark(#4c5a66, #b3bfc9);
+  --line: light-dark(#b9d3e8, #2f4659);
+  --red: light-dark(#c8202b, #ff7078);
+  --blue: light-dark(#1457b8, #6cabff);
+  --on: light-dark(#ffffff, #12161a);
+  --row: 3.5rem;
+}
+*, ::before, ::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: var(--door);
+  color: var(--ink);
+  font: 400 1.0625rem/1.5 Mukta, "Segoe UI", system-ui, sans-serif;
+}
+.shell { max-width: 44rem; margin: 0 auto; padding: 0 1rem 6rem; overflow-wrap: anywhere; }
+.shell a { color: var(--blue); text-underline-offset: 0.2em; }
+.shell :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.shell p { margin: 0 0 1rem; }
+
+.shell header { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; padding: 0.5rem 0 1.75rem; }
+.shell header a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink); }
+.shell .brand { font-size: 1.375rem; font-weight: 800; text-decoration: none; }
+.shell nav { display: flex; gap: 1.25rem; }
+.shell .account { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.75rem; margin: 0 0 0 auto; min-height: 2.75rem; }
+
+/* The sheet, held up by two magnets. */
+.shell main { position: relative; padding: 2.25rem 1.25rem 2.5rem; background: var(--paper); box-shadow: 0 1px 2px rgb(20 35 48 / 0.25), 0 14px 30px -12px rgb(20 35 48 / 0.35); }
+.shell main::before, .shell main::after {
+  content: "";
+  position: absolute;
+  top: -0.875rem;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, rgb(255 255 255 / 0.55) 0 9%, transparent 24%), light-dark(#d3222e, #c8202b);
+  box-shadow: 0 3px 4px rgb(20 35 48 / 0.4);
+}
+.shell main::before { left: 1.25rem; }
+.shell main::after { right: 1.25rem; background: radial-gradient(circle at 34% 30%, rgb(255 255 255 / 0.55) 0 9%, transparent 24%), #1457b8; }
+.shell h1 { margin: 0 0 1.25rem; font-size: clamp(1.75rem, 6vw, 2.375rem); font-weight: 800; line-height: 1.1; letter-spacing: -0.015em; text-wrap: balance; }
+.shell .about { margin: 1.5rem 0 0; color: var(--soft); max-width: 60ch; }
+.shell .note { color: var(--soft); }
+.shell [role="alert"] { color: var(--red); font-weight: 600; }
+.shell main > [role="alert"], #list > [role="alert"] { margin-bottom: 1rem; }
+.join a, .shell main a[href="/list/"]:not(.button), .shell main a[href="/api/status"] { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; }
+
+.shell button, .button { display: inline-flex; align-items: center; justify-content: center; min-height: 2.875rem; padding: 0 1.25rem; border: 2px solid var(--red); border-radius: 1.5rem; background: var(--red); color: var(--on); font: inherit; font-weight: 600; cursor: pointer; }
+.shell a.button { color: var(--on); text-decoration: none; }
+.shell button:hover, .shell a.button:hover { filter: brightness(0.9); }
+.shell button:disabled { opacity: 0.6; cursor: progress; }
+.shell button.danger { background: none; color: var(--red); }
+
+/* You write on the top line. */
+.add { margin: 0 0 1rem; }
+.add label { display: block; font-weight: 600; }
+.add .field { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; }
+.add input { flex: 1; min-width: 0; height: var(--row); padding: 0.5rem 0.25rem 0; border: 0; border-bottom: 3px solid var(--ink); border-radius: 0; background: none; color: var(--ink); font: 400 1.5rem/1.2 Kalam, cursive; }
+.shell .add input:focus { outline: none; border-color: var(--blue); box-shadow: 0 3px 0 var(--blue); }
+.add input[aria-invalid="true"] { border-color: var(--red); }
+.add [role="alert"], .add [role="status"] { margin: 0.5rem 0 0; font-weight: 600; }
+
+.items { margin: 0; padding: 0; list-style: none; }
+.items li { display: flex; align-items: center; gap: 0.625rem; min-height: var(--row); border-bottom: 1px solid var(--line); }
+.items form { display: flex; margin: 0; }
+.items .title { flex: 1; min-width: 0; padding-top: 0.375rem; font: 400 1.375rem/1.3 Kalam, cursive; }
+.items .done .title { color: var(--soft); text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--blue); }
+.items a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.25rem; }
+/* Finishing something puts a magnet on it. The ring is 26px inside a 44px target. */
+.items .mark { display: grid; flex: none; place-items: center; width: 2.75rem; height: 2.75rem; min-height: 0; margin-left: -0.5rem; padding: 0; border: 0; background: none; }
+.items .mark::before { content: ""; width: 1.625rem; height: 1.625rem; border-radius: 50%; border: 2px dotted var(--soft); }
+.items button.mark::before { border: 2.5px solid var(--ink); }
+.items button.mark:hover { filter: none; }
+.items .open button.mark:hover::before { border-color: #1457b8; background: rgb(20 87 184 / 0.25); }
+.items .done .mark::before, .items .done button.mark::before { border: 0; background: radial-gradient(circle at 34% 30%, rgb(255 255 255 / 0.6) 0 9%, transparent 24%), #1457b8; box-shadow: 0 2px 3px rgb(20 35 48 / 0.45); }
+.items .done button.mark::before { animation: stick 0.18s ease-out; }
+@keyframes stick { from { transform: scale(1.6); opacity: 0; } }
+.shell .empty { margin: 0; min-height: calc(var(--row) * 3); padding-top: 0.875rem; font: 400 1.375rem/1.3 Kalam, cursive; color: var(--soft); background: repeating-linear-gradient(transparent 0 calc(var(--row) - 1px), var(--line) calc(var(--row) - 1px) var(--row)); }
+.waiting li::after { content: ""; width: 55%; height: 0.75rem; background: var(--line); opacity: 0.6; }
+.waiting li:nth-child(2n)::after { width: 38%; }
+.open { padding-top: 1.25rem; }
+.shell .items .open { padding: 0; }
+
+.pages { display: flex; flex-wrap: wrap; gap: 0 1.25rem; align-items: center; padding-top: 1rem; color: var(--soft); }
+.pages a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 2rem; }
+.actions form { margin: 0; }
+.check p { font-size: 1.25rem; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (min-width: 40rem) { .shell main { padding: 2.75rem 2.5rem 3rem; } }
+/* The door's edge and handle. */
+@media (min-width: 64rem) {
+  body { border-left: 0.75rem solid var(--seam); }
+  body::before { content: ""; position: fixed; left: 3.5rem; top: 22vh; width: 1.375rem; height: 44vh; border-radius: 0.75rem; background: linear-gradient(90deg, light-dark(#fdfefe, #4b565f), light-dark(#aab4bc, #2b3339)); box-shadow: 5px 6px 9px rgb(20 35 48 / 0.35); }
+}
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; } }

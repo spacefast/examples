@@ -7,8 +7,8 @@ interface Props {
   description?: string;
 }
 const {
-  title = `${meta.project} — Proposal for ${meta.preparedFor}`,
-  description = `A ${meta.project.toLowerCase()} proposal prepared by ${meta.preparedBy} for ${meta.preparedFor}. Scope, timeline, pricing, and a one-click accept.`,
+  title = `${meta.project} for ${meta.preparedFor}`,
+  description = `${meta.project} proposal from ${meta.preparedBy} for ${meta.preparedFor}. Scope, schedule, pricing, and sign-off.`,
 } = Astro.props;
 ---
 
@@ -21,18 +21,16 @@ const {
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="robots" content="noindex" />
-    <meta name="theme-color" content="#16233b" />
+    <meta name="theme-color" content="#ffffff" />
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={meta.heroImage} />
-    <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital@0;1&family=Libre+Franklin:wght@400;600&display=swap"
       rel="stylesheet"
     />
   </head>

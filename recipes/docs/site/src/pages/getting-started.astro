@@ -12,15 +12,15 @@ const headings = [
 ];
 
 const install = `# npm
-npm install ledger
+npm install @example/ledger
 
 # pnpm
-pnpm add ledger
+pnpm add @example/ledger
 
 # bun
-bun add ledger`;
+bun add @example/ledger`;
 
-const store = `import { createLedger, collection } from 'ledger';
+const store = `import { createLedger, collection } from '@example/ledger';
 
 type Note = {
   id: string;
@@ -59,7 +59,7 @@ const stop = pinned.subscribe((notes) => {
 // Later, when you're done:
 stop();`;
 
-const react = `import { useQuery } from 'ledger/react';
+const react = `import { useQuery } from '@example/ledger/react';
 import { db } from './db';
 
 export function PinnedNotes() {
@@ -82,65 +82,57 @@ export function PinnedNotes() {
   description="Install Ledger, create your first store, and render a reactive list."
   headings={headings}
 >
-  <span class="eyebrow">Introduction</span>
   <h1>Getting started</h1>
   <p class="lead">
-    Ledger is a tiny reactive store for TypeScript. In about five minutes you'll
-    install it, define a typed collection, write a live query, and render it in
-    React. No server, no build plugin, no config.
+    Install Ledger, define a typed collection, write a live query, and render it in React.
   </p>
 
   <h2 id="install">Install</h2>
-  <p>Ledger ships as an ESM package with bundled type definitions. Add it with your package manager of choice:</p>
+  <p>Ledger ships as an ESM package with bundled type definitions.</p>
   <CodeBlock code={install} lang="bash" />
   <div class="callout callout--note">
-    <span class="callout__icon" aria-hidden="true">ℹ️</span>
-    <p>Ledger requires TypeScript 5.0+ for full inference, but it runs fine in plain JavaScript — you just lose the compile-time checks.</p>
+    <p>Ledger requires TypeScript 5.0+ for full inference. It also runs in plain JavaScript without compile-time checks.</p>
   </div>
 
   <h2 id="create-a-store">Create a store</h2>
   <p>
     A store is a map of named <strong>collections</strong>. Each collection is typed by the
-    record it holds, and you tell it which field is the primary key.
+    record it holds and names its primary key field.
   </p>
   <CodeBlock code={store} lang="ts" file="db.ts" />
   <p>
-    That's the whole schema. <code>db.notes</code> is now a fully-typed collection: TypeScript
-    knows its records are <code>Note</code> objects keyed by <code>id</code>.
+    <code>db.notes</code> is now a typed collection of <code>Note</code> records keyed by <code>id</code>.
   </p>
 
   <h2 id="insert-and-read">Insert and read</h2>
-  <p>Inserts are synchronous and type-checked. Reads come straight from the in-memory index:</p>
+  <p>Inserts are synchronous and type-checked. Reads come directly from the in-memory index:</p>
   <CodeBlock code={insert} lang="ts" />
   <div class="callout callout--tip">
-    <span class="callout__icon" aria-hidden="true">💡</span>
-    <p>Inserting a record whose key already exists throws. Use <code>upsert()</code> if you want insert-or-replace semantics instead.</p>
+    <p>Inserting a record whose key already exists throws. Use <code>upsert()</code> to insert or replace.</p>
   </div>
 
   <h2 id="go-reactive">Go reactive</h2>
   <p>
-    The point of Ledger is live data. Turn any query into a subscription with
-    <code>.live()</code>, and your callback fires once immediately and again every time
-    the result changes — and only when it actually changes.
+    Turn any query into a subscription with <code>.live()</code>. The callback fires once
+    immediately and again only when the result changes.
   </p>
   <CodeBlock code={reactive} lang="ts" />
 
   <h2 id="wire-up-react">Wire up React</h2>
   <p>
-    The <code>ledger/react</code> binding wraps all of that in a single hook. Pass a function
-    that returns a live query; the component re-renders with fresh data and unsubscribes on unmount.
+    The <code>@example/ledger/react</code> binding provides <code>useQuery</code>. Pass a function
+    that returns a live query; the component re-renders on updates and unsubscribes on unmount.
   </p>
   <CodeBlock code={react} lang="tsx" file="PinnedNotes.tsx" />
   <p>
-    Vue and Svelte bindings (<code>ledger/vue</code>, <code>ledger/svelte</code>) follow the same shape.
+    Vue and Svelte bindings (<code>@example/ledger/vue</code>, <code>@example/ledger/svelte</code>) follow the same shape.
   </p>
 
   <h2 id="next-steps">Next steps</h2>
-  <p>You have a working reactive store. From here:</p>
   <ul>
-    <li><a href="/guides/reactive-queries/">Reactive queries</a> — filters, sorting, and derived queries in depth.</li>
-    <li><a href="/guides/persistence/">Persistence</a> — keep your data across reloads with the IndexedDB adapter.</li>
-    <li><a href="/guides/migrations/">Schema migrations</a> — evolve your data shape safely as the app grows.</li>
-    <li><a href="/api/">API reference</a> — every method and option, with examples.</li>
+    <li><a href="/guides/reactive-queries/">Reactive queries</a>: filters, sorting, and derived queries.</li>
+    <li><a href="/guides/persistence/">Persistence</a>: keep data across reloads with IndexedDB or localStorage.</li>
+    <li><a href="/guides/migrations/">Schema migrations</a>: upgrade stored records across versions.</li>
+    <li><a href="/api/">API reference</a>: functions, options, and return types.</li>
   </ul>
 </Docs>

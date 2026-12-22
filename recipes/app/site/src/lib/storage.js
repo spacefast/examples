@@ -12,7 +12,7 @@ export function loadState() {
   } catch {
     // ignore corrupt state and fall through to a fresh seed
   }
-  const fresh = { tasks: seedTasks(), theme: "dark", view: "board" };
+  const fresh = { tasks: seedTasks(), theme: "light", view: "board" };
   saveState(fresh);
   return fresh;
 }
@@ -21,12 +21,12 @@ export function saveState(state) {
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
   } catch {
-    // storage may be full or unavailable (private mode) — degrade gracefully
+    // storage may be full or unavailable (private mode)
   }
 }
 
 export function resetState() {
-  const fresh = { tasks: seedTasks(), theme: "dark", view: "board" };
+  const fresh = { tasks: seedTasks(), theme: "light", view: "board" };
   saveState(fresh);
   return fresh;
 }

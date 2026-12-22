@@ -4,70 +4,137 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>Page not found · The Margins</title>
+    <title>Page not found - The Margins</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..700;1,400..700&family=Alegreya+Sans:wght@400;500;700&display=swap"
+    />
     <style>
       :root {
-        --bg: #f1ede3;
-        --ink: #1c1d1a;
-        --muted: #686a63;
-        --accent: #e25d33;
-        font-family: ui-sans-serif, system-ui, sans-serif;
+        --ink: #1b1e24;
+        --pencil: #2456a6;
+        --edge: clamp(16px, 4.5vw, 64px);
+        --margin: clamp(15rem, 27vw, 22rem);
+        --gap: clamp(24px, 3.4vw, 48px);
+        background: #fff;
+        color: var(--ink);
+        font: 400 1.125rem/1.5 "Alegreya Sans", system-ui, sans-serif;
       }
 
       * {
         box-sizing: border-box;
       }
 
+      [hidden] {
+        display: none !important;
+      }
+
       body {
+        margin: 0;
+      }
+
+      /* The ruled margin. It runs the full height of every page. */
+      .sheet {
         min-height: 100vh;
         display: grid;
-        place-items: center;
-        margin: 0;
-        padding: 24px;
-        background: var(--bg);
+        grid-template-columns: var(--margin) minmax(0, 1fr);
+        column-gap: calc(var(--gap) * 2);
+        align-content: start;
+        padding: 0 var(--edge);
+        background: linear-gradient(var(--pencil) 0 0) no-repeat
+          calc(var(--edge) + var(--margin) + var(--gap)) 0 / 2px 100%;
+      }
+
+      .brand {
+        justify-self: start;
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        margin: 22px 0;
         color: var(--ink);
-      }
-
-      main {
-        width: min(720px, 100%);
-      }
-
-      .eyebrow {
-        color: var(--accent);
-        font: 700 0.75rem ui-monospace, monospace;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-      }
-
-      h1 {
-        max-width: 10ch;
-        margin: 20px 0;
-        font: 400 clamp(3.5rem, 10vw, 7rem) / 0.9 Georgia, serif;
-        letter-spacing: -0.06em;
-      }
-
-      p {
-        max-width: 560px;
-        color: var(--muted);
-        line-height: 1.7;
+        font: 700 1.5rem/1 "Alegreya", Georgia, serif;
+        text-decoration: none;
       }
 
       a {
-        color: var(--ink);
-        text-underline-offset: 0.22em;
+        color: var(--pencil);
+        text-underline-offset: 0.18em;
+      }
+
+      :is(a, button, input, summary, [tabindex]):focus-visible {
+        outline: 3px solid var(--pencil);
+        outline-offset: 3px;
+      }
+
+      h1 {
+        grid-column: 2;
+        grid-row: 2;
+        margin: 6vh 0 0;
+        font: 500 clamp(3.2rem, 8.4vw, 7.5rem) / 0.92 "Alegreya", Georgia, serif;
+        letter-spacing: -0.025em;
+      }
+
+      .note {
+        grid-column: 1;
+        grid-row: 2;
+        margin: calc(6vh + 0.9rem) 0 0;
+        color: var(--pencil);
+        font: italic 400 1.375rem/1.35 "Alegreya", Georgia, serif;
+      }
+
+      .note strong {
+        overflow-wrap: anywhere;
+      }
+
+      .back {
+        grid-column: 2;
+        grid-row: 3;
+        margin: 28px 0 64px;
+        font-size: 1.25rem;
+      }
+
+      .back a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+      }
+
+      @media (max-width: 760px) {
+        .sheet {
+          --margin: 0px;
+          --gap: 0px;
+          grid-template-columns: minmax(0, 1fr);
+          padding-left: 36px;
+          background-position: 18px 0;
+        }
+
+        .sheet > * {
+          grid-column: 1;
+          grid-row: auto;
+        }
+
+        h1 {
+          margin-top: 4vh;
+        }
+
+        .note {
+          margin-top: 24px;
+        }
       }
     </style>
   </head>
   <body>
-    <main>
-      <p class="eyebrow">404 · Outside the margins</p>
-      <h1>There is no note here.</h1>
-      <p>
-        Nothing was published at
-        <strong><sf-page-path></sf-page-path></strong>. The note may have moved,
-        or the link may have picked up an extra mark.
+    <main class="sheet">
+      <a class="brand" href="/" aria-label="Homepage">The Margins</a>
+      <h1>Page not found</h1>
+      <p class="note">
+        Nothing is published at
+        <strong><sf-page-path></sf-page-path></strong>. Check the address or
+        return to the archive.
       </p>
-      <p><a href="/">Return to all writing →</a></p>
+      <p class="back"><a href="/">All essays</a></p>
     </main>
   </body>
 </html>

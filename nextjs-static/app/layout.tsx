@@ -4,28 +4,34 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Edition No. 12", template: "%s · Edition No. 12" },
-  description: "A fully static Next.js journal published on Spacefast.",
+  title: { default: "Edition No. 12", template: "%s - Edition No. 12" },
+  description: "Three essays on software tools and legibility.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Cabin:wght@400..700&family=Gelasio:wght@400..700&display=swap"
+        />
+      </head>
       <body>
-        <header className="site-header">
+        <header className="spine">
           <a href="/" className="brand">
-            EDITION / 12
+            Edition No. 12
           </a>
-          <nav aria-label="Primary navigation">
+        </header>
+        <div className="page">
+          <nav className="site-nav" aria-label="Primary navigation">
             <a href="/">Index</a>
             <a href="/about/">Colophon</a>
           </nav>
-        </header>
-        <main>{children}</main>
-        <footer>
-          <span>Independent observations</span>
-          <span>Next.js static export → Spacefast</span>
-        </footer>
+          <main>{children}</main>
+        </div>
       </body>
     </html>
   );

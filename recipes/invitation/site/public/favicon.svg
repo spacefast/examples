@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#3f4a38"/>
-  <text x="16" y="22" font-family="Georgia, 'Times New Roman', serif" font-size="16"
-        font-style="italic" fill="#f6efe2" text-anchor="middle">M&amp;D</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path stroke="#6a5a3e" stroke-width="2.5" d="M16 2v7"/><path fill="#7d8d62" d="M16 7c2-6 9-6 12-3-2 5-7 6-12 3z"/><g fill="#5d2a5e"><circle cx="8" cy="12" r="4.4"/><circle cx="16" cy="12" r="4.4"/><circle cx="24" cy="12" r="4.4"/><circle cx="12" cy="19" r="4.4"/><circle cx="20" cy="19" r="4.4"/><circle cx="16" cy="26" r="4.4"/></g></svg>

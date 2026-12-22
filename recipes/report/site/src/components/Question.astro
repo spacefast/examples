@@ -1,0 +1,39 @@
+---
+import type { Question } from '../data/questions';
+const { question: q } = Astro.props as { question: Question };
+const lit = q.answers[q.lit];
+---
+
+<section id={q.id} class="question">
+  <div class="ask">
+    <h2>{q.prompt}</h2>
+    {q.lede && <p class="lede">{q.lede}</p>}
+    <div class="answers" role="group" aria-label={`Answers: ${q.prompt}`}>
+      <p class="answers-head"><span>{q.note}</span>{q.columns.map((c) => <span class="cell">{c}</span>)}</p>
+      {
+        q.answers.map((a, i) => (
+          <button type="button" aria-pressed={i === q.lit ? 'true' : 'false'}>
+            <span>{a.label}</span>
+            {a.cells.map((c) => <span class="cell">{c}</span>)}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+  <figure>
+    <div class="crowd">
+      <canvas role="img" aria-label={lit.readout}></canvas>
+      <div class="crowd-labels" aria-hidden="true"></div>
+    </div>
+    <figcaption>
+      <p class="readout" aria-live="polite">{lit.readout}</p>
+      {
+        (q.formation === 'disc' || q.formation === 'level') && (
+          <p class="key">
+            {q.groupLabels!.map((label, i) => <span class={q.formation === 'disc' ? ['lit', 'ink', 'faint'][i] : ['lit', 'ink'][i]}>{label}</span>)}
+          </p>
+        )
+      }
+    </figcaption>
+  </figure>
+</section>

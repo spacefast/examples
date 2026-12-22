@@ -4,29 +4,23 @@
   "slug": "qr",
   "vertical": "Data, internal & startup",
   "tech": "Plain HTML & CSS",
-  "summary": "A mobile-first landing a printed QR code points to — a brand header, one featured product with a tap-to-copy promo code, a single primary call-to-action, secondary links, and a QR code the page renders itself.",
+  "summary": "The page a coffee bag's QR code opens, drawn as the bag itself. Pick a grind and reorder from the label, then scroll to the back panel for the brew guide and the bag's own QR code.",
   "order": 300,
   "live_url": "https://qr.view.fast/",
   "setup_questions": [
     "What does the QR live on (packaging, poster, table tent, sticker) and what's the \"scan to…\" framing it should open with?",
     "What's the single action you most want the visitor to take (reorder, book, claim a discount, follow, sign up)?",
     "What's the brand name, the one product or promo to feature (with a price or offer), and the accent color?",
-    "Optional - give 3 to 5 secondary links (menu, brew guide, story, hours, Instagram) plus your address and contact."
+    "Optional: what should the back panel say (how to use it, your story, hours, location), plus your address and contact?"
   ],
-  "photo_terms": [
-    "product packaging close up",
-    "restaurant table tent qr",
-    "small batch coffee roaster bag copper label",
-    "phone scanning qr code on a cafe table"
-  ],
+  "photo_terms": [],
   "sections": [
-    "Brand header with logo mark and city locator",
-    "'You scanned this' intro with scan-to framing and headline",
-    "One product / promo card with photo, tasting notes, price, and a tap-to-copy discount code",
-    "Single primary call-to-action button",
-    "Secondary links list (brew guide, story, cafe, social, wholesale)",
-    "Self-rendered QR code pointing at the page's own URL, with a copy-link button",
-    "Footer with address, hours, and contact"
+    "Front of the bag with brand, coffee name, origin, process, roast and tasting notes",
+    "Grind choice and one reorder button with the discounted price",
+    "Promo code with a copy button",
+    "Back panel with a brew guide table",
+    "Cafe, wholesale contact and roastery note",
+    "QR code the page draws from its own URL, with a copy-link button"
   ],
-  "based_on": "The mobile landing a printed QR code points to — the 'linktree-for-a-product' / 'scan-to-reorder' pattern used by coffee bags, restaurant table tents, packaging inserts, and event posters. Modeled here as a Portland coffee roaster's reorder page."
+  "based_on": "The page a printed QR code opens on packaging, table tents and posters. Modeled here as a Portland coffee roaster's reorder page."
 }

@@ -1,7 +1,7 @@
 import { getCollection } from 'astro:content';
-import { site } from '../lib/site';
+import { site, plainTitle } from '../lib/site';
 
-// A hand-rolled RSS 2.0 feed — no dependency, just a string. Static blogs
+// A hand-rolled RSS 2.0 feed: no dependency, just a string. Static blogs
 // don't need a library to emit a few hundred bytes of XML.
 const esc = (s = '') =>
   s
@@ -23,7 +23,7 @@ export async function GET(context) {
         .map((t) => `<category>${esc(t)}</category>`)
         .join('');
       return `    <item>
-      <title>${esc(post.data.title)}</title>
+      <title>${esc(plainTitle(post.data.title))}</title>
       <link>${link}</link>
       <guid isPermaLink="true">${link}</guid>
       <description>${esc(post.data.description)}</description>

@@ -1,10 +1,10 @@
 {
-  "name": "DevHorizon 2026",
+  "name": "DevHorizon",
   "title": "Conference site",
   "slug": "conference",
   "vertical": "Local & small business",
   "tech": "Astro",
-  "summary": "A one-day, single-track web-dev conference site — hero with live countdown, speaker lineup, hour-by-hour schedule, ticket tiers, venue, and sponsors.",
+  "summary": "A one-day, single-track web conference drawn as one Lisbon horizon from doors to sunset. Drag the sun to see each talk, then read the programme, tickets, venue and conduct.",
   "order": 7,
   "live_url": "https://conference.view.fast/",
   "setup_questions": [
@@ -13,22 +13,16 @@
     "Name 4–6 speakers with their talk titles (and companies, if you have them).",
     "What are your ticket tiers and prices (e.g. Early Bird $199 / Standard $299)?"
   ],
-  "photo_terms": [
-    "conference keynote speaker on stage with microphone",
-    "tech conference audience seated in auditorium",
-    "conference networking coffee break attendees talking",
-    "modern convention center glass exterior"
-  ],
+  "photo_terms": [],
   "sections": [
-    "Hero with conference name, tagline, date, city/venue, and 'Get tickets' CTA",
-    "About the conference (format, who it's for, what to expect)",
-    "Speakers grid with photos, names, companies, and talk titles",
-    "Schedule — single-track timeline of talks, breaks, lunch, and after-party",
-    "Tickets — Early Bird / Standard / Team pricing tiers with feature lists",
-    "Venue & travel — map, nearby hotels, how to get there",
-    "Sponsors — tiered logo wall (Platinum/Gold/Community) with a 'Become a sponsor' link",
-    "FAQ and Code of Conduct",
-    "Footer with social links and newsletter signup"
+    "Conference name, date, city, countdown and ticket button",
+    "The day as a horizon: drag the sun to see the session at each hour",
+    "Programme with every talk, speaker, abstract and break",
+    "Tickets: Early Bird (sold out), Standard and Team",
+    "Venue, how to get there and where to stay",
+    "Questions and code of conduct",
+    "Email signup for next year",
+    "Footer with talk proposals and sponsoring"
   ],
-  "based_on": "A single-track, one-day web-dev conference in the mold of SmashingConf / Rails World / State of the Browser — eight speakers, one room, one day, practical front-end talks."
+  "based_on": "A one-day, single-track web development conference: eight speakers, one room, long breaks and practical front-end talks."
 }

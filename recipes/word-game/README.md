@@ -1,11 +1,21 @@
 # Lexicle
 
-Lexicle is a polished, dependency-free daily word game in the Wordle mold: six tries to
-guess a deterministic five-letter word-of-the-day, with flip-reveal tiles that color
-green / yellow / gray (duplicate-letter scoring done correctly), an on-screen QWERTY
-keyboard that recolors keys by their best-known status, a stats modal tracking games
-played, win %, and streaks with a guess-distribution chart, one-tap spoiler-free emoji-grid
-sharing, a how-to-play walkthrough, a light/dark toggle, and `localStorage` persistence so
-refreshing keeps your board, streak, and theme. It's a single static `index.html` plus
-`style.css`, `app.js`, and a validated `words.js` word list — no build step — and it's the
-source for the matching entry in Spacefast's public examples gallery.
+A daily five-letter word game. You write in one huge row just above the keyboard, and
+finished guesses shrink and stack over it. A blue square marks the right letter in the
+right spot, an orange circle the right letter in a different spot, so color is never the
+only clue.
+
+The word comes from the date, so everyone gets the same one. When the round ends the
+keyboard gives way to the answer, a countdown and a shareable grid. Practice words don't
+count toward stats. The board, stats and theme are saved in `localStorage`.
+
+It is plain HTML, CSS and JavaScript with no build step.
+
+`prompt.md` is the prompt that builds it and publishes it to Spacefast.
+
+## Files
+
+- `site/index.html`: board, keyboard, result, how to play and stats.
+- `site/style.css`: colors, shapes and layout.
+- `site/app.js`: daily word, scoring, saving and input.
+- `site/words.js`: the answers and the other accepted guesses.

@@ -1,0 +1,128 @@
+---
+import Plant from './Plant.astro';
+import { HOUSE, labelLines, STATUS_META, type Plant as Note, type Status, type Vine } from '../lib/garden';
+
+interface Props {
+  plants: Note[];
+  links: Vine[];
+}
+const { plants, links } = Astro.props;
+const { width: W, height: H, ground, eaves, ridge } = HOUSE;
+const stages: Status[] = ['evergreen', 'growing', 'planted'];
+const at = new Map(plants.map((p) => [p.slug, p]));
+
+// Roof height at a given x, for the glazing bars.
+const roof = (x: number) => ridge + (Math.abs(x - W / 2) / (W / 2)) * (eaves - ridge);
+const bars = Array.from({ length: 19 }, (_, i) => (i + 1) * 64);
+const vine = (l: Vine) => {
+  const a = at.get(l.source)!;
+  const b = at.get(l.target)!;
+  const sag = 26 + Math.abs(a.x - b.x) * 0.12;
+  // Vines hang, but never below the soil.
+  const hang = (y: number) => Math.min(y + sag, ground - 6);
+  return `M${a.x} ${a.y}C${a.x + (b.x - a.x) * 0.3} ${hang(a.y)} ${a.x + (b.x - a.x) * 0.7} ${hang(b.y)} ${b.x} ${b.y}`;
+};
+
+// Phones get the same graph as a list, with the vines running down its side.
+const ROW = 64;
+const HEAD = 52;
+let y = 0;
+const beds = stages.map((status) => {
+  y += HEAD;
+  const rows = plants
+    .filter((p) => p.status === status)
+    .map((p) => {
+      y += ROW;
+      return { ...p, cy: y - ROW / 2 };
+    });
+  return { status, rows };
+});
+const rowAt = new Map(beds.flatMap((b) => b.rows).map((r) => [r.slug, r.cy]));
+const sideVine = (l: Vine) => {
+  const a = rowAt.get(l.source)!;
+  const b = rowAt.get(l.target)!;
+  const bulge = 82 - Math.min(78, 10 + Math.abs(a - b) * 0.17);
+  return `M82 ${a}C${bulge} ${a} ${bulge} ${b} 82 ${b}`;
+};
+---
+
+<div class="house" id="graph" data-house>
+  <svg class="house__wide" viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Map of notes and links between them">
+    <path class="glass" d={`M0 ${eaves}L${W / 2} ${ridge}L${W} ${eaves}V${ground}H0z`} />
+    <g class="bars" aria-hidden="true">
+      {bars.map((x) => <path d={`M${x} ${roof(x).toFixed(1)}V${ground}`} />)}
+      <path d={`M0 ${eaves}H${W}`} />
+      <path class="bars__roof" d={`M0 ${eaves}L${W / 2} ${ridge}L${W} ${eaves}`} />
+    </g>
+    <path class="soil" d={`M0 ${ground}H${W}V${H}H0z`} />
+    <g class="stages">
+      <text x="16" y="230">Evergreen<tspan x="16" dy="20">(settled)</tspan></text>
+      <text x="16" y="350">Growing<tspan x="16" dy="20">(in revision)</tspan></text>
+      <text x="16" y="470">Planted<tspan x="16" dy="20">(draft)</tspan></text>
+    </g>
+    <g class="vines" aria-hidden="true">
+      {links.map((l) => <path d={vine(l)} data-source={l.source} data-target={l.target} />)}
+    </g>
+    {
+      plants.map((p) => {
+        const lines = labelLines(p.title);
+        return (
+          <a href={`/notes/${p.slug}/`} data-slug={p.slug} aria-label={p.title}>
+            <rect class="hit" x={p.x - 56} y={p.y - 42 - lines.length * 21} width="112" height={ground - p.y + 42 + lines.length * 21} />
+            <Plant status={p.status} leaves={p.leaves} x={p.x} top={p.y} ground={ground} />
+            <text class="label" text-anchor="middle" y={p.y - 32 - (lines.length - 1) * 21}>
+              {lines.map((line, i) => <tspan x={p.x} dy={i ? 21 : 0}>{line}</tspan>)}
+            </text>
+          </a>
+        );
+      })
+    }
+  </svg>
+
+  <div class="house__tall">
+    <svg class="vines" viewBox={`0 0 84 ${y}`} width="84" height={y} aria-hidden="true">
+      {links.map((l) => <path d={sideVine(l)} data-source={l.source} data-target={l.target} />)}
+    </svg>
+    {
+      beds.map(({ status, rows }) => (
+        <section class={`bed bed--${status}`}>
+          <h3>{STATUS_META[status].stage}</h3>
+          <ul>
+            {rows.map((r) => (
+              <li>
+                <a href={`/notes/${r.slug}/`} data-slug={r.slug}>
+                  {r.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+  <p class="house__hint">Select any note to open it, or hover to trace its links. Each leaf is a link.</p>
+</div>
+
+<script>
+  // The drawing is static. This only traces a note's links on hover and focus.
+  for (const view of document.querySelectorAll('[data-house] > .house__wide, [data-house] > .house__tall')) {
+    const vines = [...view.querySelectorAll<SVGPathElement>('.vines path')];
+    const notes = [...view.querySelectorAll<HTMLElement>('[data-slug]')];
+    const trace = (slug?: string) => {
+      view.classList.toggle('is-tracing', Boolean(slug));
+      const near = new Set([slug]);
+      for (const v of vines) {
+        const on = v.dataset.source === slug || v.dataset.target === slug;
+        v.classList.toggle('is-on', on);
+        if (on) near.add(v.dataset.source).add(v.dataset.target);
+      }
+      for (const n of notes) n.classList.toggle('is-near', near.has(n.dataset.slug));
+    };
+    for (const n of notes) {
+      n.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && trace(n.dataset.slug));
+      n.addEventListener('focus', () => trace(n.dataset.slug));
+      n.addEventListener('pointerleave', () => trace());
+      n.addEventListener('blur', () => trace());
+    }
+  }
+</script>

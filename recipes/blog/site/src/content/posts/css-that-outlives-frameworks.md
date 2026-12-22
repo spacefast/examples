@@ -1,41 +1,38 @@
 ---
-title: Writing CSS That Outlives Frameworks
-description: Frameworks come and go on a two-year cycle. The stylesheet you write today can still be working in a decade — if you lean on the cascade instead of fighting it.
+title: Writing CSS that outlives frameworks
+description: Frameworks turn over every few years. Plain stylesheets built on custom properties and the cascade survive the rewrite.
 pubDate: 2026-06-09
 tags: ['css', 'frontend', 'code']
 ---
 
-I've rewritten the same product in four different frontend frameworks over my
-career. You know what survived every migration almost untouched? The CSS. Not
-the CSS-in-JS, not the utility soup that assumed a specific build — the plain
-stylesheet that described what things should look like.
+I have moved the same product across four frontend frameworks over the last ten
+years. Almost all of the plain CSS survived every rewrite. The CSS-in-JS layers
+and build-coupled utility wrappers had to be rebuilt each time.
 
-That's not an accident. CSS is one of the few web technologies with a genuine
-commitment to backward compatibility. Code you wrote in 2014 still runs. So if
-you want your styling to outlive whatever you're rendering with this year, write
-it like the platform is the framework.
+CSS keeps backward compatibility seriously. Stylesheets from 2014 still render
+as written. If you put design decisions in CSS instead of framework glue, you
+only have to write them once.
 
-## Design tokens are just custom properties
+## Custom properties for design tokens
 
-You don't need a library to have a design system. You need a `:root` and some
-discipline.
+You can run a token system out of `:root` without a build plugin.
 
 ```css
 :root {
-  /* Color: name the role, not the value. */
+  /* Name the role, not the color value. */
   --bg: #ffffff;
   --surface: #f6f6f7;
   --text: #1a1a1d;
   --text-muted: #6b6b73;
   --accent: #3b5bdb;
 
-  /* A modular type scale, computed once. */
+  /* Modular type scale. */
   --step-0: 1rem;
   --step-1: 1.25rem;
   --step-2: 1.563rem;
   --step-3: 1.953rem;
 
-  /* Spacing on a consistent rhythm. */
+  /* Spacing rhythm. */
   --space-2: 0.5rem;
   --space-4: 1rem;
   --space-8: 2rem;
@@ -52,34 +49,31 @@ discipline.
 }
 ```
 
-Dark mode here is *five lines* because the components never hardcoded a color —
-they referenced a role. Change the role, the whole UI follows. No theme
-provider, no re-render, no JavaScript at all.
+Dark mode takes five lines because components reference semantic roles rather
+than raw hex codes. Switching the theme requires zero JavaScript.
 
-## Let the cascade do the layout it's good at
+## Spacing and layout in the cascade
 
-Most "I need a wrapper component for spacing" problems are really "I haven't met
-the owl" problems. One rule handles vertical rhythm for an entire document:
+Instead of wrapping every block in a spacer component, let a single sibling
+selector handle vertical rhythm.
 
 ```css
-/* Every direct child gets space above it — except the first. */
+/* Space every direct child except the first. */
 .flow > * + * {
   margin-top: var(--flow-space, var(--space-4));
 }
 ```
 
-Drop `.flow` on an article and the paragraphs, headings, and lists space
-themselves. Want a heading to breathe more? Set `--flow-space` on it locally.
-The cascade is the spacing engine.
+Put `.flow` on an article container and paragraphs, headings, and lists space
+themselves. Override `--flow-space` on any child that needs more room.
 
-For the page skeleton, modern CSS removed the need for most of the wrappers we
-used to nest:
+For page columns with occasional full-bleed bands, one Grid declaration replaces
+three nested wrappers and a set of breakpoints:
 
 ```css
 .layout {
   display: grid;
-  /* A centered column that never touches the edges, with full-bleed
-     children when they want it. */
+  /* Centered reading column with optional full-bleed children. */
   grid-template-columns:
     [full-start] minmax(var(--space-4), 1fr)
     [content-start] min(68ch, 100% - var(--space-8)) [content-end]
@@ -95,19 +89,14 @@ used to nest:
 }
 ```
 
-That's a responsive, centered, full-bleed-capable layout in one grid
-declaration. No media queries. It would have taken three nested divs and a
-clearfix in 2014.
+## Scoped rules without a build step
 
-## Components, scoped without a build
-
-The newest tool in the box is `@scope`, and it does what people reached for
-CSS-in-JS to get — locality — without leaving the stylesheet.
+Native `@scope` gives you the locality people used to install CSS-in-JS for,
+right inside a regular stylesheet.
 
 ```css
 @scope (.card) to (.card__body) {
-  /* These rules only apply inside .card, and stop before .card__body,
-     so nested cards and rich content don't leak styles into each other. */
+  /* Apply inside .card and stop at .card__body so nested content stays isolated. */
   h2 {
     font-size: var(--step-2);
     color: var(--text);
@@ -119,13 +108,5 @@ CSS-in-JS to get — locality — without leaving the stylesheet.
 }
 ```
 
-## The test of time
-
-> A good stylesheet reads like a description of the design, not a record of the
-> fights you had with the framework.
-
-When I open old CSS and it still makes sense — when the variable names tell me
-what they're for and the selectors describe the page rather than some
-component tree that no longer exists — that's the signal I got it right. The
-framework was a rendering detail. The design lived in the cascade, where it
-belonged, where it still works.
+When I open an old stylesheet and the selectors still describe the page rather
+than a dead component tree, I know the styling was in the right layer.

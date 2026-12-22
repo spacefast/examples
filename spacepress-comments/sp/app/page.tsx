@@ -21,14 +21,14 @@ export default async function WindowSeat() {
       </header>
 
       <form action={addComment}>
-        <label htmlFor="message">What did you see today?</label>
+        <label htmlFor="message">Note</label>
         <textarea
           id="message"
           name="message"
           required
           maxLength={280}
           rows={3}
-          placeholder="A dog riding the bus with a tennis ball in its mouth…"
+          placeholder="A dog on the bus with a tennis ball"
           defaultValue={posted.error ? posted.values.message : ""}
         />
         <div className="signature">
@@ -46,13 +46,13 @@ export default async function WindowSeat() {
         </div>
         <p className="hint">Notes are public. Leave out personal details.</p>
         {posted.error && <p role="alert">{posted.error.message}</p>}
-        {posted.result && <p role="status">Your note is on the board.</p>}
+        {posted.result && <p role="status">Note posted.</p>}
       </form>
 
       <section aria-labelledby="latest">
-        <h2 id="latest">Along the way</h2>
+        <h2 id="latest">Recent notes</h2>
         <Live id="window-notes">
-          {notes.length === 0 && <p>No notes yet. Share a sighting to start the board.</p>}
+          {notes.length === 0 && <p>No notes yet.</p>}
           <ol>
             {notes.map((note) => (
               <li key={note.id}>

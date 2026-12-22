@@ -1,115 +1,55 @@
-// All marketing copy lives here so the page template stays clean.
-// Realistic, specific content — no placeholders.
-
 export const site = {
   name: "Tideline",
-  tagline: "Plan, track, and ship product work in one place.",
-  sub: "Tideline is the issue tracker built for the way product and engineering teams actually work — fast, keyboard-first, and opinionated about getting things shipped.",
-  domain: "tideline.app",
+  tagline: "Issue tracking for product and engineering teams",
+  sub: "Manage issues, weekly cycles, and project roadmaps from the keyboard.",
 };
 
 export const nav = [
   { label: "Product", href: "#features" },
   { label: "Pricing", href: "#pricing" },
-  { label: "Customers", href: "#customers" },
-  { label: "Docs", href: "#faq" },
-];
-
-// "Trusted by" — invented but plausible companies.
-export const logos = [
-  "Northwind",
-  "Cobalt",
-  "Hearthware",
-  "Paperwing",
-  "Driftwood",
-  "Kestrel",
-  "Loomly",
-  "Fathom",
+  { label: "FAQ", href: "#faq" },
 ];
 
 export const features = [
   {
     id: "issues",
-    eyebrow: "Issues",
-    title: "Issues that keep up with your team",
-    body: "Create an issue in two keystrokes, triage a backlog without ever touching the mouse, and watch updates sync across every screen in real time. No spinners, no save buttons.",
+    title: "Keyboard-first issue triage",
+    body: "Create issues in two keystrokes, triage a backlog without the mouse, and sync updates across open tabs.",
     points: [
-      "Sub-50ms interactions, even on a 5,000-issue project",
-      "Command bar for everything — assign, label, move, link",
-      "Automatic backlog grooming with smart priority signals",
+      "Local-first updates across large backlogs",
+      "Command bar to assign, label, move, and link issues",
+      "Priority sorting for incoming triage",
     ],
-    mock: "issues",
-    align: "left",
   },
   {
     id: "cycles",
-    eyebrow: "Cycles",
-    title: "Sprints that plan themselves",
-    body: "Tideline rolls work into weekly cycles automatically. Unfinished issues carry over, scope is tracked as it changes, and the burndown updates the moment someone closes a ticket.",
+    title: "Weekly cycles with automatic rollover",
+    body: "Group work into fixed cycles. Unfinished issues carry over, scope changes stay visible, and the burndown updates as issues close.",
     points: [
-      "Auto-rollover keeps cycles honest about real velocity",
+      "Automatic rollover for unfinished issues",
       "Live burndown and scope-change tracking",
-      "Per-team cadence — weekly, biweekly, or custom",
+      "Weekly, biweekly, or custom cadence per team",
     ],
-    mock: "cycle",
-    align: "right",
   },
   {
     id: "roadmap",
-    eyebrow: "Roadmap",
-    title: "A roadmap that tells the truth",
-    body: "Projects roll up from the issues underneath them, so your roadmap reflects reality instead of a stale slide. Share a public view with stakeholders and stop fielding 'is it done yet?' pings.",
+    title: "Roadmaps rolled up from real issues",
+    body: "Project progress comes from the status of its underlying issues. Share a read-only link with stakeholders instead of rewriting status slides.",
     points: [
-      "Progress derived from real issue completion",
-      "Quarter and initiative grouping for leadership",
-      "Read-only share links for partners and execs",
+      "Completion calculated directly from closed issues",
+      "Quarter and initiative grouping",
+      "Read-only share links for leadership and partners",
     ],
-    mock: "roadmap",
-    align: "left",
   },
   {
     id: "flow",
-    eyebrow: "Built for flow",
-    title: "Keyboard-driven from the first pixel",
-    body: "Every action in Tideline has a shortcut, and the command menu surfaces the rest. Your hands never leave the keyboard, so planning feels less like admin and more like thinking out loud.",
+    title: "Shortcuts for every action",
+    body: "Every view has a keyboard shortcut, and the command menu surfaces the rest.",
     points: [
-      "Global command menu — ⌘K from anywhere",
-      "Vim-style navigation and bulk edits",
-      "Offline-ready desktop app for Mac, Windows & Linux",
+      "Command menu via ⌘K from any screen",
+      "Keyboard navigation and bulk edits",
+      "Offline-capable desktop app for Mac, Windows, and Linux",
     ],
-    mock: "flow",
-    align: "right",
-  },
-];
-
-export const stats = [
-  { value: "30%", label: "faster cycle times after switching" },
-  { value: "12k+", label: "teams plan their week in Tideline" },
-  { value: "<50ms", label: "median interaction latency" },
-  { value: "99.99%", label: "uptime across the last 12 months" },
-];
-
-export const testimonials = [
-  {
-    quote:
-      "We cut our average issue-to-ship time by a third in the first quarter. The keyboard workflow alone paid for the whole seat cost — our engineers stopped dreading the tracker.",
-    name: "Priya Raman",
-    role: "VP Engineering, Northwind",
-    avatar: "https://picsum.photos/seed/tideline-priya/96/96",
-  },
-  {
-    quote:
-      "Cycles finally gave our team a planning rhythm that sticks. The auto-rollover means our velocity numbers aren't fiction anymore, and standup takes half the time.",
-    name: "Marcus Bell",
-    role: "Head of Product, Cobalt",
-    avatar: "https://picsum.photos/seed/tideline-marcus/96/96",
-  },
-  {
-    quote:
-      "The roadmap is the first one our leadership actually trusts, because the progress bars come straight from closed issues. No more guessing in the Monday sync.",
-    name: "Hana Okafor",
-    role: "Director of PM, Hearthware",
-    avatar: "https://picsum.photos/seed/tideline-hana/96/96",
   },
 ];
 
@@ -118,49 +58,43 @@ export const pricing = [
     name: "Free",
     price: "$0",
     cadence: "forever",
-    blurb: "For small teams getting their first workflow in place.",
-    cta: "Start free",
-    ctaStyle: "ghost",
-    featured: false,
+    blurb: "For small teams setting up their first workflow.",
+    cta: "Request early access",
     features: [
       "Up to 10 members",
-      "Unlimited issues & 2 teams",
+      "Unlimited issues and 2 teams",
       "Cycles and basic roadmap",
-      "Command menu & shortcuts",
-      "GitHub & Slack integrations",
+      "Command menu and shortcuts",
+      "GitHub and Slack integrations",
     ],
   },
   {
     name: "Team",
     price: "$9",
     cadence: "per user / month",
-    blurb: "For growing product orgs that live in the tracker all day.",
-    cta: "Start 14-day trial",
-    ctaStyle: "grad",
-    featured: true,
+    blurb: "For growing product teams working across multiple streams.",
+    cta: "Request early access",
     features: [
-      "Everything in Free, plus —",
-      "Unlimited teams & members",
-      "Roadmaps, initiatives & share links",
-      "Triage rules & automations",
-      "SLAs, custom views & insights",
+      "Everything in Free, plus:",
+      "Unlimited teams and members",
+      "Roadmaps, initiatives, and share links",
+      "Triage rules and automations",
+      "SLAs, custom views, and reporting",
       "Priority support",
     ],
   },
   {
     name: "Enterprise",
     price: "Custom",
-    cadence: "talk to us",
-    blurb: "For larger companies with security and scale requirements.",
-    cta: "Contact sales",
-    ctaStyle: "ghost",
-    featured: false,
+    cadence: "annual billing",
+    blurb: "For organizations with security and compliance requirements.",
+    cta: "Request Enterprise access",
     features: [
-      "Everything in Team, plus —",
-      "SAML SSO & SCIM provisioning",
-      "Advanced audit log & data residency",
-      "Dedicated success manager",
-      "Custom contract & invoicing",
+      "Everything in Team, plus:",
+      "SAML SSO and SCIM provisioning",
+      "Audit log and EU data residency",
+      "Dedicated support contact",
+      "Custom contract and invoicing",
       "99.99% uptime SLA",
     ],
   },
@@ -168,44 +102,65 @@ export const pricing = [
 
 export const faqs = [
   {
-    q: "How is Tideline different from the tracker we already use?",
-    a: "Most trackers are configurable to a fault and slow as a result. Tideline is opinionated: an issue, a cycle, and a roadmap, all keyboard-driven and instant. Teams switch because planning stops feeling like data entry.",
+    q: "How is Tideline different from other issue trackers?",
+    a: "Tideline stays narrow: issues, cycles, and roadmaps, all driven from the keyboard without custom workflow builders.",
   },
   {
-    q: "Can we import our existing issues?",
-    a: "Yes. Tideline imports from Jira, GitHub Issues, Linear, Asana, and CSV. The importer maps statuses, labels, and assignees automatically, and you can preview the result before committing.",
+    q: "Can we import existing issues?",
+    a: "Yes. Tideline imports from Jira, GitHub Issues, Linear, Asana, and CSV. The importer maps statuses, labels, and assignees, and shows a preview before committing.",
   },
   {
     q: "Does it work offline?",
-    a: "The desktop apps for Mac, Windows, and Linux are offline-ready. Create and edit issues on a plane; everything syncs the moment you reconnect, with conflict-free merging.",
+    a: "The desktop apps for Mac, Windows, and Linux work offline. Create and edit issues without a connection; changes sync when you reconnect.",
   },
   {
     q: "What integrations are supported?",
-    a: "GitHub, GitLab, Slack, Figma, Sentry, and Zapier ship in the box, plus a full REST and webhook API on every paid plan. Pull requests link to issues automatically and move them across your workflow.",
+    a: "GitHub, GitLab, Slack, Figma, Sentry, and Zapier are built in, plus a REST and webhook API on paid plans. Pull requests link to issues and update status automatically.",
   },
   {
-    q: "How does pricing work for contractors or part-time members?",
-    a: "You're only billed for active members in a given month. Guests with read-only access — like execs watching a roadmap — are always free.",
+    q: "How does pricing work for contractors or guests?",
+    a: "You are billed only for active members each month. Guests with read-only access, such as stakeholders following a roadmap, are free.",
   },
   {
-    q: "Is my data secure?",
-    a: "Tideline is SOC 2 Type II certified, encrypts data in transit and at rest, and offers SAML SSO, SCIM, and audit logs on Enterprise. Data residency in the EU is available on request.",
+    q: "How is data secured?",
+    a: "Tideline encrypts data in transit and at rest, and includes SAML SSO, SCIM, audit logs, and optional EU data residency on Enterprise.",
   },
 ];
 
-export const footer = {
-  columns: [
-    {
-      title: "Product",
-      links: ["Issues", "Cycles", "Roadmap", "Integrations", "Changelog", "Download"],
-    },
-    {
-      title: "Company",
-      links: ["About", "Customers", "Careers", "Blog", "Brand"],
-    },
-    {
-      title: "Resources",
-      links: ["Documentation", "API reference", "Status", "Security", "Community"],
-    },
+// The issue list in the hero. People can move these around, but nothing is saved.
+export const statuses = [
+  { id: "progress", name: "In progress" },
+  { id: "todo", name: "Todo" },
+  { id: "done", name: "Done" },
+];
+export const priorities = ["Low", "Medium", "High", "Urgent"];
+export const issues = [
+  { id: "NOR-412", title: "Stream large file uploads to object storage", label: "infra", who: "Priya", status: "progress", priority: 2 },
+  { id: "NOR-418", title: "Debounce the search index on bulk edits", label: "perf", who: "Marcus", status: "progress", priority: 1 },
+  { id: "NOR-431", title: "Add keyboard shortcut to merge duplicate issues", label: "ux", who: "Hana", status: "todo", priority: 2 },
+  { id: "NOR-433", title: "Roadmap share links should respect SSO", label: "security", who: "Priya", status: "todo", priority: 3 },
+  { id: "NOR-440", title: "Empty-state illustration for new cycles", label: "design", who: "Marcus", status: "todo", priority: 0 },
+  { id: "NOR-402", title: "Keep the scroll position when an issue closes", label: "ux", who: "Hana", status: "done", priority: 1 },
+  { id: "NOR-397", title: "Import labels from CSV", label: "import", who: "Marcus", status: "done", priority: 1 },
+];
+
+// One week. `left` is the number of open issues at the end of each day.
+export const cycle = {
+  name: "Cycle 24",
+  state: "25 of 36 issues closed, 2 days left",
+  days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+  start: 34,
+  left: [30, 25, 23, 17, 11],
+  added: { day: 2, count: 2 },
+};
+
+// Start and end are positions in the quarter, from 0 to 3 months.
+export const roadmap = {
+  months: ["July", "August", "September"],
+  projects: [
+    { name: "Realtime sync v2", start: 0.1, end: 1.7, closed: 36, total: 50 },
+    { name: "Public roadmap sharing", start: 0.8, end: 2, closed: 12, total: 30 },
+    { name: "Insights and reporting", start: 0.4, end: 2.3, closed: 8, total: 32 },
+    { name: "Mobile app", start: 1.4, end: 2.9, closed: 3, total: 38 },
   ],
 };

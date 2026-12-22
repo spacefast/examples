@@ -1,66 +1,105 @@
-/* Northwind seed deck — reveal.js init, PDF export, and help overlay.
-   reveal.js v5 ships its own print-view controller: navigating with ?print-pdf
-   in the URL paginates the deck for clean PDF output (File → Print → Save as PDF),
-   so no external print stylesheet is needed. */
+/* Northwind seed deck. reveal.js runs the slides, speaker notes and PDF layout.
+ * This file sets it up, flies the yellow crate from one drawing to the next,
+ * and opens the shortcut help. */
+
+const printing = /print-pdf/i.test(location.search);
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const help = document.getElementById("help");
 
 const deck = new Reveal({
-  hash: true,
-  controls: true,
-  progress: true,
-  slideNumber: 'c/t',
-  overview: true,
-  transition: 'slide',
-  transitionSpeed: 'default',
-  backgroundTransition: 'fade',
+  // Slides fill the window at scale 1 and lay themselves out. A PDF page is 16:9.
+  width: printing ? 1280 : "100%",
+  height: printing ? 720 : "100%",
+  margin: 0,
+  minScale: 1,
+  maxScale: 1,
   center: false,
-  width: 1280,
-  height: 800,
-  margin: 0.06,
-  minScale: 0.2,
-  maxScale: 1.6,
-  plugins: [RevealHighlight, RevealNotes],
+  scrollActivationWidth: null,
+  hash: true,
+  slideNumber: "c/t",
+  controlsTutorial: false,
+  transition: "none",
+  backgroundTransition: "none",
+  plugins: [RevealNotes],
 });
 
 deck.initialize();
 
-/* ── Help overlay (press ? to toggle, E to export PDF) ── */
-const help = document.getElementById('help');
-const closeBtn = help.querySelector('.help-x');
+/* ---- the crate ---- */
 
-function toggleHelp(show) {
-  const next = typeof show === 'boolean' ? show : help.hasAttribute('hidden');
-  if (next) help.removeAttribute('hidden');
-  else help.setAttribute('hidden', '');
-}
+let flight;
 
-closeBtn.addEventListener('click', () => toggleHelp(false));
-help.addEventListener('click', (e) => { if (e.target === help) toggleHelp(false); });
+deck.on("slidechanged", ({ previousSlide, currentSlide }) => {
+  flight?.cancel();
+  if (calm.matches || printing || !previousSlide || deck.isOverview()) return;
+  const to = currentSlide.querySelector("[data-crate]");
+  // The slide being left is already hidden, so use where its crate last was.
+  const start = lastSeen;
+  const end = to?.firstElementChild.getBoundingClientRect();
+  if (!start || !end?.width) return remember();
 
-document.addEventListener('keydown', (e) => {
-  if (e.metaKey || e.ctrlKey || e.altKey) return;
-  // Don't hijack keys while a text field is focused.
-  if (e.target && /^(input|textarea|select)$/i.test(e.target.tagName)) return;
-
-  if (e.key === '?') {
-    e.preventDefault();
-    toggleHelp();
-  } else if (e.key === 'Escape' && !help.hasAttribute('hidden')) {
-    e.preventDefault();
-    toggleHelp(false);
-  } else if (e.key === 'e' || e.key === 'E') {
-    // Jump into print-pdf mode, then open the print dialog.
-    const url = new URL(window.location.href);
-    if (!/print-pdf/gi.test(url.search)) {
-      url.searchParams.set('print-pdf', '');
-      window.location.href = url.toString();
-    } else {
-      window.print();
-    }
-  }
+  const crate = document.createElement("div");
+  crate.className = "flying";
+  document.body.append(crate);
+  to.classList.add("is-away");
+  const frame = ({ x, y, width, height, round }) => ({
+    transform: `translate(${x}px, ${y}px)`,
+    width: `${width}px`,
+    height: `${height}px`,
+    borderRadius: round ? "50%" : "0%",
+  });
+  flight = crate.animate([frame(start), frame(describe(to))], { duration: 520, easing: "cubic-bezier(0.5, 0, 0.1, 1)" });
+  const land = () => {
+    crate.remove();
+    to.classList.remove("is-away");
+  };
+  flight.onfinish = land;
+  flight.oncancel = land;
+  remember();
 });
 
-// If we arrived already in print-pdf mode (the E shortcut reloaded us), give the
-// layout a beat to settle, then open the print dialog automatically.
-if (/print-pdf/gi.test(window.location.search)) {
-  window.addEventListener('load', () => setTimeout(() => window.print(), 700));
+const describe = (crate) => {
+  const { x, y, width, height } = crate.firstElementChild.getBoundingClientRect();
+  return { x, y, width, height, round: crate.dataset.crate === "round" };
+};
+let lastSeen;
+function remember() {
+  const crate = deck.getCurrentSlide()?.querySelector("[data-crate]");
+  lastSeen = crate ? describe(crate) : undefined;
 }
+deck.on("ready", remember);
+deck.on("resize", remember);
+document.fonts.ready.then(() => deck.isReady() && remember());
+
+/* ---- help and PDF ---- */
+
+const toggleHelp = () => (help.open ? help.close() : help.showModal());
+document.getElementById("helpButton").addEventListener("click", toggleHelp);
+help.addEventListener("click", (event) => event.target === help && help.close());
+
+// A clicked button lets go of focus, so Space goes back to the slides.
+document.addEventListener("click", (event) => event.detail && event.target.closest("button")?.blur(), true);
+
+// Capture, so reveal.js doesn't change slides behind the open dialog or when Space presses a button.
+document.addEventListener(
+  "keydown",
+  (event) => {
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.key === "?") {
+      event.preventDefault();
+      event.stopPropagation();
+      toggleHelp();
+    } else if (help.open || (event.key === " " && event.target.closest("button"))) {
+      event.stopPropagation();
+    } else if (event.key.toLowerCase() === "e") {
+      if (printing) return window.print();
+      const url = new URL(location.href);
+      url.searchParams.set("print-pdf", "");
+      url.hash = "";
+      location.href = url.href;
+    }
+  },
+  true,
+);
+
+if (printing) addEventListener("load", () => setTimeout(() => window.print(), 900));

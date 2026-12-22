@@ -3,26 +3,68 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title><sf-page-title></sf-page-title> · The Margins</title>
+    <title><sf-page-title></sf-page-title> - The Margins</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..700;1,400..700&family=Alegreya+Sans:wght@400;500;700&display=swap"
+    />
     <style>
       :root {
-        color-scheme: light dark;
-        --bg: #f1ede3;
-        --ink: #1c1d1a;
-        --muted: #686a63;
-        --line: #c7c4ba;
-        --accent: #e25d33;
-        font-family: ui-sans-serif, system-ui, sans-serif;
+        --ink: #1b1e24;
+        --pencil: #2456a6;
+        --edge: clamp(16px, 4.5vw, 64px);
+        --margin: clamp(15rem, 27vw, 22rem);
+        --gap: clamp(24px, 3.4vw, 48px);
+        background: #fff;
+        color: var(--ink);
+        font: 400 1.125rem/1.5 "Alegreya Sans", system-ui, sans-serif;
       }
 
       * {
         box-sizing: border-box;
       }
 
+      [hidden] {
+        display: none !important;
+      }
+
       body {
         margin: 0;
-        background: var(--bg);
+      }
+
+      /* The ruled margin. It runs the full height of every page. */
+      .sheet {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: var(--margin) minmax(0, 1fr);
+        column-gap: calc(var(--gap) * 2);
+        align-content: start;
+        padding: 0 var(--edge);
+        background: linear-gradient(var(--pencil) 0 0) no-repeat
+          calc(var(--edge) + var(--margin) + var(--gap)) 0 / 2px 100%;
+      }
+
+      .brand {
+        justify-self: start;
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        margin: 22px 0;
         color: var(--ink);
+        font: 700 1.5rem/1 "Alegreya", Georgia, serif;
+        text-decoration: none;
+      }
+
+      a {
+        color: var(--pencil);
+        text-underline-offset: 0.18em;
+      }
+
+      :is(a, button, input, summary, [tabindex]):focus-visible {
+        outline: 3px solid var(--pencil);
+        outline-offset: 3px;
       }
 
       .skip-link {
@@ -30,93 +72,216 @@
         top: 8px;
         left: 8px;
         z-index: 1;
-        padding: 10px 12px;
+        padding: 10px 14px;
         transform: translateY(-150%);
-        background: var(--ink);
-        color: var(--bg);
+        background: var(--pencil);
+        color: #fff;
       }
 
       .skip-link:focus {
-        transform: translateY(0);
+        transform: none;
       }
 
-      header,
-      main,
-      footer {
-        width: min(760px, calc(100% - 40px));
-        margin: auto;
+      .brand {
+        align-self: start;
       }
 
-      header {
-        min-height: 72px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        border-bottom: 1px solid var(--line);
+      .page {
+        grid-column: 2;
+        min-width: 0;
+        padding: 22px 0 64px;
       }
 
-      header a {
-        color: inherit;
-        font: 700 1.1rem Georgia, serif;
-        text-decoration: none;
-      }
-
-      header span {
-        color: var(--muted);
-        font-size: 0.75rem;
-      }
-
-      main {
-        padding: 80px 0 100px;
+      .page h1 {
+        margin: 8px 0 0;
+        font: 500 clamp(2.6rem, 6vw, 5rem) / 0.95 "Alegreya", Georgia, serif;
+        letter-spacing: -0.025em;
+        overflow-wrap: anywhere;
       }
 
       sf-content {
         display: block;
       }
 
-      footer {
+      /* A file listing reads as a list here, not as folder icons. */
+      .page .sf-tile {
+        display: none;
+      }
+
+      .page .sf-files {
+        margin: 32px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .page .sf-files a {
+        display: block;
+        padding: 10px 0;
+        text-decoration: none;
+      }
+
+      .page .sf-file-label {
         display: flex;
-        justify-content: space-between;
-        gap: 20px;
-        padding: 24px 0 48px;
-        border-top: 1px solid var(--line);
-        color: var(--muted);
-        font-size: 0.8rem;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0 20px;
       }
 
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #161814;
-          --ink: #f2eee3;
-          --muted: #a8aaa1;
-          --line: #373a34;
-          --accent: #ff7b52;
-        }
+      .page .sf-file-name {
+        overflow-wrap: anywhere;
+        font: 500 1.75rem/1.2 "Alegreya", Georgia, serif;
+        text-decoration: underline 1px;
+        text-underline-offset: 0.14em;
       }
 
-      @media (max-width: 540px) {
-        header span {
-          display: none;
+      .page .sf-file-size {
+        color: var(--ink);
+      }
+
+      .sf-sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      /* The page for one file: its details, two actions and a preview. */
+      .page .sf-pill,
+      .page .sf-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+      }
+
+      .page .sf-pill svg,
+      .page .sf-button svg {
+        width: 18px;
+        height: 18px;
+        fill: currentColor;
+      }
+
+      .page .sf-button {
+        padding: 0 18px;
+        border: 2px solid var(--pencil);
+        border-radius: 3px;
+        background: var(--pencil);
+        color: #fff;
+        font-weight: 700;
+        text-decoration: none;
+      }
+
+      .page .sf-button-quiet {
+        background: #fff;
+        color: var(--pencil);
+      }
+
+      .page .sf-actions,
+      .page .sf-file-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 24px 0 32px;
+      }
+
+      .page .sf-file-meta {
+        margin: 12px 0 0;
+      }
+
+      .page .sf-file-meta div {
+        display: grid;
+        grid-template-columns: 5rem minmax(0, 1fr);
+      }
+
+      .page .sf-file-meta dt {
+        color: var(--pencil);
+      }
+
+      .page .sf-file-meta dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .page .sf-preview {
+        display: block;
+        max-width: 100%;
+        border: 2px solid var(--pencil);
+      }
+
+      .page iframe.sf-preview {
+        width: 100%;
+        height: 60vh;
+      }
+
+      /* The footer below already carries the Spacefast mark. */
+      .page .sf-colophon {
+        display: none;
+      }
+
+      .site-footer {
+        grid-column: 2;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 24px;
+        padding: 20px 0 28px;
+        font-size: 0.9375rem;
+      }
+
+      .sf-colophon,
+      .sf-colophon-row,
+      .sf-powered {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 18px;
+      }
+
+      .sf-wordmark {
+        display: block;
+        width: auto;
+        height: 18px;
+      }
+
+      .sf-colophon a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        color: inherit;
+      }
+
+      @media (max-width: 760px) {
+        .sheet {
+          --margin: 0px;
+          --gap: 0px;
+          grid-template-columns: minmax(0, 1fr);
+          padding-left: 36px;
+          background-position: 18px 0;
         }
 
-        footer {
-          flex-direction: column;
+        .sheet > * {
+          grid-column: 1;
+          grid-row: auto;
+        }
+
+        .page {
+          padding-top: 0;
         }
       }
     </style>
   </head>
   <body>
     <a class="skip-link" href="#content">Skip to content</a>
-    <header>
-      <a href="/" aria-label="Homepage">The Margins</a>
-      <span>Independent notes on useful software</span>
-    </header>
-    <main id="content">
-      <sf-content></sf-content>
-    </main>
-    <footer>
-      <span>Written in the margins.</span>
-      <sf-spacefast-branding></sf-spacefast-branding>
-    </footer>
+    <div class="sheet">
+      <a class="brand" href="/" aria-label="Homepage">The Margins</a>
+      <main class="page" id="content">
+        <sf-content></sf-content>
+      </main>
+      <footer class="site-footer">
+        <sf-spacefast-branding></sf-spacefast-branding>
+      </footer>
+    </div>
   </body>
 </html>

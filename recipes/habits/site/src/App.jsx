@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { loadState, saveState } from "./lib/storage.js";
-import { todayKey, longDate, today } from "./lib/date.js";
-import Header from "./components/Header.jsx";
-import TodayPanel from "./components/TodayPanel.jsx";
-import HabitCard from "./components/HabitCard.jsx";
+import { addDays, fromKey, longDate, toKey, todayKey } from "./lib/date.js";
+import { useToday } from "./lib/useToday.js";
+import Icon from "./components/Icon.jsx";
+import HabitRow from "./components/HabitRow.jsx";
+import Ribbon, { daySummary } from "./components/Ribbon.jsx";
 import HabitDetail from "./components/HabitDetail.jsx";
 import HabitModal from "./components/HabitModal.jsx";
 import SettingsModal from "./components/SettingsModal.jsx";
@@ -13,6 +14,7 @@ const newId = () => `h_${Date.now().toString(36)}_${(idCounter++).toString(36)}`
 
 export default function App() {
   const [state, setState] = useState(loadState);
+  const [pickedDay, setPickedDay] = useState(null); // null follows today
   const [openHabitId, setOpenHabitId] = useState(null);
   const [editing, setEditing] = useState(null); // habit object or "new"
   const [showSettings, setShowSettings] = useState(false);
@@ -20,10 +22,14 @@ export default function App() {
   // Persist on every change and keep the document theme in sync.
   useEffect(() => {
     saveState(state);
-    document.documentElement.setAttribute("data-theme", state.theme);
+    document.documentElement.dataset.theme = state.theme;
+    document
+      .querySelector('meta[name="theme-color"]')
+      .setAttribute("content", state.theme === "dark" ? "#17171b" : "#ffffff");
   }, [state]);
 
-  const tk = todayKey();
+  const tk = useToday();
+  const oldest = toKey(addDays(fromKey(tk), -364));
 
   const update = (patch) => setState((s) => ({ ...s, ...patch }));
 
@@ -64,86 +70,90 @@ export default function App() {
     setOpenHabitId(null);
   }
 
-  const doneTodayCount = useMemo(
-    () => state.habits.filter((h) => h.done[tk]).length,
-    [state.habits, tk]
-  );
-
-  const openHabit = state.habits.find((h) => h.id === openHabitId) || null;
+  const day = pickedDay && pickedDay <= tk ? pickedDay : tk;
+  const describe = daySummary(state.habits);
+  const doneCount = state.habits.filter((h) => h.done[day]).length;
+  const openHabit = state.habits.find((h) => h.id === openHabitId);
+  const pick = (key) => setPickedDay(key === tk ? null : key);
+  const step = (n) => pick(toKey(addDays(fromKey(day), n)));
 
   return (
     <div className="app">
-      <Header
-        title={state.title}
-        theme={state.theme}
-        onToggleTheme={() =>
-          update({ theme: state.theme === "dark" ? "light" : "dark" })
-        }
-        onSettings={() => setShowSettings(true)}
-      />
+      <header className="top">
+        <h1>{state.title.trim() || "My habits"}</h1>
+        <button
+          className="iconbtn"
+          onClick={() => update({ theme: state.theme === "dark" ? "light" : "dark" })}
+          aria-label={state.theme === "dark" ? "Light theme" : "Dark theme"}
+          title={state.theme === "dark" ? "Light theme" : "Dark theme"}
+        >
+          <Icon name={state.theme === "dark" ? "sun" : "moon"} />
+        </button>
+        <button className="iconbtn" onClick={() => setShowSettings(true)} aria-label="Settings" title="Settings">
+          <Icon name="settings" />
+        </button>
+      </header>
 
-      <main className="app__main">
-        <p className="app__date">{longDate(today())}</p>
-
-        <TodayPanel
-          habits={state.habits}
-          weekStart={state.weekStart}
-          todayKey={tk}
-          onToggleToday={(id) => toggleDay(id, tk)}
-          onAdd={() => setEditing("new")}
-        />
-
-        <section className="habits" aria-label="Your habits">
-          <div className="habits__head">
-            <h2>
-              Your habits{" "}
-              <span className="habits__count">
-                {doneTodayCount}/{state.habits.length} done today
-              </span>
-            </h2>
-            <button className="btn btn--ghost" onClick={() => setEditing("new")}>
-              + New habit
-            </button>
-          </div>
-
-          {state.habits.length === 0 ? (
-            <div className="empty">
-              <p>No habits yet.</p>
-              <button className="btn btn--primary" onClick={() => setEditing("new")}>
-                Add your first habit
+      <main>
+        <section aria-labelledby="day">
+          <div className="dayhead">
+            <h2 id="day">{day === tk ? "Today" : longDate(fromKey(day))}</h2>
+            <p role="status">
+              {state.habits.length === 0
+                ? "Add a habit to start"
+                : doneCount === state.habits.length
+                  ? `All done${day === tk ? " for today" : ""}`
+                  : `${doneCount} of ${state.habits.length} done`}
+            </p>
+            <div className="dayhead__nav">
+              {day !== tk && <button className="textbtn" onClick={() => pick(tk)}>Today</button>}
+              <button className="iconbtn" onClick={() => step(-1)} disabled={day <= oldest} aria-label="Previous day">
+                <Icon name="back" />
+              </button>
+              <button className="iconbtn" onClick={() => step(1)} disabled={day === tk} aria-label="Next day">
+                <Icon name="next" />
               </button>
             </div>
-          ) : (
-            <div className="habits__grid">
-              {state.habits.map((h) => (
-                <HabitCard
-                  key={h.id}
-                  habit={h}
-                  weekStart={state.weekStart}
-                  onOpen={() => setOpenHabitId(h.id)}
-                  onToggleToday={() => toggleDay(h.id, tk)}
-                  todayKey={tk}
-                />
-              ))}
-            </div>
-          )}
+          </div>
+
+          {state.habits.length === 0 && <p className="none">No habits yet.</p>}
+          <ul className="strands">
+            {state.habits.map((h) => (
+              <HabitRow
+                key={h.id}
+                habit={h}
+                dayKey={day}
+                onToggle={() => toggleDay(h.id, day)}
+                onOpen={() => setOpenHabitId(h.id)}
+              />
+            ))}
+          </ul>
+          <button className={`btn${state.habits.length ? "" : " btn--main"}`} onClick={() => setEditing("new")}>
+            Add habit
+          </button>
         </section>
 
-        <footer className="app__footer">
-          <p>
-            Tally keeps everything in your browser — no account, no cloud.{" "}
-            <a href="https://spacefast.com" target="_blank" rel="noreferrer">
-              Published with Spacefast
-            </a>
-            .
-          </p>
-        </footer>
+        <section aria-labelledby="year">
+          <h2 id="year">Past 365 days</h2>
+          <p className="yearnote">Today is at the start. Select a day to see it above.</p>
+          <Ribbon
+            habits={state.habits}
+            todayKey={tk}
+            selected={day}
+            onSelect={pick}
+            describe={describe}
+            label="Past 365 days"
+          />
+        </section>
       </main>
+
+      <footer className="foot">Saved in this browser only.</footer>
 
       {openHabit && (
         <HabitDetail
           habit={openHabit}
           weekStart={state.weekStart}
+          todayKey={tk}
           onClose={() => setOpenHabitId(null)}
           onToggleDay={(key) => toggleDay(openHabit.id, key)}
           onEdit={() => setEditing(openHabit)}
@@ -152,20 +162,10 @@ export default function App() {
       )}
 
       {editing && (
-        <HabitModal
-          habit={editing === "new" ? null : editing}
-          onSave={saveHabit}
-          onClose={() => setEditing(null)}
-        />
+        <HabitModal habit={editing === "new" ? null : editing} onSave={saveHabit} onClose={() => setEditing(null)} />
       )}
 
-      {showSettings && (
-        <SettingsModal
-          state={state}
-          onChange={update}
-          onClose={() => setShowSettings(false)}
-        />
-      )}
+      {showSettings && <SettingsModal state={state} onChange={update} onClose={() => setShowSettings(false)} />}
     </div>
   );
 }

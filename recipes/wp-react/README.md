@@ -1,8 +1,10 @@
-# The Reading Room · React with WordPress
+# The Reading Room, React with WordPress
 
 Use the Spacefast WordPress SDK to read a public WordPress site in the
-browser. Readers can search the archive, page through results, open a story
-by URL and switch between light and dark themes. New posts appear on refresh.
+browser. A reading queue sits on the left and the open story on the right, one at
+a time on phones. Readers can search the archive, page through results, open a
+story by URL and switch between light and dark themes. Each row shows how long a
+story takes and how far the reader got. New posts appear on refresh.
 
 ## Try it locally
 

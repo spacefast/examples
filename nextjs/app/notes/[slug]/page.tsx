@@ -27,12 +27,11 @@ export default async function NotePage({ params }: Props) {
   if (!note) notFound();
   return (
     <article className="prose">
-      <p className="eyebrow">Field note · {slug}</p>
       <h1>{note.title}</h1>
       {note.body.map((paragraph) => (
         <p key={paragraph}>{paragraph}</p>
       ))}
-      <a href="/">← Back to dispatch</a>
+      <a href="/">Back to dispatch</a>
     </article>
   );
 }

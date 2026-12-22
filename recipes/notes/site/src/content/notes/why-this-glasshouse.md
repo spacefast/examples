@@ -3,26 +3,19 @@ title: Why this glasshouse
 status: planted
 planted: 2024-01-09
 updated: 2024-02-02
-summary: A short note on why I keep my thinking out in the open instead of in a drawer.
+summary: Why I keep working notes in public instead of buried in private folders.
 tags: [meta, intro]
 ---
 
-I used to keep my notes the way most people do: a folder of files I'd never open
-again, a notes app with 4,000 orphans, the occasional voice memo to myself in the
-car. None of it talked to each other, so none of it grew.
+My old notes lived in private folders and voice memos I never opened again.
+Nothing linked together, so nothing accumulated.
 
-A glasshouse is a place where you tend things that aren't ready for the open
-ground yet. That's what this is — a slow, public collection of [[Digital gardens|notes
-in public]] that I water when I have something to add and ignore when I don't. Some
-are barely seedlings. A few have been here long enough that I'd defend them.
+This is a public set of [[Digital gardens|working notes]] that I update when a
+new project or reading changes my mind. Some pages are rough stubs; a few have
+been revised enough that I stand behind them.
 
-The rule I'm trying to keep: **write to think, not to publish.** That's the whole
-idea behind [[Working with the garage door up]] — let people see the workshop, not
-just the finished furniture. The mess is the point.
+The goal is writing to think rather than waiting for a finished essay, closer to
+[[Working with the garage door up]].
 
-If you're new here, the honest entry points are [[Tending notes]] (how this place
-actually works) and [[Digital gardens]] (why it's shaped the way it is). Everything
-else you can reach by following links, or by opening the [graph](/#graph) and
-poking at it.
-
-Welcome in. Wipe your feet, mind the seedlings.
+Good starting points are [[Tending notes]] and [[Digital gardens]], or jump
+straight into the [graph](/#graph).

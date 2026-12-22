@@ -13,9 +13,9 @@ export function loadState() {
     const parsed = JSON.parse(raw);
     // Light migration / defaults guard.
     return {
-      title: parsed.title || "My Habits",
+      title: parsed.title || "My habits",
       weekStart: parsed.weekStart ?? 1,
-      theme: parsed.theme || "dark",
+      theme: parsed.theme || "light",
       habits: Array.isArray(parsed.habits) ? parsed.habits : [],
     };
   } catch {
@@ -27,7 +27,7 @@ export function saveState(state) {
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
   } catch {
-    /* storage full or blocked — app still works in-memory for the session */
+    /* storage full or blocked: the app still works for this visit */
   }
 }
 

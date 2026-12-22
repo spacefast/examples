@@ -5,17 +5,12 @@ export const metadata: Metadata = { title: "Colophon" };
 export default function About() {
   return (
     <article className="prose">
-      <p className="eyebrow">Colophon</p>
-      <h1>Built once. Read many times.</h1>
+      <h1>Colophon</h1>
       <p>
-        This site uses the Next.js App Router, but every page is exported to ordinary HTML, CSS, and
-        JavaScript during the build.
+        Edition No. 12 was published in August 2026. It collects three short essays on product
+        boundaries, legibility, and everyday tools.
       </p>
-      <p>
-        That makes <code>out/</code> the whole deployment. Spacefast serves those files directly at
-        the edge.
-      </p>
-      <a href="/">← Back to the index</a>
+      <a className="back" href="/">Back to index</a>
     </article>
   );
 }

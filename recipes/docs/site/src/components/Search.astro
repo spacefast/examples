@@ -2,141 +2,107 @@
 import { searchIndex } from '../data/site';
 ---
 
-<dialog class="searchdlg" data-search-dialog aria-label="Search documentation">
-  <div class="searchdlg__panel">
-    <div class="searchdlg__field">
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#6f7d8f" stroke-width="1.6">
-        <circle cx="7" cy="7" r="4.5"></circle>
-        <path d="M11 11l3 3" stroke-linecap="round"></path>
-      </svg>
-      <input
-        type="search"
-        placeholder="Search the docs…"
-        data-search-input
-        aria-label="Search query"
-        autocomplete="off"
-        spellcheck="false"
-      />
-      <kbd>Esc</kbd>
-    </div>
-    <ul class="searchdlg__results" data-search-results></ul>
-    <div class="searchdlg__foot">
-      <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
-      <span><kbd>↵</kbd> open</span>
-      <span><kbd>Esc</kbd> close</span>
-    </div>
+<dialog class="search" data-search-dialog data-index={JSON.stringify(searchIndex)} aria-label="Search documentation">
+  <div class="search__field">
+    <input
+      type="search"
+      placeholder="Search docs"
+      data-search-input
+      aria-label="Search query"
+      role="combobox"
+      aria-expanded="true"
+      aria-controls="search-results"
+      autocomplete="off"
+      spellcheck="false"
+    />
+    <button type="button" class="btn" data-search-close>Close</button>
   </div>
+  <div id="search-results" role="listbox" aria-label="Results" data-search-results></div>
+  <p class="search__empty" data-search-empty role="status"></p>
 </dialog>
 
-<script is:inline define:vars={{ index: searchIndex }}>
-  const dialog = document.querySelector('[data-search-dialog]');
-  const input = document.querySelector('[data-search-input]');
-  const list = document.querySelector('[data-search-results]');
-  let sel = 0;
+<script>
+  import type { SearchDoc } from '../data/site';
 
-  const score = (doc, q) => {
-    const hay = (doc.title + ' ' + doc.section + ' ' + doc.text).toLowerCase();
-    const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
-    let s = 0;
-    for (const t of terms) {
-      if (doc.title.toLowerCase().includes(t)) s += 5;
-      if (hay.includes(t)) s += 2;
-      else return -1; // every term must appear
-    }
-    return s;
+  const dialog = document.querySelector<HTMLDialogElement>('[data-search-dialog]')!;
+  const input = dialog.querySelector<HTMLInputElement>('[data-search-input]')!;
+  const list = dialog.querySelector<HTMLElement>('[data-search-results]')!;
+  const empty = dialog.querySelector<HTMLElement>('[data-search-empty]')!;
+  const index: SearchDoc[] = JSON.parse(dialog.dataset.index!);
+  let selected = 0;
+
+  // Every word must appear. Words in the title count for more.
+  const score = (doc: SearchDoc, terms: string[]) => {
+    const title = doc.title.toLowerCase();
+    const all = `${title} ${doc.section} ${doc.text}`.toLowerCase();
+    if (!terms.every((t) => all.includes(t))) return 0;
+    return terms.reduce((sum, t) => sum + (title.includes(t) ? 7 : 2), 1);
   };
-
-  const render = (q) => {
-    let results;
-    if (!q.trim()) {
-      results = index.slice(0, 6);
-    } else {
-      results = index
-        .map((d) => ({ d, s: score(d, q) }))
-        .filter((r) => r.s > 0)
-        .sort((a, b) => b.s - a.s)
-        .map((r) => r.d);
-    }
-    sel = 0;
-    if (results.length === 0) {
-      list.innerHTML = '<li class="searchdlg__empty">No results for “' + q + '”.</li>';
-      return;
-    }
-    list.innerHTML = results
-      .map(
-        (d, i) =>
-          '<li><a href="' +
-          d.href +
-          '" data-result' +
-          (i === 0 ? ' data-sel' : '') +
-          '>' +
-          '<span class="searchdlg__rtitle"><span class="searchdlg__sec">' +
-          d.section +
-          '</span>' +
-          d.title +
-          '</span>' +
-          '<span class="searchdlg__rmeta">' +
-          d.text +
-          '</span></a></li>'
-      )
-      .join('');
-  };
-
-  const items = () => Array.from(list.querySelectorAll('[data-result]'));
   const highlight = () => {
-    const all = items();
-    all.forEach((a, i) => {
-      if (i === sel) {
-        a.setAttribute('data-sel', '');
-        a.scrollIntoView({ block: 'nearest' });
-      } else a.removeAttribute('data-sel');
-    });
+    [...list.children].forEach((a, i) => a.setAttribute('aria-selected', String(i === selected)));
+    const current = list.children[selected];
+    current?.scrollIntoView({ block: 'nearest' });
+    if (current) input.setAttribute('aria-activedescendant', current.id);
+    else input.removeAttribute('aria-activedescendant');
   };
-
+  const render = () => {
+    const terms = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    const found = terms.length
+      ? index
+          .map((doc) => ({ doc, s: score(doc, terms) }))
+          .filter((r) => r.s)
+          .sort((a, b) => b.s - a.s)
+          .map((r) => r.doc)
+      : index.slice(0, 6);
+    list.replaceChildren(
+      ...found.map((doc, i) => {
+        const a = document.createElement('a');
+        a.href = doc.href;
+        a.id = `search-result-${i}`;
+        a.role = 'option';
+        a.tabIndex = -1;
+        const title = document.createElement('strong');
+        title.textContent = doc.title;
+        const text = document.createElement('span');
+        text.textContent = doc.text;
+        a.append(title, text);
+        return a;
+      })
+    );
+    empty.textContent = found.length ? '' : `No results for “${input.value}”.`;
+    selected = 0;
+    highlight();
+  };
   const open = () => {
-    if (!dialog.open) dialog.showModal();
     input.value = '';
-    render('');
-    requestAnimationFrame(() => input.focus());
-  };
-  const close = () => {
-    if (dialog.open) dialog.close();
+    render();
+    dialog.showModal();
+    input.focus();
   };
 
   document.querySelectorAll('[data-search-open]').forEach((b) => b.addEventListener('click', open));
-
+  dialog.querySelector('[data-search-close]')!.addEventListener('click', () => dialog.close());
   document.addEventListener('keydown', (e) => {
+    const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName ?? '');
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
-      dialog.open ? close() : open();
-    }
-    if (e.key === '/' && !dialog.open && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) {
+      if (dialog.open) dialog.close();
+      else open();
+    } else if (e.key === '/' && !dialog.open && !typing) {
       e.preventDefault();
       open();
     }
   });
-
-  input?.addEventListener('input', () => render(input.value));
-
-  input?.addEventListener('keydown', (e) => {
-    const all = items();
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      sel = Math.min(sel + 1, all.length - 1);
-      highlight();
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      sel = Math.max(sel - 1, 0);
-      highlight();
-    } else if (e.key === 'Enter') {
-      e.preventDefault();
-      const a = all[sel];
-      if (a) window.location.href = a.getAttribute('href');
-    }
+  input.addEventListener('input', render);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') selected = Math.min(selected + 1, list.children.length - 1);
+    else if (e.key === 'ArrowUp') selected = Math.max(selected - 1, 0);
+    else if (e.key === 'Enter') (list.children[selected] as HTMLAnchorElement | undefined)?.click();
+    else return;
+    e.preventDefault();
+    highlight();
   });
-
-  // click backdrop closes
-  dialog?.addEventListener('click', (e) => {
-    if (e.target === dialog) close();
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog || (e.target as HTMLElement).closest('a')) dialog.close();
   });
 </script>

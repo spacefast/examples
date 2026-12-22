@@ -1,4 +1,4 @@
-/* Driftfield — noise + flow-field engine.
+/* Driftfield: noise + flow-field engine.
  * Zero dependencies. Implements a seedable PRNG (mulberry32) and Ken Perlin's
  * improved gradient noise, with the permutation table shuffled by the seed so
  * that the same seed always reproduces the same field. */

@@ -1,0 +1,99 @@
+/* The studio is black on white. Every colour on the page belongs to a client. */
+:root {
+  --sorrel: #dfe6a8;    --on-sorrel: #4d1226;
+  --pellam: #f2a98c;    --on-pellam: #17305c;
+  --otterhum: #ffcf1f;  --on-otterhum: #17130a;
+  --mothlamp: #1d2560;  --on-mothlamp: #f7df94;
+  --tonnewell: #b7a6f2; --on-tonnewell: #1b1340;
+  --quillfen: #cf3a22;  --on-quillfen: #ffffff;
+  --gutter: clamp(16px, 3.2vw, 48px);
+  --display: "Gloock", Georgia, serif;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { background: #fff; color: #000; font: 400 17px/1.55 "Epilogue", system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.05; text-wrap: balance; }
+h2 { font-size: clamp(32px, 4vw, 54px); }
+ul { list-style: none; padding: 0; }
+dd { margin: 0; }
+a { color: inherit; text-underline-offset: 4px; }
+button, input, select, textarea { font: inherit; color: inherit; border-radius: 0; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.sr, .skip:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.skip:focus { position: fixed; z-index: 3; top: 8px; left: 8px; padding: 12px; background: #000; color: #fff; }
+
+/* A text button: the underline says which one is on. */
+.line { min-height: 44px; padding: 0; border: 0; background: none; text-decoration: underline 1px transparent; text-underline-offset: 6px; }
+.line:hover, .line[aria-expanded], #reset-form, #play { text-decoration-color: currentColor; }
+.line[aria-pressed="true"] { text-decoration: underline 3px; font-weight: 600; }
+.solid { min-height: 54px; padding: 2px 30px 0; border: 2px solid #000; background: #000; color: #fff; font-weight: 600; }
+.solid:hover { background: #fff; color: #000; }
+.solid:disabled { opacity: .6; cursor: progress; }
+
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 28px; padding: 12px var(--gutter) 0; }
+.name { padding: 6px 0; font: 400 27px/1.2 var(--display); text-decoration: none; }
+nav { display: flex; flex-wrap: wrap; gap: 0 clamp(16px, 2.4vw, 32px); }
+nav a { padding: 10px 0; text-decoration-color: transparent; }
+nav a:hover { text-decoration-color: currentColor; }
+
+.opening { display: grid; gap: 18px 48px; align-items: end; padding: clamp(28px, 4.4vw, 64px) var(--gutter) clamp(20px, 2.4vw, 36px); }
+h1 { font-size: clamp(44px, 7.6vw, 116px); line-height: .98; letter-spacing: -.015em; }
+.opening p { max-width: 24em; }
+@media (min-width: 900px) { .opening { grid-template-columns: 1fr 20em; } }
+
+/* ---------- Work ---------- */
+.workbar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 32px; padding: 0 var(--gutter) 10px; }
+.workbar h2 { font-size: 24px; }
+.filters { display: flex; gap: 22px; }
+.project { background: var(--field); color: var(--on); transition: background .2s; }
+.project.is-before { --field: #dcdcd8 !important; --on: #222 !important; }
+.art { display: block; width: 100%; height: auto; aspect-ratio: 1440 / 760; object-fit: cover; object-position: var(--crop, 50%) 50%; }
+.project__text { display: grid; gap: 4px 48px; padding: 16px var(--gutter) 34px; }
+.project h3 { font-size: clamp(36px, 4.7vw, 72px); }
+.project .line { justify-self: start; }
+.case { display: grid; gap: 8px 48px; }
+.case p { max-width: 38em; }
+.case div { display: flex; gap: 22px; }
+.empty { padding: 60px var(--gutter); }
+.beat { transform-box: fill-box; transform-origin: 50% 100%; }
+.is-playing .beat { animation: beat .52s cubic-bezier(.4, 0, .3, 1) calc(var(--i) * -.13s) 8 alternate; }
+@keyframes beat { from { transform: scaleY(1); } to { transform: scaleY(.25); } }
+@media (max-width: 699px) { .art { aspect-ratio: 1 / 1.08; } }
+@media (min-width: 900px) {
+  .project__text { grid-template-columns: 1fr 21em 11em; align-items: baseline; }
+  .project__text > .line { grid-column: 2; }
+  .case { grid-column: 1 / -1; grid-template-columns: 1fr 21em 11em; align-items: end; padding-top: 14px; }
+}
+
+/* ---------- Services, studio, contact ---------- */
+.services, .studio, .contact { display: grid; gap: 26px 48px; padding: clamp(52px, 7vw, 100px) var(--gutter) 0; }
+dl div { padding: 16px 0 18px; border-top: 1px solid #000; }
+dt { font: 400 clamp(24px, 2.3vw, 32px)/1.2 var(--display); }
+dd { max-width: 34em; margin-top: 4px; }
+.studio div > p { max-width: 34em; font-size: clamp(18px, 1.5vw, 21px); }
+.studio ul { display: grid; gap: 22px 40px; margin-top: 34px; }
+.studio strong { display: block; font: 400 clamp(26px, 2.6vw, 38px)/1.15 var(--display); }
+.contact { padding-bottom: clamp(52px, 7vw, 100px); }
+.contact h2 + p { max-width: 24em; margin: 14px 0; }
+.contact div > p a { display: inline-block; padding: 10px 0; }
+form { display: grid; gap: 20px; }
+label { display: block; margin-bottom: 6px; font-weight: 600; }
+input, select, textarea { display: block; width: 100%; min-height: 52px; padding: 12px 14px; border: 1px solid #000; background: #fff; }
+::placeholder { color: #616161; opacity: 1; }
+:is(input, select, textarea):focus-visible { outline-offset: 0; }
+[aria-invalid] { border-width: 2px; border-color: #b3200c; }
+.error, [data-save-error] { display: block; margin-top: 6px; color: #b3200c; font-weight: 600; }
+.error:empty, [data-save-error]:empty { display: none; }
+form .solid { justify-self: start; }
+#contact-success:focus { outline: 0; }
+#contact-success h3 { font-size: clamp(36px, 5vw, 72px); }
+#contact-success p { max-width: 30em; margin: 12px 0; }
+@media (min-width: 900px) {
+  .services, .studio, .contact { grid-template-columns: 1fr 2fr; }
+  dl div { display: grid; grid-template-columns: 1fr 1.35fr; gap: 32px; align-items: baseline; }
+  dd { margin: 0; }
+  .studio ul { grid-template-columns: 1fr 1fr; }
+}
+footer { padding: 18px var(--gutter) 90px; border-top: 1px solid #000; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } .is-playing .beat { animation-duration: 2.4s; animation-iteration-count: 2; } }

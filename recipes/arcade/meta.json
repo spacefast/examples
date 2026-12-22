@@ -4,7 +4,7 @@
   "slug": "arcade",
   "vertical": "Local & small business",
   "tech": "HTML5 canvas game",
-  "summary": "A neon barcade site whose hero is a playable retro brick-breaker game, wrapped around a real cabinets list, draft beer menu, events, and hours.",
+  "summary": "A Philadelphia arcade bar whose first screen is a playable cabinet. Any key starts it, and the games, beers and tournaments are set like high-score tables.",
   "order": 4,
   "live_url": "https://arcade.view.fast/",
   "setup_questions": [
@@ -14,18 +14,15 @@
     "Address, weekly hours, and any recurring event night (e.g. \"Tuesday Tetris tournament\")?"
   ],
   "photo_terms": [
-    "retro arcade bar neon glow cabinets row",
-    "vintage arcade machine joystick buttons close up",
-    "craft beer taps bar nightlife",
-    "neon sign arcade bar interior"
+    "dark arcade room lit cabinets stools"
   ],
   "sections": [
-    "Playable canvas hero mini-game with score and 'Press start' overlay",
-    "The cabinets — list of featured arcade games",
-    "On tap — rotating draft beer / cocktail list",
-    "Events — tournament nights and happy hour",
-    "Hours, location, age policy, and map",
-    "Footer with socials and private-event booking"
+    "Playable brick-breaker cabinet that starts on any key, beside today's event",
+    "The cabinets as a score table",
+    "Events and tournaments with today highlighted",
+    "Draft beers and house cocktails with prices",
+    "Hours, location and age policy",
+    "Back room request form"
   ],
-  "based_on": "A retro arcade bar in the vein of Barcade (Brooklyn) and Ground Kontrol (Portland) — classic cabinets, craft beer on draft, weekly high-score tournaments, neon-and-CRT aesthetic."
+  "based_on": "A neighborhood barcade with classic cabinets on free play, local draft beer and weekly high-score tournaments."
 }

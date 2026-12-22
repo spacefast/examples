@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pitch In</title>
+  <meta name="description" content="Shared to-do list that updates as people change it.">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Mukta:wght@400;600;800&display=swap">
+  <link rel="stylesheet" href="/pitch-in.css">
+  <noscript><style>.waiting { display: none; }</style></noscript>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <a class="brand" href="/" aria-current="page">Pitch In</a>
+      <nav aria-label="Main">
+        <a href="/list/">List</a>
+        <a href="/status/">Status</a>
+      </nav>
+      <div class="account" id="account"></div>
+    </header>
+    <main>
+      <h1>One to-do list for everyone with the link</h1>
+      <!-- home.js puts the list from /list/ here -->
+      <div id="list" aria-busy="true">
+        <ul class="items waiting" aria-hidden="true"><li></li><li></li><li></li><li></li></ul>
+        <p class="open"><a class="button" href="/list/">Open the list</a></p>
+      </div>
+    </main>
+    <p class="about">This page refreshes every 10 seconds, and the list page updates live. Anyone with the link can read the list; sign in to add, finish, edit, or delete your own items. Editors can change any item.</p>
+  </div>
+  <script src="/home.js"></script>
+  <script src="https://spacefast.com/badge.js" data-example="zero-perfect"></script>
+</body>
+</html>

@@ -1,22 +1,54 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Nav from '../components/Nav.astro';
-import Hero from '../components/Hero.astro';
-import WorkIndex from '../components/WorkIndex.astro';
-import AboutTeaser from '../components/AboutTeaser.astro';
+import Tone from '../components/Tone.astro';
 import Prints from '../components/Prints.astro';
 import Contact from '../components/Contact.astro';
-import Footer from '../components/Footer.astro';
+import { about, series, src, srcset, studio } from '../data/portfolio';
+
+const printed = series[1].photos[6];
 ---
 
-<Layout>
-  <Nav />
-  <main>
-    <Hero />
-    <WorkIndex />
-    <AboutTeaser />
-    <Prints />
-    <Contact />
-  </main>
-  <Footer />
+<Layout tone={series[0].photos[0].tone}>
+  <div id="work">
+    {
+      series.map((s, i) => {
+        const [photo] = s.photos;
+        return (
+          <Tone tone={photo.tone} class:list={['lead', i === 0 && 'lead--first']} label={s.title}>
+            <a href={`/series/${s.slug}`}>
+              <img
+                src={src(photo, 1600)}
+                srcset={srcset(photo)}
+                sizes="max(100vw, 110vh)"
+                width={photo.w}
+                height={photo.h}
+                alt={photo.alt}
+                style={`object-position:${photo.focus}`}
+                loading={i ? 'lazy' : 'eager'}
+                fetchpriority={i ? 'auto' : 'high'}
+              />
+              <h2>{s.title}</h2>
+              <p>{s.place}, {s.year} ({s.photos.length} frames)</p>
+            </a>
+            {i === 0 && (
+              <div class="lead__who">
+                <h1>{studio.name}</h1>
+                <p>{studio.role}<br />{studio.base}</p>
+              </div>
+            )}
+          </Tone>
+        );
+      })
+    }
+  </div>
+
+  <Tone tone={about.photo.tone} id="about" class="about">
+    <img src={src(about.photo, 1080)} srcset={srcset(about.photo)} sizes="(min-width: 800px) 50vw, 100vw" width={about.photo.w} height={about.photo.h} alt={about.photo.alt} loading="lazy" />
+    <div>
+      <h2>About</h2>
+      {about.bio.map((p) => <p>{p}</p>)}
+    </div>
+  </Tone>
+  <Prints photo={printed} />
+  <Contact tone={printed.tone} />
 </Layout>

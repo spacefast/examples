@@ -14,7 +14,7 @@ export default function Account() {
   if (!is_user_logged_in()) redirect(wp_login_url(home_url("/account/")));
   const user = get_userdata(get_current_user_id());
   return (
-    <section>
+    <section style={{ maxWidth: "36rem", margin: "0 auto", padding: "2rem 1.25rem" }}>
       <h1>Your account</h1>
       <p>Signed in as {user ? user.display_name : "you"}.</p>
     </section>

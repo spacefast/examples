@@ -1,10 +1,10 @@
 {
-  "name": "Lumen Analytics — FY2025 Revenue Review",
+  "name": "Lumen Analytics: FY2025 Revenue Review",
   "title": "Revenue analysis",
   "slug": "revenue-review",
   "vertical": "Data, internal & startup",
   "tech": "Vite + React",
-  "summary": "An interactive year-end SaaS revenue review — an executive KPI strip, an ARR bridge waterfall that sums, MRR movement, cohort retention, revenue mix, churn, and a base/bull/bear forecast.",
+  "summary": "A year-end SaaS revenue review set like a board paper: an ARR bridge you can scrub by quarter, monthly MRR, cohort retention, revenue mix, churn and a base, bull or bear forecast.",
   "order": 2,
   "live_url": "https://revenue-review.view.fast/",
   "setup_questions": [
@@ -14,19 +14,17 @@
     "What fiscal period should this cover (e.g. calendar 2025, FY ending June)?"
   ],
   "photo_terms": [
-    "abstract financial chart blue gradient background",
-    "professional headshot woman finance executive neutral",
-    "minimal data dashboard ui dark mode",
-    "corporate office boardroom presentation screen"
+    "printed board paper on a table",
+    "ledger with columns of figures"
   ],
   "sections": [
-    "Executive summary strip (ARR, Net Revenue Retention, gross logo churn, ACV, CAC payback months)",
-    "ARR bridge / waterfall chart: starting ARR + new + expansion − contraction − churned = ending ARR",
-    "MRR movement bar chart by month (new vs expansion vs contraction vs churned)",
-    "Cohort retention heatmap (signup month vs months-since-signup)",
-    "Revenue by plan tier (Starter / Growth / Enterprise) and by segment (SMB / Mid-Market / Enterprise)",
-    "Churn analysis with top stated churn reasons and a 'logos at risk' table",
-    "Next-year forecast with a base / bull / bear scenario toggle"
+    "ARR bridge as a ledger, for the full year or one quarter",
+    "Executive summary: ARR, net revenue retention, account churn, ACV, CAC payback",
+    "Monthly MRR movement: new, expansion, contraction, churned and net new",
+    "Cohort retention table by signup month",
+    "Revenue mix by plan tier or customer segment",
+    "Churn reasons and accounts at risk",
+    "FY2026 forecast: base, bull and bear"
   ],
-  "based_on": "A Series B SaaS company's annual board-deck revenue review rendered as an interactive web page — the kind of ARR/MRR breakdown ChartMogul, Mosaic, or a VP of Finance assembles for the board (analytics SaaS at ~$14M ARR, 112% net revenue retention)."
+  "based_on": "A Series B SaaS company's annual board-deck revenue review: the ARR and MRR breakdown a VP of Finance assembles for the board (analytics SaaS at about $14M ARR, 112% net revenue retention)."
 }

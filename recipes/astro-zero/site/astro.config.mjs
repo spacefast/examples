@@ -1,26 +1,28 @@
 import preact from "@astrojs/preact";
-import spacefast from "@spacefast/astro";
+import { spacefastAstro } from "@spacefast/astro";
 import { defineConfig } from "astro/config";
 
-// Marginalia is a fully static Astro build that happens to sit in front of a
-// Spacefast Zero capsule. Nothing renders at request time: `astro build` writes
-// flat HTML into dist/, `scripts/stage-capsule.mjs` drops the capsule sources in
-// beside it, and `sf build dist` compiles the server half into the version.
+// sf dev starts the app on another port. In a Space the pages and the app share one address.
+const localApp = process.env.SPACE_URL;
+
 export default defineConfig({
   site: "https://astro-zero.view.fast",
-  outDir: "./dist",
+  // Pages go in public/, next to the server code that scripts/stage-app.mjs adds.
+  outDir: "dist/public",
   compressHTML: true,
   integrations: [
     preact(),
-    spacefast({
-      mode: "static",
-      // Inline rules merge ahead of the `_headers` file in this directory; the
-      // integration compiles both, fails the build on a bad rule, mirrors them
-      // in `astro dev`, and writes the merged files into dist/.
+    // These rules are merged with the _headers file and written into dist/public/.
+    spacefastAstro({
       redirects: [
         "/latest  /posts/static-isnt-the-opposite-of-alive  302",
         "/comments  /posts/your-comment-section-is-a-database  301",
       ],
     }),
   ],
+  vite: {
+    server: {
+      proxy: localApp ? { "/wp-json": { target: localApp, changeOrigin: true } } : {},
+    },
+  },
 });

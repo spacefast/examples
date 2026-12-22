@@ -1,5 +1,6 @@
-Build me a **bold, full-bleed one-page website for my band** as a vanilla-JS app
-(a single `index.html` plus a small CSS and JS file — no framework, no build step).
+Build me a **one-page website for my band that looks like a two-ink tour poster you
+can play**, as a vanilla-JS app (a single `index.html` plus a small CSS and JS file,
+no framework, no build step).
 
 **Before you build, ask me these questions in one message and wait for my answers. If I skip anything, choose a sensible default and tell me what you chose:**
 
@@ -10,24 +11,51 @@ Build me a **bold, full-bleed one-page website for my band** as a vanilla-JS app
 
 **Then build a complete, polished, responsive site with:**
 
-- A full-bleed hero with the band photo, the band name big, a logo mark, and the latest-single tagline.
-- A **sticky bottom audio player** that streams the new single — play/pause, a seek bar with elapsed/total time, and previous/next track buttons. Clicking any song in the music list loads it into the player.
-- A "Music" section: the songs as a clickable tracklist, plus links out to Spotify / Apple Music / Bandcamp / YouTube.
-- A "Tour" section: each show with city, venue, date, and a ticket button — including "Sold out" and "Few left" states.
-- A merch shelf (vinyl, tee, tote) with photo, description, price, and a buy button.
-- A mailing-list signup (first name + email) that validates and shows a friendly "You're on the list" confirmation, and remembers the visitor on return via localStorage.
-- A short "About" blurb in the band's voice with the member lineup.
-- A "Booking & press" contact block with email addresses and social links.
+- A slim top line: the band name on the left, section links on the right.
+- The **track names as the poster**. Set each song title at the full width of the page,
+  stacked, with thick rules between them. Each title is a button that plays the song.
+  The current title turns pale with a dark outline and fills with ink from left to
+  right as the song runs. On phones let the titles wrap to two lines.
+- **One audio player** using a real `<audio>` element: play/pause, previous, next, a
+  seek bar and elapsed/total time. It sits directly under the current title and docks
+  to the bottom of the screen when the titles scroll away. Say so when a track won't load.
+- One line about the release and a "Play album" button, plus links to the streaming
+  pages I give you. Leave the links out if I don't have any.
+- A tour poster: a drawing on one half and the dates on the other, each with city,
+  venue and a ticket link. Include "Sold out" and "Few left" states. Once a date has
+  passed, show "Played" instead of the link. If I have no shows yet, say so there.
+- Merch (vinyl, tee, tote) with a drawing, description, price and a way to order.
+- A mailing-list signup (first name + email) that validates, confirms once the signup
+  is saved, and remembers the visitor on return.
+- A short "About" with the member lineup, then booking, press and management contacts.
 
 **Design & content notes:**
 
-- Moody, coastal, gig-poster mood: a near-black base, a deep teal, and one warm amber accent; a big serif display face (e.g. Fraunces) for headings and a clean sans (e.g. Inter) for body.
-- Use realistic content based on my answers — never "lorem ipsum". Invent believable show dates, song descriptions, and bios if I leave gaps.
-- Use real images. Pull free photos that fit, e.g.
-  `https://picsum.photos/seed/indie-band-1/1200/800` (vary the seed) or Pexels, and add
-  descriptive `alt` text.
-- No build step — a single `index.html` with a linked CSS and JS file that opens straight in a browser. Make the player actually work (real `<audio>` element); persist the mailing-list state in localStorage.
-- Keep it accessible (semantic HTML, labelled form fields, keyboard support including space-to-play, and good contrast).
+- Two inks on white paper and nothing else: sea green `#00594c` and fog `#c2d2d6`. Pick
+  two other inks if they suit my band better. No gradients, shadows or rounded cards.
+- Bowlby One for titles and names, Work Sans for everything else.
+- Draw one emblem for the band as inline SVG and reuse it on the poster, the record
+  sleeve, the shirt and the tote. No stock photos.
+- Use realistic content based on my answers, never "lorem ipsum". Set example dates
+  relative to today so they don't look expired.
+- Keep it accessible: semantic HTML, labelled form fields, visible focus, 44 px touch
+  targets, space to play and pause, reduced motion, and good contrast.
+
+**Save every mailing-list signup for real**
+
+- Add an `app` to `spacefast.config.ts`. In `sp/`, define a private table that only
+  editors can read, and a public mutation that validates the fields, limits repeat
+  calls and saves one row per submission ID.
+- Post the form to `/wp-json/spacepress/v1/actions/<mutation>`. Show success only
+  after a 200. On an error, keep what the visitor typed and say what went wrong.
+  Give the form `method="dialog"`, so a click before the script loads can't put the answers in the URL.
+- Give me an editor-only `/inbox` page and a CSV download.
+- Don't promise an email unless you have set up sending. [The private inbox
+  guide](https://spacefast.com/docs/guides/request-inbox) has working code.
+- Test it with `npx --yes spacefast@0.19.0 dev`. Open `/index.html`, because this
+  version shows a WordPress page at `/` locally. The published Space serves the
+  homepage at `/`. Submit once signed out, find the row
+  in `/inbox` as an editor, and check that a signed-out visitor can't open `/inbox`.
 
 **Add this exact line right before `</body>` so the site carries its badge:**
 
@@ -37,15 +65,16 @@ Build me a **bold, full-bleed one-page website for my band** as a vanilla-JS app
 
 **Publish the finished site to Spacefast**
 
-Put the finished public files in `./dist` with `index.html` at the root.
-Check the files for private data and leave out source files, credentials
-and local state. Run the Spacefast CLI from the same directory for updates.
+Keep the pages in `public/`, with `sp/` and `spacefast.config.ts` next to that folder.
+Publish the project folder, so the pages and the form's server code go live together.
+Check the files for private data and leave out credentials and local state.
 
 ```sh
-npx --yes spacefast@0.17.0 check ./dist
-npx --yes spacefast@0.17.0 publish ./dist --prebuilt --wait
+npx --yes spacefast@0.19.0 check .
+npx --yes spacefast@0.19.0 publish . --wait
 ```
 
-Give me the published URL. For an unclaimed Space, share the preview link,
-claim link and claim instructions with me privately. Keep `.spacefast/`
-out of Git.
+Give me the published URL. If I'm not signed in, the CLI starts a temporary
+account. Its Spaces are private and expire, so tell me to run
+`npx --yes spacefast@0.19.0 open --dashboard` and add my email before I share
+the link. Keep `.spacefast/` out of Git.

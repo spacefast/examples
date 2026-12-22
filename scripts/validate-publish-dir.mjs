@@ -1,5 +1,6 @@
 #!/usr/bin/env bun
 
+import { existsSync } from "node:fs";
 import { readdir } from "node:fs/promises";
 import path from "node:path";
 
@@ -8,7 +9,10 @@ if (!slug || !inputDir) {
   throw new Error("Usage: bun scripts/validate-publish-dir.mjs <slug> <publish-directory>");
 }
 
-const root = path.resolve(inputDir);
+// A site with server code keeps its pages in public/, which becomes the Space's root.
+const project = path.resolve(inputDir);
+const pages = path.join(project, "public");
+const root = existsSync(path.join(pages, "index.html")) ? pages : project;
 const files = [];
 const walk = async (directory) => {
   for (const entry of await readdir(directory, { withFileTypes: true })) {

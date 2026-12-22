@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Northbound Studio, Portland</title>
+  <meta name="description" content="Northbound is a brand and web design studio in Portland, Oregon. Identity, websites, art direction, and motion." />
+  <meta name="theme-color" content="#ffffff" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Northbound Studio" />
+  <meta property="og:description" content="Brand identity, web design, art direction, and motion in Portland, Oregon." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23fff' d='M0 0h32v32H0z'/%3E%3Cpath d='M16 2l11 26-11-7-11 7z'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;600&family=Gloock&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header id="top">
+    <a class="name" href="#top">Northbound</a>
+    <nav aria-label="Primary">
+      <a href="#work">Work</a>
+      <a href="#services">Services</a>
+      <a href="#studio">Studio</a>
+      <a href="#contact">Start a project</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="opening">
+      <h1>Brand and web design in Portland.</h1>
+      <p>Northbound is a four-person studio. We design identities, websites, packaging, and motion.</p>
+    </section>
+
+    <section id="work" aria-labelledby="work-title">
+      <div class="workbar">
+        <h2 id="work-title">Selected work</h2>
+        <div class="filters" role="group" aria-label="Filter work by discipline">
+          <button type="button" class="line" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="line" data-filter="branding" aria-pressed="false">Branding</button>
+          <button type="button" class="line" data-filter="web" aria-pressed="false">Web</button>
+          <button type="button" class="line" data-filter="motion" aria-pressed="false">Motion</button>
+        </div>
+        <p class="sr" id="work-count" role="status"></p>
+      </div>
+      <article class="project" data-cats="branding web" style="--field:var(--sorrel);--on:var(--on-sorrel)">
+        <img class="art" id="pack" src="work/sorrel.svg" style="--crop:40%" width="1440" height="760" alt="Carton, dropper bottle, jar and tube with burgundy lettering; each label ends in a hand-cut fringe" />
+        <div class="project__text">
+          <h3>Sorrel &amp; Thrum</h3>
+          <p>Naming, packaging, and storefront for a botanical skincare line.</p>
+          <p>Branding and Web</p>
+          <button type="button" class="line" id="case-toggle" aria-expanded="false" aria-controls="case">View case study</button>
+          <div class="case" id="case" hidden>
+            <p>
+              Sorrel &amp; Thrum had a finished product line and no brand system. Over two weeks we ran
+              positioning workshops, drew a botanical wordmark and packaging grid, and built their storefront.
+            </p>
+            <div role="group" aria-label="Packaging before and after">
+              <button type="button" class="line" data-pack="sorrel-before" aria-pressed="false">Before</button>
+              <button type="button" class="line" data-pack="sorrel" aria-pressed="true">After</button>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="project" data-cats="web" style="--field:var(--pellam);--on:var(--on-pellam)">
+        <img class="art" src="work/pellam.svg" style="--crop:100%" width="1440" height="760" alt="Pellam Quay website on a computer and a phone, with a harbor sunset and a room to book" loading="lazy" />
+        <div class="project__text">
+          <h3>Pellam Quay</h3>
+          <p>Booking site for a coastal hospitality group.</p>
+          <p>Web</p>
+        </div>
+      </article>
+      <article class="project" data-cats="motion branding" style="--field:var(--otterhum);--on:var(--on-otterhum)">
+        <svg class="art" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice" role="img" aria-label="The Otterhum logo, a ring of rounded sound bars above the name, beside four app icons showing other positions"><g transform="translate(720 286)"><g transform="rotate(0) translate(0 -104)"><rect class="beat" style="--i:0" x="-9" y="-48.0" width="18" height="57.0" rx="9" fill="#17130a"/></g><g transform="rotate(15) translate(0 -104)"><rect class="beat" style="--i:1" x="-9" y="-76.8" width="18" height="85.8" rx="9" fill="#17130a"/></g><g transform="rotate(30) translate(0 -104)"><rect class="beat" style="--i:2" x="-9" y="-33.6" width="18" height="42.6" rx="9" fill="#17130a"/></g><g transform="rotate(45) translate(0 -104)"><rect class="beat" style="--i:3" x="-9" y="-96.0" width="18" height="105.0" rx="9" fill="#17130a"/></g><g transform="rotate(60) translate(0 -104)"><rect class="beat" style="--i:4" x="-9" y="-57.6" width="18" height="66.6" rx="9" fill="#17130a"/></g><g transform="rotate(75) translate(0 -104)"><rect class="beat" style="--i:5" x="-9" y="-86.4" width="18" height="95.4" rx="9" fill="#17130a"/></g><g transform="rotate(90) translate(0 -104)"><rect class="beat" style="--i:6" x="-9" y="-43.2" width="18" height="52.2" rx="9" fill="#17130a"/></g><g transform="rotate(105) translate(0 -104)"><rect class="beat" style="--i:7" x="-9" y="-67.2" width="18" height="76.2" rx="9" fill="#17130a"/></g><g transform="rotate(120) translate(0 -104)"><rect class="beat" style="--i:8" x="-9" y="-48.0" width="18" height="57.0" rx="9" fill="#17130a"/></g><g transform="rotate(135) translate(0 -104)"><rect class="beat" style="--i:9" x="-9" y="-76.8" width="18" height="85.8" rx="9" fill="#17130a"/></g><g transform="rotate(150) translate(0 -104)"><rect class="beat" style="--i:10" x="-9" y="-33.6" width="18" height="42.6" rx="9" fill="#17130a"/></g><g transform="rotate(165) translate(0 -104)"><rect class="beat" style="--i:11" x="-9" y="-96.0" width="18" height="105.0" rx="9" fill="#17130a"/></g><g transform="rotate(180) translate(0 -104)"><rect class="beat" style="--i:12" x="-9" y="-57.6" width="18" height="66.6" rx="9" fill="#17130a"/></g><g transform="rotate(195) translate(0 -104)"><rect class="beat" style="--i:13" x="-9" y="-86.4" width="18" height="95.4" rx="9" fill="#17130a"/></g><g transform="rotate(210) translate(0 -104)"><rect class="beat" style="--i:14" x="-9" y="-43.2" width="18" height="52.2" rx="9" fill="#17130a"/></g><g transform="rotate(225) translate(0 -104)"><rect class="beat" style="--i:15" x="-9" y="-67.2" width="18" height="76.2" rx="9" fill="#17130a"/></g><g transform="rotate(240) translate(0 -104)"><rect class="beat" style="--i:16" x="-9" y="-48.0" width="18" height="57.0" rx="9" fill="#17130a"/></g><g transform="rotate(255) translate(0 -104)"><rect class="beat" style="--i:17" x="-9" y="-76.8" width="18" height="85.8" rx="9" fill="#17130a"/></g><g transform="rotate(270) translate(0 -104)"><rect class="beat" style="--i:18" x="-9" y="-33.6" width="18" height="42.6" rx="9" fill="#17130a"/></g><g transform="rotate(285) translate(0 -104)"><rect class="beat" style="--i:19" x="-9" y="-96.0" width="18" height="105.0" rx="9" fill="#17130a"/></g><g transform="rotate(300) translate(0 -104)"><rect class="beat" style="--i:20" x="-9" y="-57.6" width="18" height="66.6" rx="9" fill="#17130a"/></g><g transform="rotate(315) translate(0 -104)"><rect class="beat" style="--i:21" x="-9" y="-86.4" width="18" height="95.4" rx="9" fill="#17130a"/></g><g transform="rotate(330) translate(0 -104)"><rect class="beat" style="--i:22" x="-9" y="-43.2" width="18" height="52.2" rx="9" fill="#17130a"/></g><g transform="rotate(345) translate(0 -104)"><rect class="beat" style="--i:23" x="-9" y="-67.2" width="18" height="76.2" rx="9" fill="#17130a"/></g><circle r="104" fill="#17130a"/><circle r="54.08" fill="#ffcf1f"/></g><path fill="#17130a" d="M439.6 643L439.6 643Q428.7 643 419.2 638.9Q409.6 634.8 402.4 627.4Q395.3 620.0 391.1 610.4Q387 600.7 387 589.8L387 589.8Q387 578.4 391.0 568.5Q394.9 558.5 402 551.0Q409.0 543.5 418.4 539.4Q427.8 535.1 438.4 535.1L438.4 535.1Q449.4 535.1 458.9 539.3Q468.4 543.4 475.6 550.8Q482.8 558.1 486.9 567.9Q490.9 577.8 490.9 589.1L490.9 589.1Q490.9 600.3 487.0 610Q483 619.8 475.9 627.2Q468.8 634.6 459.5 638.8Q450.3 643 439.6 643ZM438.9 615.5L438.9 615.5Q444 615.5 448.5 613.5Q453 611.5 456.4 608.0Q459.8 604.5 461.6 599.6Q463.5 594.7 463.5 589.1L463.5 589.1Q463.5 583.6 461.5 578.8Q459.6 574 456.2 570.3Q452.8 566.6 448.4 564.6Q444 562.6 439.0 562.6L439.0 562.6Q433.9 562.6 429.5 564.6Q425.1 566.6 421.7 570.3Q418.3 574 416.4 578.8Q414.4 583.6 414.4 589.1L414.4 589.1Q414.4 594.5 416.4 599.4Q418.3 604.1 421.7 607.8Q425.1 611.5 429.5 613.5Q433.9 615.5 438.9 615.5ZM538.3 641.4L538.3 641.4Q530.4 641.4 524.5 639.5Q518.7 637.8 514.9 634Q511.0 630.3 509.2 624.5Q507.3 618.9 507.3 611.2L507.3 611.2L507.3 553Q507.3 549.5 507.9 546.6Q508.5 543.7 511.3 541.8Q514.2 540.0 520.9 540.0L520.9 540.0Q527.5 540.0 530.4 542.0Q533.3 544 533.8 547.1Q534.4 550.3 534.4 553.6L534.4 553.6L534.4 609.9Q534.4 611.5 534.7 612.6Q534.9 613.8 535.3 614.4Q535.8 615.0 536.5 615.3Q537.3 615.5 538.5 615.5L538.5 615.5Q542.4 615.5 545.5 616.1Q548.5 616.8 550.3 619.3Q552 621.9 552 627.9L552 627.9Q552 634.6 549.9 637.5Q547.8 640.3 544.6 640.8Q541.5 641.4 538.3 641.4ZM504.1 566.0L504.1 566.0L521.7 566.0L542.4 565.3Q545.7 565.3 548.8 565.9Q551.8 566.5 553.9 569.4Q555.9 572.2 555.9 579.1L555.9 579.1Q555.9 585.4 553.9 588.3Q551.8 591.1 548.8 591.9Q545.7 592.6 542.3 592.6L542.3 592.6L523.2 592.1L503.5 592.1Q498.4 591.9 496.5 588.9Q494.5 585.9 494.5 579.0L494.5 579.0Q494.5 572.5 496.9 569.3Q499.3 566.0 504.1 566.0ZM602.7 641.4L602.7 641.4Q594.8 641.4 588.9 639.5Q583.0 637.8 579.2 634Q575.4 630.3 573.5 624.5Q571.6 618.9 571.6 611.2L571.6 611.2L571.6 553Q571.6 549.5 572.3 546.6Q572.9 543.7 575.7 541.8Q578.5 540.0 585.3 540.0L585.3 540.0Q591.9 540.0 594.8 542.0Q597.6 544 598.2 547.1Q598.8 550.3 598.8 553.6L598.8 553.6L598.8 609.9Q598.8 611.5 599.0 612.6Q599.3 613.8 599.7 614.4Q600.1 615.0 600.9 615.3Q601.6 615.5 602.9 615.5L602.9 615.5Q606.8 615.5 609.8 616.1Q612.9 616.8 614.6 619.3Q616.4 621.9 616.4 627.9L616.4 627.9Q616.4 634.6 614.3 637.5Q612.1 640.3 609 640.8Q605.9 641.4 602.7 641.4ZM568.5 566.0L568.5 566.0L586.0 566.0L606.8 565.3Q610.0 565.3 613.1 565.9Q616.2 566.5 618.2 569.4Q620.3 572.2 620.3 579.1L620.3 579.1Q620.3 585.4 618.2 588.3Q616.2 591.1 613.1 591.9Q610.0 592.6 606.6 592.6L606.6 592.6L587.5 592.1L567.9 592.1Q562.8 591.9 560.9 588.9Q558.9 585.9 558.9 579.0L558.9 579.0Q558.9 572.5 561.3 569.3Q563.7 566.0 568.5 566.0ZM665.0 643L665.0 643Q653.7 643 645.9 639.3Q638.1 635.6 633.3 629.7Q628.5 623.8 626.3 616.9Q624 610 624 603.5L624 603.5Q624 591.7 629.3 582.7Q634.5 573.7 643.8 568.6Q653.1 563.5 665.1 563.5L665.1 563.5Q674.4 563.5 681 566.5Q687.6 569.5 691.7 574.1Q695.9 578.8 697.8 584.0Q699.8 589.3 699.8 593.8L699.8 593.8Q699.8 602.4 695.5 606.9Q691.4 611.4 684.8 611.4L684.8 611.4L652.8 611.4Q653.4 613.8 655.3 615.5Q657.1 617.2 660 618.2Q662.9 619.1 666.1 619.1L666.1 619.1Q669.5 619.1 672 618.8Q674.5 618.4 676.4 617.8Q678.3 617.2 679.9 616.6Q681.5 616 682.7 615.6Q684 615.3 685.2 615.3L685.2 615.3Q687.9 615.3 690.1 617.0Q692.4 618.9 694.2 622.5L694.2 622.5Q695.3 624.4 695.7 626.1Q696.1 627.9 696.1 629.4L696.1 629.4Q696.1 633.9 692.5 636.9Q688.8 639.9 681.9 641.4Q675 643 665.0 643ZM652.8 597.3L652.8 597.3L669.6 597.3Q671.7 597.3 672.7 596.4Q673.6 595.5 673.6 593.6L673.6 593.6Q673.6 591.7 672.5 590.4Q671.4 589 669.5 588.3Q667.5 587.6 664.8 587.6L664.8 587.6Q661.2 587.6 658.5 589.1Q655.8 590.5 654.4 592.7Q653.0 594.9 652.8 597.3ZM720 641.4L720 641.4Q713.3 641.4 710.4 639.3Q707.5 637.3 707.0 634.1Q706.5 630.9 706.5 627.5L706.5 627.5L706.5 578.6Q706.5 575.2 707.1 572.1Q707.7 569.0 710.5 567.1Q713.4 565.1 720.1 565.1L720.1 565.1Q726.8 565.1 729.5 567.0Q732.3 568.8 732.9 570.9Q733.5 573.1 733.5 574.3L733.5 574.3L731.1 573.4Q731.1 573.4 732.3 572.0Q733.5 570.7 735.8 568.9Q738.1 567.1 741.4 565.8Q744.6 564.4 748.6 564.4L748.6 564.4Q750 564.4 752.0 564.6Q754.0 564.9 756.4 565.5Q758.7 566.0 760.7 567.3Q762.8 568.5 764.0 570.4Q765.3 572.4 765.3 575.2L765.3 575.2Q765.3 582.7 762.1 588.0Q758.9 593.2 753.6 593.2L753.6 593.2Q750.8 593.2 749.5 592.8Q748.4 592.5 747.8 592.1Q747.3 591.7 746.6 591.3Q746.0 591.0 744.1 591.0L744.1 591.0Q741.9 591.0 740.0 591.5Q738.1 592 736.7 593.0Q735.3 594.1 734.5 595.5Q733.8 597.0 733.8 598.6L733.8 598.6L733.8 627.9Q733.8 631.1 733.2 634.3Q732.6 637.5 729.8 639.4Q726.9 641.4 720 641.4ZM784.5 641.4L784.5 641.4Q777.8 641.4 774.9 639.3Q772.0 637.3 771.5 634.1Q771 631 771 627.7L771 627.7L771 544.3Q771 540.9 771.6 537.8Q772.2 534.7 775.0 532.8Q777.9 530.8 784.6 530.8L784.6 530.8Q791.4 530.8 794.2 532.8Q796.9 534.9 797.5 537.9Q798.1 541 798.1 544.5L798.1 544.5L798.1 571.8Q800.4 569.6 804.2 567.5Q808.0 565.3 813.1 565.3L813.1 565.3Q822.8 565.3 830.4 570.3Q838.0 575.4 842.5 583.9Q847.0 592.5 847.0 603.3L847.0 603.3L847.0 627.9Q847.0 631.1 846.4 634.2Q845.8 637.3 843.1 639.3Q840.3 641.4 833.4 641.4L833.4 641.4Q826.8 641.4 823.9 639.4Q820.9 637.5 820.3 634.3Q819.8 631.1 819.8 627.5L819.8 627.5L819.8 603.1Q819.8 599.8 818.5 597.5Q817.3 595.1 815.1 593.8Q812.8 592.5 809.7 592.5L809.7 592.5Q805.6 592.5 802.2 595Q798.8 597.5 798.1 600.9L798.1 600.9L798.1 627.9Q798.1 631.1 797.5 634.3Q796.9 637.5 794.2 639.4Q791.4 641.4 784.5 641.4ZM889.8 641.0L889.8 641.0Q882.6 641.0 876.4 638.2Q870.1 635.4 865.5 630.2Q860.9 625 858.3 618.1Q855.8 611.2 855.8 603.1L855.8 603.1L855.8 578.6Q855.8 575.2 856.4 572.1Q857.0 569.0 859.8 567.0Q862.6 565 869.4 565L869.4 565Q876.3 565 879.1 567.0Q881.9 569.0 882.5 572.2Q883.0 575.4 883.0 578.8L883.0 578.8L883.0 603.1Q883.0 606.5 884.3 609.0Q885.6 611.4 888.1 612.6Q890.5 613.9 893.9 613.9L893.9 613.9Q897.1 613.9 899.5 612.5Q902.0 611.2 903.3 608.8Q904.6 606.4 904.6 603.1L904.6 603.1L904.6 578.5Q904.6 575.0 905.3 572.0Q905.9 568.9 908.7 567.0Q911.5 565 918.3 565L918.3 565Q925.2 565 928.0 567.0Q930.8 569.0 931.4 572.2Q932.0 575.4 932.0 578.6L932.0 578.6L932.0 628Q932.0 631.3 931.4 634.3Q930.8 637.3 927.9 639.3Q925.0 641.2 918.3 641.2L918.3 641.2Q913.4 641.2 910.6 640.1Q907.8 639.0 906.6 637.2Q905.4 635.5 905.2 633.8Q905.0 632.0 905.0 630.9L905.0 630.9L907.5 631.6Q907.5 631.6 906.3 633.0Q905.1 634.5 902.8 636.3Q900.5 638.2 897.2 639.6Q894 641.0 889.8 641.0ZM954.2 641.4L954.2 641.4Q947.4 641.4 944.6 639.3Q941.7 637.3 941.2 634.1Q940.7 631 940.7 627.7L940.7 627.7L940.7 578.6Q940.7 575.2 941.3 572.1Q941.9 569.0 944.7 567.1Q947.6 565.1 954.5 565.1L954.5 565.1Q961.2 565.1 964.3 567.8Q967.4 570.4 967.4 576.3L967.4 576.3L964.8 575.5Q964.8 575.5 965.9 573.9Q967.1 572.4 969.2 570.3Q971.4 568.1 974.6 566.6Q977.7 565 981.8 565L981.8 565Q986.4 565 990.3 566.2Q994.2 567.4 997.4 569.9Q1000.7 572.4 1003.1 576.0L1003.1 576.0Q1004.7 574 1007.6 571.5Q1010.4 568.9 1014.4 567.0Q1018.4 565 1023.3 565L1023.3 565Q1032.2 565 1038.4 569.5Q1044.6 574 1047.8 582.5Q1051.0 591.1 1051.0 603.3L1051.0 603.3L1051.0 627.7Q1051.0 631 1050.5 634.1Q1049.9 637.3 1047 639.3Q1044.2 641.4 1037.3 641.4L1037.3 641.4Q1030.5 641.4 1027.7 639.3Q1024.8 637.1 1024.3 634Q1023.8 630.9 1023.8 627.5L1023.8 627.5L1023.8 603.1Q1023.8 599.5 1022.9 597.2Q1022.1 594.9 1020.5 593.6Q1019.0 592.5 1016.6 592.5L1016.6 592.5Q1014 592.5 1012.4 593.5Q1010.9 594.5 1010.2 596.9Q1009.5 599.2 1009.5 603.3L1009.5 603.3L1009.5 627.7Q1009.5 631 1008.9 634.1Q1008.3 637.3 1005.5 639.3Q1002.6 641.4 995.7 641.4L995.7 641.4Q989.0 641.4 986.1 639.3Q983.3 637.1 982.7 634Q982.2 630.9 982.2 627.5L982.2 627.5L982.2 603.1Q982.2 599.5 981.5 597.1Q980.7 594.7 979.1 593.6Q977.6 592.5 975 592.5L975 592.5Q972 592.5 970.5 594.0Q969 595.5 968.5 597.9Q968.0 600.3 968.0 603.1L968.0 603.1L968.0 627.9Q968.0 631.1 967.4 634.3Q966.8 637.5 963.9 639.4Q961.1 641.4 954.2 641.4Z"/><rect x="90" y="110" width="220" height="220" fill="#17130a" rx="50" /><g transform="translate(200 220)"><g transform="rotate(0) translate(0 -42)"><rect x="-4" y="-19.0" width="8" height="23.0" rx="4" fill="#ffcf1f"/></g><g transform="rotate(15) translate(0 -42)"><rect x="-4" y="-38.0" width="8" height="42.0" rx="4" fill="#ffcf1f"/></g><g transform="rotate(30) translate(0 -42)"><rect x="-4" y="-17.1" width="8" height="21.1" rx="4" fill="#ffcf1f"/></g><g transform="rotate(45) translate(0 -42)"><rect x="-4" y="-30.4" width="8" height="34.4" rx="4" fill="#ffcf1f"/></g><g transform="rotate(60) translate(0 -42)"><rect x="-4" y="-22.8" width="8" height="26.8" rx="4" fill="#ffcf1f"/></g><g transform="rotate(75) translate(0 -42)"><rect x="-4" y="-26.6" width="8" height="30.6" rx="4" fill="#ffcf1f"/></g><g transform="rotate(90) translate(0 -42)"><rect x="-4" y="-13.3" width="8" height="17.3" rx="4" fill="#ffcf1f"/></g><g transform="rotate(105) translate(0 -42)"><rect x="-4" y="-34.2" width="8" height="38.2" rx="4" fill="#ffcf1f"/></g><g transform="rotate(120) translate(0 -42)"><rect x="-4" y="-19.0" width="8" height="23.0" rx="4" fill="#ffcf1f"/></g><g transform="rotate(135) translate(0 -42)"><rect x="-4" y="-38.0" width="8" height="42.0" rx="4" fill="#ffcf1f"/></g><g transform="rotate(150) translate(0 -42)"><rect x="-4" y="-17.1" width="8" height="21.1" rx="4" fill="#ffcf1f"/></g><g transform="rotate(165) translate(0 -42)"><rect x="-4" y="-30.4" width="8" height="34.4" rx="4" fill="#ffcf1f"/></g><g transform="rotate(180) translate(0 -42)"><rect x="-4" y="-22.8" width="8" height="26.8" rx="4" fill="#ffcf1f"/></g><g transform="rotate(195) translate(0 -42)"><rect x="-4" y="-26.6" width="8" height="30.6" rx="4" fill="#ffcf1f"/></g><g transform="rotate(210) translate(0 -42)"><rect x="-4" y="-13.3" width="8" height="17.3" rx="4" fill="#ffcf1f"/></g><g transform="rotate(225) translate(0 -42)"><rect x="-4" y="-34.2" width="8" height="38.2" rx="4" fill="#ffcf1f"/></g><g transform="rotate(240) translate(0 -42)"><rect x="-4" y="-19.0" width="8" height="23.0" rx="4" fill="#ffcf1f"/></g><g transform="rotate(255) translate(0 -42)"><rect x="-4" y="-38.0" width="8" height="42.0" rx="4" fill="#ffcf1f"/></g><g transform="rotate(270) translate(0 -42)"><rect x="-4" y="-17.1" width="8" height="21.1" rx="4" fill="#ffcf1f"/></g><g transform="rotate(285) translate(0 -42)"><rect x="-4" y="-30.4" width="8" height="34.4" rx="4" fill="#ffcf1f"/></g><g transform="rotate(300) translate(0 -42)"><rect x="-4" y="-22.8" width="8" height="26.8" rx="4" fill="#ffcf1f"/></g><g transform="rotate(315) translate(0 -42)"><rect x="-4" y="-26.6" width="8" height="30.6" rx="4" fill="#ffcf1f"/></g><g transform="rotate(330) translate(0 -42)"><rect x="-4" y="-13.3" width="8" height="17.3" rx="4" fill="#ffcf1f"/></g><g transform="rotate(345) translate(0 -42)"><rect x="-4" y="-34.2" width="8" height="38.2" rx="4" fill="#ffcf1f"/></g><circle r="42" fill="#ffcf1f"/><circle r="21.84" fill="#17130a"/></g><rect x="90" y="410" width="220" height="220" fill="#17130a" rx="50" /><g transform="translate(200 520)"><g transform="rotate(0) translate(0 -42)"><rect x="-4" y="-19.0" width="8" height="23.0" rx="4" fill="#ffcf1f"/></g><g transform="rotate(15) translate(0 -42)"><rect x="-4" y="-34.2" width="8" height="38.2" rx="4" fill="#ffcf1f"/></g><g transform="rotate(30) translate(0 -42)"><rect x="-4" y="-13.3" width="8" height="17.3" rx="4" fill="#ffcf1f"/></g><g transform="rotate(45) translate(0 -42)"><rect x="-4" y="-26.6" width="8" height="30.6" rx="4" fill="#ffcf1f"/></g><g transform="rotate(60) translate(0 -42)"><rect x="-4" y="-22.8" width="8" height="26.8" rx="4" fill="#ffcf1f"/></g><g transform="rotate(75) translate(0 -42)"><rect x="-4" y="-30.4" width="8" height="34.4" rx="4" fill="#ffcf1f"/></g><g transform="rotate(90) translate(0 -42)"><rect x="-4" y="-17.1" width="8" height="21.1" rx="4" fill="#ffcf1f"/></g><g transform="rotate(105) translate(0 -42)"><rect x="-4" y="-38.0" width="8" height="42.0" rx="4" fill="#ffcf1f"/></g><g transform="rotate(120) translate(0 -42)"><rect x="-4" y="-19.0" width="8" height="23.0" rx="4" fill="#ffcf1f"/></g><g transform="rotate(135) translate(0 -42)"><rect x="-4" y="-34.2" width="8" height="38.2" rx="4" fill="#ffcf1f"/></g><g transform="rotate(150) translate(0 -42)"><rect x="-4" y="-13.3" width="8" height="17.3" rx="4" fill="#ffcf1f"/></g><g transform="rotate(165) translate(0 -42)"><rect x="-4" y="-26.6" width="8" height="30.6" rx="4" fill="#ffcf1f"/></g><g transform="rotate(180) translate(0 -42)"><rect x="-4" y="-22.8" width="8" height="26.8" rx="4" fill="#ffcf1f"/></g><g transform="rotate(195) translate(0 -42)"><rect x="-4" y="-30.4" width="8" height="34.4" rx="4" fill="#ffcf1f"/></g><g transform="rotate(210) translate(0 -42)"><rect x="-4" y="-17.1" width="8" height="21.1" rx="4" fill="#ffcf1f"/></g><g transform="rotate(225) translate(0 -42)"><rect x="-4" y="-38.0" width="8" height="42.0" rx="4" fill="#ffcf1f"/></g><g transform="rotate(240) translate(0 -42)"><rect x="-4" y="-19.0" width="8" height="23.0" rx="4" fill="#ffcf1f"/></g><g transform="rotate(255) translate(0 -42)"><rect x="-4" y="-34.2" width="8" height="38.2" rx="4" fill="#ffcf1f"/></g><g transform="rotate(270) translate(0 -42)"><rect x="-4" y="-13.3" width="8" height="17.3" rx="4" fill="#ffcf1f"/></g><g transform="rotate(285) translate(0 -42)"><rect x="-4" y="-26.6" width="8" height="30.6" rx="4" fill="#ffcf1f"/></g><g transform="rotate(300) translate(0 -42)"><rect x="-4" y="-22.8" width="8" height="26.8" rx="4" fill="#ffcf1f"/></g><g transform="rotate(315) translate(0 -42)"><rect x="-4" y="-30.4" width="8" height="34.4" rx="4" fill="#ffcf1f"/></g><g transform="rotate(330) translate(0 -42)"><rect x="-4" y="-17.1" width="8" height="21.1" rx="4" fill="#ffcf1f"/></g><g transform="rotate(345) translate(0 -42)"><rect x="-4" y="-38.0" width="8" height="42.0" rx="4" fill="#ffcf1f"/></g><circle r="42" fill="#ffcf1f"/><circle r="21.84" fill="#17130a"/></g><rect x="1130" y="110" width="220" height="220" fill="#17130a" rx="50" /><g transform="translate(1240 220)"><g transform="rotate(0) translate(0 -42)"><rect x="-4" y="-19.0" width="8" height="23.0" rx="4" fill="#ffcf1f"/></g><g transform="rotate(15) translate(0 -42)"><rect x="-4" y="-26.6" width="8" height="30.6" rx="4" fill="#ffcf1f"/></g><g transform="rotate(30) translate(0 -42)"><rect x="-4" y="-17.1" width="8" height="21.1" rx="4" fill="#ffcf1f"/></g><g transform="rotate(45) translate(0 -42)"><rect x="-4" y="-34.2" width="8" height="38.2" rx="4" fill="#ffcf1f"/></g><g transform="rotate(60) translate(0 -42)"><rect x="-4" y="-22.8" width="8" height="26.8" rx="4" fill="#ffcf1f"/></g><g transform="rotate(75) translate(0 -42)"><rect x="-4" y="-38.0" width="8" height="42.0" rx="4" fill="#ffcf1f"/></g><g transform="rotate(90) translate(0 -42)"><rect x="-4" y="-13.3" width="8" height="17.3" rx="4" fill="#ffcf1f"/></g><g transform="rotate(105) translate(0 -42)"><rect x="-4" y="-30.4" width="8" height="34.4" rx="4" fill="#ffcf1f"/></g><g transform="rotate(120) translate(0 -42)"><rect x="-4" y="-19.0" width="8" height="23.0" rx="4" fill="#ffcf1f"/></g><g transform="rotate(135) translate(0 -42)"><rect x="-4" y="-26.6" width="8" height="30.6" rx="4" fill="#ffcf1f"/></g><g transform="rotate(150) translate(0 -42)"><rect x="-4" y="-17.1" width="8" height="21.1" rx="4" fill="#ffcf1f"/></g><g transform="rotate(165) translate(0 -42)"><rect x="-4" y="-34.2" width="8" height="38.2" rx="4" fill="#ffcf1f"/></g><g transform="rotate(180) translate(0 -42)"><rect x="-4" y="-22.8" width="8" height="26.8" rx="4" fill="#ffcf1f"/></g><g transform="rotate(195) translate(0 -42)"><rect x="-4" y="-38.0" width="8" height="42.0" rx="4" fill="#ffcf1f"/></g><g transform="rotate(210) translate(0 -42)"><rect x="-4" y="-13.3" width="8" height="17.3" rx="4" fill="#ffcf1f"/></g><g transform="rotate(225) translate(0 -42)"><rect x="-4" y="-30.4" width="8" height="34.4" rx="4" fill="#ffcf1f"/></g><g transform="rotate(240) translate(0 -42)"><rect x="-4" y="-19.0" width="8" height="23.0" rx="4" fill="#ffcf1f"/></g><g transform="rotate(255) translate(0 -42)"><rect x="-4" y="-26.6" width="8" height="30.6" rx="4" fill="#ffcf1f"/></g><g transform="rotate(270) translate(0 -42)"><rect x="-4" y="-17.1" width="8" height="21.1" rx="4" fill="#ffcf1f"/></g><g transform="rotate(285) translate(0 -42)"><rect x="-4" y="-34.2" width="8" height="38.2" rx="4" fill="#ffcf1f"/></g><g transform="rotate(300) translate(0 -42)"><rect x="-4" y="-22.8" width="8" height="26.8" rx="4" fill="#ffcf1f"/></g><g transform="rotate(315) translate(0 -42)"><rect x="-4" y="-38.0" width="8" height="42.0" rx="4" fill="#ffcf1f"/></g><g transform="rotate(330) translate(0 -42)"><rect x="-4" y="-13.3" width="8" height="17.3" rx="4" fill="#ffcf1f"/></g><g transform="rotate(345) translate(0 -42)"><rect x="-4" y="-30.4" width="8" height="34.4" rx="4" fill="#ffcf1f"/></g><circle r="42" fill="#ffcf1f"/><circle r="21.84" fill="#17130a"/></g><rect x="1130" y="410" width="220" height="220" fill="#17130a" rx="50" /><g transform="translate(1240 520)"><g transform="rotate(0) translate(0 -42)"><rect x="-4" y="-19.0" width="8" height="23.0" rx="4" fill="#ffcf1f"/></g><g transform="rotate(15) translate(0 -42)"><rect x="-4" y="-13.3" width="8" height="17.3" rx="4" fill="#ffcf1f"/></g><g transform="rotate(30) translate(0 -42)"><rect x="-4" y="-22.8" width="8" height="26.8" rx="4" fill="#ffcf1f"/></g><g transform="rotate(45) translate(0 -42)"><rect x="-4" y="-17.1" width="8" height="21.1" rx="4" fill="#ffcf1f"/></g><g transform="rotate(60) translate(0 -42)"><rect x="-4" y="-19.0" width="8" height="23.0" rx="4" fill="#ffcf1f"/></g><g transform="rotate(75) translate(0 -42)"><rect x="-4" y="-13.3" width="8" height="17.3" rx="4" fill="#ffcf1f"/></g><g transform="rotate(90) translate(0 -42)"><rect x="-4" y="-22.8" width="8" height="26.8" rx="4" fill="#ffcf1f"/></g><g transform="rotate(105) translate(0 -42)"><rect x="-4" y="-17.1" width="8" height="21.1" rx="4" fill="#ffcf1f"/></g><g transform="rotate(120) translate(0 -42)"><rect x="-4" y="-19.0" width="8" height="23.0" rx="4" fill="#ffcf1f"/></g><g transform="rotate(135) translate(0 -42)"><rect x="-4" y="-13.3" width="8" height="17.3" rx="4" fill="#ffcf1f"/></g><g transform="rotate(150) translate(0 -42)"><rect x="-4" y="-22.8" width="8" height="26.8" rx="4" fill="#ffcf1f"/></g><g transform="rotate(165) translate(0 -42)"><rect x="-4" y="-17.1" width="8" height="21.1" rx="4" fill="#ffcf1f"/></g><g transform="rotate(180) translate(0 -42)"><rect x="-4" y="-19.0" width="8" height="23.0" rx="4" fill="#ffcf1f"/></g><g transform="rotate(195) translate(0 -42)"><rect x="-4" y="-13.3" width="8" height="17.3" rx="4" fill="#ffcf1f"/></g><g transform="rotate(210) translate(0 -42)"><rect x="-4" y="-22.8" width="8" height="26.8" rx="4" fill="#ffcf1f"/></g><g transform="rotate(225) translate(0 -42)"><rect x="-4" y="-17.1" width="8" height="21.1" rx="4" fill="#ffcf1f"/></g><g transform="rotate(240) translate(0 -42)"><rect x="-4" y="-19.0" width="8" height="23.0" rx="4" fill="#ffcf1f"/></g><g transform="rotate(255) translate(0 -42)"><rect x="-4" y="-13.3" width="8" height="17.3" rx="4" fill="#ffcf1f"/></g><g transform="rotate(270) translate(0 -42)"><rect x="-4" y="-22.8" width="8" height="26.8" rx="4" fill="#ffcf1f"/></g><g transform="rotate(285) translate(0 -42)"><rect x="-4" y="-17.1" width="8" height="21.1" rx="4" fill="#ffcf1f"/></g><g transform="rotate(300) translate(0 -42)"><rect x="-4" y="-19.0" width="8" height="23.0" rx="4" fill="#ffcf1f"/></g><g transform="rotate(315) translate(0 -42)"><rect x="-4" y="-13.3" width="8" height="17.3" rx="4" fill="#ffcf1f"/></g><g transform="rotate(330) translate(0 -42)"><rect x="-4" y="-22.8" width="8" height="26.8" rx="4" fill="#ffcf1f"/></g><g transform="rotate(345) translate(0 -42)"><rect x="-4" y="-17.1" width="8" height="21.1" rx="4" fill="#ffcf1f"/></g><circle r="42" fill="#ffcf1f"/><circle r="21.84" fill="#17130a"/></g></svg>
+        <div class="project__text">
+          <h3>Otterhum</h3>
+          <p>Animated identity system for a music discovery app.</p>
+          <p>Motion and Branding</p>
+          <button type="button" class="line" id="play">Play the logo</button>
+        </div>
+      </article>
+      <article class="project" data-cats="branding" style="--field:var(--mothlamp);--on:var(--on-mothlamp)">
+        <img class="art" src="work/mothlamp.svg" style="--crop:64%" width="1440" height="760" alt="Coffee bags, a cup and a poster printed with a large moth in butter yellow, midnight blue and orange" loading="lazy" />
+        <div class="project__text">
+          <h3>Mothlamp Coffee</h3>
+          <p>Packaging and identity for a coffee roaster.</p>
+          <p>Branding</p>
+        </div>
+      </article>
+      <article class="project" data-cats="web motion" style="--field:var(--tonnewell);--on:var(--on-tonnewell)">
+        <img class="art" src="work/tonnewell.svg" width="1440" height="760" alt="Twelve monthly stacks of blocks falling from eight in January to one in December" loading="lazy" />
+        <div class="project__text">
+          <h3>Tonnewell</h3>
+          <p>Website and data graphics for a carbon-accounting platform.</p>
+          <p>Web and Motion</p>
+        </div>
+      </article>
+      <article class="project" data-cats="branding" style="--field:var(--quillfen);--on:var(--on-quillfen)">
+        <img class="art" src="work/quillfen.svg" width="1440" height="760" alt="Four illustrated book covers: Salt Ledger, The Reed Cutters, Low Country High Water, and Forty Herons" loading="lazy" />
+        <div class="project__text">
+          <h3>Quillfen Press</h3>
+          <p>Identity and book design for an independent publisher.</p>
+          <p>Branding</p>
+        </div>
+      </article>
+      <p class="empty" id="work-empty" hidden>No projects in this category.</p>
+    </section>
+
+    <section class="services" id="services" aria-labelledby="services-title">
+      <h2 id="services-title">Services</h2>
+      <dl>
+        <div><dt>Brand identity</dt><dd>Naming, logo systems, typography, color, voice, and brand guidelines.</dd></div>
+        <div><dt>Web design &amp; build</dt><dd>Marketing sites and storefronts designed, coded, and connected to an editable CMS.</dd></div>
+        <div><dt>Art direction</dt><dd>Photography, packaging, and campaign direction across print and web.</dd></div>
+        <div><dt>Motion &amp; film</dt><dd>Logo animation, product demos, and short-form video.</dd></div>
+      </dl>
+    </section>
+
+    <section class="studio" id="studio" aria-labelledby="studio-title">
+      <h2 id="studio-title">Studio</h2>
+      <div>
+        <p>
+          Founded in Portland in 2017, Northbound works directly with founders and product teams.
+          The four people designing your work are the people in every meeting.
+        </p>
+        <ul aria-label="The Northbound team">
+          <li><strong>Mara Lindqvist</strong> Founder &amp; Creative Director</li>
+          <li><strong>Devon Pryce</strong> Design Director</li>
+          <li><strong>Ana Sofía Reyes</strong> Brand Strategist</li>
+          <li><strong>Kai Tanaka</strong> Motion Lead</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <div>
+        <h2 id="contact-title">Start a project</h2>
+        <p>Send a note with your scope and timeline. Submissions go directly to our studio inbox.</p>
+        <p><a href="mailto:hello@example.com">hello@example.com</a><br />Monday to Friday, 9 am to 5 pm PT</p>
+      </div>
+      <form method="dialog" id="contact-form" novalidate>
+        <p>
+          <label for="name">Name</label>
+          <input type="text" id="name" name="name" autocomplete="name" maxlength="120" required aria-describedby="name-error" />
+          <span class="error" id="name-error"></span>
+        </p>
+        <p>
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" autocomplete="email" maxlength="191" required aria-describedby="email-error" />
+          <span class="error" id="email-error"></span>
+        </p>
+        <p>
+          <label for="project-type">Project type</label>
+          <select id="project-type" name="project-type" required aria-describedby="project-type-error">
+            <option value="" disabled selected>Select a service</option>
+            <option>Brand identity</option>
+            <option>Website design &amp; build</option>
+            <option>Brand + website</option>
+            <option>Art direction</option>
+            <option>Motion &amp; film</option>
+            <option>Not sure yet</option>
+          </select>
+          <span class="error" id="project-type-error"></span>
+        </p>
+        <p>
+          <label for="message">Project details</label>
+          <textarea id="message" name="message" rows="4" maxlength="5000" required aria-describedby="message-error" placeholder="Coffee roaster launching in spring, looking for brand identity and an online shop."></textarea>
+          <span class="error" id="message-error"></span>
+        </p>
+        <example-notice></example-notice>
+        <button class="solid" type="submit">Send inquiry</button>
+      </form>
+      <div id="contact-success" role="status" tabindex="-1" hidden>
+        <h3>Inquiry sent</h3>
+        <p id="success-body"></p>
+        <button class="line" type="button" id="reset-form">Send another inquiry</button>
+      </div>
+    </section>
+  </main>
+
+  <footer><p>© <span id="year">2026</span> Northbound Studio, Portland, Oregon.</p></footer>
+
+  <script src="save-reply.js"></script>
+  <script src="app.js"></script>
+  <script src="https://spacefast.com/badge.js" data-example="studio"></script>
+</body>
+</html>

@@ -1,37 +1,30 @@
 # Proposal for Acme Co.
 
-A personalized client **sales proposal** page, built as a small static Astro project for a
-fictional brand-and-website studio, **Meridian & Co.**, pitching a *Brand & Website Refresh*
-to **Acme Co.** It opens on a dark navy cover that reads "Prepared for Acme Co." over a dimmed
-handshake photo, with the project title set in Fraunces, the proposal number and validity dates
-in mono, and three headline outcome cards (14 weeks to launch, one brand system, +38% projected
-leads). From there it scrolls through a real proposal: a signed **intro letter**, a **scope of
-work** grid of four workstreams each with a fixed-scope deliverable checklist, a **five-phase
-gated timeline** with week ranges and end-of-phase milestones, three **selectable pricing tiers**
-(Essential $18k / Signature $32k, recommended / Partner $54k), an **accept & sign** section, a
-short **FAQ**, and a studio contact footer.
+A client proposal page from a fictional studio, **Meridian & Co.**, for **Acme Co.**, built as a small static Astro project and laid out like a paper agreement. It opens as a letter, then puts three options side by side. A red pen circles the price you choose, and the agreement at the end fills in the option, the total and the three payments. The client types their name on one signature line. Once the acceptance is saved it is stamped "Accepted" with a reference number, and it stays that way after a refresh. The page prints on A4.
 
-The interactive heart is the close: clicking a pricing tier selects it and live-updates the
-agreement summary below — tier name, total, and a 40% deposit line all recompute — and the
-accept form takes a full name, work email, and a typed e-signature that must match the name,
-plus an "I agree" checkbox. On submit it validates, shows a "Thank you, Dana — accepted!" success
-state with a signed receipt and a generated reference number, and persists the acceptance in
-`localStorage` so it survives a refresh. A reading-progress bar tracks the top of the page;
-sections reveal on scroll, with `prefers-reduced-motion` respected.
-
-Everything lives in a single `src/data/proposal.ts`, so swapping in a real client, scope,
-timeline, and pricing is a one-file edit — the markup just reads from it. The page is marked
-`noindex` because a proposal isn't for search engines; pair it with a Spacefast space password
-and only your client can open it. Palette: warm paper, deep navy ink, one amber accent; Fraunces
-display over Inter, IBM Plex Mono for every figure.
+The prices live in [`site/sp/tiers.ts`](site/sp/tiers.ts), which the page and the server both read, so the price saved is the price in that file and not one sent by the browser. If you change a price while a client has the page open, their signature is refused until they reload. The browser keeps only the ID of the signature it sent. The page asks the server what was signed when the client reopens it in the same browser, or tries again after a lost confirmation, even once the proposal has expired. This needs browser storage that is allowed and not full. A signed page keeps the price, payments and dates it was signed with. If you change the scope or terms, give the proposal a new number so the client signs again. Everything else is in `site/src/data/proposal.ts`. The example is always dated today. For a real proposal set `sentOn` in that file: once `validDays` have passed, the page shows who to email instead of the form. The page is marked `noindex`. Set a Space password so only your client can open it.
 
 ## Build
 
 ```bash
 cd site
 bun install
-bun run build      # emits site/dist/ — fully static, no SSR or adapters
+bun run build      # builds the pages and copies in the server code
 ```
 
 The copy-paste prompt that reproduces this site (personalized by your own answers) lives in
 [`prompt.md`](./prompt.md).
+
+## Read the replies
+
+[`site/sp/replies.ts`](site/sp/replies.ts) stores each signed proposal in a private table.
+Sign in to the Space as an editor and open `/inbox` to read them or download a CSV.
+The form sends no email. [Queue a notification](https://spacefast.com/docs/jobs) if you want one.
+Delete the `<example-notice>` element from the form before using this example for a real site.
+
+```sh
+cd site
+npm install
+npm run build
+npx --yes spacefast@0.19.0 publish dist --wait
+```

@@ -110,8 +110,8 @@ export default function Poll() {
         {films.map((film) => (
           <article key={film.id}>
             <div className={`poster ${film.id}`} aria-hidden="true" />
-            <p className="details">{film.label}</p>
             <h2>{film.title}</h2>
+            <p className="details">{film.label}</p>
             <p>{film.synopsis}</p>
             <button
               type="button"
@@ -119,8 +119,7 @@ export default function Poll() {
               disabled={vote.pending || choice === film.id}
               onClick={() => pick(film.id)}
             >
-              {choice === film.id ? "✓ Your pick ·" : selected ? "Switch to" : "Vote for"}{" "}
-              {film.title}
+              {choice === film.id ? "Picked:" : selected ? "Switch to" : "Vote for"} {film.title}
             </button>
           </article>
         ))}
@@ -156,7 +155,7 @@ function Tally({ counts }: { counts: ResultsOutput }) {
     <>
       <p>
         {leaders.length === 1 ? `${leaders[0].title} leads` : `${leaders.length}-way tie for first`}
-        {" · "}
+        {", "}
         {total} {total === 1 ? "ballot" : "ballots"} cast
       </p>
       <ol>

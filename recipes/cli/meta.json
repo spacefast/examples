@@ -4,7 +4,7 @@
   "slug": "cli",
   "vertical": "Data, internal & startup",
   "tech": "Astro",
-  "summary": "A homepage for an open-source database-migration CLI, built for developers: a hero with a one-line install command and copy button, GitHub star count, a syntax-highlighted code example, feature grid, and links to docs and Discord.",
+  "summary": "A homepage for an open-source database-migration CLI: a one-line install command with a copy button, a split diff that replays a migration from schema to SQL, four quick-start commands, and links to docs and Discord.",
   "order": 8,
   "live_url": "https://cli.view.fast/",
   "setup_questions": [
@@ -13,21 +13,15 @@
     "What are the 3-4 key selling points (speed, type-safety, zero-config)?",
     "What's the GitHub repo URL and do you have a Discord/community link?"
   ],
-  "photo_terms": [
-    "terminal code editor dark theme screenshot",
-    "developer keyboard closeup low light",
-    "abstract isometric tech illustration nodes",
-    "geometric gradient mesh tech background"
-  ],
+  "photo_terms": [],
   "sections": [
-    "Hero: project name, tagline, copy-to-clipboard install command, GitHub stars + 'Get started' buttons",
-    "Quick code example (syntax-highlighted) showing the core workflow",
-    "Feature grid (fast, type-safe, zero-config, framework-agnostic)",
-    "'How it works' three-step flow",
-    "Benchmark / comparison band vs the status quo",
-    "'Used by' / sponsors logo wall",
-    "Community section (GitHub, Discord, contributing)",
-    "Docs link cards + footer"
+    "Headline, blurb and copy-to-clipboard install command",
+    "Replay: a split diff of schema.ts and the generated SQL, with replay, step and reset",
+    "Quick start: four commands with one sentence each",
+    "What it does: a two-column definition list",
+    "Documentation links",
+    "Open source links: GitHub, Discord, contributing",
+    "One-line footer"
   ],
-  "based_on": "Drizzle ORM and Vite homepages — modern open-source dev-tool landing pages with a copy-able install command, GitHub star badge, code samples, and a 'used by' logo wall."
+  "based_on": "Pull-request diff views and Unix man pages, for an open-source dev tool whose output is a file you review."
 }

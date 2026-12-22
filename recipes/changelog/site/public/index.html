@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Plank Changelog</title>
+  <meta name="description" content="Release notes for Plank, a local-first markdown notes app. New features, improvements, and bug fixes." />
+  <meta name="color-scheme" content="light dark" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Plank Changelog" />
+  <meta property="og:description" content="Release notes for Plank, a local-first markdown notes app." />
+  <link rel="alternate" type="application/rss+xml" title="Plank Changelog" href="feed.xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23171a17'/%3E%3Cpath d='M7 26v-7M16 26V13M25 26V5' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <a class="skip-link" href="#changelog">Skip to changelog</a>
+
+  <header class="wrap top" id="top">
+    <a class="brand" href="#top">Plank</a>
+    <nav aria-label="Primary">
+      <a href="feed.xml">RSS</a>
+      <a href="#subscribe">Subscribe</a>
+      <button id="themeToggle" type="button" aria-label="Toggle dark mode"><span></span></button>
+    </nav>
+  </header>
+
+  <main>
+  <div class="wrap intro">
+    <h1>What's new in Plank</h1>
+    <p>Release notes for Plank, a local-first markdown notes app. Newest updates first.</p>
+  </div>
+
+  <!-- app.js draws one mark per article below, so the two never disagree. -->
+  <div class="ruler" id="ruler" hidden>
+    <div class="wrap bar">
+      <div class="filters" role="group" aria-label="Filter updates by type">
+        <button data-filter="all" aria-pressed="true" type="button">All</button>
+        <button data-filter="new" aria-pressed="false" type="button">New</button>
+        <button data-filter="improved" aria-pressed="false" type="button">Improved</button>
+        <button data-filter="fixed" aria-pressed="false" type="button">Fixed</button>
+      </div>
+      <p id="resultCount" role="status"></p>
+    </div>
+    <div class="wrap scroller">
+      <div class="scale" id="scale" role="group"></div>
+    </div>
+  </div>
+
+  <div id="changelog" class="wrap">
+      <article class="release" id="v2-4-0" data-category="new" data-version="v2.4.0" data-date="2026-06-24">
+        <div class="when">
+          <time datetime="2026-06-24">Jun 24, 2026</time>
+          <span class="ago"></span>
+          <a class="permalink" href="#v2-4-0" aria-label="Copy link to v2.4.0">v2.4.0</a>
+        </div>
+        <div class="what">
+          <p class="kind">New</p>
+          <h2>Daily notes and a calendar in the sidebar</h2>
+            <p>Press <code>⌘D</code> to open or create today's note from your template.</p>
+        <ul>
+          <li>A month calendar lives in the sidebar; dots mark days that already have a note.</li>
+          <li>Set a <strong>Daily Note template</strong> with placeholders like <code>{{date:dddd}}</code> and <code>{{weather}}</code>.</li>
+          <li>Move to yesterday or tomorrow with <code>⌘[</code> and <code>⌘]</code>.</li>
+        </ul>
+          <p class="by">Shipped by Mara and Devin</p>
+        </div>
+        <figure>
+          <div class="shot shot-daily" role="img" aria-label="A month calendar for June 2026 with the 24th selected and dots under days that have a note. Beside it, the note for Wednesday, June 24.">
+            <div class="ui" aria-hidden="true">
+              <div class="cal"><b>June 2026</b><div class="grid"><i>S</i><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><span></span><span>1</span><span class=has>2</span><span class=has>3</span><span>4</span><span class=has>5</span><span>6</span><span>7</span><span class=has>8</span><span class=has>9</span><span>10</span><span class=has>11</span><span class=has>12</span><span>13</span><span>14</span><span class=has>15</span><span>16</span><span class=has>17</span><span class=has>18</span><span>19</span><span>20</span><span>21</span><span class=has>22</span><span class=has>23</span><span class=on>24</span><span>25</span><span>26</span><span>27</span><span>28</span><span>29</span><span>30</span></div></div>
+              <div class="note"><b class="t">Wednesday, June 24</b><b>Today</b><p>Standup at 9:30, then the export bug.</p><b>Notes</b><ul><li>Ask Devin about the calendar dots</li><li>Draft the 2.4 release post</li><li>Book the train for Friday</li></ul></div>
+            </div>
+          </div>
+          <figcaption>Daily notes with a month calendar. Dots mark days that already have a note.</figcaption>
+        </figure>
+      </article>
+      <article class="release" id="v2-3-2" data-category="fixed" data-version="v2.3.2" data-date="2026-06-12">
+        <div class="when">
+          <time datetime="2026-06-12">Jun 12, 2026</time>
+          <span class="ago"></span>
+          <a class="permalink" href="#v2-3-2" aria-label="Copy link to v2.3.2">v2.3.2</a>
+        </div>
+        <div class="what">
+          <p class="kind">Fixed</p>
+          <h2>Sync conflicts on large vaults</h2>
+            <p>Vaults with 5,000+ notes could trigger phantom conflicts when two devices saved within the same second. Plank now compares content hashes and millisecond timestamps instead of second-resolution modified times.</p>
+        <ul>
+          <li>Fixed duplicate <code>note (conflicted copy)</code> files appearing after a quick edit-and-switch.</li>
+          <li>The sync indicator no longer gets stuck spinning when a folder is renamed mid-sync.</li>
+          <li>Reduced memory use during initial indexing of large vaults.</li>
+        </ul>
+        </div>
+      </article>
+      <article class="release" id="v2-3-0" data-category="improved" data-version="v2.3.0" data-date="2026-05-28">
+        <div class="when">
+          <time datetime="2026-05-28">May 28, 2026</time>
+          <span class="ago"></span>
+          <a class="permalink" href="#v2-3-0" aria-label="Copy link to v2.3.0">v2.3.0</a>
+        </div>
+        <div class="what">
+          <p class="kind">Improved</p>
+          <h2>Rebuilt full-text search</h2>
+            <p>Search now runs on a new on-disk index. Results stream in as you type across large vaults, with matched phrases highlighted in context.</p>
+        <ul>
+          <li>New operators: <code>tag:#idea</code>, <code>path:journal/</code>, and <code>"exact phrase"</code>.</li>
+          <li>Recent searches and saved searches appear at the top of the palette.</li>
+          <li>Recently opened notes rank higher in results.</li>
+        </ul>
+        </div>
+        <figure>
+          <div class="shot shot-search" role="img" aria-label="The search palette with the query tag:#idea offline sync and five results, each with the matching words marked.">
+            <div class="ui" aria-hidden="true">
+              <div class="palette"><p class="q">tag:#idea offline sync<span></span></p><div class=on><b>Offline-first architecture</b><p>the goal is reliable <mark>offline sync</mark> with conflict-free merges</p></div><div><b>Weekend project ideas</b><p>a tiny CRDT for notes, <mark>offline sync</mark> over a shared folder</p></div><div><b>Plank roadmap</b><p>Q3: finish <mark>offline sync</mark>, ship mobile beta</p></div><div><b>Conflict resolution notes</b><p>last-writer-wins felt wrong for <mark>offline</mark> editing</p></div><div><b>Reading: local-first software</b><p>notes on <mark>sync</mark> and ownership</p></div></div>
+            </div>
+          </div>
+          <figcaption>Search ranks by recency and highlights the matched phrase in context.</figcaption>
+        </figure>
+      </article>
+      <article class="release" id="v2-2-0" data-category="new" data-version="v2.2.0" data-date="2026-05-09">
+        <div class="when">
+          <time datetime="2026-05-09">May 9, 2026</time>
+          <span class="ago"></span>
+          <a class="permalink" href="#v2-2-0" aria-label="Copy link to v2.2.0">v2.2.0</a>
+        </div>
+        <div class="what">
+          <p class="kind">New</p>
+          <h2>Wikilinks and a live backlinks panel</h2>
+            <p>Type <code>[[</code> to link to any note. Plank autocompletes titles as you type and creates the note if it does not exist yet. Every note includes a <strong>backlinks</strong> panel listing where it is referenced.</p>
+        <ul>
+          <li>Hover a wikilink to preview the linked note without leaving the page.</li>
+          <li>Rename a note and every <code>[[link]]</code> to it updates automatically.</li>
+          <li>An optional local graph view shows a note and its immediate neighbors.</li>
+        </ul>
+          <p class="by">Shipped by the editor team</p>
+        </div>
+        <figure>
+          <div class="shot shot-links" role="img" aria-label="A note called Second brain with two wikilinks in its text, beside a panel listing three notes that link to it.">
+            <div class="ui" aria-hidden="true">
+              <div class="note"><b class="t">Second brain</b><p>Everything links to my <mark>[[Reading list]]</mark> and feeds the <mark>[[Weekly review]]</mark>.</p></div>
+              <div class="panel"><b>Linked mentions (3)</b><div><b>Reading list</b><p>part of my <mark>[[Second brain]]</mark> workflow now</p></div><div><b>PKM principles</b><p>see <mark>[[Second brain]]</mark> for the capture habit</p></div><div><b>Weekly review</b><p>link back into <mark>[[Second brain]]</mark> map</p></div></div>
+            </div>
+          </div>
+          <figcaption>Wikilinks autocomplete as you type; the backlinks panel lists incoming references.</figcaption>
+        </figure>
+      </article>
+      <article class="release" id="v2-1-1" data-category="fixed" data-version="v2.1.1" data-date="2026-04-22">
+        <div class="when">
+          <time datetime="2026-04-22">Apr 22, 2026</time>
+          <span class="ago"></span>
+          <a class="permalink" href="#v2-1-1" aria-label="Copy link to v2.1.1">v2.1.1</a>
+        </div>
+        <div class="what">
+          <p class="kind">Fixed</p>
+          <h2>Pasted code blocks keep their indentation</h2>
+            <p>Pasting Python or YAML into a fenced code block previously collapsed leading whitespace. Plank now preserves indentation inside <code>```</code> fences and skips auto-formatting inside them.</p>
+        <ul>
+          <li>Tab inside a code block inserts a tab (or spaces, if that is your setting) instead of moving focus.</li>
+          <li>Smart-quote substitution is disabled inside code and inline <code>`code`</code>.</li>
+          <li>Fixed the cursor jumping to the top of the note after pasting a long block.</li>
+        </ul>
+        </div>
+      </article>
+      <article class="release" id="v2-1-0" data-category="improved" data-version="v2.1.0" data-date="2026-04-03">
+        <div class="when">
+          <time datetime="2026-04-03">Apr 3, 2026</time>
+          <span class="ago"></span>
+          <a class="permalink" href="#v2-1-0" aria-label="Copy link to v2.1.0">v2.1.0</a>
+        </div>
+        <div class="what">
+          <p class="kind">Improved</p>
+          <h2>Fuzzy ranking in the command palette</h2>
+            <p>The command palette (<code>⌘K</code>) now uses fuzzy matching and ranks frequent commands first. Create a note, toggle a setting, jump to a heading, or insert a template from the keyboard.</p>
+        <ul>
+          <li>Type a few letters of any command; matches highlight the characters you typed.</li>
+          <li>New quick actions: <code>Move note...</code>, <code>Pin to sidebar</code>, and <code>Export to PDF</code>.</li>
+          <li>Faster palette open on first launch.</li>
+        </ul>
+        </div>
+      </article>
+      <article class="release" id="v2-0-0" data-category="new" data-version="v2.0.0" data-date="2026-03-14">
+        <div class="when">
+          <time datetime="2026-03-14">Mar 14, 2026</time>
+          <span class="ago"></span>
+          <a class="permalink" href="#v2-0-0" aria-label="Copy link to v2.0.0">v2.0.0</a>
+        </div>
+        <div class="what">
+          <p class="kind">New</p>
+          <h2>Plank 2.0 editor core</h2>
+            <p>We rewrote Plank's editor for <strong>live preview</strong>: markdown formats inline as you type without a separate preview pane. Raw syntax appears only on the line your cursor is on.</p>
+        <ul>
+          <li>Native tables, callouts, task lists, and math (<code>$...$</code>) rendered inline.</li>
+          <li>Notes stay plain <code>.md</code> files stored locally on disk.</li>
+          <li>New theming engine with light, dark, and Paper themes.</li>
+        </ul>
+        </div>
+        <figure>
+          <div class="shot shot-editor" role="img" aria-label="The Plank editor. Formatted text and a task list, with raw markdown visible only on the line that holds the cursor.">
+            <div class="ui" aria-hidden="true">
+              <div class="files"><b>Release notes</b><p>Meeting 1:1</p><p>Recipe: focaccia</p><p>Book highlights</p><p>Trip: Lisbon</p></div>
+              <div class="note"><b class="t">Release notes</b><p class="raw">The editor is now **live-preview**: markdown styles itself as you type.<span></span></p><b>What changed</b><ul class="tasks"><li class="done">Toggle the preview pane</li><li class="done">Hunt for the bold button</li><li>Write a release post about it</li></ul></div>
+            </div>
+          </div>
+          <figcaption>Plank 2.0 formats markdown inline as you type without a separate preview pane.</figcaption>
+        </figure>
+      </article>
+      <div class="empty" id="empty" hidden>
+        <p>No updates in this category.</p>
+        <button type="button" id="showAll">Show all releases</button>
+      </div>
+  </div>
+
+  <section class="subscribe" id="subscribe" aria-labelledby="subscribe-h">
+    <div class="wrap">
+      <div>
+        <h2 id="subscribe-h">Subscribe to release notes</h2>
+        <p>Save your email address for release notes when new versions ship, or follow the <a href="feed.xml">RSS feed</a>.</p>
+      </div>
+      <div>
+        <form method="dialog" id="subForm" novalidate>
+          <label for="subEmail">Email address</label>
+          <div class="row">
+            <input type="email" id="subEmail" name="email" placeholder="you@example.com" autocomplete="email" aria-describedby="subError" required />
+            <button type="submit">Subscribe</button>
+          </div>
+          <example-notice></example-notice>
+          <p class="error" id="subError" role="alert"></p>
+        </form>
+        <p class="saved" id="subSuccess" role="status" hidden></p>
+      </div>
+    </div>
+  </section>
+
+  </main>
+
+  <footer class="wrap foot">
+    <p>© 2026 Plank</p>
+    <a href="#top">Back to top</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="save-reply.js"></script>
+  <script src="app.js"></script>
+  <script src="https://spacefast.com/badge.js" data-example="changelog"></script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+---
+import { dates, wedding } from '../data/wedding';
+import Rsvp from './Rsvp.astro';
+import Vine from './Vine.astro';
+const when = dates();
+---
+
+<div class="card" id="top" data-card>
+  <div class="flap">
+    <section class="page inside" aria-labelledby="names" data-inside>
+      <Vine class="inside-vine" bunches={[{ x: 250, y: 84, size: 0.62, tilt: -3 }]} />
+      <h1 id="names">{wedding.partnerAFull}<span>and</span>{wedding.partnerBFull}</h1>
+      <div data-before>
+        <p>are getting married</p>
+        <p class="when"><span data-date="long">{when.long}</span><br />at {wedding.time}</p>
+        <p>{wedding.venue}<br />{wedding.city}</p>
+        <p class="days"><span data-date="countdown">{when.countdown}</span></p>
+      </div>
+      <div data-after hidden>
+        <p class="when">Married <span data-date="full">{when.full}</span></p>
+        <p>Thank you for celebrating with us at {wedding.venue}.</p>
+      </div>
+    </section>
+    <div class="page cover" data-cover aria-hidden="true">
+      <Vine class="cover-vine" />
+      <p class="cover-names">{wedding.partnerA}<br />&amp; {wedding.partnerB}</p>
+      <p class="cover-date"><span data-before data-date="full">{when.full}</span><span data-after hidden>Married <span data-date="full">{when.full}</span></span><br />{wedding.city}</p>
+    </div>
+  </div>
+  <section class="page reply" id="rsvp" aria-labelledby="rsvp-title" data-reply>
+    <Rsvp />
+  </section>
+</div>
+<p class="fold"><button type="button" class="quiet" data-fold hidden>Close invitation</button></p>
+
+<script>
+  import { checkDate, onMove, when } from '../lib/when';
+
+  // The page may have been built long ago, so write the dates again for today.
+  function draw() {
+    document.querySelectorAll<HTMLElement>('[data-date]').forEach((node) => {
+      node.textContent = String(when[node.dataset.date as keyof typeof when]);
+    });
+    document.querySelectorAll<HTMLElement>('[data-before]').forEach((node) => (node.hidden = when.over));
+    document.querySelectorAll<HTMLElement>('[data-after]').forEach((node) => (node.hidden = !when.over));
+  }
+  draw();
+  onMove(draw);
+  setInterval(() => {
+    checkDate();
+    draw(); // the days to go change every night
+  }, 10000);
+
+  const card = document.querySelector<HTMLElement>('[data-card]')!;
+  const fold = document.querySelector<HTMLButtonElement>('[data-fold]')!;
+  function setOpen(open: boolean) {
+    card.classList.toggle('closed', !open);
+    card.querySelectorAll<HTMLElement>('[data-inside], [data-reply]').forEach((page) => (page.inert = !open));
+    fold.textContent = open ? 'Close invitation' : 'Open invitation';
+  }
+  fold.hidden = false;
+  fold.addEventListener('click', () => {
+    setOpen(card.classList.contains('closed'));
+    card.scrollIntoView({ block: 'nearest' });
+  });
+  card.querySelector('[data-cover]')!.addEventListener('click', () => setOpen(true));
+
+  // Arrives folded, then opens once. Skipped for reduced motion and for links to a section.
+  if (!location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    card.classList.add('still');
+    setOpen(false);
+    requestAnimationFrame(() => requestAnimationFrame(() => card.classList.remove('still')));
+    setTimeout(() => setOpen(true), 1500);
+  }
+</script>

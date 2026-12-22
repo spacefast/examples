@@ -4,7 +4,7 @@
   "slug": "deck",
   "vertical": "Data, internal & startup",
   "tech": "Vanilla JS",
-  "summary": "A presentable, browser-native reveal.js pitch deck with keyboard nav, speaker notes, PDF export, and bespoke data slides — TAM/SAM/SOM rings, an MRR chart, and use-of-funds bars.",
+  "summary": "A browser pitch deck where every slide is one sentence and one drawing, with keyboard navigation, speaker notes and PDF export.",
   "order": 300,
   "live_url": "https://deck.view.fast/",
   "setup_questions": [
@@ -14,20 +14,18 @@
     "Any brand colors, a logo, or photos I should use? (optional — pick a tasteful default if you skip this)"
   ],
   "photo_terms": [
-    "startup pitch meeting",
-    "modern boardroom presentation",
-    "investor presentation laptop slides",
-    "team strategy whiteboard office"
+    "warehouse shelves with crates",
+    "person carrying a crate"
   ],
   "sections": [
-    "Title slide with logo, one-line pitch, and a darkened boardroom photo",
-    "Problem with stat cards and a customer quote",
-    "Solution with three pillars plus a nested 'how a write flows' slide (config snippet + flow diagram)",
-    "Market with a TAM/SAM/SOM concentric-ring diagram and bottom-up sizing",
-    "Traction with KPI tiles, an MRR bar chart, and customer logo chips",
-    "The Ask with use-of-funds bars, a milestones checklist, and a team bio",
-    "Closing slide with contact details",
-    "Speaker notes on every slide, plus a keyboard-shortcut help overlay and PDF export"
+    "Title with the one-line pitch",
+    "Problem: time lost to internal tools, drawn as a working week",
+    "Solution, with a sub-slide on how every write is checked",
+    "Market as nested circles drawn to scale",
+    "Traction as stacks of crates per month",
+    "The ask, with sub-slides for use of funds and team",
+    "Close with one email address",
+    "Speaker notes, shortcut help and PDF export"
   ],
-  "based_on": "A standard seed-stage venture pitch deck (Sequoia / YC structure — problem, solution, market, traction, ask) rendered as a browser-native reveal.js presentation with speaker notes and PDF export."
+  "based_on": "A standard seed-stage venture pitch deck (problem, solution, market, traction, ask) rendered as a browser-native reveal.js presentation with speaker notes and PDF export."
 }

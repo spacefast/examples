@@ -2,314 +2,142 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Northwind — Seed Deck</title>
-  <meta name="description" content="Northwind turns your data warehouse into governed internal tools the people who use them can build, and operators can trust. Seed round, 2026." />
-
-  <!-- reveal.js core (CDN) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Northwind Seed Deck</title>
+  <meta name="description" content="Northwind turns your data warehouse into governed internal tools. Seed round, 2026." />
+  <meta name="theme-color" content="#1140d9" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%231140d9' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23fff' d='M3 13l13-8 13 8v14H3z'/%3E%3Cpath fill='%23ffd51f' stroke='%231140d9' stroke-width='2' d='M10 16h12v11H10z'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css" />
-  <!-- code highlighting (CDN) -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/monokai.css" />
-  <!-- fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <!-- our theme -->
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/style.css" />
 </head>
 <body>
-  <div class="reveal">
+  <main class="reveal">
     <div class="slides">
-
-      <!-- ───────────────────────── 1 · TITLE ───────────────────────── -->
-      <section data-background-color="#070A12" class="slide-title">
-        <div class="title-bg" aria-hidden="true">
-          <img src="https://picsum.photos/seed/northwind-board/1920/1080" alt="" />
-        </div>
-        <div class="title-inner">
-          <div class="brandrow">
-            <svg class="logomark" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
-              <circle cx="24" cy="24" r="22" fill="none" stroke="url(#g)" stroke-width="2"/>
-              <path d="M24 6 L30 26 L24 22 L18 26 Z" fill="url(#g)"/>
-              <path d="M24 42 L18 22 L24 26 L30 22 Z" fill="#1b2336"/>
-              <defs>
-                <linearGradient id="g" x1="0" y1="0" x2="48" y2="48">
-                  <stop offset="0" stop-color="#7C9BFF"/>
-                  <stop offset="1" stop-color="#4FD8C4"/>
-                </linearGradient>
-              </defs>
-            </svg>
-            <span class="wordmark">Northwind</span>
-          </div>
-          <h1 class="display">The control plane for<br/><span class="grad">internal operations</span></h1>
-          <p class="lede">Turn your data warehouse into governed internal tools — built by the people who use them, trusted by the people who run on them.</p>
-          <div class="meta-row">
-            <span class="pill">Seed round · 2026</span>
-            <span class="dot">·</span>
-            <span>Confidential</span>
-          </div>
-        </div>
-        <div class="kbd-hint">Use <kbd>→</kbd> to advance · press <kbd>?</kbd> for help</div>
-        <aside class="notes">
-          Hi, I'm Priya. Northwind is the control plane for internal operations.
-          Keep this open ~20 seconds — let them read the line. The whole pitch is: every
-          company runs on internal tools nobody trusts. We fix that. We're raising a $4M seed.
-        </aside>
-      </section>
-
-      <!-- ───────────────────────── 2 · PROBLEM ───────────────────────── -->
-      <section data-background-color="#0A0E17" class="slide-pad">
-        <span class="eyebrow">The problem</span>
-        <h2>Companies run on internal tools that nobody trusts.</h2>
-        <p class="sub">Operations lives in spreadsheets, Retool one-offs, and Slack threads. Every change is a data-team ticket — and the backlog is measured in weeks.</p>
-
-        <div class="stat-grid three">
-          <div class="stat-card">
-            <div class="stat-num">40%</div>
-            <div class="stat-label">of data-team time spent on internal CRUD apps instead of analysis<sup>1</sup></div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-num">3.2 wks</div>
-            <div class="stat-label">median wait for an ops tool change to ship through engineering</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-num">11</div>
-            <div class="stat-label">disconnected internal tools at the average 200-person company</div>
-          </div>
-        </div>
-
-        <div class="quote">
-          <p>"Half my analysts are now a help desk for the ops team. We can't hire our way out of it."</p>
-          <cite>— Head of Data, Series-B logistics company</cite>
-        </div>
-
-        <aside class="notes">
-          Land the pain on the data leader, not the IC. The expensive person — your senior
-          analyst — becomes a ticket queue for operators who just need to change a record.
-          The 40% stat is from our 30 discovery calls; cite it as ours if asked.
-        </aside>
-      </section>
-
-      <!-- ───────────────────────── 3 · SOLUTION ───────────────────────── -->
       <section>
-        <section data-background-color="#0A0E17" class="slide-pad">
-          <span class="eyebrow">The solution</span>
-          <h2>Northwind makes the warehouse <span class="grad">operable</span>.</h2>
-          <p class="sub">Connect Snowflake, BigQuery, or Postgres. Operators build the tools they need on live, governed data — no engineering ticket, no data copy, no shadow database.</p>
-
-          <div class="pillars">
-            <div class="pillar">
-              <div class="pillar-ico" data-c="a">⌘</div>
-              <h3>Build</h3>
-              <p>Drag-and-drop apps over live tables. Forms, queues, approvals, dashboards — writing back to the warehouse safely.</p>
-            </div>
-            <div class="pillar">
-              <div class="pillar-ico" data-c="b">⛨</div>
-              <h3>Govern</h3>
-              <p>Row- and column-level policies, SSO, and a full audit log. Who changed what, when, and why — by default.</p>
-            </div>
-            <div class="pillar">
-              <div class="pillar-ico" data-c="c">↺</div>
-              <h3>Trust</h3>
-              <p>Every app and every write is versioned. Preview changes, ship behind approval, roll back in one click.</p>
-            </div>
+        <div class="frame">
+          <div class="say">
+            <h1>Northwind turns your data warehouse into governed internal tools.</h1>
+            <p class="small">Seed round, 2026. Confidential.</p>
           </div>
-          <p class="downcue">↓ how a write actually flows</p>
-          <aside class="notes">
-            The one sentence that matters: we make the warehouse operable. Everyone has read
-            access to the warehouse already — we add safe, governed write. Tee up the vertical
-            slide below by pressing down: show the policy-enforced write path.
-          </aside>
+          <svg viewBox="0 0 800 600" role="img" aria-label="A warehouse full of white crates with one yellow crate brought to the door"><path fill="#fff" d="M40 162.0L400.0 30L760 162.0V580H40Z"/><rect x="126.39999999999999" y="211.5" width="547.2" height="368.5" fill="#0a2ca3" /><rect x="140" y="256" width="83" height="74" fill="#fff" /><rect x="249" y="256" width="83" height="74" fill="#fff" /><rect x="358" y="256" width="83" height="74" fill="#fff" /><rect x="468" y="256" width="83" height="74" fill="#fff" /><rect x="577" y="256" width="83" height="74" fill="#fff" /><rect x="126" y="329" width="547" height="5" fill="#fff" /><rect x="140" y="378" width="83" height="74" fill="#fff" /><rect x="249" y="378" width="83" height="74" fill="#fff" /><rect x="358" y="378" width="83" height="74" fill="#fff" /><rect x="468" y="378" width="83" height="74" fill="#fff" /><rect x="577" y="378" width="83" height="74" fill="#fff" /><rect x="126" y="452" width="547" height="5" fill="#fff" /><rect x="140" y="501" width="83" height="74" fill="#fff" /><rect x="249" y="501" width="83" height="74" fill="#fff" /><rect x="358" y="501" width="83" height="74" fill="#fff" /><rect x="126" y="575" width="547" height="5" fill="#fff" /><text x="400" y="140" font-size="50" font-weight="800" fill="#1140d9" text-anchor="middle">Northwind</text><g data-crate><rect x="530" y="430" width="170" height="150" fill="#ffd51f" /><path d="M530 466h170M530 544h170" stroke="#071c6b" stroke-width="4"/></g></svg>
+        </div>
+        <aside class="notes">Hi, I'm Priya. Northwind turns the data warehouse into internal tools people can trust. Keep this open about 20 seconds so they can read the line. We're raising a $4M seed.</aside>
+      </section>
+      <section>
+        <div class="frame">
+          <div class="say">
+            <h2>Data teams spend 40% of their time building internal CRUD tools operators still wait 3.2 weeks to change.</h2>
+            <p class="small">Northwind discovery research, n=30.</p>
+          </div>
+          <svg viewBox="0 0 800 570" role="img" aria-label="A working week with Monday and Tuesday taken up by internal CRUD tools"><text x="90" y="50" font-size="34" font-weight="600" fill="#fff" text-anchor="middle">Mon</text><text x="244" y="50" font-size="34" font-weight="600" fill="#fff" text-anchor="middle">Tue</text><text x="398" y="50" font-size="34" font-weight="600" fill="#fff" text-anchor="middle">Wed</text><text x="552" y="50" font-size="34" font-weight="600" fill="#fff" text-anchor="middle">Thu</text><text x="706" y="50" font-size="34" font-weight="600" fill="#fff" text-anchor="middle">Fri</text><rect x="331" y="80" width="446" height="470" fill="none" stroke="#fff" stroke-width="6" /><path d="M481 440V550M630 440V550" stroke="#fff" stroke-width="4"/><g data-crate><rect x="20" y="77" width="294" height="476" fill="#ffd51f" /><text x="46" y="160" font-size="84" font-weight="800" fill="#071c6b" text-anchor="start">40%</text><text x="46" y="216" font-size="36" font-weight="700" fill="#071c6b" text-anchor="start">Internal</text><text x="46" y="258" font-size="36" font-weight="700" fill="#071c6b" text-anchor="start">CRUD tools</text></g><text x="364" y="160" font-size="36" font-weight="700" fill="#fff" text-anchor="start">Analysis</text></svg>
+        </div>
+        <aside class="notes">Land the pain on the data leader. Your senior analyst becomes a ticket queue for operators who just need to update a record. The 40% figure is from our 30 discovery calls; cite it as ours if asked. The same teams run 11 disconnected internal tools on average, and a change takes 3.2 weeks to ship.</aside>
+      </section>
+      <section>
+        <section>
+          <div class="frame">
+            <div class="say">
+              <h2>Operators build forms, queues, and approvals directly on your data warehouse.</h2>
+            </div>
+            <svg viewBox="0 0 800 560" role="img" aria-label="A refund form whose Approve button is wired to the warehouse"><rect x="10" y="60" width="400" height="460" fill="#fff" /><rect x="10" y="60" width="400" height="64" fill="#0a2ca3" /><text x="36" y="104" font-size="32" font-weight="700" fill="#fff" text-anchor="start">Refund request</text><text x="40" y="174" font-size="31" font-weight="600" fill="#1140d9" text-anchor="start">Customer</text><rect x="40" y="188" width="300" height="26" fill="#cdd8fb" /><text x="40" y="252" font-size="31" font-weight="600" fill="#1140d9" text-anchor="start">Amount</text><rect x="40" y="266" width="150" height="26" fill="#cdd8fb" /><text x="40" y="330" font-size="31" font-weight="600" fill="#1140d9" text-anchor="start">Reason</text><rect x="40" y="344" width="260" height="26" fill="#cdd8fb" /><path d="M370 464H640V470" stroke="#fff" stroke-width="8" fill="none"/><path fill="#fff" d="M500 216.0L645.0 120L790 216.0V520H500Z"/><rect x="534.8" y="252.0" width="220.4" height="268.0" fill="#0a2ca3" /><rect x="544" y="283" width="56" height="54" fill="#fff" /><rect x="617" y="283" width="56" height="54" fill="#fff" /><rect x="691" y="283" width="56" height="54" fill="#fff" /><rect x="535" y="336" width="220" height="5" fill="#fff" /><rect x="544" y="372" width="56" height="54" fill="#fff" /><rect x="617" y="372" width="56" height="54" fill="#fff" /><rect x="691" y="372" width="56" height="54" fill="#fff" /><rect x="535" y="426" width="220" height="5" fill="#fff" /><rect x="544" y="461" width="56" height="54" fill="#fff" /><rect x="617" y="461" width="56" height="54" fill="#fff" /><rect x="691" y="461" width="56" height="54" fill="#fff" /><rect x="535" y="515" width="220" height="5" fill="#fff" /><path d="M410 464H535" stroke="#fff" stroke-width="8"/><g data-crate><rect x="40" y="420" width="330" height="82" fill="#ffd51f" /><text x="205" y="474" font-size="38" font-weight="800" fill="#071c6b" text-anchor="middle">Approve</text></g></svg>
+          </div>
+          <aside class="notes">Everyone can already read the warehouse; we add governed writes. Operators build forms, queues, approvals and dashboards that write back to live tables. Press down to show the write path.</aside>
         </section>
-
-        <section data-background-color="#0A0E17" class="slide-pad">
-          <span class="eyebrow">How a write flows</span>
-          <h2>Governed by construction.</h2>
-          <p class="sub">An operator action is a policy-checked, audited, reversible transaction — not a raw SQL update.</p>
-          <pre class="flow"><code class="language-yaml"># northwind policy — refund_queue.app
-write refunds:
-  table:    finance.refunds
-  who:      role in [ops_lead, finance]      # SSO group
-  guard:    amount &lt;= 500 or approval(finance_manager)
-  audit:    actor, before, after, reason     # always on
-  rollback: enabled                          # one click, any version</code></pre>
-          <div class="flowline">
-            <span class="node">Operator</span><span class="arr">→</span>
-            <span class="node">Policy check</span><span class="arr">→</span>
-            <span class="node">Approval</span><span class="arr">→</span>
-            <span class="node accent">Warehouse write</span><span class="arr">→</span>
-            <span class="node">Audit + version</span>
+        <section>
+          <div class="frame">
+            <div class="say">
+              <h2>Every write passes a policy check, logs actor and diff, and rolls back in one click.</h2>
+            </div>
+            <svg viewBox="0 0 800 570" role="img" aria-label="A crate on a conveyor passing a policy check and a log before it reaches the warehouse, with a return path for rollback"><path fill="#fff" d="M630 158.39999999999998L712.5 90L795 158.39999999999998V375H630Z"/><rect x="649.8" y="184.04999999999998" width="125.4" height="190.95000000000002" fill="#0a2ca3" /><rect x="657" y="205" width="48" height="38" fill="#fff" /><rect x="720" y="205" width="48" height="38" fill="#fff" /><rect x="650" y="243" width="125" height="5" fill="#fff" /><rect x="657" y="268" width="48" height="38" fill="#fff" /><rect x="720" y="268" width="48" height="38" fill="#fff" /><rect x="650" y="306" width="125" height="5" fill="#fff" /><rect x="657" y="332" width="48" height="38" fill="#fff" /><rect x="720" y="332" width="48" height="38" fill="#fff" /><rect x="650" y="370" width="125" height="5" fill="#fff" /><path d="M10 375H795" stroke="#fff" stroke-width="10"/><circle cx="35" cy="397" r="15" fill="none" stroke="#fff" stroke-width="6"/><circle cx="95" cy="397" r="15" fill="none" stroke="#fff" stroke-width="6"/><circle cx="155" cy="397" r="15" fill="none" stroke="#fff" stroke-width="6"/><circle cx="215" cy="397" r="15" fill="none" stroke="#fff" stroke-width="6"/><circle cx="275" cy="397" r="15" fill="none" stroke="#fff" stroke-width="6"/><circle cx="335" cy="397" r="15" fill="none" stroke="#fff" stroke-width="6"/><circle cx="395" cy="397" r="15" fill="none" stroke="#fff" stroke-width="6"/><circle cx="455" cy="397" r="15" fill="none" stroke="#fff" stroke-width="6"/><circle cx="515" cy="397" r="15" fill="none" stroke="#fff" stroke-width="6"/><circle cx="575" cy="397" r="15" fill="none" stroke="#fff" stroke-width="6"/><circle cx="635" cy="397" r="15" fill="none" stroke="#fff" stroke-width="6"/><circle cx="695" cy="397" r="15" fill="none" stroke="#fff" stroke-width="6"/><circle cx="755" cy="397" r="15" fill="none" stroke="#fff" stroke-width="6"/><path d="M40 370V150H190V370" fill="none" stroke="#fff" stroke-width="14"/><text x="115" y="82" font-size="32" font-weight="700" fill="#fff" text-anchor="middle">Policy</text><text x="115" y="122" font-size="32" font-weight="700" fill="#fff" text-anchor="middle">check</text><path d="M400 370V150H550V370" fill="none" stroke="#fff" stroke-width="14"/><text x="475" y="82" font-size="32" font-weight="700" fill="#fff" text-anchor="middle">Actor and</text><text x="475" y="122" font-size="32" font-weight="700" fill="#fff" text-anchor="middle">diff logged</text><g data-crate><rect x="232" y="252" width="126" height="118" fill="#ffd51f" /><path d="M232 280h126M232 342h126" stroke="#071c6b" stroke-width="4"/></g><path d="M712 420V500H115V430" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="4 14" stroke-linecap="round"/><path d="M95 446L115 422L135 446" fill="none" stroke="#fff" stroke-width="6"/><text x="400" y="552" font-size="34" font-weight="700" fill="#fff" text-anchor="middle">One-click rollback</text></svg>
           </div>
-          <aside class="notes">
-            This is the technical credibility slide. Engineers in the room relax here:
-            it's not magic, it's a typed policy over a transaction. Mention SOC 2 Type II
-            in progress if a security-minded partner asks.
-          </aside>
+          <aside class="notes">This is the technical credibility slide. Every write is a typed policy over a transaction: who may write, up to what amount, and who approves above it. Mention SOC 2 Type II in progress if a security-minded partner asks.</aside>
         </section>
       </section>
-
-      <!-- ───────────────────────── 4 · MARKET ───────────────────────── -->
-      <section data-background-color="#0A0E17" class="slide-pad">
-        <span class="eyebrow">The market</span>
-        <h2>Internal tooling is a budget line, not a niche.</h2>
-        <p class="sub">Spend is shifting from build-it-yourself and low-code point tools toward governed, warehouse-native platforms.</p>
-
-        <div class="market-row">
-          <div class="tam">
-            <div class="ring tam-ring">
-              <div class="ring sam-ring">
-                <div class="ring som-ring"><span>SOM</span></div>
-                <span class="ring-cap sam-cap">SAM</span>
-              </div>
-              <span class="ring-cap tam-cap">TAM</span>
+      <section>
+        <div class="frame">
+          <div class="say">
+            <h2>60,000 mid-market warehouse teams already budget for internal tooling.</h2>
+            <p class="small">Company estimates. Circles are drawn to scale.</p>
+          </div>
+          <svg viewBox="0 0 920 610" role="img" aria-label="Three nested circles: 48 billion dollars total market, 9 billion serviceable, 420 million obtainable"><circle cx="275" cy="298" r="262" fill="#0a2ca3" stroke="#fff" stroke-width="6"/><circle cx="275" cy="447" r="113" fill="#fff"/><path d="M457 110H565" stroke="#fff" stroke-width="4"/><text x="580" y="114" font-size="42" font-weight="800" fill="#fff" text-anchor="start">$48B TAM</text><text x="580" y="154" font-size="34" font-weight="500" fill="#fff" text-anchor="start">Internal tools</text><path d="M377 395H565" stroke="#fff" stroke-width="4"/><text x="580" y="399" font-size="42" font-weight="800" fill="#fff" text-anchor="start">$9B SAM</text><text x="580" y="439" font-size="34" font-weight="500" fill="#fff" text-anchor="start">Mid-market</text><path d="M300 535H565" stroke="#fff" stroke-width="4"/><text x="580" y="539" font-size="42" font-weight="800" fill="#fff" text-anchor="start">$420M SOM</text><text x="580" y="579" font-size="34" font-weight="500" fill="#fff" text-anchor="start">Within 3 years</text><path d="M275 535H345" stroke="#1140d9" stroke-width="4"/><g data-crate="round"><circle cx="275" cy="535" r="25" fill="#ffd51f"/></g></svg>
+        </div>
+        <aside class="notes">Don't oversell the total market; investors discount it. The team count lands better: 60,000 companies already run a warehouse and already pay for internal tooling. We're redirecting an existing budget, not creating one.</aside>
+      </section>
+      <section>
+        <div class="frame">
+          <div class="say">
+            <h2>Five paying accounts reached $182K ARR with 131% net revenue retention and zero churn.</h2>
+            <p class="small">Monthly recurring revenue, 2026. One crate is $500.</p>
+          </div>
+          <svg viewBox="0 0 800 570" role="img" aria-label="Monthly recurring revenue rising from 5,000 dollars in January to 15,200 dollars in June 2026"><rect x="12" y="486" width="48" height="24" fill="#fff" /><rect x="64" y="486" width="48" height="24" fill="#fff" /><rect x="12" y="458" width="48" height="24" fill="#fff" /><rect x="64" y="458" width="48" height="24" fill="#fff" /><rect x="12" y="430" width="48" height="24" fill="#fff" /><rect x="64" y="430" width="48" height="24" fill="#fff" /><rect x="12" y="402" width="48" height="24" fill="#fff" /><rect x="64" y="402" width="48" height="24" fill="#fff" /><rect x="12" y="374" width="48" height="24" fill="#fff" /><rect x="64" y="374" width="48" height="24" fill="#fff" /><text x="62" y="358" font-size="32" font-weight="700" fill="#fff" text-anchor="middle">$5.0K</text><text x="62" y="552" font-size="32" font-weight="600" fill="#fff" text-anchor="middle">Jan</text><rect x="145" y="486" width="48" height="24" fill="#fff" /><rect x="197" y="486" width="48" height="24" fill="#fff" /><rect x="145" y="458" width="48" height="24" fill="#fff" /><rect x="197" y="458" width="48" height="24" fill="#fff" /><rect x="145" y="430" width="48" height="24" fill="#fff" /><rect x="197" y="430" width="48" height="24" fill="#fff" /><rect x="145" y="402" width="48" height="24" fill="#fff" /><rect x="197" y="402" width="48" height="24" fill="#fff" /><rect x="145" y="374" width="48" height="24" fill="#fff" /><rect x="197" y="374" width="48" height="24" fill="#fff" /><rect x="145" y="346" width="48" height="24" fill="#fff" /><rect x="197" y="346" width="48" height="24" fill="#fff" /><rect x="145" y="318" width="48" height="24" fill="#fff" /><rect x="197" y="318" width="48" height="24" fill="#fff" /><text x="195" y="302" font-size="32" font-weight="700" fill="#fff" text-anchor="middle">$6.9K</text><text x="195" y="552" font-size="32" font-weight="600" fill="#fff" text-anchor="middle">Feb</text><rect x="278" y="486" width="48" height="24" fill="#fff" /><rect x="330" y="486" width="48" height="24" fill="#fff" /><rect x="278" y="458" width="48" height="24" fill="#fff" /><rect x="330" y="458" width="48" height="24" fill="#fff" /><rect x="278" y="430" width="48" height="24" fill="#fff" /><rect x="330" y="430" width="48" height="24" fill="#fff" /><rect x="278" y="402" width="48" height="24" fill="#fff" /><rect x="330" y="402" width="48" height="24" fill="#fff" /><rect x="278" y="374" width="48" height="24" fill="#fff" /><rect x="330" y="374" width="48" height="24" fill="#fff" /><rect x="278" y="346" width="48" height="24" fill="#fff" /><rect x="330" y="346" width="48" height="24" fill="#fff" /><rect x="278" y="318" width="48" height="24" fill="#fff" /><rect x="330" y="318" width="48" height="24" fill="#fff" /><rect x="278" y="290" width="48" height="24" fill="#fff" /><rect x="330" y="290" width="48" height="24" fill="#fff" /><rect x="278" y="262" width="48" height="24" fill="#fff" /><text x="328" y="246" font-size="32" font-weight="700" fill="#fff" text-anchor="middle">$8.4K</text><text x="328" y="552" font-size="32" font-weight="600" fill="#fff" text-anchor="middle">Mar</text><rect x="411" y="486" width="48" height="24" fill="#fff" /><rect x="463" y="486" width="48" height="24" fill="#fff" /><rect x="411" y="458" width="48" height="24" fill="#fff" /><rect x="463" y="458" width="48" height="24" fill="#fff" /><rect x="411" y="430" width="48" height="24" fill="#fff" /><rect x="463" y="430" width="48" height="24" fill="#fff" /><rect x="411" y="402" width="48" height="24" fill="#fff" /><rect x="463" y="402" width="48" height="24" fill="#fff" /><rect x="411" y="374" width="48" height="24" fill="#fff" /><rect x="463" y="374" width="48" height="24" fill="#fff" /><rect x="411" y="346" width="48" height="24" fill="#fff" /><rect x="463" y="346" width="48" height="24" fill="#fff" /><rect x="411" y="318" width="48" height="24" fill="#fff" /><rect x="463" y="318" width="48" height="24" fill="#fff" /><rect x="411" y="290" width="48" height="24" fill="#fff" /><rect x="463" y="290" width="48" height="24" fill="#fff" /><rect x="411" y="262" width="48" height="24" fill="#fff" /><rect x="463" y="262" width="48" height="24" fill="#fff" /><rect x="411" y="234" width="48" height="24" fill="#fff" /><rect x="463" y="234" width="48" height="24" fill="#fff" /><text x="461" y="218" font-size="32" font-weight="700" fill="#fff" text-anchor="middle">$10.2K</text><text x="461" y="552" font-size="32" font-weight="600" fill="#fff" text-anchor="middle">Apr</text><rect x="544" y="486" width="48" height="24" fill="#fff" /><rect x="596" y="486" width="48" height="24" fill="#fff" /><rect x="544" y="458" width="48" height="24" fill="#fff" /><rect x="596" y="458" width="48" height="24" fill="#fff" /><rect x="544" y="430" width="48" height="24" fill="#fff" /><rect x="596" y="430" width="48" height="24" fill="#fff" /><rect x="544" y="402" width="48" height="24" fill="#fff" /><rect x="596" y="402" width="48" height="24" fill="#fff" /><rect x="544" y="374" width="48" height="24" fill="#fff" /><rect x="596" y="374" width="48" height="24" fill="#fff" /><rect x="544" y="346" width="48" height="24" fill="#fff" /><rect x="596" y="346" width="48" height="24" fill="#fff" /><rect x="544" y="318" width="48" height="24" fill="#fff" /><rect x="596" y="318" width="48" height="24" fill="#fff" /><rect x="544" y="290" width="48" height="24" fill="#fff" /><rect x="596" y="290" width="48" height="24" fill="#fff" /><rect x="544" y="262" width="48" height="24" fill="#fff" /><rect x="596" y="262" width="48" height="24" fill="#fff" /><rect x="544" y="234" width="48" height="24" fill="#fff" /><rect x="596" y="234" width="48" height="24" fill="#fff" /><rect x="544" y="206" width="48" height="24" fill="#fff" /><rect x="596" y="206" width="48" height="24" fill="#fff" /><rect x="544" y="178" width="48" height="24" fill="#fff" /><rect x="596" y="178" width="48" height="24" fill="#fff" /><rect x="544" y="150" width="48" height="24" fill="#fff" /><text x="594" y="134" font-size="32" font-weight="700" fill="#fff" text-anchor="middle">$12.5K</text><text x="594" y="552" font-size="32" font-weight="600" fill="#fff" text-anchor="middle">May</text><g data-crate><rect x="677" y="94" width="100" height="416" fill="#ffd51f" /><path d="M677 484h100M677 456h100M677 428h100M677 400h100M677 372h100M677 344h100M677 316h100M677 288h100M677 260h100M677 232h100M677 204h100M677 176h100M677 148h100M677 120h100M727 94V510" stroke="#1140d9" stroke-width="4"/></g><text x="727" y="78" font-size="32" font-weight="700" fill="#fff" text-anchor="middle">$15.2K</text><text x="727" y="552" font-size="32" font-weight="600" fill="#fff" text-anchor="middle">Jun</text><path d="M0 512H800" stroke="#fff" stroke-width="5"/></svg>
+        </div>
+        <aside class="notes">The number that closes the round is 131% net revenue retention across five paying accounts, out of twelve design partners. Revenue has grown 22% a month for the last four months. No account has churned.</aside>
+      </section>
+      <section>
+        <section>
+          <div class="frame">
+            <div class="say">
+              <h2>We are raising a $4M seed for 18 months of runway to reach $2M ARR across 40 accounts.</h2>
             </div>
+            <svg viewBox="0 0 800 550" role="img" aria-label="Forty shelf spaces with five filled and the fortieth in yellow"><rect x="8" y="8" width="88" height="80" fill="#fff" /><rect x="107" y="8" width="88" height="80" fill="#fff" /><rect x="206" y="8" width="88" height="80" fill="#fff" /><rect x="305" y="8" width="88" height="80" fill="#fff" /><rect x="404" y="8" width="88" height="80" fill="#fff" /><rect x="506" y="11" width="82" height="74" fill="none" stroke="#fff" stroke-width="6" opacity=".55"/><rect x="605" y="11" width="82" height="74" fill="none" stroke="#fff" stroke-width="6" opacity=".55"/><rect x="704" y="11" width="82" height="74" fill="none" stroke="#fff" stroke-width="6" opacity=".55"/><rect x="11" y="107" width="82" height="74" fill="none" stroke="#fff" stroke-width="6" opacity=".55"/><rect x="110" y="107" width="82" height="74" fill="none" stroke="#fff" stroke-width="6" opacity=".55"/><rect x="209" y="107" width="82" height="74" fill="none" stroke="#fff" stroke-width="6" opacity=".55"/><rect x="308" y="107" width="82" height="74" fill="none" stroke="#fff" stroke-width="6" opacity=".55"/><rect x="407" y="107" width="82" height="74" fill="none" stroke="#fff" stroke-width="6" opacity=".55"/><rect x="506" y="107" width="82" height="74" fill="none" stroke="#fff" stroke-width="6" opacity=".55"/><rect x="605" y="107" width="82" height="74" fill="none" stroke="#fff" stroke-width="6" opacity=".55"/><rect x="704" y="107" width="82" height="74" fill="none" stroke="#fff" stroke-width="6" opacity=".55"/><rect x="11" y="203" width="82" height="74" fill="none" stroke="#fff" stroke-width="6" opacity=".55"/><rect x="110" y="203" width="82" height="74" fill="none" stroke="#fff" stroke-width="6" opacity=".55"/><rect x="209" y="203" width="82" height="74" fill="none" stroke="#fff" stroke-width="6" opacity=".55"/><rect x="308" y="203" width="82" height="74" fill="none" stroke="#fff" stroke-width="6" opacity=".55"/><rect x="407" y="203" width="82" height="74" fill="none" stroke="#fff" stroke-width="6" opacity=".55"/><rect x="506" y="203" width="82" height="74" fill="none" stroke="#fff" stroke-width="6" opacity=".55"/><rect x="605" y="203" width="82" height="74" fill="none" stroke="#fff" stroke-width="6" opacity=".55"/><rect x="704" y="203" width="82" height="74" fill="none" stroke="#fff" stroke-width="6" opacity=".55"/><rect x="11" y="299" width="82" height="74" fill="none" stroke="#fff" stroke-width="6" opacity=".55"/><rect x="110" y="299" width="82" height="74" fill="none" stroke="#fff" stroke-width="6" opacity=".55"/><rect x="209" y="299" width="82" height="74" fill="none" stroke="#fff" stroke-width="6" opacity=".55"/><rect x="308" y="299" width="82" height="74" fill="none" stroke="#fff" stroke-width="6" opacity=".55"/><rect x="407" y="299" width="82" height="74" fill="none" stroke="#fff" stroke-width="6" opacity=".55"/><rect x="506" y="299" width="82" height="74" fill="none" stroke="#fff" stroke-width="6" opacity=".55"/><rect x="605" y="299" width="82" height="74" fill="none" stroke="#fff" stroke-width="6" opacity=".55"/><rect x="704" y="299" width="82" height="74" fill="none" stroke="#fff" stroke-width="6" opacity=".55"/><rect x="11" y="395" width="82" height="74" fill="none" stroke="#fff" stroke-width="6" opacity=".55"/><rect x="110" y="395" width="82" height="74" fill="none" stroke="#fff" stroke-width="6" opacity=".55"/><rect x="209" y="395" width="82" height="74" fill="none" stroke="#fff" stroke-width="6" opacity=".55"/><rect x="308" y="395" width="82" height="74" fill="none" stroke="#fff" stroke-width="6" opacity=".55"/><rect x="407" y="395" width="82" height="74" fill="none" stroke="#fff" stroke-width="6" opacity=".55"/><rect x="506" y="395" width="82" height="74" fill="none" stroke="#fff" stroke-width="6" opacity=".55"/><rect x="605" y="395" width="82" height="74" fill="none" stroke="#fff" stroke-width="6" opacity=".55"/><g data-crate><rect x="701" y="392" width="88" height="80" fill="#ffd51f" /><path d="M701 411h88M701 453h88" stroke="#071c6b" stroke-width="4"/></g><text x="8" y="536" font-size="34" font-weight="700" fill="#fff" text-anchor="start">5 accounts today</text><text x="789" y="536" font-size="34" font-weight="700" fill="#fff" text-anchor="end">40 accounts, $2M ARR</text></svg>
           </div>
-          <div class="market-legend">
-            <div class="leg"><span class="sw t"></span><div><strong>$48B TAM</strong><br/>Internal tools + analytics applications, worldwide</div></div>
-            <div class="leg"><span class="sw s"></span><div><strong>$9B SAM</strong><br/>Mid-market warehouse-native app tooling</div></div>
-            <div class="leg"><span class="sw o"></span><div><strong>$420M SOM</strong><br/>Obtainable in 3 years at current motion</div></div>
-            <div class="bottomup">
-              <strong>Bottom-up:</strong> ~60,000 mid-market companies on a cloud warehouse × ~$40K ACV.
+          <aside class="notes">Be concrete on the ask: $4M, with $1M committed from an angel syndicate. Press down for where the money goes and for the team.</aside>
+        </section>
+        <section>
+          <div class="frame">
+            <div class="say">
+              <h2>The $4M pays for engineering first, then sales, then security.</h2>
             </div>
+            <svg viewBox="0 0 800 556" role="img" aria-label="Use of funds: 60 percent engineering and product, 25 percent go-to-market, 15 percent security and ops"><g data-crate><rect x="8" y="8" width="230" height="316.0" fill="#ffd51f" /><text x="123" y="196.0" font-size="72" font-weight="800" fill="#071c6b" text-anchor="middle">60%</text></g><text x="270" y="44" font-size="38" font-weight="800" fill="#fff" text-anchor="start">Engineering and product</text><text x="270" y="86" font-size="33" font-weight="500" fill="#fff" text-anchor="start">Onboarding in under a day,</text><text x="270" y="122" font-size="33" font-weight="500" fill="#fff" text-anchor="start">two more warehouse connectors</text><rect x="8" y="332.0" width="230" height="127.0" fill="#fff" /><text x="123" y="413.5" font-size="50" font-weight="800" fill="#1140d9" text-anchor="middle">25%</text><text x="270" y="368.0" font-size="38" font-weight="800" fill="#fff" text-anchor="start">Go-to-market</text><text x="270" y="410.0" font-size="33" font-weight="500" fill="#fff" text-anchor="start">40 paying accounts</text><rect x="11" y="470.0" width="224" height="67.0" fill="none" stroke="#fff" stroke-width="6" /><text x="123" y="521.5" font-size="50" font-weight="800" fill="#fff" text-anchor="middle">15%</text><text x="270" y="503.0" font-size="38" font-weight="800" fill="#fff" text-anchor="start">Security and ops</text><text x="270" y="545.0" font-size="33" font-weight="500" fill="#fff" text-anchor="start">SOC 2 Type II, SSO</text></svg>
           </div>
-        </div>
-        <p class="src">Sources: company estimates triangulated from Gartner low-code &amp; dbt Labs warehouse-adoption figures. <sup>1</sup> Northwind discovery research, n=30.</p>
-        <aside class="notes">
-          Don't oversell TAM — investors discount it. The line that lands is bottom-up:
-          60k companies already pay for a warehouse; each spends six figures on internal
-          tooling today. We're redirecting an existing budget, not creating one.
-        </aside>
-      </section>
-
-      <!-- ───────────────────────── 5 · TRACTION ───────────────────────── -->
-      <section data-background-color="#0A0E17" class="slide-pad">
-        <span class="eyebrow">Traction</span>
-        <h2>Pulling, not pushing.</h2>
-        <p class="sub">Live since January. Twelve design partners, five paying, zero churn — and expansion inside every paying account.</p>
-
-        <div class="traction-grid">
-          <div class="kpis">
-            <div class="kpi"><div class="kpi-num">$182K</div><div class="kpi-lab">ARR</div></div>
-            <div class="kpi"><div class="kpi-num">22%</div><div class="kpi-lab">MoM growth (last 4 mo.)</div></div>
-            <div class="kpi"><div class="kpi-num">131%</div><div class="kpi-lab">net revenue retention</div></div>
-            <div class="kpi"><div class="kpi-num">0</div><div class="kpi-lab">logos churned</div></div>
-          </div>
-          <div class="chart" role="img" aria-label="Monthly recurring revenue growing from 4,000 dollars in January to 18,000 dollars in June 2026.">
-            <div class="bars">
-              <div class="bar" style="--h:14%"><span class="bv">$4K</span><span class="bl">Jan</span></div>
-              <div class="bar" style="--h:24%"><span class="bv">$6K</span><span class="bl">Feb</span></div>
-              <div class="bar" style="--h:38%"><span class="bv">$9K</span><span class="bl">Mar</span></div>
-              <div class="bar" style="--h:55%"><span class="bv">$12K</span><span class="bl">Apr</span></div>
-              <div class="bar" style="--h:74%"><span class="bv">$15K</span><span class="bl">May</span></div>
-              <div class="bar tall" style="--h:100%"><span class="bv">$18K</span><span class="bl">Jun</span></div>
+          <aside class="notes">Tie every dollar to a Series A milestone: 60% builds self-serve onboarding and two more connectors, 25% takes us to 40 paying accounts, and 15% finishes SOC 2 Type II and enterprise SSO and SCIM.</aside>
+        </section>
+        <section>
+          <div class="frame">
+            <div class="say">
+              <h2>Priya Nair ran payments infrastructure and Marcus Hale built a query engine.</h2>
             </div>
-            <div class="chart-cap">Monthly recurring revenue · 2026</div>
+            <svg viewBox="0 0 800 570" role="img" aria-label="Two people carrying a yellow crate together"><g transform="translate(150 0)"><circle cx="0" cy="96" r="44" fill="#fff"/><path fill="#fff" d="M-46 160Q-46 150-36 150H36Q50 150 50 164V330H-50Z"/><path d="M-26 325V470M26 325V470" stroke="#fff" stroke-width="42"/><path d="M34 178L100 268H150" fill="none" stroke="#fff" stroke-width="30" stroke-linejoin="round"/></g><g transform="translate(650 0) scale(-1 1)"><circle cx="0" cy="96" r="44" fill="#fff"/><path fill="#fff" d="M-46 160Q-46 150-36 150H36Q50 150 50 164V330H-50Z"/><path d="M-26 325V470M26 325V470" stroke="#fff" stroke-width="42"/><path d="M34 178L100 268H150" fill="none" stroke="#fff" stroke-width="30" stroke-linejoin="round"/></g><g data-crate><rect x="268" y="150" width="264" height="206" fill="#ffd51f" /><path d="M268 199h264M268 307h264" stroke="#071c6b" stroke-width="4"/></g><path d="M20 472H780" stroke="#fff" stroke-width="6"/><text x="150" y="520" font-size="36" font-weight="800" fill="#fff" text-anchor="middle">Priya Nair</text><text x="150" y="556" font-size="34" font-weight="500" fill="#fff" text-anchor="middle">CEO</text><text x="650" y="520" font-size="36" font-weight="800" fill="#fff" text-anchor="middle">Marcus Hale</text><text x="650" y="556" font-size="34" font-weight="500" fill="#fff" text-anchor="middle">CTO</text></svg>
           </div>
-        </div>
-
-        <div class="logos">
-          <span class="ll">Trusted by ops & data teams at</span>
-          <span class="logo-chip">Cargoflow</span>
-          <span class="logo-chip">Meridian Health</span>
-          <span class="logo-chip">Tess &amp; Co.</span>
-          <span class="logo-chip">Halyard Labs</span>
-          <span class="logo-chip">Brightline</span>
-        </div>
-        <aside class="notes">
-          The number that closes the round is NRR at 131% on a five-account base — every
-          team that adopts us expands. Lead with growth, but if a partner pushes on
-          durability, pivot to retention and zero churn.
-        </aside>
+          <aside class="notes">End on the team, thank them, and stop talking.</aside>
+        </section>
       </section>
-
-      <!-- ───────────────────────── 6 · THE ASK ───────────────────────── -->
-      <section data-background-color="#070A12" class="slide-pad slide-ask">
-        <span class="eyebrow">The ask</span>
-        <h2>Raising a <span class="grad">$4M seed</span> to reach $2M ARR.</h2>
-        <p class="sub">18 months of runway to a Series-A-ready business: repeatable GTM, SOC 2, and warehouse-native depth no point tool can match.</p>
-
-        <div class="ask-cols">
-          <div class="use">
-            <h3>Use of funds</h3>
-            <ul class="bars-list">
-              <li><span class="ul">Engineering &amp; product</span><span class="ub" style="--w:60%"></span><span class="up">60%</span></li>
-              <li><span class="ul">Go-to-market</span><span class="ub" style="--w:25%"></span><span class="up">25%</span></li>
-              <li><span class="ul">Security &amp; ops</span><span class="ub" style="--w:15%"></span><span class="up">15%</span></li>
-            </ul>
+      <section>
+        <div class="frame">
+          <div class="say">
+            <h2>Walk through a live build on your own schema.</h2>
+            <p class="contact"><a href="mailto:priya@northwind.example">priya@northwind.example</a></p>
           </div>
-          <div class="miles">
-            <h3>Milestones to Series A</h3>
-            <ul class="checklist">
-              <li>$2M ARR · 40 paying accounts</li>
-              <li>Self-serve onboarding, &lt; 1-day time-to-value</li>
-              <li>SOC 2 Type II &amp; enterprise SSO/SCIM</li>
-              <li>BigQuery + Databricks connectors GA</li>
-            </ul>
-          </div>
+          <svg viewBox="0 0 800 570" role="img" aria-label="A large yellow crate labeled: deliver to your schema"><path d="M0 562H800" stroke="#fff" stroke-width="6"/><g data-crate><rect x="150" y="60" width="500" height="500" fill="#ffd51f" /><path d="M150 180h500M150 440h500" stroke="#071c6b" stroke-width="4"/><path d="M210 60V560M590 60V560" stroke="#071c6b" stroke-width="4"/><rect x="250" y="250" width="300" height="140" fill="#fff" /><text x="400" y="308" font-size="28" font-weight="600" fill="#071c6b" text-anchor="middle">Deliver to</text><text x="400" y="354" font-size="42" font-weight="800" fill="#071c6b" text-anchor="middle">your schema</text></g></svg>
         </div>
-
-        <div class="team-line">
-          <strong>Team:</strong> Priya Nair (CEO, ex-Stripe payments infra) &amp; Marcus Hale (CTO, ex-Looker query engine). Together we've shipped governance tooling to thousands of teams.
-        </div>
-        <aside class="notes">
-          Be concrete on the ask: $4M, $1M committed already from an angel syndicate.
-          Tie every use-of-funds dollar to a Series-A milestone. End on team — investors
-          fund people who've built exactly this before. Then thank them and stop talking.
-        </aside>
+        <aside class="notes">Close warm and specific: offer to connect a sample table and ship a governed workflow in one session. Leave this slide up while you take questions.</aside>
       </section>
-
-      <!-- ───────────────────────── 7 · CLOSE ───────────────────────── -->
-      <section data-background-color="#070A12" class="slide-close">
-        <div class="title-inner">
-          <div class="brandrow center">
-            <svg class="logomark" viewBox="0 0 48 48" width="40" height="40" aria-hidden="true">
-              <circle cx="24" cy="24" r="22" fill="none" stroke="#7C9BFF" stroke-width="2"/>
-              <path d="M24 6 L30 26 L24 22 L18 26 Z" fill="#4FD8C4"/>
-              <path d="M24 42 L18 22 L24 26 L30 22 Z" fill="#1b2336"/>
-            </svg>
-            <span class="wordmark">Northwind</span>
-          </div>
-          <h2 class="thanks">Let's make the warehouse operable.</h2>
-          <p class="lede">We'd love to walk you through a live build on your own schema.</p>
-          <div class="contact">
-            <a href="mailto:priya@northwind.dev">priya@northwind.dev</a>
-            <span class="dot">·</span>
-            <a href="https://northwind.dev">northwind.dev</a>
-          </div>
-          <p class="thanks-meta">Thank you.</p>
-        </div>
-        <aside class="notes">
-          Close warm and specific: offer to build a real app on their data in the second
-          meeting. That demo is our best closer. Leave the contact slide up while you take
-          questions.
-        </aside>
-      </section>
-
     </div>
-  </div>
+  </main>
 
-  <!-- help overlay -->
-  <div id="help" class="help" hidden>
-    <div class="help-card">
-      <button class="help-x" aria-label="Close help">×</button>
-      <h3>Presenter shortcuts</h3>
-      <ul>
-        <li><kbd>→</kbd> <kbd>Space</kbd> next · <kbd>←</kbd> previous</li>
-        <li><kbd>↓</kbd> <kbd>↑</kbd> move within a slide group</li>
-        <li><kbd>S</kbd> open <strong>speaker notes</strong> (a second window with notes &amp; timer)</li>
-        <li><kbd>F</kbd> fullscreen · <kbd>O</kbd> slide overview · <kbd>Esc</kbd> exit</li>
-        <li><kbd>E</kbd> <strong>export to PDF</strong> (then print → save as PDF)</li>
-        <li><kbd>?</kbd> toggle this help</li>
-      </ul>
-    </div>
-  </div>
+  <button type="button" id="helpButton" aria-label="Presenter shortcuts">?</button>
 
-  <!-- reveal.js + plugins (CDN) -->
+  <dialog id="help" aria-labelledby="helpTitle">
+    <h2 id="helpTitle">Presenter shortcuts</h2>
+    <dl>
+      <div><dt><kbd>→</kbd> <kbd>←</kbd></dt><dd>Next and previous slide</dd></div>
+      <div><dt><kbd>↓</kbd> <kbd>↑</kbd></dt><dd>Move within a slide group</dd></div>
+      <div><dt><kbd>Space</kbd></dt><dd>Step through every slide</dd></div>
+      <div><dt><kbd>S</kbd></dt><dd>Speaker notes and timer in a second window</dd></div>
+      <div><dt><kbd>F</kbd></dt><dd>Fullscreen</dd></div>
+      <div><dt><kbd>O</kbd></dt><dd>Slide overview</dd></div>
+      <div><dt><kbd>E</kbd></dt><dd>Export to PDF</dd></div>
+      <div><dt><kbd>?</kbd></dt><dd>Open or close this help</dd></div>
+    </dl>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+
   <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/highlight.js"></script>
   <script src="assets/deck.js"></script>
-
   <script src="https://spacefast.com/badge.js" data-example="deck"></script>
 </body>
 </html>

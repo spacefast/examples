@@ -1,6 +1,6 @@
-/* Driftfield — application layer.
- * Wires the flow-field engine to a live canvas, a control panel, seed sharing,
- * and PNG export. No build step, no dependencies. */
+/* Driftfield: draws a flow field and runs the controls.
+ * The seed drives both the field and where every line starts, so the same seed,
+ * settings and window size always give the same drawing. */
 
 (function () {
   "use strict";
@@ -8,439 +8,310 @@
   const DF = window.Driftfield;
   const TAU = Math.PI * 2;
   const STORAGE_KEY = "driftfield:v1";
+  const CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const HEAD_START = 260;  // steps drawn before the first frame, so the page never opens blank
+  const FINISHED = 1500;   // steps in a finished still, when auto-evolve is off
+  const IDLE_MS = 6000;
 
-  // ---- Palettes -------------------------------------------------------------
-  // Mid-saturation tones chosen to read on both luminous and paper backdrops.
   const PALETTES = {
-    sunset: { name: "Sunset", colors: ["#ff5e3a", "#ff9e2c", "#ffd166", "#ff4d6d", "#c44ad0"] },
-    ocean: { name: "Ocean", colors: ["#2dd4bf", "#38bdf8", "#6366f1", "#0ea5e9", "#22d3ee"] },
-    mono: { name: "Ink mono", colors: ["#8a8a93", "#b4b4be", "#6b6b75", "#d0d0d8", "#5a5a63"] },
-    pastel: { name: "Pastel", colors: ["#ffadad", "#ffd6a5", "#caffbf", "#9bf6ff", "#bdb2ff"] },
-    ember: { name: "Ember", colors: ["#ff3b30", "#ff7a18", "#ffb547", "#e23b3b", "#d62828"] },
-    aurora: { name: "Aurora", colors: ["#34d399", "#22d3ee", "#818cf8", "#4ade80", "#c084fc"] },
+    sunset: { name: "Sunset", colors: ["#e8432a", "#f28c00", "#f4bd2b", "#d92d5b", "#8d3bb0"] },
+    ocean: { name: "Ocean", colors: ["#12a594", "#1d8fd6", "#4450d6", "#0a6ea3", "#27b7c9"] },
+    mono: { name: "Mono", colors: ["#6f6f78", "#9c9ca5", "#4c4c55", "#bdbdc4", "#5e5e67"] },
+    pastel: { name: "Pastel", colors: ["#f08f8f", "#f2b870", "#8ccf7f", "#6cc6d9", "#a394ec"] },
+    ember: { name: "Ember", colors: ["#d8231a", "#f0690f", "#f7a325", "#a81c2c", "#6e1322"] },
+    aurora: { name: "Aurora", colors: ["#1fae76", "#19a7c4", "#5f6ae6", "#6cc04a", "#a04fd6"] },
   };
-  const PALETTE_ORDER = ["sunset", "ocean", "mono", "pastel", "ember", "aurora"];
 
+  // alpha: strength of one stroke. veil: how much ground covers old lines each time.
   const BACKDROPS = {
-    ink: { type: "solid", color: "#0d0c14", blend: "lighter", alpha: 0.045 },
-    paper: { type: "solid", color: "#f2ebdd", blend: "multiply", alpha: 0.06 },
-    dusk: { type: "gradient", stops: ["#221b3a", "#3a2b52", "#1a1530"], blend: "lighter", alpha: 0.04 },
+    paper: { fill: ["#f7f6f1"], blend: "multiply", alpha: 0.26, veil: 0.05 },
+    ink: { fill: ["#0f0e14"], blend: "screen", alpha: 0.22, veil: 0.05 },
+    dusk: { fill: ["#221b3a", "#3a2b52", "#1a1530"], blend: "screen", alpha: 0.2, veil: 0.05 },
   };
+  const VEIL_EVERY = 26;
 
-  // ---- State ----------------------------------------------------------------
-  const state = {
-    palette: "sunset",
-    backdrop: "ink",
-    density: 900,
-    speed: 1,
-    weight: 1.4,
-    scale: 0.0026,
-    evolve: true,
-    seed: null,
-  };
+  const state = { palette: "sunset", backdrop: "paper", density: 900, speed: 1, weight: 1.4, scale: 0.0026, evolve: true, seed: null };
 
-  let canvas, ctx, W = 0, H = 0, DPR = 1;
-  let noise2 = null;
-  let rgbColors = [];
-  let particles = [];
-  let z = 0; // field evolution offset
+  const $ = (id) => document.getElementById(id);
+  const canvas = $("stage");
+  const ctx = canvas.getContext("2d", { alpha: false });
+  let W = 0, H = 0;
+  let noise, random, ground;
+  let lines = [];
+  let drift = 0, steps = 0;
   let running = true;
-  let rafId = null;
 
-  // ---- Helpers --------------------------------------------------------------
-  function hexToRgb(hex) {
-    const h = hex.replace("#", "");
-    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
-  }
-
-  function toast(msg, ms) {
-    const el = document.getElementById("toast");
-    el.innerHTML = msg;
-    el.classList.add("show");
-    clearTimeout(toast._t);
-    toast._t = setTimeout(() => el.classList.remove("show"), ms || 2600);
-  }
-
-  function save() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) { /* private mode — ignore */ }
-  }
-
+  // ---- saved settings -------------------------------------------------------
   function restore() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) Object.assign(state, JSON.parse(raw));
-    } catch (e) { /* ignore */ }
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+      if (PALETTES[saved.palette]) state.palette = saved.palette;
+      if (BACKDROPS[saved.backdrop]) state.backdrop = saved.backdrop;
+      for (const k of ["density", "speed", "weight", "scale"]) if (Number.isFinite(saved[k])) state[k] = saved[k];
+      if (typeof saved.evolve === "boolean") state.evolve = saved.evolve;
+      if (Number.isFinite(saved.seed)) state.seed = saved.seed >>> 0;
+    } catch (e) { /* unreadable: keep the defaults */ }
+  }
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* private mode */ }
   }
 
-  // ---- Canvas + field setup -------------------------------------------------
+  // ---- drawing --------------------------------------------------------------
   function sizeCanvas() {
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth;
-    H = window.innerHeight;
-    canvas.width = Math.floor(W * DPR);
-    canvas.height = Math.floor(H * DPR);
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth;
+    H = innerHeight;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
     canvas.style.width = W + "px";
     canvas.style.height = H + "px";
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.lineCap = "round";
-    ctx.lineJoin = "round";
   }
 
-  function fillBackground() {
-    const bd = BACKDROPS[state.backdrop];
-    ctx.save();
+  function coverGround(alpha) {
     ctx.globalCompositeOperation = "source-over";
-    ctx.globalAlpha = 1;
-    if (bd.type === "gradient") {
-      const g = ctx.createLinearGradient(0, 0, W * 0.4, H);
-      g.addColorStop(0, bd.stops[0]);
-      g.addColorStop(0.55, bd.stops[1]);
-      g.addColorStop(1, bd.stops[2]);
-      ctx.fillStyle = g;
-    } else {
-      ctx.fillStyle = bd.color;
-    }
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = ground;
     ctx.fillRect(0, 0, W, H);
-    ctx.restore();
   }
 
-  function buildField() {
-    const rng = DF.mulberry32(state.seed);
-    noise2 = DF.makeNoise(rng);
-    z = 0;
+  // A line takes its colour from where it starts, with a few strays.
+  function place(line) {
+    line.x = random() * W;
+    line.y = random() * H;
+    line.left = 40 + random() * 200;
+    const region = noise(line.x * state.scale * 0.55 + 40, line.y * state.scale * 0.55 + 40) * 0.75 + 0.5;
+    const n = PALETTES[state.palette].colors.length;
+    line.color = Math.floor(Math.min(0.999, Math.max(0, region + (random() - 0.5) * 0.34)) * n);
+    return line;
   }
 
-  function applyPalette() {
-    rgbColors = PALETTES[state.palette].colors.map(hexToRgb);
+  // Density is set for a 1280 by 800 window and follows the real area.
+  const lineCount = () => Math.round(state.density * Math.min(2.5, Math.max(0.35, (W * H) / 1024000)));
+
+  function restart(first = CALM ? FINISHED * 0.6 : HEAD_START) {
+    const back = BACKDROPS[state.backdrop];
+    if (back.fill.length > 1) {
+      ground = ctx.createLinearGradient(0, 0, W * 0.4, H);
+      back.fill.forEach((c, i) => ground.addColorStop(i / (back.fill.length - 1), c));
+    } else ground = back.fill[0];
+    noise = DF.makeNoise(DF.mulberry32(state.seed));
+    random = DF.mulberry32(state.seed ^ 0x9e3779b9);
+    drift = 0;
+    steps = 0;
+    coverGround(1);
+    lines = Array.from({ length: lineCount() }, () => place({}));
+    while (steps < first) step();
   }
 
-  function spawn(p) {
-    p.x = Math.random() * W;
-    p.y = Math.random() * H;
-    p.px = p.x;
-    p.py = p.y;
-    p.age = 0;
-    p.maxAge = 40 + Math.random() * 180;
-    p.rgb = rgbColors[(Math.random() * rgbColors.length) | 0];
-  }
-
-  function buildParticles() {
-    particles = new Array(state.density);
-    for (let i = 0; i < state.density; i++) {
-      particles[i] = {};
-      spawn(particles[i]);
-    }
-  }
-
-  function resizeParticles() {
-    if (particles.length === state.density) return;
-    if (particles.length < state.density) {
-      while (particles.length < state.density) {
-        const p = {};
-        spawn(p);
-        particles.push(p);
-      }
-    } else {
-      particles.length = state.density;
-    }
-  }
-
-  // ---- Render loop ----------------------------------------------------------
   function step() {
-    rafId = requestAnimationFrame(step);
-    if (!running) return;
+    const { colors } = PALETTES[state.palette];
+    const back = BACKDROPS[state.backdrop];
+    const reach = 1.6 * state.speed;
+    if (state.evolve && steps % VEIL_EVERY === VEIL_EVERY - 1) coverGround(back.veil);
 
-    const bd = BACKDROPS[state.backdrop];
-    const sp = state.speed;
-    const sc = state.scale;
-    const zx = z * 0.6;
-    const zy = z * 0.6;
-    const moveLen = 1.6 * sp;
-
-    ctx.globalCompositeOperation = bd.blend;
-    ctx.lineWidth = state.weight;
-    ctx.globalAlpha = bd.alpha;
-
-    for (let i = 0; i < particles.length; i++) {
-      const p = particles[i];
-      // angle from the noise field; multiple turns enrich the swirl
-      const n = noise2(p.x * sc + zx, p.y * sc + zy);
-      const angle = n * TAU * 2;
-      p.px = p.x;
-      p.py = p.y;
-      p.x += Math.cos(angle) * moveLen;
-      p.y += Math.sin(angle) * moveLen;
-
-      ctx.strokeStyle = "rgb(" + p.rgb[0] + "," + p.rgb[1] + "," + p.rgb[2] + ")";
-      ctx.beginPath();
-      ctx.moveTo(p.px, p.py);
-      ctx.lineTo(p.x, p.y);
-      ctx.stroke();
-
-      p.age++;
-      if (
-        p.age > p.maxAge ||
-        p.x < -20 || p.x > W + 20 ||
-        p.y < -20 || p.y > H + 20
-      ) {
-        spawn(p);
-      }
+    const paths = colors.map(() => new Path2D());
+    for (const line of lines) {
+      const angle = noise(line.x * state.scale + drift, line.y * state.scale + drift) * TAU * 2;
+      const path = paths[line.color];
+      path.moveTo(line.x, line.y);
+      line.x += Math.cos(angle) * reach;
+      line.y += Math.sin(angle) * reach;
+      path.lineTo(line.x, line.y);
+      if (--line.left < 0 || line.x < -20 || line.x > W + 20 || line.y < -20 || line.y > H + 20) place(line);
     }
+    ctx.globalCompositeOperation = back.blend;
+    ctx.globalAlpha = back.alpha;
+    ctx.lineWidth = state.weight;
+    paths.forEach((path, i) => { ctx.strokeStyle = colors[i]; ctx.stroke(path); });
 
-    if (state.evolve) z += 0.0009 * sp;
+    if (state.evolve) drift += 0.00054 * state.speed;
+    steps++;
   }
 
-  // ---- Lifecycle actions ----------------------------------------------------
-  function reseed(newSeed) {
-    state.seed = (newSeed != null) ? (newSeed >>> 0) : DF.randomSeed();
-    buildField();
-    fillBackground();
-    buildParticles();
-    updateSeedReadout();
-    save();
+  function frame() {
+    requestAnimationFrame(frame);
+    if (!running) return;
+    step();
+    if (!state.evolve && steps % FINISHED === 0) {
+      setRunning(false);
+      toast("Drawing finished");
+    }
   }
 
-  function clearInk() {
-    fillBackground();
-    buildParticles();
-  }
-
+  // ---- actions --------------------------------------------------------------
   function setRunning(on) {
     running = on;
-    document.getElementById("playpause").classList.toggle("paused", !on);
-    document.getElementById("playpause").setAttribute("aria-pressed", String(!on));
-    document.getElementById("seedpill").classList.toggle("paused", !on);
-    document.getElementById("dock-playpause").textContent = on ? "❚❚" : "▶";
+    $("playpause").textContent = on ? "Pause" : "Resume";
   }
 
-  function updateSeedReadout() {
-    const s = DF.seedToString(state.seed);
-    document.getElementById("seedReadout").textContent = s;
-    try {
-      history.replaceState(null, "", "#" + s);
-    } catch (e) { /* ignore */ }
+  function load(seed) {
+    state.seed = seed >>> 0;
+    const name = DF.seedToString(state.seed);
+    $("seedReadout").textContent = name;
+    history.replaceState(null, "", "#" + name);
+    restart();
+    if (!CALM) setRunning(true);
+    save();
+    return name;
   }
 
-  function exportPNG() {
-    const s = DF.seedToString(state.seed);
-    try {
-      const url = canvas.toDataURL("image/png");
+  function newSeed() {
+    toast("New seed: " + load(DF.randomSeed()));
+  }
+
+  function clear() {
+    restart(0); // clearing is a request to watch it draw again
+    setRunning(true);
+  }
+
+  function savePNG() {
+    const file = "driftfield-" + DF.seedToString(state.seed) + ".png";
+    canvas.toBlob((blob) => {
+      if (!blob) return toast("Could not save PNG. Seed: " + DF.seedToString(state.seed));
       const a = document.createElement("a");
-      a.href = url;
-      a.download = "driftfield-" + s + ".png";
-      document.body.appendChild(a);
+      a.href = URL.createObjectURL(blob);
+      a.download = file;
       a.click();
-      a.remove();
-      toast("Saved <strong>driftfield-" + s + ".png</strong> — seed travels in the filename.");
-    } catch (e) {
-      toast("Couldn't export here, but your seed is <strong>" + s + "</strong>.");
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      toast("Saved " + file);
+    });
+  }
+
+  let toastTimer;
+  function toast(text) {
+    $("toast").textContent = text;
+    $("toast").classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2600);
+  }
+
+  // ---- controls -------------------------------------------------------------
+  function dressPage() {
+    document.documentElement.dataset.backdrop = state.backdrop;
+    document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue("--ground").trim();
+  }
+
+  let queued;
+  function redraw() {
+    save();
+    cancelAnimationFrame(queued);
+    queued = requestAnimationFrame(() => restart()); // once per frame while a slider moves
+  }
+
+  for (const [key, { name, colors }] of Object.entries(PALETTES)) {
+    const label = document.createElement("label");
+    label.innerHTML = `<input type="radio" name="palette" value="${key}"><span class="bands">${colors.map((c) => `<i style="background:${c}"></i>`).join("")}</span><span>${name}</span>`;
+    $("palettes").append(label);
+  }
+
+  const SLIDERS = {
+    density: (v) => v,
+    speed: (v) => v.toFixed(1) + "×",
+    weight: (v) => v.toFixed(1) + "px",
+    scale: (v) => (v < 0.0016 ? "Broad" : v < 0.0034 ? "Medium" : "Fine"),
+  };
+
+  function wire() {
+    for (const [id, format] of Object.entries(SLIDERS)) {
+      const input = $(id), out = $(id + "Val");
+      input.value = state[id];
+      out.textContent = format(state[id]);
+      input.addEventListener("input", () => {
+        state[id] = parseFloat(input.value);
+        out.textContent = format(state[id]);
+        redraw();
+      });
     }
-  }
-
-  // ---- UI wiring ------------------------------------------------------------
-  function buildPaletteSwatches() {
-    const wrap = document.getElementById("palettes");
-    wrap.innerHTML = "";
-    PALETTE_ORDER.forEach((key) => {
-      const pal = PALETTES[key];
-      const btn = document.createElement("button");
-      btn.className = "swatch";
-      btn.type = "button";
-      btn.setAttribute("role", "radio");
-      btn.setAttribute("aria-checked", String(key === state.palette));
-      btn.dataset.palette = key;
-      const grad = "linear-gradient(90deg," + pal.colors.join(",") + ")";
-      btn.innerHTML = '<span class="bar" style="background:' + grad + '"></span><span class="nm">' + pal.name + "</span>";
-      btn.addEventListener("click", () => {
-        state.palette = key;
-        applyPalette();
-        wrap.querySelectorAll(".swatch").forEach((s) =>
-          s.setAttribute("aria-checked", String(s.dataset.palette === key))
-        );
-        save();
-      });
-      wrap.appendChild(btn);
-    });
-  }
-
-  function setFill(input) {
-    const min = parseFloat(input.min);
-    const max = parseFloat(input.max);
-    const pct = ((parseFloat(input.value) - min) / (max - min)) * 100;
-    input.style.setProperty("--fill", pct + "%");
-  }
-
-  function scaleLabel(v) {
-    if (v < 0.0016) return "broad";
-    if (v < 0.0034) return "balanced";
-    return "fine";
-  }
-
-  function wireControls() {
-    // Backdrops
-    const bdWrap = document.getElementById("backdrops");
-    bdWrap.querySelectorAll("button").forEach((b) => {
-      b.setAttribute("aria-checked", String(b.dataset.bg === state.backdrop));
-      b.addEventListener("click", () => {
-        state.backdrop = b.dataset.bg;
-        bdWrap.querySelectorAll("button").forEach((x) =>
-          x.setAttribute("aria-checked", String(x.dataset.bg === state.backdrop))
-        );
-        clearInk(); // backdrop change restarts the canvas on a fresh ground
-        save();
-      });
-    });
-
-    // Sliders
-    const density = document.getElementById("density");
-    const speed = document.getElementById("speed");
-    const weight = document.getElementById("weight");
-    const scale = document.getElementById("scale");
-
-    density.value = state.density;
-    speed.value = state.speed;
-    weight.value = state.weight;
-    scale.value = state.scale;
-
-    [density, speed, weight, scale].forEach(setFill);
-
-    document.getElementById("densityVal").textContent = state.density;
-    document.getElementById("speedVal").textContent = state.speed.toFixed(1) + "×";
-    document.getElementById("weightVal").textContent = state.weight.toFixed(1) + "px";
-    document.getElementById("scaleVal").textContent = scaleLabel(state.scale);
-
-    density.addEventListener("input", () => {
-      state.density = parseInt(density.value, 10);
-      document.getElementById("densityVal").textContent = state.density;
-      setFill(density);
-      resizeParticles();
-      save();
-    });
-    speed.addEventListener("input", () => {
-      state.speed = parseFloat(speed.value);
-      document.getElementById("speedVal").textContent = state.speed.toFixed(1) + "×";
-      setFill(speed);
-      save();
-    });
-    weight.addEventListener("input", () => {
-      state.weight = parseFloat(weight.value);
-      document.getElementById("weightVal").textContent = state.weight.toFixed(1) + "px";
-      setFill(weight);
-      save();
-    });
-    scale.addEventListener("input", () => {
-      state.scale = parseFloat(scale.value);
-      document.getElementById("scaleVal").textContent = scaleLabel(state.scale);
-      setFill(scale);
-      save();
-    });
-
-    // Evolve switch
-    const evolve = document.getElementById("evolve");
-    evolve.checked = state.evolve;
-    evolve.addEventListener("change", () => {
-      state.evolve = evolve.checked;
-      save();
-    });
-
-    // Action buttons
-    document.getElementById("reseed").addEventListener("click", () => { reseed(); toast("New field seeded — <strong>" + DF.seedToString(state.seed) + "</strong>."); });
-    document.getElementById("clear").addEventListener("click", clearInk);
-    document.getElementById("export").addEventListener("click", exportPNG);
-    document.getElementById("playpause").addEventListener("click", () => setRunning(!running));
-
-    // Dock (mobile)
-    document.getElementById("dock-reseed").addEventListener("click", () => reseed());
-    document.getElementById("dock-playpause").addEventListener("click", () => setRunning(!running));
-    document.getElementById("dock-export").addEventListener("click", exportPNG);
-
-    // Seed form
-    document.getElementById("seedForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const val = document.getElementById("seedInput").value;
-      const seed = DF.stringToSeed(val);
-      if (seed == null) {
-        toast("That doesn't look like a seed. Try something like <strong>DF-7K3Q09</strong>.");
-        return;
+    for (const kind of ["palette", "backdrop"]) {
+      for (const input of document.querySelectorAll(`input[name="${kind}"]`)) {
+        input.checked = input.value === state[kind];
+        input.addEventListener("change", () => {
+          state[kind] = input.value;
+          dressPage();
+          redraw();
+        });
       }
-      reseed(seed);
-      document.getElementById("seedInput").value = "";
-      toast("Loaded seed <strong>" + DF.seedToString(seed) + "</strong>.");
+    }
+    $("evolve").checked = state.evolve;
+    $("evolve").addEventListener("change", () => {
+      state.evolve = $("evolve").checked;
+      setRunning(true);
+      save();
     });
 
-    // Panel toggle
-    document.getElementById("toggle-panel").addEventListener("click", () => {
-      const hidden = document.body.classList.toggle("panel-hidden");
-      document.getElementById("toggle-panel").setAttribute("aria-expanded", String(!hidden));
+    $("reseed").addEventListener("click", newSeed);
+    $("clear").addEventListener("click", clear);
+    $("export").addEventListener("click", savePNG);
+    $("playpause").addEventListener("click", () => setRunning(!running));
+    $("seedpill").addEventListener("click", () => {
+      const seed = DF.seedToString(state.seed);
+      navigator.clipboard.writeText(location.href).then(() => toast("Seed link copied"), () => toast("Seed " + seed));
     });
+    $("seedForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const seed = DF.stringToSeed($("seedInput").value);
+      if (seed == null) return toast("Invalid seed. Use a code like DF-7K3Q09.");
+      $("seedInput").value = "";
+      toast("Loaded seed " + load(seed));
+    });
+    $("toggle-panel").addEventListener("click", () => openTray($("controls").hidden));
 
-    // Keyboard shortcuts
-    window.addEventListener("keydown", (e) => {
-      const tag = (e.target.tagName || "").toLowerCase();
-      if (tag === "input" || tag === "textarea") return;
-      if (e.key === " ") { e.preventDefault(); setRunning(!running); }
-      else if (e.key.toLowerCase() === "r") reseed();
-      else if (e.key.toLowerCase() === "s") exportPNG();
-      else if (e.key.toLowerCase() === "c") clearInk();
+    addEventListener("keydown", (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "Escape" && !$("controls").hidden) { openTray(false); $("toggle-panel").focus(); }
+      if (e.target.matches("input")) return;
+      const key = e.key.toLowerCase();
+      if (key === " " && !e.target.matches("button")) { e.preventDefault(); setRunning(!running); }
+      else if (key === "r") newSeed();
+      else if (key === "s") savePNG();
+      else if (key === "c") clear();
+    });
+    addEventListener("hashchange", () => {
+      const seed = DF.stringToSeed(location.hash.slice(1));
+      if (seed != null && seed !== state.seed) load(seed);
     });
   }
 
-  // ---- Resize ---------------------------------------------------------------
-  let resizeTimer = null;
-  function onResize() {
+  function openTray(open) {
+    $("controls").hidden = !open;
+    $("toggle-panel").setAttribute("aria-expanded", String(open));
+    $("toggle-panel").querySelector(".wide").textContent = open ? "Hide controls" : "Controls";
+  }
+
+  // ---- the bar slides away while nobody is using it ---------------------------
+  let idleTimer;
+  function wake() {
+    document.documentElement.classList.remove("idle");
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => {
+      const inUse = !$("controls").hidden || !running || $("chrome").matches(":hover") || document.querySelector(".chrome :focus-visible");
+      if (inUse) wake();
+      else document.documentElement.classList.add("idle");
+    }, IDLE_MS);
+  }
+  for (const type of ["pointermove", "pointerdown", "keydown", "focusin"]) addEventListener(type, wake);
+
+  let resizeTimer;
+  addEventListener("resize", () => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
+      // a phone hiding its address bar must not wipe the drawing
+      if (innerWidth === W && Math.abs(innerHeight - H) < 130) return;
       sizeCanvas();
-      fillBackground();
-      buildParticles();
+      restart();
     }, 180);
-  }
+  });
 
-  // ---- Boot -----------------------------------------------------------------
-  function init() {
-    canvas = document.getElementById("stage");
-    ctx = canvas.getContext("2d", { alpha: false });
-
-    restore();
-
-    // A seed in the URL hash wins — shareable links reproduce a piece exactly.
-    const fromHash = DF.stringToSeed(location.hash.replace("#", ""));
-    if (fromHash != null) state.seed = fromHash;
-    if (state.seed == null) state.seed = DF.randomSeed();
-
-    buildPaletteSwatches();
-    wireControls();
-    applyPalette();
-
-    sizeCanvas();
-    buildField();
-    fillBackground();
-    buildParticles();
-    updateSeedReadout();
-    setRunning(true);
-
-    window.addEventListener("resize", onResize);
-    document.getElementById("seedpill").addEventListener("click", () => {
-      const s = DF.seedToString(state.seed);
-      const link = location.origin + location.pathname + "#" + s;
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(link).then(
-          () => toast("Copied a shareable link for <strong>" + s + "</strong>."),
-          () => toast("Seed <strong>" + s + "</strong>")
-        );
-      } else {
-        toast("Seed <strong>" + s + "</strong>");
-      }
-    });
-
-    step();
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
+  // ---- start ----------------------------------------------------------------
+  restore();
+  dressPage();
+  sizeCanvas();
+  wire();
+  const linked = DF.stringToSeed(location.hash.slice(1)); // a shared link wins
+  load(linked ?? state.seed ?? DF.randomSeed());
+  if (CALM) setRunning(false);
+  wake();
+  requestAnimationFrame(frame);
 })();

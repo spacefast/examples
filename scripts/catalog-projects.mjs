@@ -33,7 +33,7 @@ export const projects = {
     ],
     form: [
       "Contact form",
-      "Validate contact messages, save them in an admin-only table and send email notifications.",
+      "Save each contact message once in a private table and review it in an admin inbox.",
     ],
     shop: [
       "Shop pages",

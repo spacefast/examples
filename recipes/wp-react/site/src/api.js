@@ -20,7 +20,7 @@ function readerError(error) {
     return new Error("The WordPress site returned unreadable JSON.");
   if (error instanceof TypeError) {
     return new Error(
-      "Couldn’t load stories. Check that the site allows public WordPress requests from this browser.",
+      "Couldn’t load stories. Check your connection and try again.",
     );
   }
   return error;
@@ -97,7 +97,9 @@ function normalizePost(p) {
       : null,
     featuredImage: media
       ? {
-          src: media.source_url,
+          src: media.media_details?.sizes?.large?.source_url || media.source_url,
+          width: media.media_details?.width || 3,
+          height: media.media_details?.height || 2,
           alt: stripTags(clean(media.alt_text)) || "",
           caption: stripTags(clean(media.caption && media.caption.rendered)),
         }
@@ -107,7 +109,7 @@ function normalizePost(p) {
 
 function clean(html) {
   if (!html) return "";
-  return DOMPurify.sanitize(html, { ADD_ATTR: ["target"] });
+  return DOMPurify.sanitize(html, { ADD_ATTR: ["target"], FORBID_ATTR: ["style"] });
 }
 
 function stripTags(html) {

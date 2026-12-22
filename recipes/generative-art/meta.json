@@ -4,28 +4,23 @@
   "slug": "generative-art",
   "vertical": "Tools, apps & games",
   "tech": "Vanilla JS",
-  "summary": "A generative art toy — particles drift through a noise flow field painting ever-evolving line art, with live palette, density and speed controls, reseed, and one-click PNG export.",
+  "summary": "A flow-field drawing tool that fills the window and is already drawing when you arrive. Six palettes, three backdrops, density, speed, stroke and scale, shareable seeds and PNG export.",
   "order": 5,
   "live_url": "https://generative-art.view.fast/",
   "setup_questions": [
-    "What should the toy be called, and what palette mood do you want — sunset warm, ocean cool, monochrome ink, or pastel?",
-    "What background — light paper, deep black, or a soft gradient?",
+    "What should the toy be called, and what palette mood do you want: sunset warm, ocean cool, monochrome ink, or pastel?",
+    "What background: light paper, deep black, or a soft gradient?",
     "How busy should the default piece feel (sparse and elegant vs. dense and painterly)?",
     "Should pieces auto-evolve forever, or settle into a finished still you can export?"
   ],
-  "photo_terms": [
-    "generative flow field art print",
-    "abstract swirling particle lines",
-    "marbled ink paper texture",
-    "soft gradient color palette abstract"
-  ],
+  "photo_terms": [],
   "sections": [
-    "Full-bleed animated canvas that continuously paints the flow field",
-    "Control panel: color palette, particle count, flow speed, line width, and background tone",
-    "Reseed / new-piece button that regenerates the noise field from a fresh seed",
-    "Clear and pause/play controls",
-    "Export-to-PNG (and the seed string) so a piece can be saved or reproduced",
-    "Tiny 'about' note explaining flow fields in one paragraph"
+    "Full-window drawing with a head start, so it never opens blank",
+    "Thin bar with the seed, New seed, Pause, Clear and Save PNG that slides away when idle",
+    "Controls tray: palette, backdrop, density, speed, stroke, scale and auto-evolve",
+    "Seed in the address, copy link, and load a seed",
+    "Finished still when auto-evolve is off",
+    "Keyboard shortcuts and a still drawing for reduced motion"
   ],
-  "based_on": "Flow-field generative art toys in the lineage of Tyler Hobbs' Fidenza and Yuri Vishnevsky's Silk — thousands of particles drift through a Perlin-noise vector field, painting layered organic line work you can tune, reseed, and export."
+  "based_on": "Flow-field drawings in the line of Tyler Hobbs' Fidenza: lines follow a Perlin-noise field and pile up into bands of color."
 }

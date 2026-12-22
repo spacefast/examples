@@ -2,14 +2,10 @@
 // Quantities with a numeric `qty` scale with the serving-size slider.
 // Use { text } for lines that shouldn't scale (e.g. "Salt to taste").
 
-const img = (id) => `https://images.unsplash.com/photo-${id}?w=1200&q=80&auto=format&fit=crop`;
-const thumb = (id) => `https://images.unsplash.com/photo-${id}?w=640&q=70&auto=format&fit=crop`;
-
 export const cook = {
   name: "Nora Whitfield",
   blog: "The Copper Skillet",
-  tagline: "Mediterranean-leaning weeknight cooking from a small Brooklyn kitchen.",
-  avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=240&q=70&auto=format&fit=crop",
+  tagline: "Mediterranean weeknight recipes from a small Brooklyn kitchen.",
 };
 
 export const categories = ["Dinner", "Pasta", "Soup", "Salad", "Breakfast", "Dessert"];
@@ -27,12 +23,12 @@ export const recipes = [
     servings: 4,
     prep: 10,
     cook: 20,
-    hero: img("1551183053-bf91a1d81141"),
-    card: thumb("1551183053-bf91a1d81141"),
+    dish: "skillet",
+    dishAlt: "Copper skillet of burst cherry tomatoes and white beans with basil, seen from above",
     blurb:
-      "The recipe that started this whole blog. Cherry tomatoes burst into a jammy sauce, creamy cannellini beans soak it all up, and a fistful of basil ties it together. One pan, twenty minutes, and dinner is on the table before the kettle's even cooled.",
+      "Cherry tomatoes cooked down into a quick sauce with cannellini beans, garlic, and torn basil. One skillet and 20 minutes on the stove.",
     intro:
-      "I make some version of this almost every week from June to October, when cherry tomatoes are sweet enough to eat like candy. Off-season, a good pint of cocktail tomatoes still does the trick. Pile it over toasted sourdough, fold in pasta, or eat it straight from the skillet — I won't tell.",
+      "I cook a version of this most weeks from June to October when cherry tomatoes are at their sweetest, and with cocktail tomatoes the rest of the year. Spoon it over toasted sourdough or fold it into pasta.",
     ingredients: [
       { qty: 3, unit: "tbsp", item: "olive oil", note: "plus more for finishing" },
       { qty: 4, unit: "cloves", item: "garlic", note: "thinly sliced" },
@@ -45,13 +41,13 @@ export const recipes = [
       { text: "Toasted sourdough or crusty bread, to serve" },
     ],
     method: [
-      "Warm the olive oil in a large skillet over medium heat. Add the garlic and red pepper flakes and cook, stirring, for about a minute — just until fragrant and barely golden. Don't let it brown.",
-      "Add the cherry tomatoes and a good pinch of salt. Cook, stirring now and then, for 8–10 minutes, pressing on the tomatoes with a wooden spoon halfway through to help them burst into a loose, jammy sauce.",
-      "Stir in the beans and the stock. Simmer for 5 minutes, until the liquid thickens and coats the beans.",
-      "Off the heat, fold in most of the basil and a generous drizzle of olive oil. Taste and adjust salt and pepper.",
-      "Spoon over toasted sourdough, scatter with the remaining basil, and finish with flaky salt.",
+      "Warm the olive oil in a large skillet over medium heat. Add the garlic and red pepper flakes and cook, stirring, for about 1 minute until fragrant and pale gold. Do not let the garlic brown.",
+      "Add the cherry tomatoes and a pinch of salt. Cook, stirring occasionally, for 8 to 10 minutes, pressing on the tomatoes with a wooden spoon halfway through so they burst into a loose sauce.",
+      "Stir in the beans and stock. Simmer for 5 minutes until the liquid thickens and coats the beans.",
+      "Remove from heat and fold in most of the basil with a drizzle of olive oil. Taste and adjust salt and pepper.",
+      "Spoon over toasted sourdough, top with the remaining basil, and finish with flaky salt.",
     ],
-    tip: "Want it more substantial? Crack four eggs into little wells in step 3, cover, and cook until the whites just set — shakshuka-style.",
+    tip: "For a heavier dinner, crack four eggs into wells in step 3, cover, and cook until the whites set.",
   },
   {
     slug: "lemony-orzo-charred-broccolini",
@@ -62,12 +58,12 @@ export const recipes = [
     servings: 4,
     prep: 10,
     cook: 18,
-    hero: img("1473093295043-cdd812d0e601"),
-    card: thumb("1473093295043-cdd812d0e601"),
+    dish: "orzoBroccolini",
+    dishAlt: "Bowl of orzo topped with charred broccolini and lemon, seen from above",
     blurb:
-      "Toasty orzo cooked risotto-style until creamy, finished with a hard squeeze of lemon and a tangle of broccolini charred at the edges. It eats like comfort food but feels bright.",
+      "Toasted orzo simmered like risotto until creamy, finished with lemon zest, parmesan, and charred broccolini.",
     intro:
-      "Toasting the orzo before it ever sees liquid is the whole trick — it goes nutty and holds its shape instead of turning to mush. The charred broccolini on top is non-negotiable for me; those crispy florets are the best bite.",
+      "Toasting the dry orzo before adding stock keeps the grains distinct and nutty instead of soft. Char the broccolini first in the same skillet so the florets stay crisp on top.",
     ingredients: [
       { qty: 1, unit: "bunch", item: "broccolini", note: "trimmed" },
       { qty: 4, unit: "tbsp", item: "olive oil", note: "divided" },
@@ -80,13 +76,13 @@ export const recipes = [
       { text: "Salt and black pepper, to taste" },
     ],
     method: [
-      "Heat 2 tablespoons olive oil in a wide skillet over medium-high. Add the broccolini in a single layer with a pinch of salt and cook, mostly undisturbed, until charred in spots and crisp-tender, 5–6 minutes. Lift out and set aside.",
-      "Lower the heat to medium. Add the remaining oil and the orzo, and toast, stirring, until the grains smell nutty and turn golden, about 3 minutes. Add the garlic and cook 30 seconds more.",
-      "Pour in the warm stock a ladle at a time, stirring often, adding more as it absorbs — about 12 minutes total — until the orzo is creamy and just tender.",
-      "Off the heat, stir in the lemon zest and juice, parmesan, and butter until glossy. Loosen with a splash of stock if needed. Season well.",
-      "Pile into bowls, top with the charred broccolini, and shower with more parmesan and black pepper.",
+      "Heat 2 tablespoons olive oil in a wide skillet over medium-high. Add the broccolini in a single layer with a pinch of salt and cook mostly undisturbed until charred in spots and crisp-tender, 5 to 6 minutes. Transfer to a plate.",
+      "Lower the heat to medium. Add the remaining oil and orzo and toast, stirring, until golden and nutty, about 3 minutes. Add the garlic and cook 30 seconds more.",
+      "Add the warm stock a ladle at a time, stirring often and adding more as it absorbs, about 12 minutes total, until the orzo is tender and creamy.",
+      "Remove from heat and stir in the lemon zest, lemon juice, parmesan, and butter until glossy. Loosen with a splash of stock if needed and season to taste.",
+      "Divide into bowls, top with the charred broccolini, and finish with extra parmesan and black pepper.",
     ],
-    tip: "No broccolini? Charred asparagus, green beans, or thick ribbons of zucchini all work the same way.",
+    tip: "Charred asparagus, green beans, or thick slices of zucchini work in place of broccolini.",
   },
   {
     slug: "sheet-pan-harissa-chicken-chickpeas",
@@ -97,12 +93,12 @@ export const recipes = [
     servings: 4,
     prep: 15,
     cook: 35,
-    hero: img("1455619452474-d2be8b1e70cd"),
-    card: thumb("1455619452474-d2be8b1e70cd"),
+    dish: "sheetPan",
+    dishAlt: "Sheet pan of harissa chicken thighs, chickpeas and red onion, seen from above",
     blurb:
-      "Crispy-skinned thighs roasted over harissa-glazed chickpeas and red onion, with the pan juices doing all the heavy lifting. One tray, almost no cleanup, big payoff.",
+      "Bone-in chicken thighs roasted over harissa-spiced chickpeas and red onion on one sheet pan.",
     intro:
-      "This is my answer to 'I have nothing planned and I'm starving.' The chickpeas crisp at the edges and soak up the spicy, lemony drippings underneath the chicken. A cool dollop of yogurt on the side if you do dairy; skip it and squeeze more lemon if you don't.",
+      "The chickpeas crisp at the edges and absorb the spiced pan drippings underneath the chicken. Serve with plain yogurt on the side or extra lemon.",
     ingredients: [
       { qty: 8, unit: "bone-in", item: "chicken thighs", note: "skin on" },
       { qty: 2, unit: "15-oz cans", item: "chickpeas", note: "drained and rinsed" },
@@ -115,13 +111,13 @@ export const recipes = [
       { text: "Salt and black pepper, to taste" },
     ],
     method: [
-      "Heat the oven to 425°F (220°C). In a bowl, toss the chickpeas and onion wedges with 2 tablespoons olive oil, the cumin, and a big pinch of salt. Spread across a large rimmed sheet pan.",
-      "Whisk the harissa with the remaining tablespoon of oil. Pat the chicken thighs very dry, season all over with salt and pepper, then rub the harissa mixture into the skin.",
-      "Nestle the thighs skin-side up among the chickpeas. Roast for 30–35 minutes, until the skin is deep red-brown and crisp and the chicken reaches 175°F (80°C).",
-      "Squeeze one lemon half over the pan as it comes out of the oven; cut the other into wedges for serving.",
-      "Scatter with cilantro and serve straight from the tray, spooning the spiced chickpeas and juices over each piece.",
+      "Heat the oven to 425°F (220°C). Toss the chickpeas and onion wedges with 2 tablespoons olive oil, the cumin, and salt. Spread across a large rimmed sheet pan.",
+      "Whisk the harissa with the remaining tablespoon of oil. Pat the chicken thighs dry, season with salt and pepper, and rub the harissa mixture onto the skin.",
+      "Nestle the thighs skin-side up among the chickpeas. Roast for 30 to 35 minutes until the skin is deep red-brown and crisp and the chicken reaches 175°F (80°C).",
+      "Squeeze one lemon half over the pan out of the oven; cut the other half into wedges for serving.",
+      "Top with cilantro and serve straight from the pan with the spiced chickpeas and juices.",
     ],
-    tip: "Boneless thighs work too — start checking at 22 minutes so they don't dry out.",
+    tip: "With boneless thighs, start checking doneness at 22 minutes.",
   },
   {
     slug: "golden-lentil-coconut-soup",
@@ -132,12 +128,12 @@ export const recipes = [
     servings: 6,
     prep: 10,
     cook: 30,
-    hero: img("1467003909585-2f8a72700288"),
-    card: thumb("1467003909585-2f8a72700288"),
+    dish: "lentilSoup",
+    dishAlt: "Bowl of golden lentil soup with a coconut swirl and cilantro, seen from above",
     blurb:
-      "Red lentils melt into a silky, turmeric-gold soup enriched with coconut milk and woken up with lime. It costs almost nothing and tastes like a hug.",
+      "Red lentils simmered with turmeric, ginger, and coconut milk, finished with fresh lime juice.",
     intro:
-      "I keep a bag of red lentils in the pantry specifically for the nights nothing else is in the house. They cook in under twenty minutes and don't need soaking. Make the full batch — it's even better on day two and freezes beautifully.",
+      "Red lentils cook in about twenty minutes without soaking. This batch makes six bowls, reheats well the next day, and freezes cleanly.",
     ingredients: [
       { qty: 2, unit: "tbsp", item: "coconut oil", note: "or olive oil" },
       { qty: 1, unit: "large", item: "yellow onion", note: "diced" },
@@ -152,13 +148,13 @@ export const recipes = [
       { text: "Salt, to taste; cilantro and chili oil to serve" },
     ],
     method: [
-      "Warm the coconut oil in a large pot over medium heat. Add the onion with a pinch of salt and cook until soft and translucent, 6–7 minutes.",
-      "Stir in the garlic, ginger, turmeric, and cumin and cook for a minute, until everything smells toasty.",
-      "Add the lentils, coconut milk, and stock. Bring to a gentle boil, then lower to a simmer and cook, partly covered, for 20–22 minutes, until the lentils have completely broken down.",
-      "Blend until smooth with an immersion blender for a velvety texture, or leave it rustic. Stir in the lime juice and season generously with salt.",
-      "Ladle into bowls and finish with cilantro and a swirl of chili oil.",
+      "Warm the coconut oil in a large pot over medium heat. Add the onion with a pinch of salt and cook until soft and translucent, 6 to 7 minutes.",
+      "Stir in the garlic, ginger, turmeric, and cumin and cook for 1 minute until fragrant.",
+      "Add the lentils, coconut milk, and stock. Bring to a boil, reduce to a simmer, and cook partly covered for 20 to 22 minutes until the lentils break down.",
+      "Blend smooth with an immersion blender or leave coarse. Stir in the lime juice and season with salt.",
+      "Ladle into bowls and top with cilantro and chili oil.",
     ],
-    tip: "For a heartier bowl, stir in a few handfuls of baby spinach or kale at the end and let it wilt.",
+    tip: "Stir in a few handfuls of baby spinach or chopped kale off the heat to wilt.",
   },
   {
     slug: "smashed-cucumber-feta-salad",
@@ -169,12 +165,12 @@ export const recipes = [
     servings: 4,
     prep: 15,
     cook: 0,
-    hero: img("1540189549336-e6e99c3679fe"),
-    card: thumb("1540189549336-e6e99c3679fe"),
+    dish: "cucumberSalad",
+    dishAlt: "Bowl of smashed cucumber, feta, walnuts and dill, seen from above",
     blurb:
-      "Cucumbers get smashed so they drink up the dressing, then tossed with briny feta, dill, and a garlicky lemon vinaigrette. The crunchiest, most refreshing thing on the table.",
+      "Smashed Persian cucumbers salted to stay crisp, tossed with feta, fresh dill, walnuts, and a garlicky red-wine vinaigrette.",
     intro:
-      "Smashing instead of slicing is the move — the craggy edges hold ten times more dressing. Salt the cucumbers first and let them weep so the salad stays crisp instead of watery. This is the side I bring to every cookout.",
+      "Smashing instead of slicing leaves rough edges that catch more dressing. Salting the cucumbers in a colander first draws out excess water so the salad stays crisp.",
     ingredients: [
       { qty: 2, unit: "lbs", item: "Persian cucumbers" },
       { qty: 1, unit: "tsp", item: "salt", note: "for drawing out water" },
@@ -187,13 +183,13 @@ export const recipes = [
       { text: "Black pepper, to taste" },
     ],
     method: [
-      "Lay the cucumbers on a board and smash each one with the flat side of a knife or the bottom of a glass until they split. Tear into bite-size pieces.",
-      "Toss with the salt in a colander and let sit for 10 minutes, then shake off and discard the released liquid.",
-      "Whisk the olive oil, vinegar, and grated garlic together with a few grinds of pepper.",
-      "In a serving bowl, combine the drained cucumbers, feta, and dill. Pour over the dressing and toss gently.",
-      "Scatter with toasted walnuts and serve right away, while everything is cold and crunchy.",
+      "Lay the cucumbers on a board and smash each with the flat side of a knife or the bottom of a glass until split. Tear into bite-size pieces.",
+      "Toss with the salt in a colander and let drain for 10 minutes, then shake off the released liquid.",
+      "Whisk the olive oil, red wine vinegar, grated garlic, and black pepper together.",
+      "Combine the drained cucumbers, feta, and dill in a serving bowl. Pour over the dressing and toss gently.",
+      "Top with toasted walnuts and serve cold.",
     ],
-    tip: "Swap the feta for a vegan brine cheese and the salad goes fully plant-based without losing its tang.",
+    tip: "Swap in a vegan brined cheese to make the salad dairy-free.",
   },
   {
     slug: "garlic-butter-shrimp-orzo",
@@ -204,12 +200,12 @@ export const recipes = [
     servings: 4,
     prep: 12,
     cook: 18,
-    hero: img("1476224203421-9ac39bcb3327"),
-    card: thumb("1476224203421-9ac39bcb3327"),
+    dish: "shrimpOrzo",
+    dishAlt: "Copper skillet of shrimp, orzo and cherry tomatoes, seen from above",
     blurb:
-      "Plump shrimp seared in garlic butter, piled over orzo cooked right in the same pan with tomatoes and a little white wine. Restaurant dinner, weeknight effort.",
+      "Seared garlic-butter shrimp over orzo simmered in the same skillet with cherry tomatoes and dry white wine.",
     intro:
-      "Everything happens in one skillet, so the orzo cooks in all the shrimp-and-garlic flavor instead of plain water. Pull the shrimp early and add them back at the very end — overcooked shrimp is the only way to ruin this.",
+      "Pull the shrimp out as soon as they turn pink, then cook the orzo in the leftover garlic butter and wine before folding the shrimp back in at the end.",
     ingredients: [
       { qty: 1, unit: "lb", item: "large shrimp", note: "peeled and deveined" },
       { qty: 4, unit: "tbsp", item: "butter", note: "divided" },
@@ -223,13 +219,13 @@ export const recipes = [
       { text: "Salt, pepper, and chili flakes to taste" },
     ],
     method: [
-      "Pat the shrimp dry and season with salt and pepper. Melt 2 tablespoons butter in a large skillet over medium-high. Sear the shrimp 1–2 minutes per side, just until pink, then transfer to a plate.",
-      "Lower the heat to medium. Melt the remaining butter, add the garlic and a pinch of chili flakes, and cook until fragrant, about 1 minute.",
-      "Stir in the orzo and tomatoes and toast for 2 minutes. Pour in the wine and let it bubble away for a minute.",
-      "Add the warm stock, bring to a simmer, and cook, stirring often, until the orzo is tender and creamy, 10–12 minutes.",
-      "Return the shrimp and any juices to the pan, add the lemon juice and parsley, and toss just to warm through. Season and serve.",
+      "Pat the shrimp dry and season with salt and pepper. Melt 2 tablespoons butter in a large skillet over medium-high. Sear the shrimp 1 to 2 minutes per side until pink, then transfer to a plate.",
+      "Lower heat to medium. Melt the remaining butter, add the garlic and a pinch of chili flakes, and cook about 1 minute until fragrant.",
+      "Stir in the orzo and tomatoes and toast for 2 minutes. Pour in the wine and let it reduce for 1 minute.",
+      "Add the warm stock, bring to a simmer, and cook, stirring often, until the orzo is tender and creamy, 10 to 12 minutes.",
+      "Return the shrimp and juices to the pan with the lemon juice and parsley. Toss to warm through, season, and serve.",
     ],
-    tip: "Skip the wine if you'd rather — just use an extra splash of stock and a little more lemon at the end.",
+    tip: "Skip the wine by using an extra half cup of stock and more lemon juice at the end.",
   },
   {
     slug: "olive-oil-orange-polenta-cake",
@@ -240,12 +236,12 @@ export const recipes = [
     servings: 10,
     prep: 20,
     cook: 45,
-    hero: img("1488477181946-6428a0291777"),
-    card: thumb("1488477181946-6428a0291777"),
+    dish: "polentaCake",
+    dishAlt: "Round polenta cake topped with orange slices, one slice taken, seen from above",
     blurb:
-      "A golden, syrup-soaked cake with a tender almond-and-polenta crumb, fragrant with orange and good olive oil. Naturally gluten-free and somehow even better the next day.",
+      "Almond-and-polenta olive oil cake soaked in warm orange syrup. Naturally gluten-free and keeps well overnight.",
     intro:
-      "This is the dessert I make when I want something that feels special but can't be bothered to fuss. The fine polenta gives it a gorgeous, slightly grainy texture, and pouring warm orange syrup over the hot cake means every slice stays impossibly moist.",
+      "Fine polenta gives this single-bowl cake a light grain, and spooning warm orange syrup over the cake right out of the oven keeps the crumb moist for days.",
     ingredients: [
       { qty: 1, unit: "cup", item: "extra-virgin olive oil" },
       { qty: 1, unit: "cup", item: "sugar" },
@@ -259,12 +255,12 @@ export const recipes = [
     ],
     method: [
       "Heat the oven to 350°F (175°C). Grease a 9-inch springform pan and line the base with parchment.",
-      "Whisk the olive oil and sugar until well combined, then beat in the eggs one at a time until pale and a little thickened.",
-      "Fold in the almond flour, polenta, baking powder, salt, and the zest of both oranges until just combined. Pour into the pan and smooth the top.",
-      "Bake for 40–45 minutes, until golden and a skewer comes out clean. Meanwhile, warm the orange juice with the powdered sugar until syrupy.",
-      "Poke the warm cake all over with a skewer and slowly spoon the orange syrup over the top. Let it cool in the pan, then serve in wedges with a spoonful of yogurt.",
+      "Whisk the olive oil and sugar together, then beat in the eggs one at a time until pale and slightly thickened.",
+      "Fold in the almond flour, polenta, baking powder, salt, and the zest of both oranges until combined. Pour into the pan and smooth the top.",
+      "Bake for 40 to 45 minutes until golden and a skewer comes out clean. Warm the orange juice with the powdered sugar until dissolved.",
+      "Poke the warm cake with a skewer and spoon the orange syrup over the top. Cool in the pan, then serve with plain yogurt.",
     ],
-    tip: "A handful of fresh raspberries pressed into the batter before baking is never a bad idea.",
+    tip: "Press a handful of fresh raspberries into the batter before baking if you have them.",
   },
   {
     slug: "whipped-ricotta-toast-honey-thyme",
@@ -275,12 +271,12 @@ export const recipes = [
     servings: 2,
     prep: 10,
     cook: 5,
-    hero: img("1504754524776-8f4f37790ca0"),
-    card: thumb("1504754524776-8f4f37790ca0"),
+    dish: "ricottaToast",
+    dishAlt: "Two slices of ricotta toast with honey and thyme on a board, seen from above",
     blurb:
-      "Ricotta whipped until cloud-soft, piled onto charred sourdough, and finished with honey, thyme, and a crack of black pepper. Five minutes to the best breakfast of your week.",
+      "Whipped whole-milk ricotta on toasted sourdough with lemon zest, honey, fresh thyme, and black pepper.",
     intro:
-      "Whipping the ricotta is what turns a fine cheese-on-toast into something you'd happily pay twelve dollars for at a café. The contrast of warm crunchy bread, cool creamy cheese, and floral honey is the whole point — don't skip the pepper, it makes it.",
+      "Whisking whole-milk ricotta with olive oil and lemon zest takes one minute and makes it spread smoothly over warm toast. Use coarse black pepper to balance the honey.",
     ingredients: [
       { qty: 1, unit: "cup", item: "whole-milk ricotta" },
       { qty: 1, unit: "tbsp", item: "olive oil" },
@@ -291,12 +287,12 @@ export const recipes = [
       { text: "Flaky salt and coarse black pepper, to finish" },
     ],
     method: [
-      "Add the ricotta, olive oil, lemon zest, and a pinch of salt to a bowl. Whisk hard (or blitz with a hand blender) for a minute until light and fluffy.",
-      "Toast or griddle the sourdough until deeply golden with a few charred edges.",
-      "Spread each slice thickly with the whipped ricotta, swooshing it with the back of a spoon.",
-      "Drizzle with honey, scatter with thyme leaves, and finish with flaky salt and a generous crack of black pepper. Eat immediately.",
+      "Combine the ricotta, olive oil, lemon zest, and a pinch of salt in a bowl. Whisk hard or blend with a hand blender for 1 minute until light and smooth.",
+      "Toast or griddle the sourdough until golden with dark edges.",
+      "Spread the whipped ricotta thickly over each warm slice.",
+      "Drizzle with honey, scatter with thyme leaves, and finish with flaky salt and coarse black pepper. Serve right away.",
     ],
-    tip: "Going savory? Skip the honey and top with roasted cherry tomatoes or a few ribbons of prosciutto instead.",
+    tip: "For a savory version, leave off the honey and top with roasted cherry tomatoes or prosciutto.",
   },
 ];
 

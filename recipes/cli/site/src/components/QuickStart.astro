@@ -1,0 +1,50 @@
+---
+import { quickStart } from '../data/site';
+---
+
+<section class="entry wrap" id="quickstart">
+  <h2>Four commands to your first migration</h2>
+  <ol>
+    {
+      quickStart.map((s) => (
+        <li>
+          <code>{s.cmd}</code>
+          <p>{s.note}</p>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  section {
+    padding-top: clamp(3.5rem, 7vw, 6rem);
+  }
+  ol {
+    list-style: none;
+    display: grid;
+    gap: 1.6rem;
+  }
+  code {
+    display: block;
+    font-size: clamp(0.82rem, 3.6vw, 1.15rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    overflow-wrap: anywhere;
+  }
+  code::before {
+    content: '$ ' / '';
+    color: var(--ink-2);
+    font-weight: 400;
+  }
+  p {
+    margin-top: 0.3rem;
+    color: var(--ink-2);
+    max-width: 62ch;
+  }
+  @media (min-width: 600px) {
+    p {
+      padding-left: 1.45rem;
+    }
+  }
+</style>

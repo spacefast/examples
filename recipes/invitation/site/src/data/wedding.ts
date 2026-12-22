@@ -1,5 +1,38 @@
-// All the content for the site lives here so it's easy to change one detail
-// without touching markup. Swap any of these and the whole site updates.
+// All the content for the site lives here. Change a detail once and every page part follows.
+
+// Set your own date as 'YYYY-MM-DD'. While this is empty, the example uses the next third
+// Saturday in September that guests still have time to reply to.
+const DATE = '';
+const ZONE = 'America/Los_Angeles'; // the venue's time zone
+const REPLY_DAYS = 31; // replies close this many days before
+const DAY = 86400000;
+
+function thirdSaturday(year: number) {
+  const first = new Date(Date.UTC(year, 8, 1)).getUTCDay();
+  return Date.UTC(year, 8, 1 + ((6 - first + 7) % 7) + 14);
+}
+
+export function dates(now = new Date()) {
+  // Today at the venue, wherever the guest is.
+  const today = Date.parse(now.toLocaleDateString('sv-SE', { timeZone: ZONE }));
+  const year = new Date(today).getUTCFullYear();
+  let wedding = DATE ? Date.parse(DATE) : thirdSaturday(year);
+  if (!DATE && wedding - REPLY_DAYS * DAY < today) wedding = thirdSaturday(year + 1);
+  const show = (time: number, options: Intl.DateTimeFormatOptions) =>
+    new Date(time).toLocaleDateString('en-US', { ...options, timeZone: 'UTC' });
+  const replyBy = wedding - REPLY_DAYS * DAY;
+  const days = Math.max(0, Math.round((wedding - today) / DAY));
+  return {
+    over: today > wedding,
+    day: new Date(wedding).toISOString().slice(0, 10),
+    countdown: days === 0 ? 'Today' : days === 1 ? '1 day to go' : `${days} days to go`,
+    long: show(wedding, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }),
+    full: show(wedding, { month: 'long', day: 'numeric', year: 'numeric' }),
+    short: show(wedding, { month: 'long', day: 'numeric' }),
+    replyBy: show(replyBy, { month: 'long', day: 'numeric' }),
+    replyByFull: show(replyBy, { month: 'long', day: 'numeric', year: 'numeric' }),
+  };
+}
 
 export const wedding = {
   partnerA: 'Maya',
@@ -7,133 +40,43 @@ export const wedding = {
   partnerAFull: 'Maya Okafor',
   partnerBFull: 'Daniel Reyes',
   hashtag: '#OkaforMeetsReyes',
-
-  // The ceremony date/time, written as an ISO string in the venue's timezone
-  // (Pacific, UTC-7 in September). The countdown ticks toward this exact moment.
-  dateISO: '2026-09-19T16:30:00-07:00',
-  dateLong: 'Saturday, September 19, 2026',
-  dateShort: '09.19.26',
-
   venue: 'Bellecourt Vineyard Estate',
   city: 'Sonoma, California',
   address: '4120 Arnold Drive, Sonoma, CA 95476',
-  mapUrl: 'https://maps.google.com/?q=Bellecourt+Vineyard+Estate+Sonoma+CA',
+  mapUrl: 'https://maps.google.com/?q=4120+Arnold+Drive+Sonoma+CA+95476',
+  time: '4:30 PM',
+};
 
-  ceremony: {
-    time: '4:30 PM',
-    detail: 'Vineyard terrace, beneath the old oak. Doors open at 4:00.',
-  },
-  reception: {
-    time: '6:00 PM – 11:00 PM',
-    detail: 'Dinner, dancing, and a late-night taco cart in the barrel room.',
-  },
-  dressCode: 'Garden formal',
-  dressCodeNote:
-    'Think summer cocktail — linen suits, midi and floor-length dresses, earth tones welcome. Block heels over stilettos; we promise your shoes will thank you on the lawn.',
-} as const;
+export const day = [
+  { time: '4:00 PM', what: 'Doors open' },
+  { time: '4:30 PM', what: 'Ceremony on the vineyard terrace, beneath the old oak' },
+  { time: '6:00 PM', what: 'Dinner and dancing in the barrel room, with a late-night taco cart' },
+  { time: '11:00 PM', what: 'Last shuttle' },
+];
+
+export const dress =
+  'Garden formal: linen suits, midi or floor-length dresses. Block heels or flats are easier on the lawn. Sonoma is warm during the day and cool after sunset.';
 
 export const story = [
-  {
-    year: '2019',
-    title: 'A spilled flat white',
-    body:
-      'Maya was reading at Sightglass in Oakland when Daniel, in a hurry, knocked her coffee clean off the counter. He bought her another and stayed for three hours. Neither of them remembers what they talked about — only that they closed the place down.',
-  },
-  {
-    year: '2021',
-    title: 'The first real trip',
-    body:
-      'A rained-out camping weekend in Point Reyes that turned into two days of board games and diner pie. Somewhere between the Scrabble and the second slice, they both knew.',
-  },
-  {
-    year: '2022',
-    title: 'Home, and a very good dog',
-    body:
-      'They signed a lease on a tiny place in Temescal and immediately adopted Biscuit, a 12-pound mutt with strong opinions and no manners. He will not be attending the wedding. He sends his regrets.',
-  },
-  {
-    year: 'Dec 2025',
-    title: 'The question',
-    body:
-      'Back in Point Reyes, on the same foggy bluff where it all started, Daniel got down on one knee with the ring hidden in a thermos of cocoa. Maya said yes before he finished asking, then made him do it again so she could actually hear it.',
-  },
+  { year: '2019', body: 'Daniel knocked Maya’s coffee off the counter of an Oakland café. He bought her another and they stayed until closing.' },
+  { year: '2021', body: 'A rained-out camping trip in Point Reyes turned into two days of Scrabble and diner pie.' },
+  { year: '2022', body: 'They moved to Temescal and adopted Biscuit, a 12-pound mutt. He is sitting the wedding out.' },
+  { year: '2025', body: 'Back on the same bluff in Point Reyes, Daniel proposed with the ring tucked into a thermos of cocoa.' },
 ];
 
-export const travel = [
-  {
-    name: 'Fly in',
-    body:
-      'San Francisco (SFO) and Oakland (OAK) are each about 75 minutes away. Charles M. Schulz–Sonoma County (STS) is the closest at 25 minutes if you can find a flight. We recommend renting a car — the wine country is best with one.',
-  },
-  {
-    name: 'Where to stay',
-    body:
-      'We have a room block at The Lodge at Sonoma, a 15-minute drive from the estate. Use code MAYADANIEL when booking by August 19 for the group rate. The Sonoma Plaza is a lovely walkable base if you prefer a B&B.',
-  },
-  {
-    name: 'Getting there',
-    body:
-      'The estate is at 4120 Arnold Drive. Parking is free and on-site. We will run a complimentary shuttle from The Lodge starting at 3:45 PM, looping back after the reception so no one has to think about the drive home.',
-  },
-];
-
-export const gallery = [
-  { seed: 'maya-and-daniel-vineyard', alt: 'Maya and Daniel at golden hour among the vineyard rows' },
-  { seed: 'maya-and-daniel-arch', alt: 'An outdoor ceremony arch wrapped in greenery and string lights' },
-  { seed: 'maya-and-daniel-table', alt: 'A long reception table set with florals and flickering candles' },
-  { seed: 'maya-and-daniel-walk', alt: 'The couple holding hands on a path through the countryside' },
-  { seed: 'maya-and-daniel-toast', alt: 'A champagne toast at sunset' },
-  { seed: 'maya-and-daniel-dance', alt: 'First dance under warm bistro lighting' },
-];
-
-export const registries = [
-  {
-    name: 'Zola',
-    note: 'The big list — kitchen things, the good knives, a tent for someday.',
-    url: 'https://www.zola.com/registry/mayaanddaniel2026',
-  },
-  {
-    name: 'Crate & Barrel',
-    note: 'Dishes we will actually use and a stand mixer in a color we agreed on.',
-    url: 'https://www.crateandbarrel.com/gift-registry/maya-and-daniel',
-  },
-  {
-    name: 'Honeymoon fund',
-    note: 'Two weeks in Portugal. A coffee in Lisbon counts. A night in the Douro counts more.',
-    url: 'https://www.zola.com/registry/mayaanddaniel2026/honeymoon',
-  },
-];
+export const gifts =
+  'No gifts expected. If you would like to send something, we are saving for two weeks in Portugal. There will be a box for cards by the barrel room door.';
 
 export const meals = [
   { value: 'chicken', label: 'Herb-roasted chicken with charred lemon' },
   { value: 'salmon', label: 'Pan-seared salmon, summer corn succotash' },
   { value: 'risotto', label: 'Wild mushroom risotto (vegan)' },
-  { value: 'kids', label: "Kids' plate — buttered pasta & fruit" },
+  { value: 'kids', label: "Kids' plate: buttered pasta and fruit" },
 ];
 
 export const faqs = [
-  {
-    q: 'Can I bring a plus-one?',
-    a: 'Your invitation will name everyone we have a seat for. If it says "and guest," bring someone wonderful. If you are unsure, just ask us — we would rather you ask than wonder.',
-  },
-  {
-    q: 'Are kids welcome?',
-    a: 'We love your little ones, and we have a kids’ plate on the menu and a quiet room with a sitter from 7 PM. That said, we completely understand if you treat this as a date night.',
-  },
-  {
-    q: 'What about parking?',
-    a: 'Free on-site parking, and you can leave a car overnight and grab it the next morning. We also run a shuttle from The Lodge at Sonoma both ways.',
-  },
-  {
-    q: 'What if it rains?',
-    a: 'September in Sonoma is reliably gorgeous, but the estate has a covered barrel room on standby. The party happens rain or shine — dress for a warm evening that cools off after dark.',
-  },
-  {
-    q: 'When should I RSVP by?',
-    a: 'Please let us know by August 19, 2026 using the form on this page. Earlier is a gift to our caterer and our spreadsheet.',
-  },
-  {
-    q: 'Is it really cashless / phone-free?',
-    a: 'No cash needed anywhere. We are asking for phones away during the ceremony only — our photographer has it covered, and we will share every photo afterward.',
-  },
+  { q: 'Can I bring a plus-one?', a: 'Your invitation names everyone invited. If it says "and guest," bring someone. Ask us if you are unsure.' },
+  { q: 'Are kids welcome?', a: "Yes. We have a kids' plate on the menu and a quiet room with a sitter from 7:00 PM." },
+  { q: 'What if it rains?', a: 'The estate has a covered barrel room on standby. Dress for a warm afternoon and a cool evening.' },
+  { q: 'Are phones allowed?', a: 'Please keep phones away during the ceremony. Our photographer will cover it and we will share the photos afterward.' },
 ];

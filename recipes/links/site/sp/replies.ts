@@ -1,0 +1,32 @@
+import { f, mutation, table } from "spacepress";
+import { HttpError } from "spacepress/server";
+
+// Editors read replies at /inbox. Visitors can only add one through saveReply.
+export const replies = table(
+  {
+    email: f.email().max(191).unique(),
+    createdAt: f.timestamp().defaultNow(),
+  },
+  { agents: false, access: { read: "editor", create: false, update: false, delete: false } },
+);
+
+export const saveReply = mutation(
+  { access: "anyone", rateLimit: "10/min", agents: false },
+  async (ctx, input: { email: string; submissionId: string }) => {
+    const reply = {
+      email: input.email.trim().toLowerCase(),
+    };
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reply.email) || reply.email.length > 191) {
+      throw new HttpError(422, "invalid_input", "Enter a valid email address.", "/email");
+    }
+    if (!/^[0-9a-f-]{36}$/.test(input.submissionId)) {
+      throw new HttpError(422, "invalid_input", "Reload the page and join the list again.");
+    }
+    // A retry of the same submission returns the first result instead of a second row.
+    return await ctx.once(`reply:${input.submissionId}`, async () => {
+      const known = await ctx.db.system.replies.list({ where: { email: reply.email }, limit: 1 });
+      if (known.length === 0) await ctx.db.system.replies.create(reply);
+      return { saved: true };
+    });
+  },
+);

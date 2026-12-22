@@ -6,7 +6,7 @@ import { slugify } from './slugify.mjs';
 // renders the text "small notes" but still points at /notes/atomic-notes/.
 //
 // Backlinks (the reverse direction) are computed separately in garden.ts by
-// scanning the raw bodies — this plugin only handles the forward render.
+// scanning the raw bodies; this plugin only handles the forward render.
 const WIKILINK = /\[\[([^\]]+?)\]\]/g;
 
 export default function remarkWikilinks() {

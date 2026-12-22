@@ -18,38 +18,39 @@ content collections, `astro build` to static HTML — no server, no database).
   status, a planted date, a last-tended date, and a short summary. Inside the body,
   references to other notes use `[[Wiki Link]]` syntax (with optional
   `[[Real Title|alias text]]`), rewritten into real internal links at build time.
-- **A backlinks panel** on every note — a "Linked from" section listing every other
-  note that points at this one, computed automatically by walking all notes (not
-  hand-maintained). Show a "Links out" panel too.
-- **An index + link graph** on the home page — a force-directed map of all notes and
-  the links between them, laid out at build time and rendered as static SVG, with
-  hover/tap highlighting of a note's neighbourhood. Plus a full text index grouped
-  by growth status.
-- **Search** — an instant client-side search box that matches note titles,
-  summaries, and body text and shows a ranked dropdown. Support `/` to focus it and
-  `Esc` to dismiss.
-- **Status tags** — every note wears one of 🌱 _planted_ / 🌿 _growing_ / 🌲
-  _evergreen_, colour-coded everywhere it appears, with a legend explaining what
-  each stage means.
+- **Both directions on every note**: "Linked from" to the left of the text, listing
+  every note that points here (computed by walking all notes, never by hand), and
+  "Links out" to the right. On phones they follow the text.
+- **A link graph as the front page**: a glasshouse in cross-section, drawn as SVG at
+  build time across the full window. Each note is a plant. Left to right is the
+  order they were planted, height is the growth stage, and each leaf is one link.
+  Links are vines between plants. Every plant carries a readable label and opens
+  its note; hovering or focusing one traces its links and fades the rest. On
+  phones, draw the same graph as a list grouped by stage with the vines curving
+  down its left side.
+- **A filter above the graph** that matches titles, summaries, and body text. It
+  fades the plants and hides the rows that don't match, says how many matched, and
+  Enter opens the best match. Support `/` to focus it and `Esc` to clear it.
+- **A full index** below: title, summary, stage, backlink count and date, sortable
+  by recently tended or growth stage.
+- **Growth stages**: planted, growing, and evergreen, explained once beside the
+  graph and written in words wherever a stage appears.
 
 **Design & content notes:**
 
-- A warm, "greenhouse" mood: a cream paper background, a deep forest-green ink, and
-  three living accent colours for the statuses (amber for planted, green for
-  growing, pine-teal for evergreen). A friendly serif (e.g. Fraunces) for display
-  type, a clean sans (e.g. Inter) for reading. Calm, bookish, a little botanical.
+- A glasshouse on a wet day: pale sky, near-white glass with white glazing bars,
+  leaf greens, and dark wet slate for text and soil. Spectral for note titles and
+  text, Public Sans for controls and facts. Square corners, no cards, no emoji.
 - Write **real, thoughtful notes** based on my topic and titles — a few honest
   paragraphs each, with the `[[links]]` woven naturally into the prose. Never
   "lorem ipsum". If I leave gaps, invent believable, on-topic notes.
-- Use real images. Pull a free greenhouse/light photo for the hero, e.g.
-  `https://picsum.photos/seed/greenhouse-1/1600/900` or
-  Pexels, with descriptive `alt` text. (Notes themselves stay text-first.)
+- The drawing is the only image. Don't add photos.
 - Use **Astro content collections** for the notes, a small remark plugin to turn
   `[[wiki links]]` into real links at build time, and a build-time pass to compute
   backlinks and the graph layout. Everything renders to static HTML — no runtime
   server.
 - Keep it accessible (semantic HTML, labelled search field, keyboard support, good
-  contrast, and the graph readable as an SVG with an `aria-label`).
+  contrast, and every plant in the graph a labelled link).
 
 **Add this exact line right before `</body>` so the site carries its badge:**
 
@@ -64,10 +65,11 @@ Check the files for private data and leave out source files, credentials
 and local state. Run the Spacefast CLI from the same directory for updates.
 
 ```sh
-npx --yes spacefast@0.17.0 check ./dist
-npx --yes spacefast@0.17.0 publish ./dist --prebuilt --wait
+npx --yes spacefast@0.19.0 check ./dist
+npx --yes spacefast@0.19.0 publish ./dist --prebuilt --wait
 ```
 
-Give me the published URL. For an unclaimed Space, share the preview link,
-claim link and claim instructions with me privately. Keep `.spacefast/`
-out of Git.
+Give me the published URL. If I'm not signed in, the CLI starts a temporary
+account. Its Spaces are private and expire, so tell me to run
+`npx --yes spacefast@0.19.0 open --dashboard` and add my email before I share
+the link. Keep `.spacefast/` out of Git.

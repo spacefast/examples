@@ -11,13 +11,13 @@ export default async function CategoryPage({ params, db }) {
     orderBy: { id: "asc" },
   });
   return (
-    <main>
+    <main style={{ maxWidth: "40rem", margin: "0 auto", padding: "2rem 1.25rem" }}>
       <h1>{item.name}</h1>
       <ul>
         {items.map((product) => (
           <li key={product.id}>
             <Link href={`/products/${product.slug}`}>{product.name}</Link>
-            {" · "}
+            {" - "}
             {product.price == null ? "Price unavailable" : `${product.price} ${currency}`}
           </li>
         ))}

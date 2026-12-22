@@ -4,7 +4,7 @@
   "slug": "tip",
   "vertical": "Tools, apps & games",
   "tech": "Vanilla JS",
-  "summary": "A fast bill-and-tip splitter — enter the bill, tap a tip, set the people, and get a clean per-person amount with tip figured on the pre-tax total.",
+  "summary": "A bill splitter that is the receipt: tap a number on the slip to change the subtotal, tax, tip or people, and tear off one tab per person.",
   "order": 1,
   "live_url": "https://tip.view.fast/",
   "setup_questions": [
@@ -14,19 +14,16 @@
     "Typical party size to default to, and should it offer a \"round up each person\" option?"
   ],
   "photo_terms": [
-    "friends splitting bill at restaurant table",
-    "hands with credit card and receipt cafe",
-    "dinner table from above with plates and glasses",
-    "group of friends laughing over dinner"
+    "restaurant receipt on a red checked tablecloth",
+    "plate and fork from above"
   ],
   "sections": [
-    "Bill amount entry",
-    "Tip selector (preset % buttons + custom)",
-    "Separate tax field so tip is calculated on the pre-tax bill",
-    "Split-by-people stepper",
-    "Live per-person and total breakdown",
-    "Round-up-per-person toggle",
-    "Reset / new bill"
+    "Receipt with editable subtotal, tax, tip and people",
+    "Tip presets, and pre-tax or post-tax tip",
+    "Round up to nearest $1 with the cushion shown",
+    "Each person's share, large and on tear-off tabs",
+    "Copy split and clear bill",
+    "How tip is calculated"
   ],
   "based_on": "Plates by Splitwise / 'Tip Calculator & Bill Split' — a restaurant bill splitter that computes tip on the pre-tax amount and divides per person."
 }

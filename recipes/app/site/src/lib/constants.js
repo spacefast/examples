@@ -1,29 +1,29 @@
 // Workflow lanes, in board order.
 export const COLUMNS = [
-  { id: "backlog", name: "Backlog", hint: "Ideas & not-yet-scoped" },
-  { id: "todo", name: "To Do", hint: "Ready to pick up" },
-  { id: "in_progress", name: "In Progress", hint: "Being worked on" },
-  { id: "review", name: "In Review", hint: "Needs a second set of eyes" },
-  { id: "done", name: "Done", hint: "Shipped this cycle" },
+  { id: "backlog", name: "Backlog" },
+  { id: "todo", name: "To do" },
+  { id: "in_progress", name: "In progress" },
+  { id: "review", name: "In review" },
+  { id: "done", name: "Done" },
 ];
 
 export const PRIORITIES = {
-  urgent: { id: "urgent", name: "Urgent", rank: 0, color: "#f43f5e" },
-  high: { id: "high", name: "High", rank: 1, color: "#fb923c" },
-  medium: { id: "medium", name: "Medium", rank: 2, color: "#eab308" },
-  low: { id: "low", name: "Low", rank: 3, color: "#64748b" },
+  urgent: { id: "urgent", name: "Urgent", rank: 0 },
+  high: { id: "high", name: "High", rank: 1 },
+  medium: { id: "medium", name: "Medium", rank: 2 },
+  low: { id: "low", name: "Low", rank: 3 },
 };
 
 export const PRIORITY_ORDER = ["urgent", "high", "medium", "low"];
 
 export const LABELS = {
-  design: { id: "design", name: "Design", color: "#c084fc" },
-  frontend: { id: "frontend", name: "Frontend", color: "#38bdf8" },
-  backend: { id: "backend", name: "Backend", color: "#34d399" },
-  bug: { id: "bug", name: "Bug", color: "#f87171" },
-  research: { id: "research", name: "Research", color: "#fbbf24" },
-  growth: { id: "growth", name: "Growth", color: "#f472b6" },
-  infra: { id: "infra", name: "Infra", color: "#a3a3a3" },
+  design: { id: "design", name: "Design" },
+  frontend: { id: "frontend", name: "Frontend" },
+  backend: { id: "backend", name: "Backend" },
+  bug: { id: "bug", name: "Bug" },
+  research: { id: "research", name: "Research" },
+  growth: { id: "growth", name: "Growth" },
+  infra: { id: "infra", name: "Infra" },
 };
 
 export const LABEL_ORDER = [

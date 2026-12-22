@@ -1,9 +1,11 @@
+import { Lamp } from "./lamp";
+
 export default function NotFound() {
   return (
-    <section className="not-found">
-      <p className="eyebrow">404 · Signal lost</p>
-      <h1>Nothing is transmitting here.</h1>
-      <a href="/">Return to dispatch</a>
+    <section className="notice">
+      <Lamp />
+      <h1>Page not found</h1>
+      <a className="button" href="/">Back to dispatch</a>
     </section>
   );
 }

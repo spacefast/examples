@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { getPosts, formatDate } from '../lib/wp';
+import { getPosts, formatDate, showsOwnImage } from '../lib/wp';
 import type { Post } from '../lib/wp';
 
 // One static page per WordPress post. `getStaticPaths` runs at build time and
@@ -9,61 +9,47 @@ export async function getStaticPaths() {
   const posts = await getPosts();
   return posts.map((post) => ({
     params: { slug: post.slug },
-    props: { post },
+    props: { post, others: posts.filter((other) => other !== post).slice(0, 6) },
   }));
 }
 
 interface Props {
   post: Post;
+  others: Post[];
 }
 
-const { post } = Astro.props;
-const description = post.excerptHtml.replace(/<[^>]+>/g, '').trim().slice(0, 160);
-const initial = post.title.trim().charAt(0).toUpperCase() || 'W';
+const { post, others } = Astro.props;
+const description = post.opening[0]?.slice(0, 160);
 ---
 
 <Layout title={post.title} description={description}>
-  <article class="wrap post">
-    <a class="backlink" href="/">← All posts</a>
-
-    <header class="post__header">
+  <div class="sheet">
+    <article class="article">
+      <header>
+        <h1>{post.title}</h1>
+        <p class="article__by">
+          By <strong>{post.author.name}</strong>, <time datetime={post.date.toISOString()}>{formatDate(post.date)}</time>.
+          {post.readingMinutes} min read.{post.categories.length > 0 && ` Filed under ${post.categories.join(', ')}.`}
+        </p>
+      </header>
       {
-        post.categories.length > 0 && (
-          <div class="tags">
-            {post.categories.map((c) => (
-              <span class="tag">{c}</span>
-            ))}
-          </div>
+        post.image && !showsOwnImage(post) && (
+          <img class="article__image" src={post.image.url} alt={post.image.alt} width="1400" height="875" />
         )
       }
-      <h1 class="post__title">{post.title}</h1>
-      <p class="byline">
-        {post.author.avatar && <img class="avatar" src={post.author.avatar} alt="" width="32" height="32" />}
-        <span>By <strong>{post.author.name}</strong></span>
-        <span aria-hidden="true">·</span>
-        <time datetime={post.date.toISOString()}>{formatDate(post.date)}</time>
-        <span aria-hidden="true">·</span>
-        <span>{post.readingMinutes} min read</span>
-      </p>
-    </header>
+      <div class="prose" set:html={post.contentHtml} />
+    </article>
 
-    <figure class="post__hero">
-      {
-        post.image ? (
-          <img src={post.image.url} alt={post.image.alt} width="1400" height="700" />
-        ) : (
-          <div class="ph" aria-hidden="true">
-            <span>{initial}</span>
-          </div>
-        )
-      }
-    </figure>
-
-    <div class="prose" set:html={post.contentHtml} />
-
-    <footer class="post__foot">
-      <p>Edited in WordPress. Built with Astro. Served by Spacefast.</p>
-      <a class="btn" href="/">Read more posts</a>
-    </footer>
-  </article>
+    <nav class="rail" aria-labelledby="rail-title">
+      <h2 id="rail-title"><a href="/">Front page</a></h2>
+      <ul>
+        {others.map((other) => (
+          <li>
+            <a href={`/${other.slug}/`}>{other.title}</a>
+            <time datetime={other.date.toISOString()}>{formatDate(other.date)}</time>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
 </Layout>

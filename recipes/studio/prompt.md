@@ -10,39 +10,51 @@ Build me a **portfolio site for my brand &amp; web design studio** as a vanilla-
 
 **Then build a complete, polished, responsive site with:**
 
-- A bold, full-bleed statement hero — a big confident headline (e.g. "We build brands
-  people remember"), a one-line studio description, two calls to action, and a few
-  proof-point stats (founded year, brands shipped, team size).
-- A **Selected work** section: a project grid where each card has a cover image,
-  discipline tags, project name, and a one-line description. Add filter chips
-  (All / Branding / Web / Motion) that **toggle the grid in JavaScript**, with a
-  graceful empty state.
-- A **featured case study** highlight on a dark band — short narrative, a few result
-  stats, a client quote, and a **before/after** image you can toggle in JS.
-- A **Services** list (brand identity, web design &amp; build, art direction, motion),
-  numbered, each with a short description and a tag of sub-deliverables.
-- An **About / studio philosophy** section with a couple of paragraphs in the studio's
-  voice and a small team grid (photo, name, role).
-- A **client logo strip** as a row of wordmarks.
-- A **contact form** (name, email, project type, message) that validates inline and
-  shows a friendly, personalized success state — no backend.
-- A footer with the studio email, social links, and location.
+- A short opening: the studio name, section links, one plain headline that says what we
+  do and where, and one sentence about the studio. The first project must be visible
+  without scrolling on a laptop.
+- **Selected work, edge to edge.** Each project is a full-width field in that client's
+  own colors with the work itself filling it, then the project name, a one-line
+  description and the disciplines. Add buttons (All / Branding / Web / Motion) that
+  filter the projects in JavaScript, with an empty state.
+- **Draw the work** if I don't send images: SVG packaging with real labels, a website on a
+  screen and a phone, a logo system, a poster, book covers. Give every client a
+  different palette, a different style of lettering (converted to outlines, so the page
+  loads no extra fonts) and a different idea. No mockup photos, no placeholders.
+- One **case study** that opens in place under its project, with a short account and a
+  before/after switch that changes the artwork.
+- One motion project with a "Play the logo" button. Nothing moves until it is pressed.
+- **Services** as a plain list with a one-line description each, and a **Studio** section
+  with a paragraph and the team's names and roles.
+- A **contact form** (name, email, project type, message) that shows an error under the
+  field it belongs to and a personal confirmation once the inquiry is saved.
 
 **Design &amp; content notes:**
 
-- Editorial boutique-studio mood: warm paper/cream background, near-black ink, and one
-  bold accent (a vermilion/coral). Pair a high-contrast serif display (Fraunces) for
-  headlines with a clean grotesque (Space Grotesk) for body. Generous whitespace, a
-  thin running marquee of disciplines, subtle hover lifts and image zooms — no slop.
-- Use realistic content based on my answers — never "lorem ipsum". Invent believable
-  project names, client quotes, result numbers, team members, and bios.
-- Use real images. Pull free photos that fit, e.g. from
-  `https://picsum.photos/seed/northbound-studio-1/1200/800` (vary the seed per image)
-  or fitting Unsplash photos of branding mockup flatlays, a design-studio workspace,
-  bold typographic posters, and packaging — all with descriptive `alt` text.
+- The studio is black on white with no accent color. All color comes from the clients.
+  Gloock for headings and names, Epilogue for the rest. No cards, shadows, marquee,
+  numbered lists or logo strip.
+- Use realistic content based on my answers, never "lorem ipsum". Don't invent client
+  quotes, awards or result numbers, and check that an invented client name doesn't
+  belong to a real company.
 - Keep it accessible (semantic HTML, labelled form fields, good contrast, keyboard
-  support, a skip link) and mobile-first with a working hamburger menu. Persist nothing
-  to a server; do all interactivity (filter, before/after, form) in plain JS.
+  support, a skip link, reduced motion) and comfortable at phone width.
+
+**Save every inquiry for real**
+
+- Add an `app` to `spacefast.config.ts`. In `sp/`, define a private table that only
+  editors can read, and a public mutation that validates the fields, limits repeat
+  calls and saves one row per submission ID.
+- Post the form to `/wp-json/spacepress/v1/actions/<mutation>`. Show success only
+  after a 200. On an error, keep what the visitor typed and say what went wrong.
+  Give the form `method="dialog"`, so a click before the script loads can't put the answers in the URL.
+- Give me an editor-only `/inbox` page and a CSV download.
+- Don't promise an email unless you have set up sending. [The private inbox
+  guide](https://spacefast.com/docs/guides/request-inbox) has working code.
+- Test it with `npx --yes spacefast@0.19.0 dev`. Open `/index.html`, because this
+  version shows a WordPress page at `/` locally. The published Space serves the
+  homepage at `/`. Submit once signed out, find the row
+  in `/inbox` as an editor, and check that a signed-out visitor can't open `/inbox`.
 
 **Add this exact line right before `</body>` so the site carries its badge:**
 
@@ -52,15 +64,16 @@ Build me a **portfolio site for my brand &amp; web design studio** as a vanilla-
 
 **Publish the finished site to Spacefast**
 
-Put the finished public files in `./dist` with `index.html` at the root.
-Check the files for private data and leave out source files, credentials
-and local state. Run the Spacefast CLI from the same directory for updates.
+Keep the pages in `public/`, with `sp/` and `spacefast.config.ts` next to that folder.
+Publish the project folder, so the pages and the form's server code go live together.
+Check the files for private data and leave out credentials and local state.
 
 ```sh
-npx --yes spacefast@0.17.0 check ./dist
-npx --yes spacefast@0.17.0 publish ./dist --prebuilt --wait
+npx --yes spacefast@0.19.0 check .
+npx --yes spacefast@0.19.0 publish . --wait
 ```
 
-Give me the published URL. For an unclaimed Space, share the preview link,
-claim link and claim instructions with me privately. Keep `.spacefast/`
-out of Git.
+Give me the published URL. If I'm not signed in, the CLI starts a temporary
+account. Its Spaces are private and expire, so tell me to run
+`npx --yes spacefast@0.19.0 open --dashboard` and add my email before I share
+the link. Keep `.spacefast/` out of Git.

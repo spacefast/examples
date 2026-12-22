@@ -3,9 +3,14 @@ import { getCollection, render, type CollectionEntry } from "astro:content";
 
 import Margin from "../../components/Margin.tsx";
 import Base from "../../layouts/Base.astro";
+import { posts as slugs } from "../../../sp/shared";
 
 export async function getStaticPaths() {
   const posts = await getCollection("posts");
+  const missing = posts.filter((post) => !slugs.includes(post.id));
+  if (missing.length) {
+    throw new Error(`Add ${missing.map((post) => post.id).join(", ")} to posts in sp/shared.ts`);
+  }
   return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
 }
 
@@ -15,38 +20,33 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 
 const formatDate = (date: Date) =>
-  date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+  date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 ---
 
-<Base title={`${post.data.title} — Marginalia`} description={post.data.dek}>
-  <a class="back-link" href="/">← All posts</a>
-
-  <article>
-    <header class="article-header">
-      <h1>{post.data.title}</h1>
-      <p class="article-dek">{post.data.dek}</p>
-      <p class="entry-meta">
-        <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-        {post.data.tags.length > 0 && <> · {post.data.tags.join(" · ")}</>}
-      </p>
-    </header>
-
+<Base title={`${post.data.title}, Marginalia`} description={post.data.dek}>
+  <article class="essay">
+    <h1>{post.data.title}</h1>
+    <p class="facts">
+      <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+      {post.data.tags.length > 0 && <span>{post.data.tags.join(", ")}</span>}
+    </p>
     <div class="prose">
+      <p class="dek">{post.data.dek}</p>
       <Content />
     </div>
   </article>
 
   <!--
-    Everything above this line was decided by `astro build`. Everything below it
-    is decided while you are looking at it. The two halves meet at the slug.
+    The essay was decided by `astro build`. The margin is decided while you are
+    looking at it. The two halves meet at the slug.
   -->
   <section class="margin" aria-labelledby="margin-heading">
-    <h2 class="margin-title" id="margin-heading">The margin</h2>
-    <Margin postSlug={post.id} client:only="preact" />
+    <h2 id="margin-heading">The margin</h2>
+    <Margin post={post.id} client:only="preact" />
     <noscript>
       <p class="thread-state">
-        The margin needs JavaScript. The thread is also readable as JSON at
-        <a href={`/api/comments?post=${post.id}`}>/api/comments?post={post.id}</a>.
+        The margin needs JavaScript. You can still
+        <a href={`/wp-json/spacepress/v1/actions/thread?post=${post.id}`}>read the comments as JSON</a>.
       </p>
     </noscript>
   </section>

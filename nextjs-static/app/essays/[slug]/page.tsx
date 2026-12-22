@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { Contents } from "../../contents";
 import { essays } from "../../essays";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -18,15 +19,16 @@ export async function generateMetadata(props: Props) {
 }
 
 export default async function Essay(props: Props) {
-  const { title, paragraphs } = await getEssay(props);
+  const { slug, title, paragraphs } = await getEssay(props);
   return (
-    <article className="prose">
-      <p className="eyebrow">Edition No. 12 · Essay</p>
-      <h1>{title}</h1>
-      {paragraphs.map((paragraph) => (
-        <p key={paragraph}>{paragraph}</p>
-      ))}
-      <a href="/">← Back to the index</a>
-    </article>
+    <>
+      <article className="prose">
+        <h1>{title}</h1>
+        {paragraphs.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
+      </article>
+      <Contents current={slug} />
+    </>
   );
 }

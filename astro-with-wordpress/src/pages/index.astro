@@ -7,31 +7,38 @@ const [lead, ...rest] = posts;
 ---
 
 <Layout>
-  <section class="masthead">
-    <p class="eyebrow">Build-time edition · WordPress REST API</p>
-    <h1>Reporting from the open web.</h1>
-    <p>Fresh WordPress writing, composed into a static Astro publication.</p>
-  </section>
+  <div class:list={["desk", { "desk-single": rest.length === 0 }]}>
+    <section class="top" aria-labelledby="top-title">
+      <h1 id="top-title">Latest posts</h1>
+      {lead ? (
+        <article class="lead">
+          {lead.photo && (
+            <a class="lead-photo" href={`/posts/${lead.slug}/`} tabindex="-1" aria-hidden="true">
+              <img {...lead.photo} sizes="(max-width: 860px) 100vw, 60vw" fetchpriority="high" />
+            </a>
+          )}
+          <h2><a href={`/posts/${lead.slug}/`}>{lead.title}</a></h2>
+          <p class="stamp"><time datetime={lead.datetime}>{lead.date}<span>{lead.time}</span></time></p>
+          <p class="lead-text">{lead.excerpt}</p>
+          <a class="read" href={`/posts/${lead.slug}/`}>Read post</a>
+        </article>
+      ) : <p class="empty">No posts have been published yet.</p>}
+    </section>
 
-  {lead ? (
-    <article class="lead">
-      <p class="meta">Lead story · {lead.date}</p>
-      <h2><a href={`/posts/${lead.slug}/`}>{lead.title}</a></h2>
-      <p>{lead.excerpt}</p>
-      <a class="read" href={`/posts/${lead.slug}/`}>Read dispatch <span aria-hidden="true">↗</span></a>
-    </article>
-  ) : <p>No posts have been published yet.</p>}
-
-  {rest.length > 0 && <section class="latest" aria-labelledby="latest-title">
-    <div class="section-head"><h2 id="latest-title">More dispatches</h2><span>{rest.length} {rest.length === 1 ? "story" : "stories"}</span></div>
-    <div class="cards">
-      {rest.map((post, index) => (
-        <article>
-          <p class="meta">{String(index + 2).padStart(2, "0")} · {post.date}</p>
-          <h3><a href={`/posts/${post.slug}/`}>{post.title}</a></h3>
-          <p>{post.excerpt}</p>
+    {rest.length > 0 && <section class="wire" aria-labelledby="latest-title">
+      <div class="wire-head">
+        <h2 id="latest-title">More posts</h2>
+        <span>{rest.length} {rest.length === 1 ? "post" : "posts"}</span>
+      </div>
+      {rest.map((post) => (
+        <article class="slip">
+          <p class="stamp"><time datetime={post.datetime}>{post.date}<span>{post.time}</span></time></p>
+          <div>
+            <h3><a href={`/posts/${post.slug}/`}>{post.title}</a></h3>
+            <p>{post.excerpt}</p>
+          </div>
         </article>
       ))}
-    </div>
-  </section>}
+    </section>}
+  </div>
 </Layout>

@@ -83,6 +83,10 @@ export type ParsedMetadata = {
   themeColor: string | null;
   type: string | null;
   canonical: string | null;
+  /** `summary` or `summary_large_image`. X uses it to pick a card shape. */
+  twitterCard: string | null;
+  /** The tag each card field was read from, or null when the page has none. */
+  sources: { title: string | null; description: string | null; image: string | null };
 };
 
 /**
@@ -131,13 +135,14 @@ export function parseMetadata(html: string, baseUrl: URL): ParsedMetadata {
     }
   }
 
-  const pick = (...keys: string[]): string | null => {
-    for (const key of keys) {
-      const value = properties.get(key) ?? names.get(key);
-      if (value !== undefined && value.trim() !== "") return collapse(value);
+  const find = (...keys: string[]): { value: string | null; tag: string | null } => {
+    for (const tag of keys) {
+      const value = properties.get(tag) ?? names.get(tag);
+      if (value !== undefined && value.trim() !== "") return { value: collapse(value), tag };
     }
-    return null;
+    return { value: null, tag: null };
   };
+  const pick = (...keys: string[]) => find(...keys).value;
 
   const absolute = (value: string | null): string | null => {
     if (!value) return null;
@@ -161,15 +166,25 @@ export function parseMetadata(html: string, baseUrl: URL): ParsedMetadata {
       })
       .at(0)?.href ?? "/favicon.ico";
 
+  const title = find("og:title", "twitter:title");
+  const description = find("og:description", "twitter:description", "description");
+  const image = find("og:image:secure_url", "og:image:url", "og:image", "twitter:image");
+
   return {
-    title: pick("og:title", "twitter:title") ?? documentTitle,
-    description: pick("og:description", "twitter:description", "description"),
+    title: title.value ?? documentTitle,
+    description: description.value,
     siteName: pick("og:site_name", "application-name"),
-    image: absolute(pick("og:image:secure_url", "og:image:url", "og:image", "twitter:image")),
+    image: absolute(image.value),
     imageAlt: pick("og:image:alt", "twitter:image:alt"),
     favicon: absolute(bestIcon),
     themeColor: pick("theme-color"),
     type: pick("og:type"),
     canonical: absolute(canonical),
+    twitterCard: pick("twitter:card"),
+    sources: {
+      title: title.tag ?? (documentTitle ? "title" : null),
+      description: description.tag,
+      image: image.tag,
+    },
   };
 }

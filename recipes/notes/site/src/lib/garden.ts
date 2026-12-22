@@ -5,12 +5,12 @@ export type Note = CollectionEntry<'notes'>;
 export type Status = 'planted' | 'growing' | 'evergreen';
 
 export const STATUS_META: Record<Status, { label: string; glyph: string; blurb: string }> = {
-  planted: { label: 'Planted', glyph: '🌱', blurb: 'A seedling — rough and unfinished, on purpose.' },
-  growing: { label: 'Growing', glyph: '🌿', blurb: 'Actively tended — reworked, still moving.' },
-  evergreen: { label: 'Evergreen', glyph: '🌲', blurb: 'Settled — densely linked, something I’d defend.' },
+  planted: { label: 'Planted', stage: 'Planted (draft)', blurb: 'Early draft, still rough.' },
+  growing: { label: 'Growing', stage: 'Growing (in revision)', blurb: 'Revised a few times, still changing.' },
+  evergreen: { label: 'Evergreen', stage: 'Evergreen (settled)', blurb: 'Settled, linked across notes, kept current.' },
 };
 
-const STATUS_ORDER: Record<Status, number> = { evergreen: 0, growing: 1, planted: 2 };
+export const STATUS_ORDER: Record<Status, number> = { evergreen: 0, growing: 1, planted: 2 };
 const WIKILINK = /\[\[([^\]]+?)\]\]/g;
 
 /** All notes, newest-tended first. */
@@ -70,22 +70,9 @@ export async function buildGraph(notes?: Note[]): Promise<GardenGraph> {
   return { backlinks, outgoing, edges };
 }
 
-/** Lightweight client search payload — title, summary, status, plain body. */
-export interface SearchDoc {
-  slug: string;
-  title: string;
-  status: Status;
-  summary: string;
-  text: string;
-}
-export function searchIndex(notes: Note[]): SearchDoc[] {
-  return notes.map((n) => ({
-    slug: n.id,
-    title: n.data.title,
-    status: n.data.status,
-    summary: n.data.summary,
-    text: stripMarkdown(n.body ?? '').slice(0, 600),
-  }));
+/** Lower-case text the filter on the home page searches. */
+export function searchText(note: Note): string {
+  return `${note.data.title} ${note.data.summary} ${stripMarkdown(note.body ?? '')}`.toLowerCase();
 }
 
 function stripMarkdown(src: string): string {
@@ -99,158 +86,64 @@ function stripMarkdown(src: string): string {
     .trim();
 }
 
-export function sortForIndex(notes: Note[]): Note[] {
-  return [...notes].sort((a, b) => {
-    const s = STATUS_ORDER[a.data.status] - STATUS_ORDER[b.data.status];
-    return s !== 0 ? s : a.data.title.localeCompare(b.data.title);
-  });
-}
+// ---------------------------------------------------------------------------
+// The glasshouse: the link graph drawn as plants, laid out once at build time.
+// Left to right is the order notes were planted, height is the growth stage, and
+// every link to or from a note is one leaf. The browser only highlights.
+// ---------------------------------------------------------------------------
+export const HOUSE = { width: 1280, height: 620, ground: 560, eaves: 150, ridge: 24 };
 
-// ---------------------------------------------------------------------------
-// Graph layout — a tiny deterministic force simulation, run once at build time
-// so the homepage ships a real, settled knowledge-graph as static SVG. No
-// client-side physics; the browser only handles hover highlighting.
-// ---------------------------------------------------------------------------
-export interface GraphNode {
+export interface Plant {
   slug: string;
   title: string;
   status: Status;
   x: number;
   y: number;
-  degree: number;
+  leaves: number;
 }
-export interface GraphEdge {
+export interface Vine {
   source: string;
   target: string;
-  x1: number;
-  y1: number;
-  x2: number;
-  y2: number;
-}
-export interface GraphLayout {
-  width: number;
-  height: number;
-  nodes: GraphNode[];
-  links: GraphEdge[];
 }
 
-// Small seeded PRNG so the layout is identical on every build.
-function mulberry32(seed: number) {
-  return function () {
-    seed |= 0;
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-export async function graphLayout(notes: Note[], graph: GardenGraph): Promise<GraphLayout> {
-  const width = 760;
-  const height = 520;
-  const rand = mulberry32(20240601);
-
-  // Unique undirected edges.
+/** Links between notes, counted once even when both notes link to each other. */
+export function vines(graph: GardenGraph): Vine[] {
   const seen = new Set<string>();
-  const undirected: { source: string; target: string }[] = [];
-  for (const e of graph.edges) {
+  return graph.edges.filter((e) => {
     const key = [e.source, e.target].sort().join('::');
-    if (seen.has(key)) continue;
-    seen.add(key);
-    undirected.push(e);
-  }
-
-  const degree = new Map<string, number>();
-  notes.forEach((n) => degree.set(n.id, 0));
-  undirected.forEach((e) => {
-    degree.set(e.source, (degree.get(e.source) ?? 0) + 1);
-    degree.set(e.target, (degree.get(e.target) ?? 0) + 1);
+    return !seen.has(key) && seen.add(key);
   });
+}
 
-  const N = notes.length;
-  const idx = new Map(notes.map((n, i) => [n.id, i]));
-  const pos = notes.map((_, i) => {
-    const a = (i / N) * Math.PI * 2;
+export function plantHouse(notes: Note[], links: Vine[]): Plant[] {
+  const byPlanted = [...notes].sort(
+    (a, b) =>
+      a.data.planted.getTime() - b.data.planted.getTime() || a.data.title.localeCompare(b.data.title),
+  );
+  const left = 150;
+  const step = (HOUSE.width - left - 70) / Math.max(1, byPlanted.length - 1);
+  const top: Record<Status, number> = { evergreen: 236, growing: 356, planted: 474 };
+  return byPlanted.map((n, i) => {
+    const leaves = links.filter((e) => e.source === n.id || e.target === n.id).length;
     return {
-      x: width / 2 + Math.cos(a) * 150 + (rand() - 0.5) * 40,
-      y: height / 2 + Math.sin(a) * 150 + (rand() - 0.5) * 40,
+      slug: n.id,
+      title: n.data.title,
+      status: n.data.status,
+      x: Math.round(left + i * step),
+      // Neighbours sit a little higher or lower so their labels stay apart.
+      y: top[n.data.status] + (i % 2 ? 16 : -10),
+      leaves,
     };
   });
+}
 
-  const edgesIdx = undirected.map((e) => [idx.get(e.source)!, idx.get(e.target)!] as const);
-  const k = 150; // ideal spring length
-  const repulsion = 16000;
-
-  for (let iter = 0; iter < 420; iter++) {
-    const disp = pos.map(() => ({ x: 0, y: 0 }));
-    // Repulsion between every pair.
-    for (let i = 0; i < N; i++) {
-      for (let j = i + 1; j < N; j++) {
-        let dx = pos[i].x - pos[j].x;
-        let dy = pos[i].y - pos[j].y;
-        let dist = Math.hypot(dx, dy) || 0.01;
-        const force = repulsion / (dist * dist);
-        dx /= dist;
-        dy /= dist;
-        disp[i].x += dx * force;
-        disp[i].y += dy * force;
-        disp[j].x -= dx * force;
-        disp[j].y -= dy * force;
-      }
-    }
-    // Attraction along edges.
-    for (const [a, b] of edgesIdx) {
-      let dx = pos[a].x - pos[b].x;
-      let dy = pos[a].y - pos[b].y;
-      const dist = Math.hypot(dx, dy) || 0.01;
-      const force = (dist * dist) / k / 18;
-      dx /= dist;
-      dy /= dist;
-      disp[a].x -= dx * force;
-      disp[a].y -= dy * force;
-      disp[b].x += dx * force;
-      disp[b].y += dy * force;
-    }
-    // Gentle pull to center + apply with cooling.
-    const cool = 1 - iter / 520;
-    for (let i = 0; i < N; i++) {
-      disp[i].x += (width / 2 - pos[i].x) * 0.012;
-      disp[i].y += (height / 2 - pos[i].y) * 0.012;
-      const len = Math.hypot(disp[i].x, disp[i].y) || 0.01;
-      const step = Math.min(len, 14 * cool);
-      pos[i].x += (disp[i].x / len) * step;
-      pos[i].y += (disp[i].y / len) * step;
-    }
+/** Break a title into short lines for a label. */
+export function labelLines(title: string, max = 14): string[] {
+  const lines: string[] = [];
+  for (const word of title.split(' ')) {
+    const last = lines.at(-1);
+    if (last !== undefined && `${last} ${word}`.length <= max) lines[lines.length - 1] = `${last} ${word}`;
+    else lines.push(word);
   }
-
-  // Clamp inside the viewBox with a margin.
-  const margin = 56;
-  pos.forEach((p) => {
-    p.x = Math.max(margin, Math.min(width - margin, p.x));
-    p.y = Math.max(margin, Math.min(height - margin, p.y));
-  });
-
-  const nodes: GraphNode[] = notes.map((n, i) => ({
-    slug: n.id,
-    title: n.data.title,
-    status: n.data.status,
-    x: Math.round(pos[i].x * 10) / 10,
-    y: Math.round(pos[i].y * 10) / 10,
-    degree: degree.get(n.id) ?? 0,
-  }));
-
-  const links: GraphEdge[] = undirected.map((e) => {
-    const a = pos[idx.get(e.source)!];
-    const b = pos[idx.get(e.target)!];
-    return {
-      source: e.source,
-      target: e.target,
-      x1: Math.round(a.x * 10) / 10,
-      y1: Math.round(a.y * 10) / 10,
-      x2: Math.round(b.x * 10) / 10,
-      y2: Math.round(b.y * 10) / 10,
-    };
-  });
-
-  return { width, height, nodes, links };
+  return lines;
 }

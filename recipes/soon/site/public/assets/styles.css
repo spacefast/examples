@@ -1,0 +1,113 @@
+:root {
+  /* Night. app.js replaces these as launch day gets closer. */
+  --top: #0b1030;
+  --mid: #1b2350;
+  --low: #41386c;
+  --far: #2c2c59;
+  --peak: #1c2148;
+  --light: 0;
+  --sun-y: 420;
+  --on-sky: #fff;
+  --ground: #0d1230;
+  --gutter: clamp(1.25rem, 5vw, 4.5rem);
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html { background: var(--ground); -webkit-text-size-adjust: 100%; }
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0;
+  color: #fff;
+  font: 400 1rem/1.55 "Sora", system-ui, sans-serif;
+}
+h1, h2, p { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.skip-link { position: absolute; left: -999px; z-index: 5; padding: 0.8rem 1rem; background: #fff; color: var(--ground); }
+.skip-link:focus { left: 0; }
+
+.sky {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: clamp(340px, 52svh, 620px);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 58% var(--spread) at var(--at, 69%) 88%, var(--low), transparent),
+    linear-gradient(var(--top), var(--mid) 90%);
+  color: var(--on-sky);
+}
+/* The drawing never gets narrower than its shape, and the peak stays 69% across. */
+.sky { --h: clamp(230px, 46svh, 470px); --w: max(100%, var(--h) * 3.13); --spread: 78%; }
+.ridge { position: absolute; bottom: -1px; left: calc(var(--at, 69%) - 0.69 * var(--w)); width: var(--w); height: var(--h); overflow: visible; }
+.sun { transform: translateY(calc((var(--sun-y) + var(--lower, 0)) * 1px)); }
+.disc { fill: #fff3d6; opacity: var(--light); }
+.glow-in { stop-color: #ffd9a3; stop-opacity: calc(0.25 + var(--light) * 0.7); }
+.glow-out { stop-color: #ffb58a; stop-opacity: 0; }
+.far { fill: var(--far); }
+.mid { fill: var(--peak); }
+.face { fill: #ffb48f; opacity: calc(var(--light) * 0.35); }
+.snow { fill: #ffe9d6; opacity: calc(0.2 + var(--light) * 0.75); }
+.near { fill: var(--ground); }
+
+header, .count, .ground { position: relative; padding-inline: var(--gutter); }
+header { padding-top: 1.1rem; }
+.brand { display: inline-flex; align-items: center; gap: 0.7rem; min-height: 44px; font-size: 1.1rem; font-weight: 600; text-decoration: none; letter-spacing: -0.02em; }
+
+.count { padding-top: clamp(0.75rem, 3svh, 2rem); }
+.days { font-size: clamp(1.25rem, 2.6vw, 1.9rem); font-weight: 400; letter-spacing: -0.03em; line-height: 1.1; }
+.days [data-days] {
+  display: block;
+  margin-left: -0.05em;
+  font-size: clamp(6rem, 17vw, 13rem);
+  font-weight: 600;
+  letter-spacing: -0.08em;
+  line-height: 0.86;
+}
+.clock { margin-top: 0.7rem; font-variant-numeric: tabular-nums; }
+.is-open .days,
+.is-today .days { max-width: 8ch; font-size: clamp(2.6rem, 7vw, 5.5rem); font-weight: 600; letter-spacing: -0.055em; line-height: 1; }
+
+.ground {
+  display: grid;
+  gap: 1.75rem 4rem;
+  align-items: end;
+  padding-block: 0.5rem 1rem;
+  background: var(--ground);
+}
+h1 { max-width: 19ch; font-size: clamp(1.8rem, 3.6vw, 2.9rem); font-weight: 600; letter-spacing: -0.045em; line-height: 1.1; text-wrap: balance; }
+.promise { max-width: 46ch; margin-top: 0.8rem; color: #c9cee6; }
+label { display: block; margin-bottom: 0.4rem; font-weight: 600; }
+.row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+input { flex: 1 1 13rem; min-width: 0; height: 52px; padding-inline: 1rem; border: 1px solid #8f98c4; border-radius: 4px; background: #171d40; color: #fff; font: inherit; }
+input::placeholder { color: #a9b1d6; }
+input[aria-invalid] { border: 2px solid #ffb3a1; }
+button { flex: 0 1 auto; min-height: 52px; padding-inline: 1.3rem; border: 0; border-radius: 4px; background: #ffd2ae; color: var(--ground); font: 600 1rem "Sora", sans-serif; cursor: pointer; }
+button:hover { background: #fff; }
+button:disabled { background: #a9b1d6; cursor: default; }
+.error:not(:empty), [data-save-error]:not(:empty) { margin-top: 0.6rem; color: #ffc2b3; }
+.saved { padding-left: 1.1rem; border-left: 4px solid #ffd2ae; }
+.saved h2 { font-size: 1.35rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1.25; }
+.saved p { margin-top: 0.3rem; color: #c9cee6; overflow-wrap: anywhere; }
+footer { display: flex; flex-wrap: wrap; gap: 0 1.5rem; align-items: center; color: #c9cee6; font-size: 0.95rem; padding-bottom: 5.5rem; } /* room for the Spacefast badge */
+footer a { display: inline-flex; align-items: center; min-height: 44px; }
+
+@media (min-width: 860px) {
+  .ground { grid-template-columns: 1fr minmax(22rem, 30rem); }
+  footer { grid-column: 1 / -1; padding-bottom: 0; }
+}
+@media (max-width: 700px) {
+  .sky { --h: clamp(210px, 32svh, 300px); --spread: 28%; --at: 80%; --lower: 100; min-height: max(430px, 58svh); }
+  .glow { r: 160px; }
+}
+@media (max-width: 480px) {
+  button { flex: 1 1 100%; }
+}

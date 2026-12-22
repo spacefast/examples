@@ -49,17 +49,17 @@ export default async function Walk({ params, db }: PageProps<"posts/[slug]">) {
             name="submissionId"
             value={report.values.submissionId || crypto.randomUUID()}
           />
-          <label htmlFor="tide">What did you see on this walk?</label>
+          <label htmlFor="tide">Tide level</label>
           <div className="controls">
             <select id="tide" name="tide" required>
               <option value="">Choose a tide</option>
               <option value="low">Low tide</option>
               <option value="high">High tide</option>
             </select>
-            <button type="submit">Add report</button>
+            <button type="submit">Report tide</button>
           </div>
           {report.error && <p role="alert">{report.error.message}</p>}
-          {report.result && <p role="status">Thanks for reporting the tide.</p>}
+          {report.result && <p role="status">Tide reported.</p>}
         </form>
       </section>
       {updates.map((update) => (

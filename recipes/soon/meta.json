@@ -4,25 +4,23 @@
   "slug": "soon",
   "vertical": "Data, internal & startup",
   "tech": "Vanilla JS",
-  "summary": "A single-screen coming-soon teaser with a live launch countdown, a validating email capture that confirms and remembers you, a waitlist counter, and social links.",
+  "summary": "A single-screen coming-soon page where a mountain dawn brightens as launch day approaches, with a live countdown and an email signup saved to a private waitlist.",
   "order": 300,
   "live_url": "https://soon.view.fast/",
   "setup_questions": [
     "What's the product name, one-line promise, and intended audience?",
     "What's the target launch date, and should the page show an exact date or a looser season/month?",
     "Where should signups go, and what consent or privacy note belongs beside the form?",
-    "Which contact and social links should appear, if any?"
+    "Which contact address should appear, and do you have social links of your own to add?"
   ],
-  "photo_terms": [
-    "minimal gradient abstract",
-    "sunrise horizon minimal"
-  ],
+  "photo_terms": [],
   "sections": [
-    "Logo + serif headline + one-line promise",
-    "Live launch countdown (days/hours/minutes/seconds) with a 'we're live' end state",
-    "Validating email capture with inline errors and a warm success state",
-    "Waitlist counter that ticks up once you've joined",
-    "Social links + contact email"
+    "Mountain drawing whose sky and sun follow the days left",
+    "Days until launch, with hours, minutes, seconds and the target date",
+    "Headline and one-line promise",
+    "Validating early-access form with a saved state",
+    "'Early access is open' state after launch",
+    "Contact address"
   ],
   "based_on": "A realistic, evergreen example modeled on a common real-world need: the single-screen 'coming soon' / waitlist teaser every new product ships before launch."
 }

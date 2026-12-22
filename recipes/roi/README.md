@@ -1,28 +1,34 @@
-# Beacon ROI Calculator
+# Beacon ROI calculator
 
-A B2B ROI / lead-gen calculator landing page for a fictional AI customer-support tool
-("Beacon"), built as a no-build-step vanilla-JS app (`site/index.html` plus a CSS and
-JS file). A visitor enters three numbers about their support desk — current monthly
-spend, team size, and ticket volume — and a live results panel recomputes on every
-keystroke or slider drag: net annual savings, net monthly savings, agent hours
-reclaimed, payback period, and a return multiple. Two inline-SVG charts (a before/after
-monthly-cost bar comparison and a 12-month cumulative-savings area chart) animate as the
-numbers change. The page closes with a gated "email me the report" CTA that validates the
-work email and shows a friendly success state echoing the visitor's computed savings.
+A B2B savings calculator for a fictional support tool, *Beacon*, built as a no-build-step
+vanilla-JS app. The first screen is one sentence with three numbers you can change: agents,
+monthly spend and tickets. It ends in a violet field that holds the answer, along with monthly
+savings, hours reclaimed, payback and return. If the fee is higher than the saving, it says so,
+and the sum, chart and form show the same loss as a negative number.
 
-The math is transparent and defensible (deflection rate and per-seat price are shown
-beside the inputs, with a "reset to a typical mid-market desk" link), inputs are clamped
-to sane ranges, and currency is formatted with `Intl.NumberFormat`. It's responsive,
-accessible (labelled fields, `aria-live` results, keyboard-operable sliders, reduced-
-motion support), and uses real images with `onerror` fallbacks.
+Below it, the whole calculation is written out as a sum with your numbers, next to two small
+charts. The form at the end saves a request together with the estimate. White page, Onest, and
+violet for the answer.
 
-`prompt.md` is the copy-paste prompt that recreates this site from a few answers about
-your own product and publishes it live to Spacefast.
+The model is three constants at the top of `app.js`: 42% of tickets resolved automatically,
+9 minutes per ticket, and $49 per agent each month.
 
 ## Files
 
-- `site/index.html` — markup for the whole page
-- `site/assets/styles.css` — styles (light slate, indigo→violet brand, emerald savings accent)
-- `site/assets/app.js` — live computation, animated SVG charts, and the lead form
-- `prompt.md` — the build-it-yourself prompt
-- `meta.json` — gallery metadata
+- `site/public/index.html`: the page
+- `site/public/assets/styles.css`: styles
+- `site/public/assets/app.js`: the model, the sentence, the charts and the lead form
+- `prompt.md`: the build-it-yourself prompt
+- `meta.json`: gallery metadata
+
+## Read the replies
+
+[`site/sp/replies.ts`](site/sp/replies.ts) stores each report request in a private table.
+Sign in to the Space as an editor and open `/inbox` to read them or download a CSV.
+The form sends no email. [Queue a notification](https://spacefast.com/docs/jobs) if you want one.
+Delete the `<example-notice>` element from the form before using this example for a real site.
+
+```sh
+cd site
+npx --yes spacefast@0.19.0 dev
+```

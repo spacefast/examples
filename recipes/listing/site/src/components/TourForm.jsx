@@ -1,5 +1,9 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { property, agent } from "../data.js";
+import { postReply } from "../lib/save-reply.js";
+
+const isoDay = (d) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 const TIMES = ["Morning", "Midday", "Afternoon", "Evening"];
 
@@ -11,10 +15,10 @@ function nextDates(count = 6) {
     const day = d.getDay();
     if (day !== 0) {
       out.push({
-        value: d.toISOString().slice(0, 10),
+        value: isoDay(d),
         label: d.toLocaleDateString("en-US", {
-          weekday: "short",
-          month: "short",
+          weekday: "long",
+          month: "long",
           day: "numeric",
         }),
       });
@@ -25,159 +29,117 @@ function nextDates(count = 6) {
 }
 
 export default function TourForm() {
-  const dates = nextDates();
   const [form, setForm] = useState({
     name: "",
     email: "",
     phone: "",
-    date: dates[0].value,
+    date: "",
     time: "Afternoon",
     message: "",
   });
-  const [sent, setSent] = useState(false);
+  // The request as it was saved, for the receipt.
+  const [sent, setSent] = useState(null);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const receipt = useRef(null);
+  useEffect(() => {
+    if (sent) receipt.current.focus();
+  }, [sent]);
+
+  // The first date stands until the visitor picks one, and again if their pick has gone by.
+  const dates = nextDates();
+  const day = dates.find((d) => d.value === form.date) ?? dates[0];
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    setSent(true);
+    if (!e.currentTarget.reportValidity()) return;
+    if (day.value < nextDates()[0].value) {
+      return setError("That date is no longer available. Check the new date and try again.");
+    }
+    setError("");
+    setSending(true);
+    try {
+      const request = { ...form, date: day.value };
+      await postReply(request);
+      setSent({ ...request, day: day.label });
+    } catch (problem) {
+      setError(problem.message);
+    } finally {
+      setSending(false);
+    }
   };
 
-  if (sent) {
-    const chosen = dates.find((d) => d.value === form.date);
-    return (
-      <section id="tour" className="section" aria-labelledby="tour-h">
-        <div className="tour-success" role="status">
-          <div className="tour-success__check" aria-hidden="true">
-            &#10003;
-          </div>
-          <h2 id="tour-h">You're on the calendar, {form.name.split(" ")[0]}.</h2>
-          <p>
-            {agent.name} will confirm your private showing of {property.address}{" "}
-            for <strong>{chosen ? chosen.label : form.date}</strong>,{" "}
-            <strong>{form.time.toLowerCase()}</strong>. Expect a text at{" "}
-            {form.phone || "your number"} within the hour.
-          </p>
-          <button className="btn btn--ghost" onClick={() => setSent(false)}>
-            Request another time
-          </button>
-        </div>
-      </section>
-    );
-  }
+  const field = (key, label, props) => (
+    <label className="field">
+      <span>{label}</span>
+      <input required value={form[key]} onChange={set(key)} {...props} />
+    </label>
+  );
+  const choice = (key, label, options, value = form[key]) => (
+    <label className="field">
+      <span>{label}</span>
+      <select value={value} onChange={set(key)}>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>{option.label}</option>
+        ))}
+      </select>
+    </label>
+  );
 
   return (
-    <section id="tour" className="section" aria-labelledby="tour-h">
-      <div className="tour">
-        <div className="tour-copy">
-          <p className="eyebrow">Private showing</p>
-          <h2 id="tour-h">Schedule a tour</h2>
-          <p className="lede">
-            See {property.address} in person. Pick a window that works and{" "}
-            {agent.name.split(" ")[0]} will confirm by text — usually within the
-            hour.
-          </p>
-
-          <div className="agent-card">
-            <img
-              src={agent.headshot}
-              alt={`Portrait of ${agent.name}, listing agent`}
-              className="agent-card__photo"
-            />
-            <div>
-              <p className="agent-card__name">{agent.name}</p>
-              <p className="agent-card__title">{agent.title}</p>
-              <p className="agent-card__broker">{agent.brokerage}</p>
-              <p className="agent-card__contact">
-                <a href={agent.phoneHref}>{agent.phone}</a>
-                <span aria-hidden="true"> · </span>
-                <a href={`mailto:${agent.email}`}>{agent.email}</a>
-              </p>
-              <p className="agent-card__blurb">{agent.blurb}</p>
-            </div>
+    <section id="tour" className="tour" aria-labelledby="tour-title">
+      <div>
+        {sent ? (
+          <div className="receipt" role="status">
+            <h2 id="tour-title" ref={receipt} tabIndex={-1}>
+              Tour request saved, {sent.name.trim().split(" ")[0]}.
+            </h2>
+            <p>
+              {agent.name} has your request to view {property.address} on {sent.day} ({sent.time.toLowerCase()}).
+            </p>
+            <button type="button" className="btn btn--line" onClick={() => setSent(null)}>
+              Request another time
+            </button>
           </div>
-        </div>
-
-        <form className="tour-form" onSubmit={submit} noValidate>
-          <div className="grid-2">
-            <label className="field">
-              <span className="field__label">Full name</span>
-              <input
-                type="text"
-                required
-                autoComplete="name"
-                value={form.name}
-                onChange={set("name")}
-                placeholder="Alex Romero"
-              />
-            </label>
-            <label className="field">
-              <span className="field__label">Phone</span>
-              <input
-                type="tel"
-                required
-                autoComplete="tel"
-                value={form.phone}
-                onChange={set("phone")}
-                placeholder="(619) 555-0148"
-              />
-            </label>
-          </div>
-
-          <label className="field">
-            <span className="field__label">Email</span>
-            <input
-              type="email"
-              required
-              autoComplete="email"
-              value={form.email}
-              onChange={set("email")}
-              placeholder="alex@example.com"
-            />
-          </label>
-
-          <div className="grid-2">
-            <label className="field">
-              <span className="field__label">Preferred date</span>
-              <select value={form.date} onChange={set("date")}>
-                {dates.map((d) => (
-                  <option key={d.value} value={d.value}>
-                    {d.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="field">
-              <span className="field__label">Time of day</span>
-              <select value={form.time} onChange={set("time")}>
-                {TIMES.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-
-          <label className="field">
-            <span className="field__label">Anything we should know? (optional)</span>
-            <textarea
-              rows={3}
-              value={form.message}
-              onChange={set("message")}
-              placeholder="We're relocating from Austin and would love to see the primary suite and pool area."
-            />
-          </label>
-
-          <button type="submit" className="btn btn--primary btn--block">
-            Request this showing
-          </button>
-          <p className="form-fine">
-            By requesting a tour you agree to be contacted about this property.
-            No spam, ever.
-          </p>
-        </form>
+        ) : (
+          <>
+            <h2 id="tour-title">Request a tour</h2>
+            <p>Your request goes directly to {agent.name}.</p>
+            <form onSubmit={submit} noValidate aria-busy={sending}>
+              {field("name", "Full name", { type: "text", autoComplete: "name", maxLength: 120 })}
+              {field("phone", "Phone", { type: "tel", autoComplete: "tel", maxLength: 40 })}
+              {field("email", "Email", { type: "email", autoComplete: "email", maxLength: 191 })}
+              {choice("date", "Preferred date", dates, day.value)}
+              {choice("time", "Time of day", TIMES.map((t) => ({ value: t, label: t })))}
+              <label className="field">
+                <span>Notes (optional)</span>
+                <textarea
+                  rows={3}
+                  maxLength={2000}
+                  value={form.message}
+                  onChange={set("message")}
+                  placeholder="Questions or rooms you want to focus on"
+                />
+              </label>
+              <example-notice />
+              <button type="submit" className="btn" disabled={sending}>
+                {sending ? "Sending request..." : "Request a tour"}
+              </button>
+              {error && <p className="problem" role="alert">{error}</p>}
+              <p className="fine">Your contact details are used only to arrange this showing.</p>
+            </form>
+          </>
+        )}
       </div>
+      <address>
+        <p className="agent">{agent.name}</p>
+        <p>{agent.title}, {agent.brokerage}</p>
+        <p><a href={agent.phoneHref}>{agent.phone}</a></p>
+        <p><a href={`mailto:${agent.email}`}>{agent.email}</a></p>
+        <p>{agent.blurb}</p>
+      </address>
     </section>
   );
 }

@@ -621,7 +621,7 @@ export function viewMeta(view: TodoView): { title: string; subtitle: string; def
   }
   if (view === "all") {
     return {
-      title: "All Open",
+      title: "All open",
       subtitle: "Your tasks and the ones people share with you.",
       defaultStatus: "inbox",
     };
@@ -635,7 +635,7 @@ export function viewMeta(view: TodoView): { title: string; subtitle: string; def
   }
   return {
     title: "Now",
-    subtitle: "What do you want to finish today?",
+    subtitle: "Tasks you plan to work on today.",
     defaultStatus: "now",
   };
 }

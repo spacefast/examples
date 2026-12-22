@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Mara Ellison, Offcuts</title>
+  <meta name="description" content="Offcuts is written by Mara Ellison, a designer and writer in Bristol." />
+  <meta property="og:title" content="About Mara Ellison, Offcuts" />
+  <meta property="og:description" content="Offcuts is written by Mara Ellison, a designer and writer in Bristol." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="masthead">
+    <a class="brand" href="index.html" aria-label="Offcuts home"><span data-text="Offcuts">Offcuts</span></a>
+    <nav class="nav" aria-label="Primary">
+      <a href="index.html">Latest issue</a>
+      <a href="archive.html">All 87 issues</a>
+      <a href="about.html" aria-current="page">About</a>
+      <a href="subscribe.html">Subscribe</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <header class="page-head">
+      <h1>About Mara Ellison</h1>
+    </header>
+    <div class="letter">
+        <p>
+          I am a designer and writer in Bristol. For fifteen years I have
+          worked on interfaces, typography, and print books for small studios
+          and independent publishers.
+        </p>
+        <p>
+          <strong>Offcuts</strong> started in 2023 as a place for the leftover
+          notes from client work: essays, tools, and small details that did
+          not belong in a final deliverable. In a print shop, an offcut is the
+          trim left after the guillotine pass. Useful stock, just not part of
+          the job it came from.
+        </p>
+        <p>
+          Every link in the letter is something I read all the way through,
+          and every tool of the week is one I used on a real job. There are no
+          sponsors or tracking pixels.
+        </p>
+        <figure class="sheet">
+          <svg viewBox="0 0 700 500" role="img" aria-label="A press sheet: the finished page in white, with the green paper around it marked as the offcut">
+            <path fill="#9fd08c" d="M0 0h700v500H0z"/>
+            <g transform="translate(36 -26)"><path fill="#fff" d="M54 76h460v350H54z"/><path d="M284 76v350" stroke="#161a14" stroke-dasharray="6 6"/>
+            <path d="M54 36v28M514 36v28M54 438v28M514 438v28M14 76h28M526 76h28M14 426h28M526 426h28" stroke="#161a14" stroke-width="1.5"/>
+            <text x="78" y="118">The job</text></g>
+            <text x="604" y="250">Offcut</text>
+          </svg>
+        </figure>
+        <h2>Why it is free</h2>
+        <p>
+          Newsletters travel when people forward them, and paywalls stop that.
+          Offcuts stays free to read and archive. If an issue is useful, pass
+          it on to someone who would enjoy it.
+        </p>
+      <p class="signature">Mara</p>
+    </div>
+    <section class="strip" aria-label="Subscribe">
+          <form method="dialog" class="strip__form" novalidate data-subscribe>
+            <label for="email-about">Get Thursday's issue by email</label>
+            <input id="email-about" type="email" name="email" required autocomplete="email" placeholder="you@example.com" />
+            <button type="submit">Subscribe</button>
+            <example-notice></example-notice>
+          </form>
+          <p class="strip__done" role="status" tabindex="-1" hidden>
+            <span>Subscribed <strong data-email></strong>. Saved to Mara's list for Issue 88.</span>
+            <button type="button" data-again>Use another address</button>
+          </p>
+        </section>
+  </main>
+
+  <footer class="foot">
+    <span>© <span data-year>2026</span> Offcuts, Mara Ellison</span>
+    <a href="mailto:mara@offcuts.example">mara@offcuts.example</a>
+  </footer>
+
+  <script src="save-reply.js"></script>
+  <script src="script.js"></script>
+  <script src="https://spacefast.com/badge.js" data-example="newsletter"></script>
+</body>
+</html>

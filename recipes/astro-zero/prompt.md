@@ -1,65 +1,60 @@
-Build me a small, beautiful **blog in Astro** where every post has **realtime
-comments and emoji reactions**, powered by a Spacefast Zero capsule, published as
-one site.
+Build me a small, beautiful **blog in Astro** where every post has **live comments
+and emoji reactions**, published as one Spacefast Space.
 
 **Before you build, ask me these questions in one message and wait for my answers.
 If I skip anything, choose a sensible default and tell me what you chose:**
 
 1. What's the blog called, and what's it about?
-2. What are the first three or four posts? Titles are enough — you'll write them.
+2. What are the first three or four posts? Titles are enough. You'll write them.
 3. Warm and editorial, or cool and technical?
 
-**Then build it as one Spacefast Zero project:**
+**Then build a complete, polished, responsive site with:**
 
-- An Astro site in `site/`, static output, posts as a content collection in
-  Markdown. An index page that lists the posts and a page per post.
-- `site/spacefast.config.ts` declaring the Zero runtime:
-  ```ts
-  import { defineConfig } from "spacefast/config";
-
-  export default defineConfig({
-    name: "<blog name>",
-    access: "public",
-    runtime: {
-      kind: "zero",
-      server: "server/index.ts",
-      client: "client/index.tsx",
-    },
-  });
-  ```
-  Do not create `client/index.tsx`. If it exists, the generated Zero app shell
-  claims `index.html` and quietly shadows Astro's homepage.
-- `site/server/index.ts` — the capsule: a `comments` table and a `reactions`
-  table, both indexed by post slug; `comments` and `reactions` queries; an
-  `addComment` mutation that trims and length-limits its input and calls
-  `ctx.invalidate("comments")`; a `toggleReaction` mutation that lets one reader
-  hold one emoji per post; and a `GET`/`POST` `/api/comments` endpoint so the
-  thread is readable and writable without a browser.
-- `site/src/components/Margin.tsx` — a Preact island that imports `useQuery`,
-  `useMutation` and `useAuth` from `@spacefast/zero/client`. Mount it
-  `client:only="preact"`; the Zero client belongs to the browser, so the live
-  half of the page should never be rendered at build time. It discovers the
-  runtime from the page's own origin, so its only prop is the post slug. Readers
-  are guests by default; nobody signs up to leave a comment.
-- Keep the input cleanup and the shared types in `site/shared/`, imported by both
-  the island and the server, so the two sides cannot drift.
-- Wire `@spacefast/astro` into `astro.config.mjs` with `mode: "static"`, and put
-  at least one redirect and a couple of response headers through it. The
-  integration merges inline rules with a `_headers` file, applies them in
-  `astro dev` too, and writes the compiled `_redirects`/`_headers` into the build
-  output.
+- An Astro site with static output and the posts as a Markdown content collection.
+  An index page lists the posts, and each post has its own page.
+- Beside each post, a real margin with four emoji reactions and their counts, a comment
+  form with an optional name, and the notes readers left, newest first. On a phone the
+  margin follows the post. Nobody signs up to join in.
+- The index uses the same margin: the newest note on each post sits beside its title.
+- A Preact island for the comments, mounted with `client:only="preact"`. The posts
+  stay readable without JavaScript.
+- `@spacefast/astro` in `astro.config.mjs`, with at least one redirect and a couple of
+  response headers.
 
 **Design & content notes:**
 
-- Editorial and typographic: a real reading measure, a serif for headings, one
-  accent color, and a dark mode that follows the system.
-- Write the posts. Real paragraphs with a point of view, 500–800 words each —
+- One black rule runs the full height of every page. The post is on its left, readers are
+  on its right, and each note is tied to the rule by a short stroke. Date and tags sit at
+  the far left. No cards, no rounded boxes, no small labels above headings.
+- White page and near-black ink. Highlighter yellow is the only color, and it only marks
+  what this reader did: their own notes and reactions. Literata for posts and notes,
+  Instrument Sans for controls, and a dark mode that follows the system.
+- Write the posts. Real paragraphs with a point of view, 500–800 words each,
   never "lorem ipsum" and never an outline pretending to be an essay.
-- The comment thread is part of the page, not a widget bolted under it: same
-  measure, same type scale, visible focus states, a labeled input, and honest
-  empty and pending states.
+- The margin keeps its shape while it loads: the reactions and form show at once, and
+  placeholder lines stand in for notes. Give it visible focus states, labeled inputs, and
+  honest empty and error states.
 - Keep it accessible (semantic HTML, real labels, keyboard support, good
   contrast) and responsive down to 320px.
+
+**Save every comment and reaction for real**
+
+- Add an `app` to `spacefast.config.ts`. In `sp/`, define private tables for comments
+  and reactions, a public query that returns one post's thread, and public mutations
+  that validate the fields and limit repeat calls. Only accept posts that exist.
+- Save one comment per submission ID, so a retry after a lost response doesn't post
+  twice. On an error, keep what the reader typed and say what went wrong.
+- Let each reader hold each emoji once per post, with a unique index. The browser keeps
+  a random key for the reader. Store only a hash of it with the post, and return
+  "mine" as true or false. Never return the key or the hash.
+- For live updates, keep a public table with one row per post that holds only a changing
+  stamp. Subscribe to that row with `createClient` from `spacepress/client` (version
+  1.0.1) and read the thread again when it changes.
+- Show comments as plain text. Give me an editor-only `/moderate` page where I can hide,
+  show or delete any comment.
+- Test it with `npx --yes spacefast@0.19.0 dev`. Comment in one browser and watch it
+  appear in another without a reload. Check that a signed-out visitor can't call the
+  hide or delete mutation.
 
 **Add this exact line right before `</body>` on every page so the site carries
 its badge:**
@@ -68,19 +63,18 @@ its badge:**
 <script src="https://spacefast.com/badge.js" data-example="astro-zero"></script>
 ```
 
-**Build and publish:**
+**Publish the finished site to Spacefast**
 
-Astro's build and the capsule's build are two steps, and Zero publishes a project
-root rather than a folder of files. So build the site into `site/dist/`, copy
-`spacefast.config.ts`, `server/` and `shared/` in beside that output, and publish that
-directory:
+Build the pages into `./dist/public`, then copy `sp/` and `spacefast.config.ts` into `./dist`.
+Publish `./dist`, so the pages and the server code go live together.
+Check the files for private data and leave out credentials and local state.
 
 ```sh
-cd site
-bun install
-bun run build          # astro build, stage the capsule beside dist/, then sf build dist
-sf publish dist --wait
+npx --yes spacefast@0.19.0 check ./dist
+npx --yes spacefast@0.19.0 publish ./dist --wait
 ```
 
-Then check it live: load a post, leave a comment in a second browser window, and
-watch it appear in the first without a reload. Share the URL and any claim instructions privately.
+Give me the published URL. If I'm not signed in, the CLI starts a temporary
+account. Its Spaces are private and expire, so tell me to run
+`npx --yes spacefast@0.19.0 open --dashboard` and add my email before I share
+the link. Keep `.spacefast/` out of Git.

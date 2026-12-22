@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subscribe, Offcuts</title>
+  <meta name="description" content="Subscribe to Offcuts, a free weekly newsletter on design, print, and the web by Mara Ellison." />
+  <meta property="og:title" content="Subscribe, Offcuts" />
+  <meta property="og:description" content="Subscribe to Offcuts, a free weekly newsletter on design, print, and the web by Mara Ellison." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="masthead">
+    <a class="brand" href="index.html" aria-label="Offcuts home"><span data-text="Offcuts">Offcuts</span></a>
+    <nav class="nav" aria-label="Primary">
+      <a href="index.html">Latest issue</a>
+      <a href="archive.html">All 87 issues</a>
+      <a href="about.html">About</a>
+      <a href="subscribe.html" aria-current="page">Subscribe</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <header class="page-head">
+      <h1>Subscribe to Offcuts</h1>
+      <p>One short letter every Thursday: a workbench note, five links, and one tool from the week.</p>
+    </header>
+    <section class="strip" aria-label="Subscribe">
+          <form method="dialog" class="strip__form" novalidate data-subscribe>
+            <label for="email-subscribe">Get Thursday's issue by email</label>
+            <input id="email-subscribe" type="email" name="email" required autocomplete="email" placeholder="you@example.com" />
+            <button type="submit">Subscribe</button>
+            <example-notice></example-notice>
+          </form>
+          <p class="strip__done" role="status" tabindex="-1" hidden>
+            <span>Subscribed <strong data-email></strong>. Saved to Mara's list for Issue 88.</span>
+            <button type="button" data-again>Use another address</button>
+          </p>
+        </section>
+    <section class="letter">
+      <h2>Questions</h2>
+      <dl>
+        <dt>How often does it go out?</dt>
+        <dd>Once a week on Thursday. If a week is quiet, I skip it rather than padding an issue.</dd>
+        <dt>How is my email used?</dt>
+        <dd>Only for sending Offcuts. It is never shared or sold, and issues carry no tracking pixels.</dd>
+        <dt>How do I unsubscribe?</dt>
+        <dd>Use the link at the bottom of any issue, or reply and ask to be removed.</dd>
+        <dt>Can I read an issue first?</dt>
+        <dd>Yes. Start with <a href="issues/issue-87.html">Issue 87</a> or look through the <a href="archive.html">archive</a>.</dd>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>© <span data-year>2026</span> Offcuts, Mara Ellison</span>
+    <a href="mailto:mara@offcuts.example">mara@offcuts.example</a>
+  </footer>
+
+  <script src="save-reply.js"></script>
+  <script src="script.js"></script>
+  <script src="https://spacefast.com/badge.js" data-example="newsletter"></script>
+</body>
+</html>

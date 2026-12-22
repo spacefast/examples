@@ -1,190 +1,124 @@
+/* Maya & Daniel. Grape skin, vellum and sage. */
 :root {
-  /* Palette — warm ivory, deep olive, terracotta, muted gold */
-  --ivory: #f8f2e7;
-  --ivory-deep: #efe6d4;
-  --cream-card: #fcf8f0;
-  --olive: #3f4a38;
-  --olive-soft: #5c6a4f;
-  --terracotta: #b86a4b;
-  --terracotta-deep: #9a563b;
-  --blush: #e7c9b7;
-  --gold: #b59a5f;
-  --ink: #2c2a24;
-  --ink-soft: #5b574c;
-  --line: rgba(63, 74, 56, 0.18);
-
-  --serif: 'Cormorant Garamond', 'Cormorant', Georgia, 'Times New Roman', serif;
-  --sans: 'Mulish', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-
-  --maxw: 1080px;
-  --radius: 14px;
-  --shadow: 0 18px 50px -28px rgba(44, 42, 36, 0.5);
+  --grape: #3b1840;
+  --grape-soft: #5d2a5e;
+  --vellum: #f3f1e8;
+  --sage: #93a378;
+  --sage-ink: #4b5a34;
+  --ink: #2c1530;
+  --display: 'Italiana', 'Didot', serif;
+  --body: 'Gowun Batang', Georgia, serif;
+  --fold: 1.3s cubic-bezier(0.45, 0.05, 0.2, 1);
 }
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 84px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  * {
-    animation-duration: 0.001ms !important;
-    transition-duration: 0.001ms !important;
-  }
-}
-
-body {
-  margin: 0;
-  background: var(--ivory);
-  color: var(--ink);
-  font-family: var(--sans);
-  font-size: 1.0625rem;
-  line-height: 1.7;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
-
-img {
-  max-width: 100%;
-  display: block;
-}
-
-a {
-  color: var(--terracotta-deep);
-  text-decoration-color: var(--blush);
-  text-underline-offset: 3px;
-}
-
-h1,
-h2,
-h3 {
-  font-family: var(--serif);
-  font-weight: 500;
-  line-height: 1.05;
-  color: var(--olive);
-  margin: 0;
-}
-
-.wrap {
-  width: 100%;
-  max-width: var(--maxw);
-  margin-inline: auto;
-  padding-inline: clamp(1.25rem, 5vw, 3rem);
-}
-
-.section {
-  padding-block: clamp(3.5rem, 9vw, 6.5rem);
-}
-
-.section--tint {
-  background: var(--ivory-deep);
-}
-
-.eyebrow {
-  font-family: var(--sans);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: var(--terracotta);
-  margin: 0 0 0.85rem;
-}
-
-.section-title {
-  font-size: clamp(2.1rem, 5vw, 3.25rem);
-  margin-bottom: 0.5rem;
-}
-
-.lede {
-  font-size: clamp(1.05rem, 2.4vw, 1.2rem);
-  color: var(--ink-soft);
-  max-width: 56ch;
-}
-
-.center {
-  text-align: center;
-  margin-inline: auto;
-}
-
-.center .lede {
-  margin-inline: auto;
-}
-
-.ornament {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.85rem;
-  color: var(--gold);
-  margin: 1.4rem auto 0;
-}
-.ornament::before,
-.ornament::after {
-  content: '';
-  height: 1px;
-  width: clamp(40px, 12vw, 96px);
-  background: linear-gradient(90deg, transparent, var(--gold));
-}
-.ornament::after {
-  background: linear-gradient(90deg, var(--gold), transparent);
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  font-family: var(--sans);
-  font-weight: 700;
-  font-size: 0.92rem;
-  letter-spacing: 0.02em;
-  padding: 0.8rem 1.5rem;
-  border-radius: 999px;
-  border: 1.5px solid var(--olive);
-  background: var(--olive);
-  color: var(--ivory);
-  cursor: pointer;
-  transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease;
-  text-decoration: none;
-}
-.btn:hover {
-  background: var(--terracotta-deep);
-  border-color: var(--terracotta-deep);
-  transform: translateY(-2px);
-}
-.btn--ghost {
-  background: transparent;
-  color: var(--olive);
-}
-.btn--ghost:hover {
-  background: var(--olive);
-  color: var(--ivory);
-}
-
-:focus-visible {
-  outline: 3px solid var(--terracotta);
-  outline-offset: 3px;
-  border-radius: 4px;
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
-}
-
+*, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
+html { scroll-behavior: smooth; background: var(--grape); }
+body { margin: 0; overflow-x: clip; background: var(--grape); color: var(--ink); font: 400 1.0625rem/1.65 var(--body); }
+h1, h2, p, ol, dl, dd, fieldset { margin: 0; padding: 0; }
+h1, h2 { font: 400 2.5rem/1.1 var(--display); color: var(--grape-soft); text-wrap: balance; }
+ol { list-style: none; }
+fieldset { min-width: 0; border: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--grape-soft); text-underline-offset: 0.2em; }
+:focus-visible { outline: 3px solid var(--grape-soft); outline-offset: 3px; }
+
+nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 clamp(14px, 3vw, 34px); padding: 10px 12px; }
+nav a { display: grid; place-items: center; min-height: 44px; padding: 0 4px; color: var(--vellum); text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+nav a:focus-visible, .fold :focus-visible { outline-color: var(--sage); }
+
+/* The card. The flap is the left page. Folded over, its other side is the cover. */
+.card { display: grid; grid-template-columns: 1fr 1fr; width: min(1080px, 100% - 48px); margin: 4px auto 0; perspective: 2600px; transition: translate var(--fold); }
+.page { background: var(--vellum); text-align: center; }
+.flap { position: relative; z-index: 1; transform-origin: right center; transform-style: preserve-3d; transition: transform var(--fold); }
+.inside { display: grid; align-content: center; gap: 16px; height: 100%; padding: 150px 32px 40px; backface-visibility: hidden; box-shadow: inset -26px 0 26px -26px rgb(59 24 64 / 0.4); position: relative; overflow: hidden; }
+.inside-vine { position: absolute; top: 0; left: 50%; width: min(420px, 100%); translate: -50% 0; }
+.inside h1 { font-size: clamp(2.7rem, 4.4vw, 3.9rem); line-height: 1.05; }
+.inside h1 span { display: block; margin: 6px 0; font: 400 1.125rem/1.2 var(--body); color: var(--ink); }
+.inside > div { display: grid; gap: 14px; }
+.when { font-size: 1.375rem; line-height: 1.45; }
+.days { color: var(--sage-ink); }
+.cover { position: absolute; inset: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: end; gap: 14px; padding: 0 24px 40px; transform: rotateY(180deg); backface-visibility: hidden; cursor: pointer; visibility: hidden; transition: visibility 0s 1.3s; box-shadow: 0 24px 60px rgb(0 0 0 / 0.35); }
+/* The vine is printed on the card behind the vellum, so it reads softer than the names. */
+.cover-vine { position: absolute; top: 0; left: 50%; width: 480px; max-width: none; translate: -50% 0; opacity: 0.8; filter: blur(0.8px); }
+.cover p { position: relative; }
+.cover-names { font: 400 clamp(3.8rem, 6.4vw, 4.9rem)/0.98 var(--display); color: var(--grape); }
+.cover-date { font-size: 1.1875rem; }
+.closed { translate: -25% 0; }
+.closed .flap { transform: rotateY(180deg); }
+.closed .cover { visibility: visible; transition: none; }
+.still, .still * { transition: none !important; }
+.fold { min-height: 44px; margin: 14px 0 0; text-align: center; }
+.quiet { min-height: 44px; padding: 0 16px; border: 0; background: none; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.fold .quiet { color: var(--vellum); }
+
+/* The reply */
+.reply { padding: 40px clamp(24px, 4.2vw, 56px) 44px; box-shadow: inset 26px 0 26px -26px rgb(59 24 64 / 0.4); }
+.reply h2 { margin-bottom: 4px; }
+.reply form { display: grid; gap: 16px; margin-top: 18px; }
+legend, .field label { padding: 0; font-weight: 700; }
+legend { width: 100%; }
+.field { display: grid; gap: 2px; }
+.field input, .field select, .field textarea { width: 100%; min-height: 46px; padding: 8px 6px; border: 0; border-bottom: 1.5px solid var(--grape-soft); border-radius: 0; background: transparent; text-align: center; }
+.field select { text-align-last: center; background: var(--vellum); }
+.field textarea { resize: vertical; }
+.field ::placeholder { color: #6d5a6f; opacity: 1; }
+.field :focus-visible { outline-offset: 0; }
+.choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 26px; }
+.choices label { display: flex; align-items: center; gap: 10px; min-height: 46px; cursor: pointer; }
+.choices input { appearance: none; flex: none; width: 24px; height: 24px; margin: 0; border: 1.5px solid var(--grape-soft); border-radius: 50%; }
+.choices input:checked { background: radial-gradient(circle at 34% 30%, #d9bfdc 0 2.5px, var(--grape-soft) 3.5px); }
+.coming { display: grid; gap: 16px; }
+[aria-invalid='true'] { border-color: #a01436 !important; }
+.error, [data-save-error] { color: #a01436; font-weight: 700; }
+[data-save-error]:empty { display: none; }
+.send { justify-self: center; min-height: 52px; padding: 0 44px; border: 0; background: var(--grape-soft); color: #fff; cursor: pointer; }
+.send:hover { background: var(--grape); }
+.send:disabled { opacity: 0.7; cursor: progress; }
+.saved { display: grid; justify-items: center; gap: 12px; padding-top: 48px; }
+.saved svg { width: 80px; }
+.saved h2 { outline: none; }
+
+/* Insert cards from the same envelope */
+.inserts { display: grid; grid-template-columns: repeat(12, 1fr); gap: 28px; width: min(1080px, 100% - 48px); margin: 72px auto 110px; align-items: center; }
+.insert { display: grid; gap: 14px; justify-items: center; padding: 40px clamp(22px, 3vw, 44px) 44px; background: var(--vellum); text-align: center; }
+.insert p { max-width: 46ch; }
+.insert--day { grid-column: 1 / span 6; }
+.insert--travel { grid-column: 7 / span 6; background: var(--sage); }
+.insert--travel h2, .insert--travel a { color: var(--grape); }
+.insert--travel a { display: inline-block; padding: 9px 0; }
+.insert--story { grid-column: 2 / span 7; }
+.insert--gifts { grid-column: 9 / span 4; background: #6d3a6c; color: #fff; }
+.insert--gifts h2 { color: #fff; }
+.insert--questions { grid-column: 3 / span 8; justify-items: stretch; }
+.hours { display: grid; gap: 10px; }
+.hours strong { display: block; }
+.hours span { display: block; max-width: 34ch; margin: auto; }
+.insert dl { display: grid; gap: 14px; }
+.insert dt { font: 400 1.5rem/1.2 var(--display); color: var(--grape-soft); }
+.insert dd { max-width: 48ch; margin: auto; }
+details { border-top: 1px solid var(--sage); }
+summary { display: grid; place-items: center; min-height: 52px; padding: 8px 0; font-weight: 700; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+details p { margin: 0 auto; padding-bottom: 18px; }
+
+@media (max-width: 820px) {
+  /* On a phone the card is a tent fold: the cover lifts up instead of sideways. */
+  .card { --leaf: min(600px, 100svh - 150px); grid-template-columns: 1fr; width: min(480px, 100% - 32px); }
+  .flap { min-height: max(var(--leaf), 520px); transform-origin: center bottom; }
+  .cover { transform: rotateX(180deg); }
+  .closed { translate: 0 calc(max(var(--leaf), 520px) * -1); margin-bottom: calc(max(var(--leaf), 520px) * -1); }
+  .closed .flap { transform: rotateX(-180deg); }
+  .closed .reply { height: max(var(--leaf), 520px); overflow: hidden; }
+  .inside { box-shadow: inset 0 -26px 26px -26px rgb(59 24 64 / 0.4); padding: 140px 20px 36px; }
+  .reply { box-shadow: inset 0 26px 26px -26px rgb(59 24 64 / 0.4); }
+  .cover-vine { width: 118%; max-width: 480px; }
+  .cover { padding-bottom: 36px; }
+  .inserts { grid-template-columns: 1fr; width: min(480px, 100% - 32px); gap: 16px; margin-top: 40px; }
+  .insert { grid-column: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; }
+}

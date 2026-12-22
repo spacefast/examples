@@ -1,16 +1,15 @@
-# Maya & Daniel — June 2026
+# Maya & Daniel
 
-An elegant multi-section wedding website for a Sonoma vineyard celebration, built as
-a small static Astro project. It opens on a full-bleed hero with the couple's names
-and a live countdown ticking toward the exact ceremony time, then flows through Our
-Story (a dated timeline and the proposal), The Details (ceremony/reception times,
-venue address with a Maps link, and dress code), Travel & Stay (airports, a hotel
-room block with a booking code, and shuttle info), a photo gallery, registry cards, a
-**RSVP form** that saves each reply, validates and reveals meal/guest/song fields when a
-guest is attending before showing a warm confirmation, and an FAQ accordion. Warm
-ivory-and-olive palette, Cormorant Garamond over Mulish, all content driven from a
-single `src/data/wedding.ts` file. Build with `bun install && bun run build`. The
-copy-paste prompt that produces it lives in [`prompt.md`](./prompt.md).
+A wedding invitation for a Sonoma vineyard celebration, built as a small static Astro
+project. It arrives as a folded card with a drawn vine on the cover, then swings open to
+the invitation on the left and the RSVP on the right. Accepting reveals the guest count,
+meal and song fields. Below it are the insert cards: the day, travel and stay, our story,
+gifts and questions. All names, places and shops are made up.
+
+The content lives in [`src/data/wedding.ts`](site/src/data/wedding.ts). Set `DATE` there to
+your own day. While it is empty, the example uses the next third Saturday in September
+that guests can still reply to. After the day, the card says "Married" and the RSVP becomes
+a note form. The copy-paste prompt that produces the site is in [`prompt.md`](./prompt.md).
 
 ## Read the replies
 

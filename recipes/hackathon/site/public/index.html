@@ -1,421 +1,145 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RamHacks 2026 — Rampart State University</title>
-  <meta name="description" content="RamHacks 2026 is a free 36-hour student hackathon at Rampart State University, October 17–18, 2026 in Aurora, Colorado. 500 students, $15,000 in prizes." />
-  <meta name="theme-color" content="#0a0a14" />
-
-  <!-- Open Graph -->
-  <meta property="og:title" content="RamHacks 2026" />
-  <meta property="og:description" content="Free 36-hour student hackathon at Rampart State University, October 17–18, 2026. 500 students, $15,000 in prizes." />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RamHacks | Rampart State University</title>
+  <meta name="description" content="RamHacks is a free 36-hour student hackathon at Rampart State University in Aurora, Colorado. 500 students, $15,000 in prizes." />
+  <meta name="theme-color" content="#ff5c0a" />
+  <meta property="og:title" content="RamHacks" />
+  <meta property="og:description" content="Free 36-hour student hackathon at Rampart State University. 500 students, $15,000 in prizes." />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="https://picsum.photos/seed/ramhacks-2026-og/1200/630" />
-
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐏</text></svg>" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Unica+One&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23fff'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23ff5c0a' stroke-width='7'/%3E%3Cpath d='M16 27A11 11 0 0 0 27 16' fill='none' stroke='%23000' stroke-width='7'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <a class="skip-link" href="#about">Skip to content</a>
+  <a class="skip-link" href="#register">Skip to registration</a>
 
-  <!-- MLH trust badge ribbon -->
-  <a id="mlh-badge" href="https://mlh.io/code-of-conduct" target="_blank" rel="noopener" aria-label="Official Major League Hacking 2026 Member Event">
-    <span class="mlh-strip">MLH<br />2026</span>
-  </a>
-
-  <!-- ===== Header ===== -->
-  <header class="site-header" id="top">
-    <div class="wrap header-inner">
-      <a class="brand" href="#top" aria-label="RamHacks 2026 home">
-        <span class="brand-words">
-          <span class="brand-name">RamHacks<span class="brand-year">'26</span></span>
-          <span class="brand-sub">Rampart State University</span>
-        </span>
-      </a>
-      <nav class="site-nav" aria-label="Primary">
-        <a href="#about">About</a>
-        <a href="#schedule">Schedule</a>
+  <div class="bib" id="top">
+    <i class="hole"></i><i class="hole"></i><i class="hole"></i><i class="hole"></i>
+    <header>
+      <a class="brand" href="#top">RamHacks <span data-year>2027</span></a>
+      <nav aria-label="Primary">
         <a href="#prizes">Prizes</a>
-        <a href="#sponsors">Sponsors</a>
-        <a href="#faq">FAQ</a>
-        <a class="nav-cta" href="#register">Register</a>
+        <a href="#questions">Questions</a>
+        <a href="#conduct">Conduct</a>
+        <a href="#register" data-cta>Register</a>
       </nav>
-    </div>
-  </header>
+    </header>
 
-  <!-- ===== Hero ===== -->
-  <section class="hero">
-    <div class="hero-photo" role="img" aria-label="Students gathered around glowing laptops late at night, coding together at a hackathon"></div>
-    <div class="hero-overlay"></div>
-    <div class="hero-grid" aria-hidden="true"></div>
-
-    <div class="wrap hero-content">
-      <h1>Build something<br /><span class="hl">in 36 hours.</span></h1>
-      <p class="hero-tagline">
-        October 17–18, 2026 in Aurora, Colorado. Rampart State's free student hackathon:
-        500 students, six meals, workshops, and $15,000 in prizes.
-      </p>
-
-      <!-- Live countdown to kickoff, filled by JS -->
-      <div class="countdown" id="countdown" aria-live="polite">
-        <p class="countdown-label" id="countdown-label">Kickoff in</p>
-        <div class="countdown-clock" id="countdown-clock">
-          <div class="cd-unit"><span class="cd-num" id="cd-days">--</span><span class="cd-word">days</span></div>
-          <span class="cd-sep" aria-hidden="true">:</span>
-          <div class="cd-unit"><span class="cd-num" id="cd-hours">--</span><span class="cd-word">hrs</span></div>
-          <span class="cd-sep" aria-hidden="true">:</span>
-          <div class="cd-unit"><span class="cd-num" id="cd-mins">--</span><span class="cd-word">min</span></div>
-          <span class="cd-sep" aria-hidden="true">:</span>
-          <div class="cd-unit"><span class="cd-num" id="cd-secs">--</span><span class="cd-word">sec</span></div>
+    <main class="clock" id="clock">
+      <svg class="leaders" aria-hidden="true"></svg>
+      <div class="dial">
+        <svg id="dial" viewBox="-500 -500 1000 1000" role="img" aria-label="36-hour schedule dial from Saturday 8:00 AM to Sunday 8:00 PM"></svg>
+        <div class="centre">
+          <h1>Build something in 36 hours.</h1>
+          <div class="panel" id="panel" aria-live="polite"></div>
+          <a class="btn" href="#register" data-cta>Register</a>
         </div>
       </div>
+      <section class="day day--sat" aria-labelledby="sat">
+        <h2 id="sat">Saturday, <span data-sat>October 16</span></h2>
+        <ol>
+          <li><button type="button" data-at="0" aria-pressed="false"><time>8:00 AM</time><strong>Check-in and breakfast</strong><span>Pick up your badge, bag, and breakfast. Wi-Fi details at the desk.</span></button></li>
+          <li><button type="button" data-at="2" aria-pressed="false"><time>10:00 AM</time><strong>Opening ceremony</strong><span>Welcome, sponsor introductions, prize tracks, and rules.</span></button></li>
+          <li><button type="button" data-at="3" aria-pressed="false"><time>11:00 AM</time><strong>Team-formation mixer</strong><span>Find teammates or pitch an idea if you arrived solo.</span></button></li>
+          <li><button type="button" data-at="3.5" aria-pressed="false"><time>11:30 AM</time><strong>Hacking begins</strong><span>Start building. Submissions close Sunday at 10:00 AM.</span></button></li>
+          <li><button type="button" data-at="5" aria-pressed="false"><time>1:00 PM</time><strong>Workshop: Intro to APIs</strong><span>Hands-on starter session. Make your first API request in 30 minutes.</span></button></li>
+          <li><button type="button" data-at="5.5" aria-pressed="false"><time>1:30 PM</time><strong>Lunch</strong><span>Burrito bar in the Commons atrium.</span></button></li>
+          <li><button type="button" data-at="7" aria-pressed="false"><time>3:00 PM</time><strong>Workshop: Ship your first AI app</strong><span>Build a working LLM demo with mentors from Bramblecast.</span></button></li>
+          <li><button type="button" data-at="10" aria-pressed="false"><time>6:00 PM</time><strong>Dinner</strong><span>Wood-fired pizza and salad in the Commons atrium.</span></button></li>
+          <li><button type="button" data-at="12" aria-pressed="false"><time>8:00 PM</time><strong>Cup-stacking tournament</strong><span>Optional break. Winner gets a mechanical keyboard.</span></button></li>
+          <li><button type="button" data-at="16" aria-pressed="false"><time>11:59 PM</time><strong>Midnight snack</strong><span>Mac and cheese and cold brew.</span></button></li>
+        </ol>
+      </section>
+      <section class="day day--sun" aria-labelledby="sun">
+        <h2 id="sun">Sunday, <span data-sun>October 17</span></h2>
+        <ol>
+          <li><button type="button" data-at="24" aria-pressed="false"><time>8:00 AM</time><strong>Breakfast</strong><span>Pancakes, fruit, and coffee.</span></button></li>
+          <li><button type="button" data-at="26" aria-pressed="false"><time>10:00 AM</time><strong>Submissions due</strong><span>Submit your project by 10:00 AM.</span></button></li>
+          <li><button type="button" data-at="27" aria-pressed="false"><time>11:00 AM</time><strong>Project expo</strong><span>Demo your project to judges and other teams.</span></button></li>
+          <li><button type="button" data-at="29" aria-pressed="false"><time>1:00 PM</time><strong>Lunch</strong><span>Tacos in the Commons atrium.</span></button></li>
+          <li><button type="button" data-at="30" aria-pressed="false"><time>2:00 PM</time><strong>Finalist demos</strong><span>Top teams present on the main stage. Three minutes each.</span></button></li>
+          <li><button type="button" data-at="32" aria-pressed="false"><time>4:00 PM</time><strong>Sponsor demos and raffle</strong><span>Live demos from sponsors and a hardware raffle.</span></button></li>
+          <li><button type="button" data-at="34" aria-pressed="false"><time>6:00 PM</time><strong>Closing ceremony and awards</strong><span>Track winners, grand prize, and group photo.</span></button></li>
+          <li><button type="button" data-at="35" aria-pressed="false"><time>7:00 PM</time><strong>Pack up</strong><span>Event wraps up. Safe travels home.</span></button></li>
+        </ol>
+      </section>
+    </main>
 
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#register">Register</a>
-        <a class="btn btn-ghost" href="#about">How it works</a>
-      </div>
+    <section class="sponsors" aria-labelledby="sponsors-title">
+      <h2 id="sponsors-title">Sponsors</h2>
+      <p><b>Copperhorn Cloud</b> <span>Bramblecast</span> <span>Tinfoil Otter Labs</span> <span>Marrowfont</span> <span>Sprocketmarsh</span> <span>Gutterball Snacks</span></p>
+    </section>
+  </div>
 
-      <ul class="hero-stats" aria-label="Event summary">
-        <li><strong>500</strong><span>students</span></li>
-        <li><strong>36</strong><span>hours</span></li>
-        <li><strong>$15K</strong><span>in prizes</span></li>
-        <li><strong>$0</strong><span>entry</span></li>
+  <section class="block prizes" id="prizes" aria-labelledby="prizes-title">
+    <div class="head">
+      <h2 id="prizes-title">$15,000 in prizes</h2>
+      <p>You can enter a project in more than one track. Every team demos at Sunday's expo.</p>
+    </div>
+    <table>
+      <thead class="sr-only"><tr><th scope="col">Amount</th><th scope="col">Prize</th><th scope="col">What it is for</th></tr></thead>
+      <tbody>
+        <tr><td class="amount">$5,000</td><th scope="row">Best overall project</th><td>Judged on originality, execution, and usefulness. Includes one year of Copperhorn Cloud credits.</td></tr>
+        <tr><td class="amount">$2,000</td><th scope="row">Second place</th><td></td></tr>
+        <tr><td class="amount">$2,000</td><th scope="row">Best social good hack</th><td>Projects addressing accessibility, climate, civic life, or health.</td></tr>
+        <tr><td class="amount">$1,500</td><th scope="row">Best use of AI</th><td>Practical application of an LLM or ML model. Backed by Bramblecast.</td></tr>
+        <tr><td class="amount">$1,500</td><th scope="row">Best hardware hack</th><td>Microcontrollers, sensors, and circuits. The hardware lab stays open all weekend. Dev kits from Tinfoil Otter Labs.</td></tr>
+        <tr><td class="amount">$1,000</td><th scope="row">Third place</th><td></td></tr>
+        <tr><td class="amount">$1,000</td><th scope="row">Best beginner hack</th><td>For teams where every member is at their first or second hackathon. Plus mechanical keyboards.</td></tr>
+        <tr><td class="amount">$1,000</td><th scope="row">Best design</th><td>Clear interface, thoughtful interaction, and attention to detail. Backed by Marrowfont.</td></tr>
+        <tr><td class="amount">Trophy</td><th scope="row">Most Rampart spirit</th><td>The most inventive campus-themed project wins the golden ram.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="block questions" id="questions" aria-labelledby="questions-title">
+    <div>
+      <h2 id="questions-title">Questions</h2>
+      <details><summary>Do I need coding experience?</summary><p>No. We run beginner workshops Saturday afternoon (Intro to APIs and Ship your first AI app), and mentors are available all weekend.</p></details>
+      <details><summary>What should I bring?</summary><p>Bring your laptop, charger, student ID, water bottle, and basic toiletries. Bring a sleeping bag if you plan to use the quiet room. We supply hardware dev kits.</p></details>
+      <details><summary>Is it free?</summary><p>Yes. Entry, six meals, snacks, swag, and prizes are covered by our sponsors.</p></details>
+      <details><summary>Can I come alone?</summary><p>Yes. Teams are 1 to 4 people. Come solo to the team-formation mixer Saturday at 11:00 AM to find teammates.</p></details>
+      <details><summary>Will my travel be reimbursed?</summary><p>Teams traveling 100 miles or more can apply for partial reimbursement, up to $75 per person. Requests are reviewed in the order received.</p></details>
+      <details><summary>Who can participate?</summary><p>Any enrolled college or university student aged 18 or older, or a recent grad within one year. All majors are welcome.</p></details>
+      <p>More questions? Email <a href="mailto:team@ramhacks.example">team@ramhacks.example</a>.</p>
+    </div>
+    <div class="conduct" id="conduct">
+      <h2>Code of conduct</h2>
+      <p>RamHacks is for everyone who registers, whatever their gender, race, religion, disability, orientation, or experience.</p>
+      <ul>
+        <li>Be kind. Harassment, slurs, threats, and unwelcome attention are not allowed, in person or online.</li>
+        <li>Ask before you photograph someone or touch their hardware.</li>
+        <li>Build it this weekend, and credit code and art that isn't yours.</li>
+        <li>No alcohol, drugs, or weapons in the building.</li>
       </ul>
+      <p>Tell anyone in an orange vest, or email <a href="mailto:conduct@ramhacks.example">conduct@ramhacks.example</a>. Organizers can ask anyone to leave.</p>
     </div>
   </section>
 
-  <!-- ===== About ===== -->
-  <section class="about section" id="about">
-    <div class="wrap">
-      <div class="section-head">
-        <h2>How RamHacks works</h2>
-        <p class="section-lede">
-          Pick a project, team up or work alone, and build a working prototype over
-          the weekend. Workshops and mentors run all weekend, and everyone demos at
-          Sunday's expo.
-        </p>
-      </div>
-
-      <div class="about-cards">
-        <article class="about-card">
-          <h3>Beginners welcome</h3>
-          <p>
-            First-timers are welcome. We run a Hack 101 track, introductory
-            workshops, and roaming mentors throughout the weekend.
-          </p>
-        </article>
-        <article class="about-card">
-          <h3>Teams of 1–4</h3>
-          <p>
-            Bring friends, work solo, or meet teammates at Saturday's 11:00 AM
-            team-formation mixer.
-          </p>
-        </article>
-        <article class="about-card">
-          <h3>Open to students</h3>
-          <p>
-            Any enrolled college student 18+ or recent grad within a year, from any
-            major.
-          </p>
-        </article>
-        <article class="about-card">
-          <h3>Free to attend</h3>
-          <p>
-            No entry fee. Includes six meals, snacks, swag, and partial travel
-            reimbursement for out-of-town teams.
-          </p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== Schedule ===== -->
-  <section class="schedule section" id="schedule">
-    <div class="wrap">
-      <div class="section-head">
-        <h2>Schedule</h2>
-        <p class="section-lede">
-          Doors open Saturday at 8:00 AM. Winners are announced Sunday evening.
-        </p>
-      </div>
-
-      <div class="day-toggle" role="tablist" aria-label="Choose a day">
-        <button class="day-tab is-active" id="tab-sat" role="tab" aria-selected="true" aria-controls="panel-sat" data-day="sat">
-          <span class="day-tab-d">Saturday</span><span class="day-tab-date">Oct 17</span>
-        </button>
-        <button class="day-tab" id="tab-sun" role="tab" aria-selected="false" aria-controls="panel-sun" data-day="sun" tabindex="-1">
-          <span class="day-tab-d">Sunday</span><span class="day-tab-date">Oct 18</span>
-        </button>
-      </div>
-
-      <div class="schedule-panels">
-        <ol class="agenda" id="panel-sat" role="tabpanel" aria-labelledby="tab-sat"></ol>
-        <ol class="agenda" id="panel-sun" role="tabpanel" aria-labelledby="tab-sun" hidden></ol>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== Prizes ===== -->
-  <section class="prizes section" id="prizes">
-    <div class="wrap">
-      <div class="section-head">
-        <h2>Prizes and tracks</h2>
-        <p class="section-lede">
-          One grand prize and six category tracks. You can enter a project in more
-          than one track.
-        </p>
-      </div>
-
-      <div class="grand-prize">
-        <div class="grand-copy">
-          <p class="grand-tag">Grand prize</p>
-          <p class="grand-amt">$5,000</p>
-          <p class="grand-desc">
-            Best overall project, judged on originality, execution, and usefulness.
-            Includes interviews with Helix Cloud and one year of Helix Cloud credits.
-          </p>
-        </div>
-        <div class="grand-runner">
-          <div class="runner">
-            <span class="runner-place">2nd</span>
-            <span class="runner-amt">$2,000</span>
-          </div>
-          <div class="runner">
-            <span class="runner-place">3rd</span>
-            <span class="runner-amt">$1,000</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="track-grid">
-        <article class="track-card">
-          <h3>Best beginner hack</h3>
-          <p class="track-prize">$1,000 and mechanical keyboards</p>
-          <p>For teams where every member is at their first or second hackathon.</p>
-        </article>
-        <article class="track-card">
-          <h3>Best use of AI</h3>
-          <p class="track-prize">$1,500 and Nimbus credits</p>
-          <p>Practical application of an LLM or ML model. Sponsored by Nimbus.</p>
-        </article>
-        <article class="track-card">
-          <h3>Best hardware hack</h3>
-          <p class="track-prize">$1,500 and dev kits</p>
-          <p>Microcontrollers, sensors, and circuits. The hardware lab stays open all weekend. Sponsored by Forge Labs.</p>
-        </article>
-        <article class="track-card">
-          <h3>Best social good hack</h3>
-          <p class="track-prize">$1,500</p>
-          <p>Projects addressing accessibility, climate, civic life, or health.</p>
-        </article>
-        <article class="track-card">
-          <h3>Best design</h3>
-          <p class="track-prize">$1,000 and Quill licenses</p>
-          <p>Clear interface, thoughtful interaction, and attention to detail. Sponsored by Quill.</p>
-        </article>
-        <article class="track-card">
-          <h3>Most Rampart spirit</h3>
-          <p class="track-prize">Golden ram trophy</p>
-          <p>The most inventive campus-themed project. Trophy, no cash prize.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== Sponsors ===== -->
-  <section class="sponsors section" id="sponsors">
-    <div class="wrap">
-      <div class="section-head">
-        <h2>Sponsors</h2>
-        <p class="section-lede">
-          Sponsors cover meals, prizes, and hardware kits for all 500 students.
-        </p>
-      </div>
-
-      <div class="sponsor-tier">
-        <p class="tier-label">Title sponsor</p>
-        <div class="tier-row tier-title">
-          <a class="sponsor-logo logo-xl" href="#sponsors" aria-label="Helix Cloud, title sponsor">
-            <span class="logo-mark">◭</span> Helix&nbsp;Cloud
-          </a>
-        </div>
-      </div>
-
-      <div class="sponsor-tier">
-        <p class="tier-label">Gold sponsors</p>
-        <div class="tier-row tier-gold">
-          <a class="sponsor-logo logo-lg" href="#sponsors" aria-label="Nimbus"><span class="logo-mark">☁</span> Nimbus</a>
-          <a class="sponsor-logo logo-lg" href="#sponsors" aria-label="Forge Labs"><span class="logo-mark">⬡</span> Forge&nbsp;Labs</a>
-          <a class="sponsor-logo logo-lg" href="#sponsors" aria-label="Quill"><span class="logo-mark">✒</span> Quill</a>
-          <a class="sponsor-logo logo-lg" href="#sponsors" aria-label="Northstar Bank"><span class="logo-mark">★</span> Northstar</a>
-        </div>
-      </div>
-
-      <div class="sponsor-tier">
-        <p class="tier-label">Startup &amp; community sponsors</p>
-        <div class="tier-row tier-startup">
-          <a class="sponsor-logo" href="#sponsors" aria-label="Pinepoint"><span class="logo-mark">⏚</span> Pinepoint</a>
-          <a class="sponsor-logo" href="#sponsors" aria-label="Dabble"><span class="logo-mark">◐</span> Dabble</a>
-          <a class="sponsor-logo" href="#sponsors" aria-label="Stitch"><span class="logo-mark">⌘</span> Stitch</a>
-          <a class="sponsor-logo" href="#sponsors" aria-label="Hatchback"><span class="logo-mark">▤</span> Hatchback</a>
-          <a class="sponsor-logo" href="#sponsors" aria-label="Aurora Tech Meetup"><span class="logo-mark">⬤</span> Aurora&nbsp;Tech</a>
-          <a class="sponsor-logo" href="#sponsors" aria-label="Rampart CS Department"><span class="logo-mark">⛬</span> RSU&nbsp;CompSci</a>
-        </div>
-      </div>
-
-      <div class="sponsor-cta">
-        <div>
-          <h3>Sponsor RamHacks</h3>
-          <p>Packages start at $500. Run a workshop, back a prize track, or meet 500 student builders.</p>
-        </div>
-        <a class="btn btn-light" href="mailto:sponsors@ramhacks.example?subject=RamHacks%202026%20sponsorship">Request the prospectus</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== FAQ ===== -->
-  <section class="faq section" id="faq">
-    <div class="wrap faq-wrap">
-      <div class="section-head section-head-left">
-        <h2>FAQ</h2>
-        <p class="section-lede">
-          More questions? Ask an organizer on <a href="https://discord.gg/ramhacks" target="_blank" rel="noopener">Discord</a>.
-        </p>
-      </div>
-
-      <div class="faq-list" id="faq-list">
-        <div class="faq-item">
-          <h3>
-            <button type="button" class="faq-q" aria-expanded="false">
-              <span>Do I need coding experience?</span>
-              <span class="faq-icon" aria-hidden="true"></span>
-            </button>
-          </h3>
-          <div class="faq-a" role="region" hidden>
-            <p>
-              No. We run beginner workshops Saturday afternoon (Intro to APIs and
-              Ship your first AI app), and mentors are available all weekend.
-            </p>
-          </div>
-        </div>
-
-        <div class="faq-item">
-          <h3>
-            <button type="button" class="faq-q" aria-expanded="false">
-              <span>What should I bring?</span>
-              <span class="faq-icon" aria-hidden="true"></span>
-            </button>
-          </h3>
-          <div class="faq-a" role="region" hidden>
-            <p>
-              Bring your laptop, charger, student ID, water bottle, and basic
-              toiletries. Bring a sleeping bag if you plan to use the quiet room.
-              We supply hardware dev kits.
-            </p>
-          </div>
-        </div>
-
-        <div class="faq-item">
-          <h3>
-            <button type="button" class="faq-q" aria-expanded="false">
-              <span>Is it free?</span>
-              <span class="faq-icon" aria-hidden="true"></span>
-            </button>
-          </h3>
-          <div class="faq-a" role="region" hidden>
-            <p>
-              Yes. Entry, six meals, snacks, swag, and prizes are covered by our
-              sponsors.
-            </p>
-          </div>
-        </div>
-
-        <div class="faq-item">
-          <h3>
-            <button type="button" class="faq-q" aria-expanded="false">
-              <span>Can I come alone? How do teams work?</span>
-              <span class="faq-icon" aria-hidden="true"></span>
-            </button>
-          </h3>
-          <div class="faq-a" role="region" hidden>
-            <p>
-              Yes. Teams are 1 to 4 people. Come solo to the team-formation mixer
-              Saturday at 11:00 AM to find teammates.
-            </p>
-          </div>
-        </div>
-
-        <div class="faq-item">
-          <h3>
-            <button type="button" class="faq-q" aria-expanded="false">
-              <span>Will my travel be reimbursed?</span>
-              <span class="faq-icon" aria-hidden="true"></span>
-            </button>
-          </h3>
-          <div class="faq-a" role="region" hidden>
-            <p>
-              Teams traveling 100 miles or more can apply for partial
-              reimbursement, up to $75 per person. Requests are reviewed in the
-              order received.
-            </p>
-          </div>
-        </div>
-
-        <div class="faq-item">
-          <h3>
-            <button type="button" class="faq-q" aria-expanded="false">
-              <span>Who can participate?</span>
-              <span class="faq-icon" aria-hidden="true"></span>
-            </button>
-          </h3>
-          <div class="faq-a" role="region" hidden>
-            <p>
-              Any enrolled college or university student aged 18 or older, or a
-              recent grad within one year. All majors are welcome. Attendees follow
-              the
-              <a href="https://mlh.io/code-of-conduct" target="_blank" rel="noopener">MLH Code of Conduct</a>.
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== Register CTA banner ===== -->
-  <section class="register" id="register">
-    <div class="register-photo" role="img" aria-label="A winning hackathon team holding an oversized check on stage"></div>
-    <div class="register-overlay"></div>
-    <div class="wrap register-inner">
-      <div class="register-copy">
-        <h2>Register</h2>
-        <p>
-          Registration is free for enrolled students 18 and older. Submit your
-          details to join the attendee list for October 17–18.
-        </p>
-        <ul class="register-perks">
-          <li>Free entry, six meals, and swag</li>
-          <li>Beginner workshops and mentors all weekend</li>
-          <li>$15,000 in prizes across 7 tracks</li>
-        </ul>
-      </div>
-
-      <form class="register-form" id="register-form" novalidate>
-        <h3>Register for RamHacks 2026</h3>
+  <section class="signup" id="register" aria-labelledby="register-title">
+    <div class="bib bib--form">
+      <i class="hole"></i><i class="hole"></i><i class="hole"></i><i class="hole"></i>
+      <form id="register-form" novalidate>
+        <h2 id="register-title">Register for RamHacks <span data-year>2027</span></h2>
+        <p id="register-lede">Free for enrolled students 18 and older. Six meals, snacks, and swag included.</p>
         <div class="field">
           <label for="rf-name">Full name</label>
-          <input id="rf-name" name="name" type="text" autocomplete="name" required />
+          <input id="rf-name" name="name" type="text" autocomplete="name" maxlength="120" required aria-describedby="rf-name-error" />
+          <p class="error" id="rf-name-error" hidden>Enter your name.</p>
         </div>
         <div class="field">
           <label for="rf-email">Email</label>
-          <input id="rf-email" name="email" type="email" autocomplete="email" required placeholder="you@school.edu" />
+          <input id="rf-email" name="email" type="email" autocomplete="email" maxlength="191" required placeholder="you@school.edu" aria-describedby="rf-email-error" />
+          <p class="error" id="rf-email-error" hidden>Enter a valid email address.</p>
         </div>
         <div class="field">
           <label for="rf-school">School</label>
-          <input id="rf-school" name="school" type="text" value="Rampart State University" />
+          <input id="rf-school" name="school" type="text" maxlength="160" value="Rampart State University" />
         </div>
         <div class="field">
           <label for="rf-exp">Hackathon experience</label>
@@ -425,45 +149,20 @@
             <option value="veteran">Experienced</option>
           </select>
         </div>
-        <button class="btn btn-primary btn-block" type="submit">Register</button>
-        <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
-        <p class="form-fine">Free for enrolled students 18+. By registering you agree to the MLH Code of Conduct.</p>
+        <button class="btn" type="submit" id="submit">Register</button>
+        <p class="fine">By registering you agree to the <a href="#conduct">code of conduct</a>.</p>
       </form>
+      <div class="printed" id="printed" hidden>
+        <p class="printed-name" id="printed-name" aria-hidden="true"></p>
+        <p class="printed-school" id="printed-school"></p>
+        <p id="form-status" tabindex="-1"></p>
+      </div>
     </div>
   </section>
 
-  <!-- ===== Footer ===== -->
-  <footer class="site-footer" id="contact">
-    <div class="wrap footer-grid">
-      <div class="footer-brand">
-        <p class="footer-name">RamHacks 2026</p>
-        <p class="footer-tag">Rampart State University's 36-hour student hackathon.</p>
-        <p class="footer-org">Engineering Commons, 4400 Summit Blvd, Aurora, CO 80012</p>
-      </div>
-      <div class="footer-col">
-        <h4>Event</h4>
-        <p><a href="#about">About</a></p>
-        <p><a href="#schedule">Schedule</a></p>
-        <p><a href="#prizes">Prizes and tracks</a></p>
-        <p><a href="#register">Register</a></p>
-      </div>
-      <div class="footer-col">
-        <h4>Connect</h4>
-        <p><a href="https://discord.gg/ramhacks" target="_blank" rel="noopener">Discord</a></p>
-        <p><a href="https://instagram.com/ramhacks" target="_blank" rel="noopener">Instagram</a></p>
-        <p><a href="https://twitter.com/ramhacks" target="_blank" rel="noopener">X / Twitter</a></p>
-        <p><a href="mailto:team@ramhacks.example">team@ramhacks.example</a></p>
-      </div>
-      <div class="footer-col">
-        <h4>Policies</h4>
-        <p><a href="https://mlh.io/code-of-conduct" target="_blank" rel="noopener">MLH Code of Conduct</a></p>
-        <p><a href="mailto:sponsors@ramhacks.example">Sponsor us</a></p>
-        <p><a href="mailto:conduct@ramhacks.example">Report a concern</a></p>
-      </div>
-    </div>
-    <p class="footer-legal">
-      © <span id="year">2026</span> RamHacks, Rampart State University. MLH Member Event.
-    </p>
+  <footer>
+    <p>RamHacks, Rampart State University. Engineering Commons, 4400 Summit Blvd, Aurora, CO 80012</p>
+    <p><a href="mailto:team@ramhacks.example">team@ramhacks.example</a> <a href="mailto:sponsors@ramhacks.example?subject=RamHacks%20sponsorship">Sponsor RamHacks</a></p>
   </footer>
 
   <script src="save-reply.js"></script>

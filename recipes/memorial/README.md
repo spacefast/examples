@@ -1,15 +1,11 @@
 # Remembering Eleanor
 
-A quiet, dignified memorial tribute page for a fictional Eleanor Margaret Hayes
-(1942–2026), built as a no-build-step static site (`site/public/index.html`, all CSS and
-JS embedded). It opens with a framed black-and-white portrait, her dates, and an
-epitaph; flows into a tender life story with a drop cap, a pull-quote, and a
-milestone timeline; then a photo gallery whose images open in a keyboard-navigable
-lightbox with captions. Service, reception, and live-stream details sit in cards
-with directions links, alongside an "in lieu of flowers" donation card. The memory
-wall seeds a few heartfelt notes and accepts new ones through a validating form
-that saves each memory for the family to approve. `prompt.md` is the copy-paste prompt that recreates the site
-from a few answers and publishes it live to Spacefast.
+A quiet memorial page for a fictional Eleanor Margaret Hayes (1942–2026), built as a
+single static page with its CSS and script inside ([`index.html`](site/public/index.html)).
+It opens with a cut-paper portrait and a line she used to say. Below it are her life in
+five dated sentences, the service, and the memories people have left. Visitors can leave
+one of their own, and it appears once the family approves it. `prompt.md` is the
+copy-paste prompt that recreates the site from a few answers.
 
 ## Read the replies
 

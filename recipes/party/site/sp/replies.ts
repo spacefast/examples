@@ -1,4 +1,4 @@
-import { f, mutation, table } from "spacepress";
+import { f, mutation, query, table } from "spacepress";
 import { HttpError } from "spacepress/server";
 
 // Editors read replies at /inbox. Visitors can only add one through saveReply.
@@ -16,6 +16,23 @@ export const replies = table(
   },
   { agents: false, access: { read: "editor", create: false, update: false, delete: false } },
 );
+
+// The dance floor reads this. It returns a number and nothing about who is coming.
+export const floor = query({ access: "anyone", agents: false }, async (ctx) => {
+  let guests = 0;
+  for (let offset = 0; ; offset += 100) {
+    const page = await ctx.db.system.replies.list({
+      where: { attendance: "accept" },
+      columns: { guests: true },
+      orderBy: { id: "asc" },
+      limit: 100,
+      offset,
+    });
+    for (const row of page) guests += Math.min(4, Math.max(1, Number(row.guests) || 1));
+    if (page.length < 100) break;
+  }
+  return { guests };
+});
 
 export const saveReply = mutation(
   { access: "anyone", rateLimit: "10/min", agents: false },

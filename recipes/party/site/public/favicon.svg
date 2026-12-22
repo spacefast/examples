@@ -1,14 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ff3d8b" />
-      <stop offset="1" stop-color="#ffb43d" />
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="16" fill="#1a1030" />
-  <!-- balloon -->
-  <ellipse cx="32" cy="27" rx="15" ry="18" fill="url(#g)" />
-  <path d="M32 45 q-2 3 0 6 q2 -3 0 -6 Z" fill="url(#g)" />
-  <path d="M32 51 q4 5 -2 9" fill="none" stroke="#ffe7a0" stroke-width="2" stroke-linecap="round" />
-  <circle cx="26" cy="21" r="4" fill="#fff" opacity="0.45" />
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill="#15185c" d="M0 0h32v32H0z"/><path fill="#ff7a1a" d="M3 3h8v8H3zM12 12h8v8h-8zM21 21h8v8h-8z"/><path fill="#cdb8ff" d="M12 3h8v8h-8zM21 12h8v8h-8zM3 21h8v8H3z"/><path fill="#3a41a8" d="M21 3h8v8h-8zM3 12h8v8H3zM12 21h8v8h-8z"/></svg>

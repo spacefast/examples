@@ -1,243 +1,256 @@
-/* Maple Street Community Garden — interactions
-   - sticky header state
-   - mobile nav
-   - scroll reveal (progressive enhancement)
-   - next workday (2nd Saturday) computed in the browser
-   - waitlist form: validate, success state, remembered via localStorage
-   - accessible photo lightbox
-   Persists only the visitor's own "I joined" flag — it's a static site.
-*/
+/* Maple Street Community Garden: bed plan, waitlist form, dates, menu and photo viewer. */
 (function () {
   "use strict";
+  const $ = (id) => document.getElementById(id);
 
-  document.documentElement.classList.add("js");
-
-  /* ---- year ---- */
-  var yearEl = document.getElementById("year");
-  if (yearEl) yearEl.textContent = new Date().getFullYear();
-
-  /* ---- header scroll state ---- */
-  var header = document.getElementById("header");
-  function onScroll() {
-    if (window.scrollY > 24) header.classList.add("scrolled");
-    else header.classList.remove("scrolled");
-  }
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
-
-  /* ---- mobile nav ---- */
-  var toggle = document.getElementById("navToggle");
-  var nav = document.getElementById("primaryNav");
-  var backdrop = document.getElementById("navBackdrop");
-
+  /* ---- menu on small screens ---- */
+  const toggle = $("navToggle");
+  const nav = $("primaryNav");
   function setNav(open) {
     nav.classList.toggle("open", open);
-    backdrop.classList.toggle("show", open);
-    document.body.classList.toggle("no-scroll", open);
     toggle.setAttribute("aria-expanded", String(open));
-    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    toggle.textContent = open ? "Close" : "Menu";
   }
-  toggle.addEventListener("click", function () {
-    setNav(!nav.classList.contains("open"));
-  });
-  backdrop.addEventListener("click", function () { setNav(false); });
-  nav.addEventListener("click", function (e) {
-    if (e.target.tagName === "A") setNav(false);
-  });
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && nav.classList.contains("open")) setNav(false);
+  toggle.addEventListener("click", () => setNav(!nav.classList.contains("open")));
+  nav.addEventListener("click", (event) => event.target.closest("a") && setNav(false));
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !nav.classList.contains("open")) return;
+    setNav(false);
+    toggle.focus();
   });
 
-  /* ---- scroll reveal ---- */
-  var revealEls = document.querySelectorAll(".reveal");
-  if ("IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting) {
-          en.target.classList.add("in");
-          io.unobserve(en.target);
-        }
+  /* ---- bed plan ---- */
+  const planBeds = $("planBeds");
+  const planNews = $("planNews");
+  const crops = ["lettuce", "beet", "tomato", "carrot", "squash"];
+  let chosen = null;
+
+  const sizeText = (bed) => `${BED_SIZES[bed.size].label}, ${BED_SIZES[bed.size].feet}`;
+  const statusText = (bed) => {
+    const price = `$${BED_SIZES[bed.size].price}/year`;
+    if (bed.state === "open") return `Open now, ${price}`;
+    if (bed.state === "seasonal") return `Opens in March, ${price}`;
+    return "Taken for this season";
+  };
+
+  function drawPlan() {
+    planBeds.querySelectorAll(".bed").forEach((node) => node.remove());
+    for (const bed of BEDS) {
+      const { long } = BED_SIZES[bed.size];
+      const free = bed.state !== "taken";
+      const node = document.createElement(free ? "button" : "div");
+      node.className = `bed bed--${bed.state}${bed.size === "accessible" ? " bed--accessible" : ""}`;
+      node.dataset.bed = bed.number;
+      node.style.cssText = `--at:${bed.at};--row:${bed.row};--long:${long}`;
+      if (free) {
+        node.type = "button";
+        node.setAttribute("aria-pressed", String(chosen === bed));
+        node.setAttribute("aria-label", `Bed ${bed.number} (${sizeText(bed)}). ${statusText(bed)}.${bed.asked ? " Already requested by someone." : ""}`);
+        node.classList.toggle("bed--asked", bed.asked);
+        node.innerHTML = `<b>${bed.number}</b>`;
+      } else {
+        const crop = crops[(bed.number * 7 + bed.row) % crops.length];
+        node.setAttribute("aria-hidden", "true");
+        node.innerHTML = `<svg><use href="#crop-${crop}"/></svg>`.repeat(long * 2);
+      }
+      planBeds.append(node);
+    }
+    for (const count of document.querySelectorAll("[data-count]")) {
+      count.textContent = BEDS.filter((bed) => bed.state === count.dataset.count).length;
+    }
+    $("askedKey").hidden = !BEDS.some((bed) => bed.asked && bed.state !== "taken");
+  }
+
+  function choose(bed) {
+    chosen = bed;
+    for (const node of planBeds.querySelectorAll("button.bed")) {
+      node.setAttribute("aria-pressed", String(bed !== null && Number(node.dataset.bed) === bed.number));
+    }
+    $("formTitle").textContent = bed ? `Bed ${bed.number}` : "Join the plot waitlist";
+    $("formSub").textContent = bed
+      ? `${sizeText(bed)}. ${statusText(bed)}.`
+      : "Choose a bed on the plan, or leave it open and take the first one available.";
+    $("joinButton").textContent = bed ? `Request bed ${bed.number}` : "Join the plot waitlist";
+    $("clearBed").hidden = !bed;
+    $("sizeField").hidden = Boolean(bed);
+  }
+
+  planBeds.addEventListener("click", (event) => {
+    const node = event.target.closest("[data-bed]");
+    if (!node) return;
+    const bed = BEDS[Number(node.dataset.bed) - 1];
+    planNews.textContent = `Bed ${bed.number} (${sizeText(bed)}). ${statusText(bed)}.${bed.asked ? " Already requested by someone, so you would be next in line." : ""}`;
+    if (bed.state === "taken") return;
+    showForm();
+    choose(chosen === bed ? null : bed);
+    if (!chosen) planNews.textContent = "";
+    // On a phone the form is below the plan, so offer the way down.
+    else if (matchMedia("(max-width: 899px)").matches) {
+      const jump = document.createElement("button");
+      jump.type = "button";
+      jump.className = "btn";
+      jump.textContent = `Request bed ${bed.number}`;
+      jump.addEventListener("click", () => {
+        $("join").scrollIntoView();
+        $("wl-name").focus({ preventScroll: true });
       });
-    }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
-    revealEls.forEach(function (el) { io.observe(el); });
-  } else {
-    revealEls.forEach(function (el) { el.classList.add("in"); });
-  }
-
-  /* ---- next workday: 2nd Saturday of the month, 9am–12pm ---- */
-  (function () {
-    var box = document.getElementById("nextWorkday");
-    var out = document.getElementById("nwDate");
-    if (!box || !out) return;
-
-    function secondSaturday(year, month) {
-      // month 0-indexed. First day's weekday:
-      var first = new Date(year, month, 1).getDay(); // 0=Sun..6=Sat
-      var offsetToSat = (6 - first + 7) % 7;          // days until first Saturday
-      var firstSat = 1 + offsetToSat;
-      return new Date(year, month, firstSat + 7);     // second Saturday
+      planNews.append(jump);
     }
+  });
+  $("clearBed").addEventListener("click", () => {
+    choose(null);
+    planNews.textContent = "";
+    $("wl-size").focus();
+  });
 
-    var now = new Date();
-    var d = secondSaturday(now.getFullYear(), now.getMonth());
-    // If this month's workday already passed (after noon that day), roll to next month.
-    var passed = d < now && !(d.toDateString() === now.toDateString() && now.getHours() < 12);
-    if (passed) {
-      var m = now.getMonth() + 1, y = now.getFullYear();
-      if (m > 11) { m = 0; y += 1; }
-      d = secondSaturday(y, m);
-    }
-
-    var opts = { weekday: "long", month: "long", day: "numeric" };
-    out.textContent = d.toLocaleDateString(undefined, opts) + ", 9 AM to 12 PM";
-    box.hidden = false;
-  })();
+  drawPlan();
+  fetch("/wp-json/spacepress/v1/actions/bedChanges", { signal: AbortSignal.timeout(15000) })
+    .then((response) => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))))
+    .then(({ data }) => {
+      for (const change of data) {
+        const bed = BEDS[change.number - 1];
+        if (!bed) continue;
+        if (change.state) bed.state = change.state;
+        bed.asked = change.asked;
+      }
+      drawPlan();
+      if (chosen?.state === "taken") choose(null);
+    })
+    .catch(() => {
+      planNews.textContent = "We couldn't load the latest changes, so this plan may be out of date.";
+    });
 
   /* ---- waitlist form ---- */
-  (function () {
-    var form = document.getElementById("waitlistForm");
-    if (!form) return;
-    var success = document.getElementById("formSuccess");
-    var successMsg = document.getElementById("successMsg");
-    var resetBtn = document.getElementById("resetForm");
-    var KEY = "mscg_waitlist_saved";
+  const form = $("waitlistForm");
+  const success = $("formSuccess");
+  const KEY = "mscg_waitlist_saved";
 
-    var sizeLabels = {
-      starter: "a Starter (4×4) bed",
-      standard: "a Standard (4×8) bed",
-      family: "a Family (4×12) bed",
-      accessible: "an accessible waist-high bed"
-    };
-
-    function clearError(field) {
+  function setError(field, message) {
+    let note = field.parentNode.querySelector(".field-error");
+    if (!message) {
       field.removeAttribute("aria-invalid");
-      var err = field.parentNode.querySelector(".field-error");
-      if (err) err.remove();
+      field.removeAttribute("aria-describedby");
+      note?.remove();
+      return;
     }
-    function setError(field, msg) {
-      field.setAttribute("aria-invalid", "true");
-      var err = field.parentNode.querySelector(".field-error");
-      if (!err) {
-        err = document.createElement("p");
-        err.className = "field-error";
-        field.parentNode.appendChild(err);
-      }
-      err.textContent = msg;
+    if (!note) {
+      note = document.createElement("p");
+      note.className = "field-error";
+      note.id = `${field.id}-error`;
+      field.parentNode.append(note);
     }
+    note.textContent = message;
+    field.setAttribute("aria-invalid", "true");
+    field.setAttribute("aria-describedby", note.id);
+  }
 
-    function showSuccess(name, size) {
-      var bit = size && sizeLabels[size] ? " for " + sizeLabels[size] : "";
-      successMsg.textContent =
-        (name ? name.split(" ")[0] + ", your" : "Your") +
-        " spot on the plot waitlist" + bit + " is saved. Our plot coordinator reviews requests in order.";
-      form.querySelectorAll(".field, h3, .form-sub, button[type=submit], .form-policy").forEach(function (el) {
-        el.style.display = "none";
-      });
-      success.hidden = false;
-    }
+  function showForm() {
+    form.hidden = false;
+    success.hidden = true;
+  }
+  function showSuccess(record) {
+    const first = record.name.split(" ")[0];
+    $("successTitle").textContent = record.bed ? "Bed request saved" : "You're on the plot waitlist";
+    $("successMsg").textContent = record.bed
+      ? `${first}, you asked for bed ${record.bed}. Rosa reviews requests in order.`
+      : `${first}, your spot is saved. Rosa reviews requests in order.`;
+    form.hidden = true;
+    success.hidden = false;
+  }
 
-    // Returning visitor who already joined
-    try {
-      var saved = JSON.parse(localStorage.getItem(KEY) || "null");
-      if (saved && saved.name) showSuccess(saved.name, saved.size);
-    } catch (e) { /* ignore */ }
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (saved?.name) showSuccess(saved);
+  } catch { /* storage is off */ }
 
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var name = form.elements["name"];
-      var email = form.elements["email"];
-      var size = form.elements["size"];
-      var ok = true;
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const { name, email, street, size, note } = form.elements;
+    setError(name, name.value.trim() ? "" : "Enter your name.");
+    setError(email, !email.value.trim() ? "Enter an email address." : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()) ? "" : "Enter a valid email address.");
+    const wrong = form.querySelector('[aria-invalid="true"]');
+    if (wrong) return wrong.focus();
 
-      clearError(name); clearError(email);
+    const bed = chosen;
+    const answers = {
+      name: name.value,
+      email: email.value.trim(),
+      street: street.value,
+      size: bed ? bed.size : size.value,
+      note: note.value,
+    };
+    if (bed) answers.bed = bed.number;
+    if (!(await saveReply(form, answers))) return;
 
-      if (!name.value.trim()) { setError(name, "Enter your name."); ok = false; }
-      var emailVal = email.value.trim();
-      if (!emailVal) { setError(email, "Enter an email address."); ok = false; }
-      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) { setError(email, "Enter a valid email address."); ok = false; }
+    const record = { name: name.value.trim(), bed: bed?.number, when: Date.now() };
+    try { localStorage.setItem(KEY, JSON.stringify(record)); } catch { /* storage is off */ }
+    if (bed) bed.asked = true;
+    form.reset();
+    choose(null);
+    planNews.textContent = "";
+    drawPlan();
+    showSuccess(record);
+    $("successTitle").focus();
+  });
 
-      if (!ok) {
-        var firstBad = form.querySelector('[aria-invalid="true"]');
-        if (firstBad) firstBad.focus();
-        return;
-      }
+  $("resetForm").addEventListener("click", () => {
+    try { localStorage.removeItem(KEY); } catch { /* storage is off */ }
+    showForm();
+    $("wl-name").focus();
+  });
 
-      saveReply(form, {
-        name: name.value,
-        email: emailVal,
-        street: form.elements["street"].value,
-        size: size.value,
-        note: form.elements["note"].value,
-      }).then(function (saved) {
-        if (!saved) return;
-        var record = { name: name.value.trim(), size: size.value, when: Date.now() };
-        try { localStorage.setItem(KEY, JSON.stringify(record)); } catch (e) { /* ignore */ }
-
-        showSuccess(record.name, record.size);
-        success.scrollIntoView({ behavior: "smooth", block: "center" });
-      });
+  /* ---- dates: every event falls on a numbered Saturday ---- */
+  const saturday = (year, month, nth) => {
+    const first = new Date(year, month - 1, 1).getDay();
+    return new Date(year, month - 1, 1 + ((6 - first + 7) % 7) + (nth - 1) * 7);
+  };
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  function nextDate(rule) {
+    const months = rule === "workday" ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : rule === "potluck" ? [6, 7, 8] : [Number(rule.split(",")[0])];
+    const nth = Number(rule.split(",")[1] ?? 2);
+    return [today.getFullYear(), today.getFullYear() + 1]
+      .flatMap((year) => months.map((month) => saturday(year, month, nth)))
+      .find((date) => date >= today);
+  }
+  const list = $("dateList");
+  [...list.children]
+    .map((item) => ({ item, date: nextDate(item.dataset.rule) }))
+    .sort((a, b) => a.date - b.date)
+    .forEach(({ item, date }) => {
+      const label = item.querySelector(".date");
+      const usual = label.textContent;
+      const time = document.createElement("time");
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      time.dateTime = `${date.getFullYear()}-${month}-${String(date.getDate()).padStart(2, "0")}`;
+      time.textContent = date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      const small = document.createElement("small");
+      small.textContent = item.dataset.rule.length > 4 ? usual : "Saturday";
+      label.replaceChildren(time, small);
+      list.append(item);
     });
 
-    if (resetBtn) {
-      resetBtn.addEventListener("click", function () {
-        try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
-        form.reset();
-        form.querySelectorAll(".field, h3, .form-sub, button[type=submit], .form-policy").forEach(function (el) {
-          el.style.display = "";
-        });
-        success.hidden = true;
-        var first = document.getElementById("wl-name");
-        if (first) first.focus();
-      });
-    }
-  })();
-
-  /* ---- gallery lightbox ---- */
-  (function () {
-    var items = Array.prototype.slice.call(document.querySelectorAll(".gallery__item"));
-    var lb = document.getElementById("lightbox");
-    if (!items.length || !lb) return;
-    var lbImg = document.getElementById("lbImg");
-    var lbCap = document.getElementById("lbCap");
-    var lbClose = document.getElementById("lbClose");
-    var lbPrev = document.getElementById("lbPrev");
-    var lbNext = document.getElementById("lbNext");
-    var current = 0;
-    var lastFocus = null;
-
-    function show(i) {
-      current = (i + items.length) % items.length;
-      var btn = items[current];
-      lbImg.src = btn.getAttribute("data-full");
-      lbImg.alt = btn.querySelector("img").alt;
-      lbCap.textContent = btn.getAttribute("data-cap") || "";
-    }
-    function openLb(i) {
-      lastFocus = document.activeElement;
-      show(i);
-      lb.classList.add("open");
-      document.body.classList.add("no-scroll");
-      lbClose.focus();
-    }
-    function closeLb() {
-      lb.classList.remove("open");
-      document.body.classList.remove("no-scroll");
-      lbImg.src = "";
-      if (lastFocus) lastFocus.focus();
-    }
-    items.forEach(function (btn, i) {
-      btn.addEventListener("click", function () { openLb(i); });
-    });
-    lbClose.addEventListener("click", closeLb);
-    lbNext.addEventListener("click", function () { show(current + 1); });
-    lbPrev.addEventListener("click", function () { show(current - 1); });
-    lb.addEventListener("click", function (e) { if (e.target === lb) closeLb(); });
-    document.addEventListener("keydown", function (e) {
-      if (!lb.classList.contains("open")) return;
-      if (e.key === "Escape") closeLb();
-      else if (e.key === "ArrowRight") show(current + 1);
-      else if (e.key === "ArrowLeft") show(current - 1);
-    });
-  })();
-
+  /* ---- photo viewer ---- */
+  const photos = [...document.querySelectorAll("#photos button")];
+  const box = $("lightbox");
+  let current = 0;
+  function showPhoto(index) {
+    current = (index + photos.length) % photos.length;
+    const image = photos[current].querySelector("img");
+    $("lbImg").src = image.src.replace(/w=\d+/, "w=1600");
+    $("lbImg").alt = image.alt;
+    $("lbCap").textContent = photos[current].dataset.cap;
+  }
+  photos.forEach((button, index) => button.addEventListener("click", () => {
+    showPhoto(index);
+    box.showModal();
+  }));
+  $("lbPrev").addEventListener("click", () => showPhoto(current - 1));
+  $("lbNext").addEventListener("click", () => showPhoto(current + 1));
+  $("lbClose").addEventListener("click", () => box.close());
+  box.addEventListener("click", (event) => event.target === box && box.close());
+  box.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowRight") showPhoto(current + 1);
+    if (event.key === "ArrowLeft") showPhoto(current - 1);
+  });
 })();

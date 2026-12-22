@@ -8,43 +8,40 @@ conference** as an **Astro site** (static output, no SSR).
 3. Name 4–6 speakers with their talk titles (and companies, if you have them).
 4. What are your ticket tiers and prices (e.g. Early Bird $199 / Standard $299)?
 
-**Then build a complete, polished, responsive site with:**
+**Then build a complete, responsive site where the day itself is the picture:**
 
-- A full-bleed hero with the conference name, tagline, date, city/venue, a live
-  countdown to the first talk, and a "Get tickets" call to action.
-- An "About" section: the format, who it's for, and what to expect.
-- A "Speakers" grid with photos, names, companies, and talk titles — each card
-  expands to reveal the talk abstract.
-- A "Schedule" — a single-track vertical timeline of talks, breaks, lunch, and the
-  after-party, with times, speakers, and short notes.
-- "Tickets" — Early Bird / Standard / Team pricing cards with feature lists, a
-  highlighted "most popular" tier, and a sold-out state for early bird.
-- "Venue & travel" — the venue with address and a map link, how to get there, and a
-  few nearby hotels at different price points.
-- "Sponsors" — a tiered logo wall (Platinum / Gold / Community) with a "Become a
-  sponsor" link.
-- "FAQ" plus a short "Code of Conduct" panel.
-- A footer with social links and a newsletter signup that shows a friendly success
-  message on submit.
+- The conference **name and year** as one very large line, then the date, city, one sentence
+  on the format, a countdown to the first talk and a "Get tickets" button.
+- Below it, a **horizon** drawn edge to edge in SVG and CSS for the real city: its skyline,
+  bridge or hills. Left is the first door, right is the end of the party. The sky colour
+  changes with the hour, and the sun follows its real arc for that date and place. Every
+  session is a block along the bottom edge at its true time and length. Dragging across the
+  scene, or using arrow keys on it, moves the sun and shows the session at that hour. On the
+  day itself, start at the current time in the venue's time zone and name who is on stage.
+- The **programme**: every session in order, grouped into morning, afternoon and evening.
+  Beside each time, a slice of the sky at that hour. Talks get the title, speaker, role and
+  abstract. Breaks get one line.
+- A small **pattern for each talk**, drawn from its subject in a style that belongs to the
+  city, such as tiles for Lisbon. Use the same pattern on the horizon and in the programme.
+- **Tickets** as a table: name, price, what it includes and a link, with a sold-out state.
+- The **venue** with address, map link, how to get there and three places to stay.
+- **Questions** that open one at a time, beside a short **code of conduct** with a contact.
+- An **email signup** for next year that says when it is saved, and a small footer with
+  links to propose a talk or become a sponsor.
+- After the day, the page says it has wrapped, closes tickets and points to the signup.
 
-**Design & content notes:**
+**Design and content notes:**
 
-- Modern, technical, confident: a near-black background, an electric teal→violet
-  gradient as the one signature accent, a geometric display face for headings
-  (e.g. Space Grotesk), a clean sans for body (Inter), and a mono face
-  (JetBrains Mono) for labels, times, and the countdown.
-- Use realistic content based on my answers — never "lorem ipsum". Invent believable
-  talk titles, abstracts, session times, hotel names, and sponsor names.
-- Use real images. Pull free photos that fit — e.g. `https://picsum.photos/seed/<unique-seed>/1200/800`
-  (vary the seed per image) or Unsplash direct URLs fitting "conference keynote
-  speaker on stage", "tech conference audience in auditorium", "networking coffee
-  break", and "modern convention center glass exterior" — each with descriptive
-  `alt` text.
-- Keep all content in a single `src/data/conf.ts` file so any detail is easy to
-  change. Build the countdown, the mobile nav, the speaker-card expand, and the
-  newsletter signup as small inline scripts — no heavy dependencies.
-- Mobile-first and accessible: semantic HTML, labelled form fields, good contrast,
-  keyboard support, and a visible focus style.
+- Colours from the place and the hour. For Lisbon, azulejo blue to sunset peach with one
+  lemon yellow. One family, Bricolage Grotesque, very heavy for the name and narrow for
+  times. No cards, no labels above headings.
+- Use the speakers, companies and sponsors I give you and nothing else. If I leave gaps, make
+  up names that are clearly not real people or brands. Never add a real company as a
+  sponsor or employer unless I named it. No stock photos of people as speakers.
+- Keep all content, the date and the session times in one `src/data/conf.ts` file. Work out
+  the year, the countdown and the "after" state from that date in the browser.
+- Keep dependencies to `astro`. Label the fields, support the keyboard, keep AA contrast on
+  every sky colour, and skip the sun's movement under `prefers-reduced-motion`.
 
 **Save every signup for real**
 
@@ -56,7 +53,9 @@ conference** as an **Astro site** (static output, no SSR).
 - Give me an editor-only `/inbox` page and a CSV download.
 - Don't promise an email unless you have set up sending. [The private inbox
   guide](https://spacefast.com/docs/guides/request-inbox) has working code.
-- Test it with `npx --yes spacefast@0.19.0 dev`: submit once signed out, find the row
+- Test it with `npx --yes spacefast@0.19.0 dev`. Open `/index.html`, because this
+  version shows a WordPress page at `/` locally. The published Space serves the
+  homepage at `/`. Submit once signed out, find the row
   in `/inbox` as an editor, and check that a signed-out visitor can't open `/inbox`.
 
 **Add this exact line right before `</body>` (in your layout) so the site carries its badge:**

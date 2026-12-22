@@ -4,7 +4,7 @@
   "slug": "party",
   "vertical": "Personal & creative",
   "tech": "Astro",
-  "summary": "A themed birthday-party invite with a live countdown, an embedded map and directions, a dress-code callout, and a validating RSVP form with guest count, a conditional +1, dietary needs, and a \"can't make it\" path.",
+  "summary": "A birthday invite with a dance floor that spells 30 and lights one more tile for every guest who says yes. It has a real RSVP form, the run of the night and directions.",
   "order": 300,
   "live_url": "https://party.view.fast/",
   "setup_questions": [
@@ -13,17 +13,14 @@
     "What should guests know about dress, food, gifts, parking, or accessibility?",
     "Where should RSVPs go, and which guest details do you need to collect?"
   ],
-  "photo_terms": [
-    "festive party balloons confetti",
-    "rooftop celebration string lights"
-  ],
+  "photo_terms": [],
   "sections": [
-    "Hero: occasion + name + date/time with a live countdown and confetti",
-    "Details: dress code front and centre, a card grid (food, drinks, gifts, weather), and a host's note",
-    "Run-of-show timeline of the night",
-    "Map + written directions (transit, parking/rideshare, finding the door)",
+    "Occasion, date, venue and RSVP button",
+    "Dance floor that lights one tile per guest, with the live count",
     "RSVP form (accept/decline, guests, conditional +1, dietary, song request)",
-    "Can't-make-it path with a birthday note to the host"
+    "Can't-make-it path with a birthday note to the host",
+    "The night, hour by hour, with dress, food, weather and gifts",
+    "Directions with a drawing of the building"
   ],
-  "based_on": "A realistic, evergreen example modeled on a common real-world need: a themed birthday-party invite with countdown, map, dress code, and a validating RSVP."
+  "based_on": "A rooftop birthday party invitation with a run of show, a dress code and RSVPs."
 }

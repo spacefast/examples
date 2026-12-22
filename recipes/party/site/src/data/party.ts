@@ -1,38 +1,48 @@
-// Everything the invite says lives here, so changing one detail never means
-// hunting through markup. Swap a value and the whole page updates.
+// Everything the invite says lives here. Swap a value and the whole page updates.
+
+// Set your own date as 'YYYY-MM-DD'. While this is empty, the example uses the next fourth
+// Saturday in July that guests still have time to reply to.
+const DATE = '';
+const REPLY_DAYS = 14; // replies close this many days before
+const DAY = 86400000;
+
+function fourthSaturday(year: number) {
+  const first = new Date(Date.UTC(year, 6, 1)).getUTCDay();
+  return Date.UTC(year, 6, 1 + ((6 - first + 7) % 7) + 21);
+}
+
+export function dates(now = new Date()) {
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  let night = DATE ? Date.parse(DATE) : fourthSaturday(now.getFullYear());
+  if (!DATE && night - REPLY_DAYS * DAY < today) night = fourthSaturday(now.getFullYear() + 1);
+  const show = (time: number, options: Intl.DateTimeFormatOptions) =>
+    new Date(time).toLocaleDateString('en-US', { ...options, timeZone: 'UTC' });
+  const replyBy = night - REPLY_DAYS * DAY;
+  return {
+    over: today > night,
+    // Doors open at 7:00 PM in New York, which is 23:00 UTC in summer.
+    start: night + 23 * 3600000,
+    long: show(night, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }),
+    full: show(night, { month: 'long', day: 'numeric', year: 'numeric' }),
+    short: show(night, { month: 'long', day: 'numeric' }),
+    replyBy: show(replyBy, { month: 'long', day: 'numeric' }),
+    replyByLong: show(replyBy, { weekday: 'long', month: 'long', day: 'numeric' }),
+  };
+}
 
 export const party = {
   host: 'Mia',
   hostFull: 'Mia Castellano',
-  occasion: 'is turning 30',
   hashtag: '#Mia30',
-
-  // The party start time as an ISO string in the venue's timezone (US Eastern,
-  // UTC-4 in July). The countdown ticks toward this exact moment.
-  dateISO: '2026-07-25T19:00:00-04:00',
-  dateLong: 'Saturday, July 25, 2026',
-  dateShort: '07.25.26',
-  timeRange: '7:00 PM – late',
-  doorsNote: 'Doors at 7:00, toast at 8:00, cake at 9:30.',
-
+  timeRange: '7:00 PM to late',
   venueName: 'The Lantern Rooftop',
   venueFloor: '14th floor, above the Foundry Hotel',
   address: '88 Greenpoint Avenue, Brooklyn, NY 11222',
-  city: 'Brooklyn, New York',
-  // Plain map link + an embeddable query.
-  mapQuery: 'Foundry+Hotel+88+Greenpoint+Ave+Brooklyn+NY',
+  city: 'Brooklyn',
   mapUrl: 'https://maps.google.com/?q=88+Greenpoint+Avenue+Brooklyn+NY+11222',
-
-  dressCode: 'Cocktail glam',
-  dressCodeNote:
-    'Sequins, a sharp suit, or something you rarely get to wear. The terrace has cobbles, so block heels or flats are easier.',
-
-  // The RSVP deadline.
-  rsvpBy: 'July 11',
-  rsvpByLong: 'Saturday, July 11, 2026',
 } as const;
 
-// The run of show — what's happening when, shown as a vertical timeline.
+// The run of show.
 export const schedule = [
   { time: '7:00', title: 'Doors and welcome drinks', detail: 'Grab a drink on the terrace.' },
   { time: '8:00', title: 'Toast', detail: 'Short toast on the rooftop.' },
@@ -42,8 +52,12 @@ export const schedule = [
   { time: 'Late', title: 'Last song', detail: 'Closing time on the terrace.' },
 ];
 
-// Practical details rendered as a tidy card grid.
+// What guests ask about.
 export const details = [
+  {
+    title: 'Cocktail glam',
+    body: 'Sequins, a sharp suit, or something you rarely get to wear. The terrace has cobbles, so block heels or flats are easier.',
+  },
   {
     title: 'Open bar',
     body: 'Signature "Mia at Midnight" cocktail, natural wines, local beer, and mocktails.',
@@ -85,12 +99,4 @@ export const meals = [
   { value: 'vegan', label: 'Vegan' },
   { value: 'gluten-free', label: 'Gluten-free' },
   { value: 'pescatarian', label: 'Pescatarian' },
-];
-
-// A handful of photos that set the mood.
-export const gallery = [
-  { seed: 'mia30-balloons', alt: 'A cluster of gold and blush balloons against a dark wall' },
-  { seed: 'mia30-rooftop', alt: 'A rooftop terrace strung with warm fairy lights at dusk' },
-  { seed: 'mia30-cheers', alt: 'Friends clinking champagne glasses in a toast' },
-  { seed: 'mia30-confetti', alt: 'Confetti raining down over a crowd on a dance floor' },
 ];

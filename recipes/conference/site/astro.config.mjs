@@ -6,7 +6,7 @@ const localApp = process.env.SPACE_URL;
 // A static, single-page conference site — no SSR, no adapters,
 // nothing to run at request time beyond `astro build`.
 export default defineConfig({
-  site: 'https://devhorizon-2026.spacefast.app',
+  site: 'https://devhorizon.spacefast.app',
   compressHTML: true,
   vite: {
     server: {

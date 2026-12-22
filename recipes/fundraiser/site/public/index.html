@@ -3,282 +3,165 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Maple Street Mural — Community Fundraiser</title>
+  <title>Maple Street Mural, a community fundraiser</title>
   <meta name="description" content="Maple Street Neighborhood Association is raising $24,000 to paint a 90-foot mural at Maple and 4th in Riverside. Make a pledge and see the budget." />
-
+  <meta name="theme-color" content="#ffffff" />
   <meta property="og:title" content="Maple Street Mural" />
   <meta property="og:description" content="Raising $24,000 for a 90-foot neighborhood mural at Maple and 4th in Riverside." />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&w=1200&q=80" />
-
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/styles.css" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23E2563E'/%3E%3Cpath d='M28 70 L46 30 L54 30 L72 70 L62 70 L50 44 L38 70 Z' fill='%23FCEFD8'/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23c8321f' d='M0 0h15v10H0zM8 11h15v10H8z'/%3E%3Cpath fill='%231c5d8f' d='M16 0h16v10H16zM0 11h7v10H0z'/%3E%3Cpath fill='%23f0b429' d='M24 11h8v10h-8zM0 22h15v10H0z'/%3E%3Cpath fill='%233f7d43' d='M16 22h16v10H16z'/%3E%3C/svg%3E" />
 </head>
 <body>
   <a class="skip-link" href="#story">Skip to content</a>
 
   <header class="topbar">
-    <a class="brand" href="#top">
-      <span class="brand-mark" aria-hidden="true">▲</span>
-      <span class="brand-text">Maple Street Mural</span>
-    </a>
-    <nav class="topnav" aria-label="Primary">
+    <a class="brand" href="#top">Maple Street Mural</a>
+    <nav aria-label="Primary">
       <a href="#story">The story</a>
       <a href="#wall">Supporters</a>
       <a href="#share">Share</a>
-      <button class="btn btn-sm" data-donate>Make a pledge</button>
     </nav>
   </header>
 
   <main id="top">
-    <!-- HERO -->
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-media">
-        <img
-          src="https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&w=1400&q=80"
-          alt="Hands painted bright red pressed together in a circle"
-          loading="eager"
-          width="1400" height="900"
-        />
+    <section aria-labelledby="hero-title">
+      <div class="opening">
+        <h1 id="hero-title">Let's paint the wall at Maple and 4th.</h1>
+        <p>The east wall of the old Delgado Hardware building has been grey and cracked for twelve years. We have the design, the permits, and a crew of neighbors. <span data-need>We need $24,000 for paint, the lift, and supplies.</span></p>
       </div>
-      <div class="hero-inner">
-        <h1 id="hero-title">Let's paint the<br />wall at Maple and 4th.</h1>
-        <p class="lede">
-          The east wall of the old Delgado Hardware building has been grey and
-          cracked for twelve years. We have the design, the permits, and a crew of
-          neighbors. We need $24,000 for paint, the lift, and supplies.
-        </p>
 
-        <!-- PROGRESS -->
-        <div class="raise" aria-labelledby="raise-label">
-          <div class="raise-top">
-            <div>
-              <span class="raised-amount" data-raised-display>$0</span>
-              <span class="raised-of">pledged of <strong data-goal-display>$24,000</strong> goal</span>
-            </div>
-            <div class="raise-pct"><span data-pct-display>0</span>%</div>
-          </div>
-          <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="24000" aria-valuenow="0" id="raise-label" aria-label="Amount pledged toward the $24,000 goal">
-            <div class="progress-fill" data-progress-fill></div>
-          </div>
-          <div class="raise-stats">
-            <span><strong data-donor-count>0</strong> pledges</span>
-            <span class="dot" aria-hidden="true">·</span>
-            <span><strong data-days-left>0</strong> days left</span>
-            <span class="dot" aria-hidden="true">·</span>
-            <span>Goal: finished by Founders' Day (Sep 12, 2026)</span>
-          </div>
-          <div class="hero-cta">
-            <button class="btn btn-lg" data-donate>Make a pledge</button>
-            <a class="btn btn-ghost btn-lg" href="#story">Read the story</a>
-          </div>
-          <p class="trust">No payment is taken on this page. Pledges go to the Maple Street Mural Fund, a 501(c)(3) project of the Maple Street Neighborhood Association.</p>
+      <div class="wall-view" id="mural" tabindex="0" role="group" aria-label="The mural so far"><div class="wall-art" data-mural></div></div>
+
+      <div class="street">
+        <p class="wall-caption" data-caption aria-live="polite">Each block is $50. Tap a painted block to see who pledged it.</p>
+        <div class="street-row">
+          <p class="raised"><strong data-raised-display>$0</strong> pledged of <span data-goal-display>$24,000</span> goal</p>
+          <p class="left"><strong><span data-days-left>0</span> days left</strong> Goal: finished by Founders' Day, <span data-end-date>in September</span></p>
+          <button class="btn" type="button" data-donate>Make a pledge</button>
         </div>
       </div>
     </section>
 
-    <!-- STORY -->
-    <section class="story" id="story" aria-labelledby="story-title">
-      <div class="section-head">
+    <section class="block tiers" aria-labelledby="tiers-title">
+      <h2 id="tiers-title">Ways to pledge</h2>
+      <div class="chips">
+        <button type="button" class="chip" style="--paint: #f0b429; --on: #2b2f33" data-donate data-amount="25"><b>$25</b><span><strong>A quart of paint</strong>One quart of mural-grade exterior paint, plus your name on the wall below.</span></button>
+        <button type="button" class="chip" style="--paint: #c8321f" data-donate data-amount="50"><b>$50</b><span><strong>A square foot</strong>Covers paint, wall prep, and sealant for one square foot of brick.</span></button>
+        <button type="button" class="chip" style="--paint: #1c5d8f" data-donate data-amount="150"><b>$150</b><span><strong>An hour on the lift</strong>One hour of scaffold lift rental and supplies, plus an invite to the preview.</span></button>
+        <button type="button" class="chip" style="--paint: #2f6b36" data-donate data-amount="500"><b>$500</b><span><strong>Sponsor a panel</strong>Underwrites one of the nine portrait panels, with a dedication on the mural plaque.</span></button>
+      </div>
+      <p>Confirmed supporters are listed below and on a plaque at the finished mural. <button type="button" class="linklike" data-donate>Pledge any amount</button></p>
+    </section>
+
+    <section class="block story" id="story" aria-labelledby="story-title">
+      <div class="story-text">
         <h2 id="story-title">Ninety feet of brick on Maple and 4th</h2>
+        <p>The wall faces the 12 bus stop. It has sat empty since Delgado Hardware closed.</p>
+        <p>Muralist <strong>Rosa Imani</strong> walked the block with us and sketched a mural in river blues and harvest golds: the old Delgado sign, portraits of longtime neighbors, and a lower band reserved for local kids to paint during a summer workshop.</p>
+        <p>The building owner signed off, the city approved the design and permits, and Rosa is donating two weeks of her time.</p>
+        <blockquote><p>A neighborhood paints its own face. We want ours to look like the people who live here.</p><cite>Rosa Imani, lead artist</cite></blockquote>
       </div>
-      <div class="story-grid">
-        <div class="story-text">
-          <p>
-            The wall at Maple and 4th, ninety feet of brick facing the 12 bus stop,
-            has sat empty since Delgado Hardware closed.
-          </p>
-          <p>
-            Last spring, muralist <strong>Rosa Imani</strong> walked the block with us and
-            sketched a mural in river blues and harvest golds: the old Delgado sign,
-            portraits of longtime neighbors, and a lower band reserved for local kids
-            to paint during a summer workshop.
-          </p>
-          <p>
-            The building owner signed off, the city approved the design and permits,
-            and Rosa is donating two weeks of her time. The $24,000 goal covers paint,
-            lift rental, wall repair, and workshop supplies.
-          </p>
-          <blockquote>
-            "A neighborhood paints its own face. We want ours to look like the people
-            who live here."
-            <cite>Rosa Imani, lead artist</cite>
-          </blockquote>
-        </div>
-        <aside class="budget" aria-labelledby="budget-title">
-          <h3 id="budget-title">Where the money goes</h3>
-          <ul class="budget-list">
-            <li><span class="b-label">Exterior paint and primer</span><span class="b-amt">$8,400</span></li>
-            <li><span class="b-label">Scaffold and lift rental (3 wks)</span><span class="b-amt">$6,200</span></li>
-            <li><span class="b-label">Artist and assistant stipend</span><span class="b-amt">$5,000</span></li>
-            <li><span class="b-label">Wall repair and sealant</span><span class="b-amt">$2,600</span></li>
-            <li><span class="b-label">Kids' workshop supplies</span><span class="b-amt">$1,200</span></li>
-            <li><span class="b-label">Permits and insurance</span><span class="b-amt">$600</span></li>
-          </ul>
-          <div class="budget-total"><span>Total goal</span><span>$24,000</span></div>
-        </aside>
-      </div>
-
-      <div class="gallery" aria-label="Project photos">
-        <figure>
-          <img src="https://images.unsplash.com/photo-1542810634-71277d95dcbb?auto=format&fit=crop&w=800&q=80" alt="Neighbors and kids gathered together on the floor of the community center" loading="lazy" width="800" height="600" />
-          <figcaption>The first planning night at the community center.</figcaption>
-        </figure>
-        <figure>
-          <img src="https://images.unsplash.com/photo-1531913764164-f85c52e6e654?auto=format&fit=crop&w=800&q=80" alt="Abstract color tests in river blues, reds, and harvest golds" loading="lazy" width="800" height="600" />
-          <figcaption>Color tests for the mural's river-and-harvest palette.</figcaption>
-        </figure>
-        <figure>
-          <img src="https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=800&q=80" alt="A child smiling with bright finger paint on their hands and face outdoors" loading="lazy" width="800" height="600" />
-          <figcaption>Last year's youth workshop, which we plan to expand this summer.</figcaption>
-        </figure>
+      <div class="budget">
+        <h2>Where the money goes</h2>
+        <table>
+          <tbody>
+            <tr style="--share: 100%"><th scope="row">Exterior paint and primer</th><td>$8,400</td></tr>
+            <tr style="--share: 73.8%"><th scope="row">Scaffold and lift rental (3 wks)</th><td>$6,200</td></tr>
+            <tr style="--share: 59.5%"><th scope="row">Artist and assistant stipend</th><td>$5,000</td></tr>
+            <tr style="--share: 31%"><th scope="row">Wall repair and sealant</th><td>$2,600</td></tr>
+            <tr style="--share: 14.3%"><th scope="row">Kids' workshop supplies</th><td>$1,200</td></tr>
+            <tr style="--share: 7.1%"><th scope="row">Permits and insurance</th><td>$600</td></tr>
+          </tbody>
+          <tfoot><tr><th scope="row">Total goal</th><td>$24,000</td></tr></tfoot>
+        </table>
       </div>
     </section>
 
-    <!-- TIERS -->
-    <section class="tiers" aria-labelledby="tiers-title">
-      <div class="section-head">
-        <h2 id="tiers-title">Ways to pledge</h2>
-        <p class="section-sub">Any amount helps. Confirmed supporters are listed below and on a plaque at the finished mural.</p>
-      </div>
-      <div class="tier-grid">
-        <button class="tier" data-donate data-amount="25">
-          <span class="tier-amt">$25</span>
-          <span class="tier-name">A quart of paint</span>
-          <span class="tier-desc">One quart of mural-grade exterior paint, plus your name on the wall below.</span>
-        </button>
-        <button class="tier tier-pop" data-donate data-amount="50">
-          <span class="tier-amt">$50</span>
-          <span class="tier-name">A square foot</span>
-          <span class="tier-desc">Covers paint, wall prep, and sealant for one square foot of brick.</span>
-        </button>
-        <button class="tier" data-donate data-amount="150">
-          <span class="tier-amt">$150</span>
-          <span class="tier-name">An hour on the lift</span>
-          <span class="tier-desc">One hour of scaffold lift rental and supplies, plus an invite to the preview.</span>
-        </button>
-        <button class="tier" data-donate data-amount="500">
-          <span class="tier-amt">$500</span>
-          <span class="tier-name">Sponsor a panel</span>
-          <span class="tier-desc">Underwrites one of the nine portrait panels, with a dedication on the mural plaque.</span>
-        </button>
-      </div>
-      <p class="tiers-foot">Prefer another amount? <button class="linklike" data-donate>Pledge any amount</button></p>
-    </section>
-
-    <!-- DONOR WALL -->
-    <section class="wall" id="wall" aria-labelledby="wall-title">
-      <div class="section-head">
+    <section class="block supporters" id="wall" aria-labelledby="wall-title">
+      <div>
         <h2 id="wall-title">Already on the wall</h2>
-        <p class="section-sub"><strong data-donor-count>0</strong> neighbors and friends have pledged. Confirmed pledges appear here after the organizers review them.</p>
+        <p>Confirmed pledges appear here after the organizers review them. Select one to see its blocks.</p>
+        <p class="load-note" data-load-note role="status">Loading supporter wall...</p>
+        <button class="btn" type="button" data-donate>Make a pledge</button>
       </div>
-      <div class="wall-grid" data-donor-wall aria-live="polite"></div>
-      <div class="wall-foot">
-        <button class="btn btn-lg" data-donate>Make a pledge</button>
-      </div>
+      <ul class="ledger" data-donor-wall></ul>
     </section>
 
-    <!-- SHARE -->
-    <section class="share" id="share" aria-labelledby="share-title">
-      <div class="share-inner">
-        <h2 id="share-title">Share this with a neighbor</h2>
-        <p class="share-sub">Forward this page to someone on the block or in Riverside.</p>
-        <div class="share-buttons">
-          <button class="btn btn-light" data-copy-link>
-            <span data-copy-label>Copy link</span>
-          </button>
-          <a class="btn btn-outline-light" data-share="twitter" target="_blank" rel="noopener" href="#">Post on X</a>
-          <a class="btn btn-outline-light" data-share="facebook" target="_blank" rel="noopener" href="#">Share on Facebook</a>
-          <a class="btn btn-outline-light" data-share="email" href="#">Email a neighbor</a>
-        </div>
+    <section class="block share" id="share" aria-labelledby="share-title">
+      <h2 id="share-title">Share this with a neighbor</h2>
+      <div class="share-buttons">
+        <button type="button" class="btn btn--plain" data-copy-link>Copy link</button>
+        <a class="btn btn--plain" data-share="email" href="mailto:?subject=Maple%20Street%20Mural%20Fund">Email a neighbor</a>
+        <a class="btn btn--plain" data-share="facebook" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php">Share on Facebook</a>
+        <a class="btn btn--plain" data-share="twitter" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet">Post on X</a>
       </div>
+      <p class="copy-note" data-copy-note role="status"></p>
     </section>
   </main>
 
-  <footer class="site-foot">
-    <div class="foot-inner">
-      <div>
-        <p class="foot-brand"><span aria-hidden="true">▲</span> Maple Street Mural Fund</p>
-        <p class="foot-fine">Maple Street Neighborhood Association, Riverside (EIN 47-0000000)</p>
-      </div>
-      <p class="foot-fine">Questions: <a href="mailto:hello@maplestreetmural.org">hello@maplestreetmural.org</a></p>
-    </div>
+  <footer>
+    <p>Maple Street Mural Fund, a 501(c)(3) project of the Maple Street Neighborhood Association, Riverside (EIN 47-0000000).</p>
+    <p>Questions: <a href="mailto:hello@maplestreetmural.org">hello@maplestreetmural.org</a></p>
   </footer>
 
-  <!-- DONATE MODAL -->
-  <div class="modal" data-modal hidden>
-    <div class="modal-backdrop" data-modal-close></div>
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <button class="modal-x" data-modal-close aria-label="Close pledge form">✕</button>
-
-      <div data-modal-form>
-        <h2 id="modal-title" class="modal-title">Make a pledge</h2>
-        <p class="modal-sub">No payment is taken on this page. Your pledge goes to the organizers' inbox so they can follow up with payment instructions.</p>
-
-        <form data-form novalidate>
-          <fieldset class="amounts">
-            <legend>Choose an amount</legend>
-            <div class="amount-grid">
-              <label class="amount"><input type="radio" name="amount" value="25" /><span>$25</span></label>
-              <label class="amount"><input type="radio" name="amount" value="50" checked /><span>$50</span></label>
-              <label class="amount"><input type="radio" name="amount" value="150" /><span>$150</span></label>
-              <label class="amount"><input type="radio" name="amount" value="500" /><span>$500</span></label>
-            </div>
-            <div class="amount-custom">
-              <span class="cur">$</span>
-              <input type="number" inputmode="numeric" min="1" step="1" name="customAmount" placeholder="Other amount" aria-label="Other amount in dollars" />
-            </div>
-          </fieldset>
-
-          <div class="field">
-            <label for="donor-name">Your name <span class="req">*</span></label>
-            <input type="text" id="donor-name" name="name" autocomplete="name" placeholder="Sam from 4th St" required />
-            <p class="err" data-err-name hidden>Enter a name for the wall.</p>
-          </div>
-
-          <div class="field">
-            <label for="donor-note">Note <span class="opt">(optional)</span></label>
-            <input type="text" id="donor-note" name="note" maxlength="80" placeholder="A short note for the wall" />
-          </div>
-
-          <div class="field">
-            <label for="donor-email">Email <span class="req">*</span></label>
-            <input type="email" id="donor-email" name="email" autocomplete="email" placeholder="you@example.com" required />
-            <p class="err" data-err-email hidden>Enter a valid email address.</p>
-          </div>
-
-          <label class="check">
-            <input type="checkbox" name="anon" />
-            <span>Show me as "Anonymous" on the wall</span>
-          </label>
-
-          <button class="btn btn-lg btn-full" type="submit" data-submit>
-            Pledge <span data-submit-amount>$50</span>
-          </button>
-          <p class="modal-fine">Your email stays private with the organizers.</p>
-        </form>
+  <dialog class="modal" data-modal aria-labelledby="modal-title">
+    <div data-modal-form>
+      <div class="modal-head">
+        <h2 id="modal-title">Make a pledge</h2>
+        <button type="button" class="modal-x" data-modal-close aria-label="Close pledge form"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17" stroke="currentColor" stroke-width="2.5"/></svg></button>
       </div>
+      <p>No payment is taken on this page. Your pledge goes to the organizers' inbox so they can follow up with payment instructions.</p>
 
-      <div data-modal-success hidden>
-        <div class="success-mark" aria-hidden="true">✓</div>
-        <h2 class="modal-title">Pledge saved, <span data-success-name>friend</span>.</h2>
-        <p class="modal-sub">Your <strong data-success-amount>$50</strong> pledge is recorded. The organizers will review it and add it to the wall once confirmed.</p>
-        <div class="success-stats">
-          <div><span class="ss-num" data-raised-display>$0</span><span class="ss-lbl">pledged so far</span></div>
-          <div><span class="ss-num" data-pct-display>0</span><span class="ss-lbl">% of goal</span></div>
+      <form data-form novalidate>
+        <fieldset>
+          <legend>Choose an amount</legend>
+          <div class="amounts">
+            <label class="amount" style="--paint: #f0b429; --on: #2b2f33"><input type="radio" name="amount" value="25" /><span>$25</span></label>
+            <label class="amount" style="--paint: #c8321f"><input type="radio" name="amount" value="50" checked /><span>$50</span></label>
+            <label class="amount" style="--paint: #1c5d8f"><input type="radio" name="amount" value="150" /><span>$150</span></label>
+            <label class="amount" style="--paint: #2f6b36"><input type="radio" name="amount" value="500" /><span>$500</span></label>
+          </div>
+          <div class="amount-custom"><label for="custom-amount">Other amount</label><span>$</span><input type="number" id="custom-amount" inputmode="numeric" min="1" max="100000" step="1" name="customAmount" /></div>
+          <p class="blocks-note" data-blocks-note></p>
+          <p class="err" data-err-amount hidden>Choose or enter a pledge amount.</p>
+        </fieldset>
+        <div class="field">
+          <label for="donor-name">Your name</label>
+          <input type="text" id="donor-name" name="name" autocomplete="name" maxlength="120" required aria-describedby="err-name" />
+          <p class="err" id="err-name" data-err-name hidden>Enter a name for the wall.</p>
         </div>
-        <button class="btn btn-lg btn-full" data-share-after>Share with a neighbor</button>
-        <button class="linklike" data-modal-close>Close</button>
+        <div class="field">
+          <label for="donor-email">Email</label>
+          <input type="email" id="donor-email" name="email" autocomplete="email" maxlength="191" required aria-describedby="err-email email-hint" />
+          <p class="hint" id="email-hint">Your email stays private with the organizers.</p>
+          <p class="err" id="err-email" data-err-email hidden>Enter a valid email address.</p>
+        </div>
+        <div class="field">
+          <label for="donor-note">Note (optional)</label>
+          <input type="text" id="donor-note" name="note" maxlength="80" placeholder="A short note for the wall" />
+        </div>
+        <label class="check"><input type="checkbox" name="anon" /><span>Show me as "Anonymous" on the wall</span></label>
+        <button class="btn btn--full" type="submit">Pledge <span data-submit-amount>$50</span></button>
+      </form>
+    </div>
+
+    <div class="done" data-modal-success hidden>
+      <div class="done-blocks" data-done-blocks aria-hidden="true"></div>
+      <h2 tabindex="-1" data-success-title>Pledge saved.</h2>
+      <p>Your <strong data-success-amount>$50</strong> pledge is recorded. The organizers will review it and add it to the wall once confirmed.</p>
+      <div class="share-buttons">
+        <button type="button" class="btn" data-share-after>Share with a neighbor</button>
+        <button type="button" class="btn btn--plain" data-modal-close>Close</button>
       </div>
     </div>
-  </div>
-
-  <div class="toast" data-toast hidden role="status"></div>
+  </dialog>
 
   <script src="save-reply.js"></script>
+  <script src="assets/mural.js"></script>
   <script src="assets/app.js"></script>
   <script src="https://spacefast.com/badge.js" data-example="fundraiser"></script>
 </body>

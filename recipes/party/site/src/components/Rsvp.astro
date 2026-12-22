@@ -1,387 +1,175 @@
 ---
-import { party, meals } from '../data/party';
+import { dates, meals, party } from '../data/party';
+const when = dates();
 ---
 
-<section class="section" id="rsvp">
-  <div class="wrap center">
-    <h2 class="section-title">RSVP</h2>
-    <p class="lede">
-      Reply by <strong>{party.rsvpByLong}</strong> so we have the headcount for food and drinks.
-    </p>
+<section class="reply" id="rsvp" aria-labelledby="rsvp-title">
+  <div class="reply-head">
+    <h2 id="rsvp-title">RSVP</h2>
+    <p data-before>Reply by <span data-date="replyByLong">{when.replyByLong}</span> so we have the headcount for food and drinks.</p>
+    <p data-after hidden>RSVPs are closed, but you can still leave Mia a note.</p>
   </div>
 
-  <div class="wrap rsvp">
-    <form class="rsvp__form" data-rsvp novalidate>
+  <form data-rsvp novalidate>
+    <fieldset data-attendance>
+      <legend>Can you make it?</legend>
+      <div class="choices">
+        <label class="yes"><input type="radio" name="attendance" value="accept" /><span>I'll be there</span></label>
+        <label class="no"><input type="radio" name="attendance" value="decline" /><span>Can't make it</span></label>
+      </div>
+      <p class="error" data-error-for="attendance" hidden>Choose an option.</p>
+    </fieldset>
+    <div class="pair">
       <div class="field">
-        <label for="rsvp-name">Your name <span aria-hidden="true">*</span></label>
-        <input id="rsvp-name" name="name" type="text" autocomplete="name" required />
-        <p class="field__error" data-error-for="name" hidden>Enter your name.</p>
+        <label for="rsvp-name">Your name</label>
+        <input id="rsvp-name" name="name" type="text" autocomplete="name" maxlength="120" aria-describedby="error-name" required />
+        <p class="error" id="error-name" data-error-for="name" hidden>Enter your name.</p>
       </div>
-
       <div class="field">
-        <label for="rsvp-email">Email <span aria-hidden="true">*</span></label>
-        <input id="rsvp-email" name="email" type="email" autocomplete="email" required />
-        <p class="field__error" data-error-for="email" hidden>
-          Enter a valid email address.
-        </p>
+        <label for="rsvp-email">Email</label>
+        <input id="rsvp-email" name="email" type="email" autocomplete="email" maxlength="191" aria-describedby="error-email" required />
+        <p class="error" id="error-email" data-error-for="email" hidden>Enter a valid email address.</p>
       </div>
-
-      <fieldset class="field field--attendance">
-        <legend>Can you make it? <span aria-hidden="true">*</span></legend>
-        <div class="choices">
-          <label class="choice choice--yes">
-            <input type="radio" name="attendance" value="accept" required />
-            <span>I'll be there</span>
-          </label>
-          <label class="choice choice--no">
-            <input type="radio" name="attendance" value="decline" />
-            <span>Can't make it</span>
-          </label>
-        </div>
-        <p class="field__error" data-error-for="attendance" hidden>Choose an option.</p>
-      </fieldset>
-
-      <!-- Shown only when attending -->
-      <div class="rsvp__conditional" data-when="accept" hidden>
-        <div class="grid2">
-          <div class="field">
-            <label for="rsvp-guests">Guests</label>
-            <select id="rsvp-guests" name="guests">
-              <option value="1">Just me</option>
-              <option value="2">Me +1</option>
-              <option value="3">3 of us</option>
-              <option value="4">4 of us</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="rsvp-meal">Dietary preference</label>
-            <select id="rsvp-meal" name="meal">
-              {meals.map((m) => <option value={m.value}>{m.label}</option>)}
-            </select>
-          </div>
-        </div>
-
-        <div class="field" data-plus-one hidden>
-          <label for="rsvp-plusone">Plus-one's name</label>
-          <input id="rsvp-plusone" name="plusone" type="text" placeholder="Full name" />
-        </div>
-
-        <div class="field">
-          <label for="rsvp-song">Song for the playlist</label>
-          <input id="rsvp-song" name="song" type="text" placeholder="Artist, title" />
-        </div>
-      </div>
-
-      <!-- Shown only when declining (the can't-make-it path) -->
-      <div class="rsvp__conditional rsvp__conditional--soft" data-when="decline" hidden>
-        <div class="field">
-          <label for="rsvp-message">Note for {party.host}</label>
-          <textarea
-            id="rsvp-message"
-            name="message"
-            rows="3"
-            placeholder="Leave a birthday note for Mia"></textarea>
-        </div>
-      </div>
-
-      <button class="btn rsvp__submit" type="submit">Send reply</button>
-    </form>
-
-    <div class="rsvp__success" data-success hidden role="status" aria-live="polite">
-      <div class="rsvp__success-mark" aria-hidden="true">✓</div>
-      <h3 data-success-title>Reply saved.</h3>
-      <p data-success-body></p>
-      <button class="btn btn--ghost" type="button" data-reset>Send another reply</button>
     </div>
+    <div class="pair" data-when="accept" hidden>
+      <div class="field">
+        <label for="rsvp-guests">Guests</label>
+        <select id="rsvp-guests" name="guests">
+          <option value="1">Just me</option>
+          <option value="2">Me +1</option>
+          <option value="3">3 of us</option>
+          <option value="4">4 of us</option>
+        </select>
+      </div>
+      <div class="field" data-plus-one hidden>
+        <label for="rsvp-plusone">Plus-one's name</label>
+        <input id="rsvp-plusone" name="plusone" type="text" maxlength="120" />
+      </div>
+      <div class="field">
+        <label for="rsvp-meal">Dietary preference</label>
+        <select id="rsvp-meal" name="meal">
+          {meals.map((meal) => <option value={meal.value}>{meal.label}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label for="rsvp-song">Song for the playlist</label>
+        <input id="rsvp-song" name="song" type="text" maxlength="200" placeholder="Artist, title" />
+      </div>
+    </div>
+    <div class="field" data-when="decline" hidden>
+      <label for="rsvp-message">Note for {party.host}</label>
+      <textarea id="rsvp-message" name="message" rows="3" maxlength="2000" placeholder="Leave a birthday note for Mia"></textarea>
+    </div>
+    <button class="btn" type="submit" data-send>Send reply</button>
+  </form>
+
+  <div class="saved" data-success hidden>
+    <div class="saved-tiles" data-tiles aria-hidden="true"></div>
+    <h3 tabindex="-1" data-success-title>Reply saved.</h3>
+    <p data-success-body></p>
+    <p class="saved-count" data-success-count><span data-floor-count></span></p>
+    <button class="btn btn--line" type="button" data-reset>Send another reply</button>
   </div>
 </section>
 
-<style>
-  .rsvp {
-    max-width: 640px;
-    margin: 2.8rem auto 0;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: clamp(1.5rem, 5vw, 2.6rem);
-    box-shadow: var(--shadow-glow);
-    backdrop-filter: blur(8px);
-  }
-  .rsvp__form {
-    display: grid;
-    gap: 1.3rem;
-  }
-  .field {
-    display: grid;
-    gap: 0.45rem;
-    border: 0;
-    padding: 0;
-    margin: 0;
-    min-width: 0;
-  }
-  .grid2 {
-    display: grid;
-    gap: 1.3rem;
-  }
-  .field label,
-  .field legend {
-    font-weight: 700;
-    font-size: 0.9rem;
-    color: var(--cream);
-    padding: 0;
-  }
-  .field span[aria-hidden] {
-    color: var(--magenta-soft);
-  }
-  input,
-  select,
-  textarea {
-    font: inherit;
-    color: var(--cream);
-    background: rgba(13, 5, 24, 0.55);
-    border: 1.5px solid var(--line);
-    border-radius: 10px;
-    padding: 0.75rem 0.9rem;
-    width: 100%;
-  }
-  input::placeholder,
-  textarea::placeholder {
-    color: var(--muted);
-    opacity: 0.8;
-  }
-  input:focus,
-  select:focus,
-  textarea:focus {
-    border-color: var(--magenta);
-    outline: none;
-    box-shadow: 0 0 0 3px rgba(255, 61, 139, 0.22);
-  }
-  select {
-    appearance: none;
-    background-image: linear-gradient(45deg, transparent 50%, var(--gold) 50%),
-      linear-gradient(135deg, var(--gold) 50%, transparent 50%);
-    background-position: calc(100% - 18px) 1.25rem, calc(100% - 13px) 1.25rem;
-    background-size: 5px 5px, 5px 5px;
-    background-repeat: no-repeat;
-  }
-  textarea {
-    resize: vertical;
-  }
-  .choices {
-    display: grid;
-    gap: 0.7rem;
-    margin-top: 0.5rem;
-  }
-  .choice {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    font-weight: 600;
-    padding: 0.85rem 1rem;
-    border: 1.5px solid var(--line);
-    border-radius: 12px;
-    cursor: pointer;
-    transition: border-color 0.15s ease, background 0.15s ease;
-  }
-  .choice input {
-    width: auto;
-    accent-color: var(--magenta);
-  }
-  .choice--yes:has(input:checked) {
-    border-color: var(--magenta);
-    background: rgba(255, 61, 139, 0.16);
-  }
-  .choice--no:has(input:checked) {
-    border-color: var(--cyan);
-    background: rgba(92, 214, 255, 0.12);
-  }
-  .field__error {
-    margin: 0;
-    color: var(--magenta-soft);
-    font-size: 0.84rem;
-    font-weight: 600;
-  }
-  input[aria-invalid='true'],
-  select[aria-invalid='true'] {
-    border-color: var(--magenta);
-  }
-  .rsvp__conditional {
-    display: grid;
-    gap: 1.3rem;
-    padding: 1.3rem;
-    border-radius: 14px;
-    background: rgba(255, 61, 139, 0.08);
-    border: 1px dashed rgba(255, 61, 139, 0.35);
-  }
-  .rsvp__conditional--soft {
-    background: rgba(92, 214, 255, 0.07);
-    border-color: rgba(92, 214, 255, 0.32);
-  }
-  .rsvp__submit {
-    justify-content: center;
-    margin-top: 0.3rem;
-  }
-
-  .rsvp__success {
-    text-align: center;
-    display: grid;
-    justify-items: center;
-    gap: 0.6rem;
-    padding: 1rem 0;
-  }
-  .rsvp__success-mark {
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    background: linear-gradient(135deg, var(--magenta), var(--gold));
-    color: #fff;
-    font-size: 1.8rem;
-  }
-  .rsvp__success h3 {
-    font-size: clamp(1.6rem, 5vw, 2.1rem);
-    color: var(--cream);
-  }
-  .rsvp__success p {
-    color: var(--cream-soft);
-    max-width: 46ch;
-    margin: 0 0 0.6rem;
-  }
-
-  @media (min-width: 560px) {
-    .choices {
-      grid-template-columns: 1fr 1fr;
-    }
-    .grid2 {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-</style>
-
 <script>
+  import { dates } from '../data/party';
   import { saveReply } from '../lib/save-reply.js';
 
+  type Reply = Record<'name' | 'email' | 'attendance' | 'guests' | 'plusone' | 'meal' | 'song' | 'message', string>;
   const STORE_KEY = 'mia30-rsvp-saved';
-  const form = document.querySelector<HTMLFormElement>('[data-rsvp]');
-  const success = document.querySelector('[data-success]');
-  const successTitle = document.querySelector('[data-success-title]');
-  const successBody = document.querySelector('[data-success-body]');
-  const resetBtn = document.querySelector('[data-reset]');
-  const plusOneField = document.querySelector('[data-plus-one]');
-  const conditionals = Array.from(document.querySelectorAll<HTMLElement>('[data-when]'));
-  const guestsSelect = form?.querySelector<HTMLSelectElement>('[name="guests"]');
+  const { over, short } = dates();
+  const form = document.querySelector<HTMLFormElement>('[data-rsvp]')!;
+  const success = document.querySelector<HTMLElement>('[data-success]')!;
+  const attendanceField = form.querySelector<HTMLFieldSetElement>('[data-attendance]')!;
+  const guests = form.querySelector<HTMLSelectElement>('[name="guests"]')!;
+  const title = success.querySelector<HTMLElement>('[data-success-title]')!;
 
-  const showError = (name: string, show: boolean) => {
-    const err = document.querySelector(`[data-error-for="${name}"]`);
-    const input = form?.querySelector(`[name="${name}"]`);
-    if (err) show ? err.removeAttribute('hidden') : err.setAttribute('hidden', '');
-    if (input instanceof HTMLElement && input.tagName !== 'FIELDSET') {
-      show ? input.setAttribute('aria-invalid', 'true') : input.removeAttribute('aria-invalid');
-    }
+  // Show only the questions that go with the answer.
+  const sync = () => {
+    const choice = over ? 'decline' : String(new FormData(form).get('attendance') ?? '');
+    form.querySelectorAll<HTMLElement>('[data-when]').forEach((node) => (node.hidden = node.dataset.when !== choice));
+    form.querySelector<HTMLElement>('[data-plus-one]')!.hidden = Number(guests.value) < 2;
+  };
+  if (over) {
+    attendanceField.hidden = attendanceField.disabled = true;
+    form.querySelector('[data-send]')!.textContent = 'Send note';
+  }
+
+  const showError = (name: string, bad: boolean) => {
+    form.querySelector<HTMLElement>(`[data-error-for="${name}"]`)!.hidden = !bad;
+    form.querySelectorAll(`[name="${name}"]`).forEach((field) => field.setAttribute('aria-invalid', String(bad)));
+    return bad ? form.querySelector<HTMLElement>(`[name="${name}"]`) : null;
+  };
+  attendanceField.addEventListener('change', () => {
+    sync();
+    showError('attendance', false);
+  });
+  guests.addEventListener('change', sync);
+
+  const showSaved = (reply: Reply) => {
+    const coming = reply.attendance === 'accept';
+    const count = Number(reply.guests) || 1;
+    title.textContent = `${over ? 'Note' : 'Reply'} saved, ${reply.name.split(' ')[0]}.`;
+    success.querySelector('[data-success-body]')!.textContent = coming
+      ? `We have ${count === 1 ? '1 guest' : `${count} guests${reply.plusone ? ` (with ${reply.plusone})` : ''}`} down for ${short}.${reply.song ? ` Added "${reply.song}" to the playlist.` : ''}`
+      : over
+        ? 'Thanks for the note.'
+        : `${reply.message ? 'Thanks for the note.' : 'Thanks for letting us know.'} We'll miss seeing you on ${short}.`;
+    success.querySelector('[data-tiles]')!.innerHTML = coming ? '<i></i>'.repeat(count) : '';
+    success.querySelector<HTMLElement>('[data-success-count]')!.hidden = !coming;
+    form.hidden = true;
+    success.hidden = false;
   };
 
-  // Reveal the right conditional block for the chosen answer.
-  const syncConditional = () => {
-    const choice =
-      (form?.querySelector('[name="attendance"]:checked') as HTMLInputElement | null)?.value || '';
-    conditionals.forEach((el) => {
-      el.toggleAttribute('hidden', el.getAttribute('data-when') !== choice);
-    });
-  };
-  // Ask for a +1 name only when more than one guest is coming.
-  const syncPlusOne = () => {
-    const n = Number(guestsSelect?.value || '1');
-    plusOneField?.toggleAttribute('hidden', n < 2);
-  };
-
-  form?.querySelectorAll('[name="attendance"]').forEach((el) =>
-    el.addEventListener('change', () => {
-      syncConditional();
-      showError('attendance', false);
-    })
-  );
-  guestsSelect?.addEventListener('change', syncPlusOne);
-
-  const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-
-  const renderSuccess = (d: Record<string, string>) => {
-    const first = (d.name || '').split(' ')[0] || 'friend';
-    const accepting = d.attendance === 'accept';
-    if (successTitle) {
-      successTitle.textContent = `Reply saved, ${first}.`;
-    }
-    if (successBody) {
-      if (accepting) {
-        const count =
-          d.guests === '1' ? '1 guest' : `${d.guests} guests${d.plusone ? ` (with ${d.plusone})` : ''}`;
-        successBody.textContent =
-          `We have ${count} down for July 25.` +
-          (d.song ? ` Added "${d.song}" to the playlist.` : '');
-      } else {
-        successBody.textContent =
-          (d.message ? `Thanks for the note. ` : `Thanks for letting us know. `) +
-          `We'll miss seeing you on July 25.`;
-      }
-    }
-    form?.setAttribute('hidden', '');
-    success?.removeAttribute('hidden');
-  };
-
-  form?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!form) return;
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
     const data = new FormData(form);
-    const name = String(data.get('name') || '').trim();
-    const email = String(data.get('email') || '').trim();
-    const attendance = String(data.get('attendance') || '');
+    const text = (name: string) => String(data.get(name) ?? '').trim();
+    const attendance = over ? 'note' : text('attendance');
+    const wrong = [
+      showError('attendance', !attendance),
+      showError('name', !text('name')),
+      showError('email', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text('email'))),
+    ].find(Boolean);
+    if (wrong) return wrong.focus();
 
-    let ok = true;
-    if (!name) (showError('name', true), (ok = false));
-    else showError('name', false);
-    if (!isEmail(email)) (showError('email', true), (ok = false));
-    else showError('email', false);
-    if (!attendance) (showError('attendance', true), (ok = false));
-
-    if (!ok) {
-      form
-        .querySelector<HTMLElement>('[aria-invalid="true"], .field__error:not([hidden])')
-        ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      return;
-    }
-
-    const reply = {
-      name,
-      email,
+    const coming = attendance === 'accept';
+    const reply: Reply = {
+      name: text('name'),
+      email: text('email'),
       attendance,
-      guests: String(data.get('guests') || '1'),
-      plusone: String(data.get('plusone') || '').trim(),
-      meal: String(data.get('meal') || ''),
-      song: String(data.get('song') || '').trim(),
-      message: String(data.get('message') || '').trim(),
+      guests: coming ? text('guests') : '',
+      plusone: coming && text('guests') !== '1' ? text('plusone') : '',
+      meal: coming ? text('meal') : '',
+      song: coming ? text('song') : '',
+      message: coming ? '' : text('message'),
     };
     if (!(await saveReply(form, reply))) return;
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify(reply));
     } catch {
-      /* private mode — no problem, the reply still shows */
+      /* storage is off */
     }
-    renderSuccess(reply);
-    success?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    document.dispatchEvent(new Event('party:reply'));
+    showSaved(reply);
+    title.focus();
   });
 
-  resetBtn?.addEventListener('click', () => {
-    success?.setAttribute('hidden', '');
-    form?.removeAttribute('hidden');
-    form?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  success.querySelector('[data-reset]')!.addEventListener('click', () => {
+    form.reset();
+    sync();
+    success.hidden = true;
+    form.hidden = false;
+    form.querySelector<HTMLElement>('input:not(:disabled)')!.focus();
   });
 
-  // If they already replied on this device, greet them with their saved answer.
+  // If they already replied on this device, show the saved answer.
   try {
     const saved = localStorage.getItem(STORE_KEY);
-    if (saved) renderSuccess(JSON.parse(saved));
+    if (saved) showSaved(JSON.parse(saved));
   } catch {
-    /* ignore */
+    /* storage is off */
   }
-  syncPlusOne();
+  sync();
 </script>

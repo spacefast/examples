@@ -1,26 +1,80 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Nav from '../components/Nav.astro';
-import Hero from '../components/Hero.astro';
-import Details from '../components/Details.astro';
-import Schedule from '../components/Schedule.astro';
-import Location from '../components/Location.astro';
+import Building from '../components/Building.astro';
+import Floor from '../components/Floor.astro';
 import Rsvp from '../components/Rsvp.astro';
-import Footer from '../components/Footer.astro';
-import { party } from '../data/party';
+import { dates, details, directions, party, schedule } from '../data/party';
 
-const title = `${party.host} turns 30, ${party.dateLong}`;
-const description = `${party.hostFull} is turning 30. ${party.dateLong}, ${party.timeRange} at ${party.venueName} in ${party.city}. Schedule, directions, and RSVP.`;
+const when = dates();
+const title = `${party.host} turns 30`;
+const description = `${party.hostFull} is turning 30. ${party.timeRange} at ${party.venueName} in ${party.city}. Schedule, directions, and RSVP.`;
 ---
 
 <Layout title={title} description={description}>
-  <Nav />
   <main>
-    <Hero />
-    <Details />
-    <Schedule />
-    <Location />
+    <section class="hero" id="top">
+      <div class="hero-text">
+        <h1>{party.host} turns 30</h1>
+        <div class="hero-facts">
+          <p data-before><strong data-date="long">{when.long}</strong><br />{party.timeRange}<br />{party.venueName}, {party.city}</p>
+          <p data-after hidden><strong><span data-date="full">{when.full}</span>, {party.city}</strong><br />Mia's 30th happened at {party.venueName}. Thanks to everyone who came.</p>
+          <a class="btn" href="#rsvp" data-before>RSVP by <span data-date="replyBy">{when.replyBy}</span></a>
+          <a class="btn" href="#rsvp" data-after hidden>Leave a birthday note</a>
+        </div>
+      </div>
+      <Floor />
+      <div class="hero-foot">
+        <p data-floor-count role="status">Counting guests...</p>
+        <p data-before class="countdown" role="timer" aria-live="off" data-countdown></p>
+      </div>
+    </section>
+
     <Rsvp />
+
+    <section class="night" id="schedule" aria-labelledby="night-title">
+      <h2 id="night-title">The night</h2>
+      <ol>
+        {schedule.map((item) => <li><span>{item.time}</span><div><h3>{item.title}</h3><p>{item.detail}</p></div></li>)}
+      </ol>
+      <dl>
+        {details.map((item) => <div><dt>{item.title}</dt><dd>{item.body}</dd></div>)}
+      </dl>
+    </section>
+
+    <section class="where" id="getting-there" aria-labelledby="where-title">
+      <div>
+        <h2 id="where-title">{party.venueName}</h2>
+        <p class="address">{party.venueFloor}<br />{party.address}</p>
+        <dl>
+          {directions.map((item) => <div><dt>{item.name}</dt><dd>{item.body}</dd></div>)}
+        </dl>
+        <a class="btn btn--night" href={party.mapUrl} target="_blank" rel="noopener">Open in Google Maps</a>
+      </div>
+      <Building />
+    </section>
   </main>
-  <Footer />
+  <footer><p>Post your photos with {party.hashtag}</p></footer>
 </Layout>
+
+<script>
+  import { dates } from '../data/party';
+
+  // The page may have been built long ago, so work the dates out again for today.
+  const when = dates();
+  document.querySelectorAll<HTMLElement>('[data-date]').forEach((node) => {
+    node.textContent = String(when[node.dataset.date as keyof typeof when]);
+  });
+  document.querySelectorAll<HTMLElement>('[data-before]').forEach((node) => (node.hidden = when.over));
+  document.querySelectorAll<HTMLElement>('[data-after]').forEach((node) => (node.hidden = !when.over));
+
+  const clock = document.querySelector<HTMLElement>('[data-countdown]')!;
+  const many = (count: number, unit: string) => `${count} ${unit}${count === 1 ? '' : 's'}`;
+  function tick() {
+    const minutes = Math.floor((when.start - Date.now()) / 60000);
+    clock.textContent = minutes > 0
+      ? `Doors in ${many(Math.floor(minutes / 1440), 'day')}, ${many(Math.floor(minutes / 60) % 24, 'hour')}, ${many(minutes % 60, 'minute')}`
+      : 'Doors are open';
+  }
+  tick();
+  setInterval(tick, 10000);
+</script>

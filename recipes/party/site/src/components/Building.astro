@@ -1,0 +1,17 @@
+---
+// The Foundry Hotel in section: lobby at the street, express elevator, floor 14 on the roof.
+const floors = Array.from({ length: 12 }, (_, i) => 118 + i * 26);
+---
+
+<svg class="building" viewBox="0 0 420 520" role="img" aria-label="Drawing of the building: enter the Foundry Hotel lobby on Greenpoint Avenue and take the express elevator to the 14th-floor rooftop">
+  <path fill="#15185c" d="M70 92h280v382H70z" />
+  <g fill="#ff7a1a">{floors.map((y, row) => [92, 130, 168, 242, 280, 318].map((x, col) => <rect x={x} y={y} width="22" height="14" opacity={(row * 5 + col * 3) % 7 < 2 ? 1 : 0.22} />))}</g>
+  <path fill="#cdb8ff" d="M200 60h30v414h-30z" /><path stroke="#15185c" stroke-width="3" d="M215 60v400" />
+  <rect x="202" y="396" width="26" height="34" fill="#ff7a1a" stroke="#15185c" stroke-width="3" />
+  <g><path fill="#fff" d="M70 78h280v14H70z" />{Array.from({ length: 10 }, (_, i) => <rect x={70 + i * 28} y="78" width="28" height="14" fill={i % 2 ? '#cdb8ff' : '#fff'} stroke="#15185c" stroke-width="2" />)}</g>
+  <path fill="none" stroke="#15185c" stroke-width="3" d="M80 78V28M340 78V28M80 30q65 34 130 4 65 30 130-4" />
+  <g fill="#fff" stroke="#15185c" stroke-width="2">{[104, 132, 160, 188, 236, 264, 292, 318].map((x, i) => <circle cx={x} cy={[41, 48, 49, 43, 41, 47, 46, 38][i]} r="6" />)}</g>
+  <path fill="#fff" d="M186 436h58v38h-58z" /><path stroke="#15185c" stroke-width="3" d="M215 436v38" />
+  <path stroke="#15185c" stroke-width="6" d="M10 477h400" />
+  <g fill="#15185c" font-family="Unbounded, sans-serif" font-weight="800"><text x="362" y="92" font-size="26">14</text><text x="362" y="470" font-size="26">1</text></g>
+</svg>

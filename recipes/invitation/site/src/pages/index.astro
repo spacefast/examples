@@ -1,32 +1,23 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Nav from '../components/Nav.astro';
-import Hero from '../components/Hero.astro';
-import Story from '../components/Story.astro';
-import Details from '../components/Details.astro';
-import Travel from '../components/Travel.astro';
-import Gallery from '../components/Gallery.astro';
-import Registry from '../components/Registry.astro';
-import Rsvp from '../components/Rsvp.astro';
-import Faq from '../components/Faq.astro';
-import Footer from '../components/Footer.astro';
+import Card from '../components/Card.astro';
+import Inserts from '../components/Inserts.astro';
 import { wedding } from '../data/wedding';
 
-const title = `${wedding.partnerA} & ${wedding.partnerB}, ${wedding.dateLong}`;
-const description = `${wedding.partnerAFull} and ${wedding.partnerBFull} are getting married at ${wedding.venue} in ${wedding.city} on ${wedding.dateLong}. Schedule, travel, and RSVP.`;
+const title = `${wedding.partnerA} & ${wedding.partnerB}`;
+const description = `${wedding.partnerAFull} and ${wedding.partnerBFull} are getting married at ${wedding.venue} in ${wedding.city}. Schedule, travel, and RSVP.`;
 ---
 
 <Layout title={title} description={description}>
-  <Nav />
+  <nav aria-label="Sections">
+    <a href="#rsvp">RSVP</a>
+    <a href="#day">The day</a>
+    <a href="#travel">Travel</a>
+    <a href="#gifts">Gifts</a>
+    <a href="#questions">Questions</a>
+  </nav>
   <main>
-    <Hero />
-    <Story />
-    <Details />
-    <Travel />
-    <Gallery />
-    <Registry />
-    <Rsvp />
-    <Faq />
+    <Card />
+    <Inserts />
   </main>
-  <Footer />
 </Layout>

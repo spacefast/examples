@@ -4,28 +4,38 @@ plain HTML & CSS site (a single `index.html`, no framework and no build step).
 **Before you build, ask me these questions in one message and wait for my answers. If I skip anything, choose a sensible default and tell me what you chose:**
 
 1. Whose memorial is this — their full name, the years (born–passed), and a short epitaph or line they lived by?
-2. Share a short life story (a paragraph or two is plenty) and 5–6 photos or moments worth featuring.
+2. Share a short life story with the years that mattered, and one portrait photo if you have one.
 3. What service or celebration details should I include — date, time, place, reception, live stream, and any donation request in lieu of flowers?
 4. Should visitors be able to leave memories, and who will review them before
    they appear?
 
-**Then build a complete, polished, responsive site with:**
+**Then build a complete, responsive page that says very little and says it plainly:**
 
-- A serene **hero**: a framed portrait, their name, the years, and the epitaph centered beneath a thin gold rule.
-- A **life story** section: flowing prose with a drop cap and one pull-quote, followed by a simple vertical timeline of life milestones.
-- A **photo gallery**: a responsive grid of photographs that open in a click-to-enlarge lightbox with captions, keyboard navigation (arrow keys, Escape), and previous/next buttons.
-- A **service & celebration** block: cards for the memorial service, the reception, and a live-stream note (date, time, address, and a "directions" link each), plus an "in lieu of flowers" donation card.
-- A **memory wall**: a few heartfelt seeded memories, and a form (name + message) that validates, shows a gentle thank-you confirmation, and saves each memory privately. It joins the wall once the family approves it.
-- A soft footer with the name, the years, and a single candle motif.
+- The **opening**: one portrait, their name, their years, and a line they used to say set
+  large beside it. If I give you a photo, show it uncropped. If I don't, cut a simple
+  silhouette in SVG. Never use a stock photo of a stranger as the portrait.
+- **Their life** as four to six dated sentences, with the year in the margin.
+- **Service**: before the day, the date, time, address, reception and any live stream, each
+  on its own line with a directions link. After the day, one sentence saying it was held.
+  Follow it with the family's wish for gifts in lieu of flowers.
+- **Memories**: what people wrote, in larger type than the rest of the page, each with the
+  writer's name. No quotation marks, boxes or avatars. Start with a few I give you.
+- **Leave a memory**: a name and a message. Check both, save the memory privately, and say
+  that the family reviews each note before it appears.
+- One small drawing of something that was theirs, such as a pressed flower from their
+  garden. Nothing else decorative.
 
-**Design & content notes:**
+**Design and content notes:**
 
-- Tone is everything: warm and calm, never clinical. Use an ivory/cream base, soft sage green and a muted gold accent, and deep warm-charcoal text. Pair an elegant serif display face (e.g. Cormorant Garamond) for headings with a readable serif (e.g. EB Garamond) for body text.
-- Render the portrait and gallery photographs in soft black-and-white so any source images feel like timeless family archives.
-- Use realistic content based on my answers — never "lorem ipsum". Write the life story, timeline, and seeded memories in a tender, human voice; invent believable details only to fill small gaps.
-- Use real images. Pull free photos that fit, e.g. from picsum (`https://picsum.photos/seed/memorial-1/1200/800?grayscale`, varying the seed) or Unsplash (`soft floral arrangement`, `candle warm memorial light`), and add descriptive `alt` text.
-- No build step — a single `index.html` with embedded CSS and a small script. Make the lightbox and the memory-wall form genuinely work.
-- Keep it accessible (semantic HTML, labelled form fields, keyboard support, focus management in the lightbox, good contrast) and respect `prefers-reduced-motion`.
+- One typeface, EB Garamond, in two or three sizes. Soft white, warm grey text and one
+  muted colour taken from the drawing. A lot of empty space. No cards, icons, slogans,
+  animation or labels above headings.
+- Write the way the family would speak: short, exact, no sentiment for effect. Use my
+  answers and don't invent facts about a real person. Ask me when something is missing.
+- If I give you more photographs, set them one below another with a plain caption.
+- No build step: a single `index.html` with its CSS and a small script.
+- Label the fields, support the keyboard, keep AA contrast, and design the loading, empty
+  and error states of the memories as quietly as the rest.
 
 **Save every memory for real**
 
@@ -37,7 +47,9 @@ plain HTML & CSS site (a single `index.html`, no framework and no build step).
 - Give me an editor-only `/inbox` page and a CSV download.
 - Don't promise an email unless you have set up sending. [The private inbox
   guide](https://spacefast.com/docs/guides/request-inbox) has working code.
-- Test it with `npx --yes spacefast@0.19.0 dev`: submit once signed out, find the row
+- Test it with `npx --yes spacefast@0.19.0 dev`. Open `/index.html`, because this
+  version shows a WordPress page at `/` locally. The published Space serves the
+  homepage at `/`. Submit once signed out, find the row
   in `/inbox` as an editor, and check that a signed-out visitor can't open `/inbox`.
 
 **Add this exact line right before `</body>` so the site carries its badge:**

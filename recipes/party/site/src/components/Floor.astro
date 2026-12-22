@@ -40,19 +40,26 @@ const ranked = tiles.toSorted((a, b) => a.order - b.order);
   const tiles = [...floor.querySelectorAll<SVGPolygonElement>('polygon')];
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  async function readFloor() {
+  // Two reads can overlap and finish out of order, so only the newest one is drawn.
+  let newest = 0;
+  async function readFloor(read: number) {
     const response = await fetch(`/wp-json/spacepress/v1/actions/floor?party=${when.day}`, { signal: AbortSignal.timeout(15000) });
     if (!response.ok) throw new Error(String(response.status));
     const { data } = (await response.json()) as { data: { guests: number } };
+    if (read !== newest) return;
     tiles.forEach((tile) => tile.classList.toggle('lit', Number(tile.dataset.rank) < data.guests));
     const words = data.guests === 0
       ? 'First tile lights up with the first yes.'
       : `${data.guests} ${data.guests === 1 ? 'guest' : 'guests'} on the floor`;
     document.querySelectorAll('[data-floor-count]').forEach((node) => (node.textContent = words));
   }
-  const refresh = () => readFloor().catch(() => {
-    document.querySelectorAll('[data-floor-count]').forEach((node) => (node.textContent = "We couldn't load the guest count."));
-  });
+  const refresh = () => {
+    const read = ++newest;
+    readFloor(read).catch(() => {
+      if (read !== newest) return;
+      document.querySelectorAll('[data-floor-count]').forEach((node) => (node.textContent = "We couldn't load the guest count."));
+    });
+  };
   refresh();
   document.addEventListener('party:reply', refresh);
   onMove(refresh);

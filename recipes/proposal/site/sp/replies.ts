@@ -1,4 +1,4 @@
-import { f, mutation, table } from "spacepress";
+import { f, mutation, query, table } from "spacepress";
 import { HttpError } from "spacepress/server";
 import { tiers } from "./tiers";
 
@@ -10,10 +10,30 @@ export const replies = table(
     signature: f.text().max(120),
     tier: f.text().max(60),
     price: f.integer(),
+    submissionId: f.text().max(36),
     createdAt: f.timestamp().defaultNow(),
   },
   { agents: false, access: { read: "editor", create: false, update: false, delete: false } },
 );
+
+// What the page prints on the signed agreement.
+function signed(row: { id: number; name: string; signature: string; tier: string; price: number; createdAt: string }) {
+  return {
+    reference: `ACME-${String(row.id).padStart(4, "0")}`,
+    name: row.name,
+    signature: row.signature,
+    tier: row.tier,
+    price: row.price,
+    signedAt: row.createdAt,
+  };
+}
+
+// A client who lost the response asks here whether the signature arrived. The ID is a random
+// one that only their browser knows.
+export const receipt = query({ access: "anyone", agents: false }, async (ctx, input: { submissionId: string }) => {
+  const [row] = await ctx.db.system.replies.list({ where: { submissionId: input.submissionId }, limit: 1 });
+  return row ? signed(row) : null;
+});
 
 export const saveReply = mutation(
   { access: "anyone", rateLimit: "10/min", agents: false },
@@ -27,6 +47,7 @@ export const saveReply = mutation(
       signature: input.signature.trim(),
       tier: tier.name,
       price: tier.price,
+      submissionId: input.submissionId,
     };
     if (!reply.name || reply.name.length > 120) {
       throw new HttpError(422, "invalid_input", "Enter a name of 120 characters or fewer.", "/name");
@@ -51,7 +72,7 @@ export const saveReply = mutation(
         );
       }
       const row = await ctx.db.system.replies.create(reply);
-      return { reference: `ACME-${String(row.id).padStart(4, "0")}`, tier: tier.name, price: tier.price };
+      return signed(row);
     });
   },
 );

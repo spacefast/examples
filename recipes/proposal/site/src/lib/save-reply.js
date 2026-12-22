@@ -10,7 +10,8 @@ export async function postReply(answers) {
     fetch("/wp-json/spacepress/v1/actions/saveReply", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...answers, submissionId: lastTry.id }),
+      // The page keeps its own ID, so it can ask for the receipt after a reload.
+      body: JSON.stringify({ submissionId: lastTry.id, ...answers }),
       signal: AbortSignal.timeout(15000),
     }).catch(() => {
       throw new Error(offline);
@@ -29,7 +30,7 @@ export async function postReply(answers) {
 }
 
 // Returns the stored result, or null after showing the reason under the form.
-export async function saveReply(form, answers) {
+export async function saveReply(form, answers, send = postReply) {
   const button = form.querySelector("[type=submit]");
   let note = form.querySelector("[data-save-error]");
   if (!note) {
@@ -42,7 +43,7 @@ export async function saveReply(form, answers) {
   note.textContent = "";
   button.disabled = true;
   try {
-    return await postReply(answers);
+    return await send(answers);
   } catch (error) {
     note.textContent = error.message;
     return null;

@@ -178,7 +178,7 @@
   const form = $("register-form");
   // The weekend ended under an open form. Keep what was typed and say what the button does now.
   function explain() {
-    if (!form.elements.name.value) return;
+    if (!form.elements.name.value && !form.elements.email.value) return;
     $("moved").textContent = over
       ? `This hackathon has ended, and only the ${year + 1} waitlist is open. Check your details and select "Join waitlist".`
       : `This hackathon has ended, so this form now registers you for ${saturday}, ${year}. Check your details and select "Register".`;

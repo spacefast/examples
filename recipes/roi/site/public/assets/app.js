@@ -18,9 +18,9 @@
     const costPerTicket = tickets > 0 ? spend / tickets : 0;
     const gross = resolved * costPerTicket;
     const fee = team * PRICE_PER_SEAT;
-    // Whole dollars, so every line adds up. Below zero is a loss. Under a dollar, count in
-    // cents, so a small loss never reads as breaking even.
-    const unit = Math.round(gross - fee) ? usd : cents;
+    // Whole dollars, so every line adds up. Below zero is a loss. Under ten dollars, count in
+    // cents, so a small amount isn't rounded away.
+    const unit = Math.abs(gross - fee) < 10 ? cents : usd;
     const net = unit === usd ? Math.round(gross - fee) : Math.round((gross - fee) * 100) / 100 || 0;
     return {
       team, spend, tickets, resolved, costPerTicket, gross, fee, net,

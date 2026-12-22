@@ -160,6 +160,8 @@
 
   function press(key) {
     if (busy || state.status !== "playing") return;
+    // The first letter after midnight belongs to the new word.
+    if (!practice && !typed && !state.guesses.length && state.index !== todayIndex()) dealToday();
     if (key === "ENTER") return submit();
     if (key === "BACK") typed = typed.slice(0, -1);
     else if (typed.length < LETTERS) typed += key;

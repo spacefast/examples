@@ -244,8 +244,8 @@
     const way = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[event.key];
     if (!way) return;
     event.preventDefault();
-    const { monthly, most } = plan();
-    setMonthly(Math.min(most, Math.max(0, monthly + way * Math.max(1, niceStep(most / 200)))));
+    const { target, n, monthly, most } = plan();
+    setMonthly(Math.min(most, Math.max(0, monthly + way * Math.max(1, niceStep(target / n / 150)))));
   });
 
   /* ----------------------------- words ----------------------------- */

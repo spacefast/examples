@@ -36,6 +36,7 @@
   });
   form.addEventListener("submit", function (event) {
     event.preventDefault();
+    showToday(); // midnight may have passed, so refresh the earliest date
     var fields = ["name", "email", "date", "guests"].map(function (key) { return form.elements[key]; });
     var wrong = fields.filter(function (field) {
       var bad = !field.checkValidity() || !field.value.trim();

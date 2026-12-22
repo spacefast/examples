@@ -158,15 +158,19 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
   </main>
 
   <script>
-    import { saveReply } from '../lib/save-reply.js';
+    import { postReply, saveReply } from '../lib/save-reply.js';
 
-    type Signed = { reference: string; tier: string; price: number };
-    // What was signed, kept as it read that day even if the proposal is edited later.
-    type Acceptance = Signed & { name: string; signature: string; date: string; sent: string; until: string };
+    type Signed = { reference: string; tier: string; price: number; name: string; signature: string; signedAt: string };
+    // The dates on the letter that was signed, kept even if the proposal is edited later.
+    type Letter = { sent: string; until: string };
+    type Acceptance = Signed & Letter;
+    // A signature that was sent but not confirmed yet. The server may already have it.
+    type Attempt = Letter & { submissionId: string; answers: string };
 
     const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
     const main = byId('top');
     const KEY = `proposal-signed-${main.dataset.no}`; // a new proposal needs a new signature
+    const TRY_KEY = `proposal-try-${main.dataset.no}`;
     const form = byId<HTMLFormElement>('sign-form');
     const accepted = byId('accepted');
     const options = [...document.querySelectorAll<HTMLInputElement>('[name=tier]')];
@@ -226,17 +230,38 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
       write('sent', record.sent);
       write('until', record.until);
       byId('signed').textContent = record.signature;
-      byId('stamp').querySelector('span')!.textContent = record.date;
+      const date = longDate(new Date(record.signedAt));
+      byId('stamp').querySelector('span')!.textContent = date;
       byId('accepted-body').textContent =
-        `${record.name} accepted the ${record.tier} option (${money(record.price)}) on ${record.date}. Reference ${record.reference}.`;
+        `${record.name} accepted the ${record.tier} option (${money(record.price)}) on ${date}. Reference ${record.reference}.`;
       form.hidden = true;
       accepted.hidden = false;
       options.forEach((option) => (option.disabled = true));
     };
 
+    let attempt: Attempt | null = null;
+    try { attempt = JSON.parse(localStorage.getItem(TRY_KEY) ?? 'null'); } catch {}
+
+    // Asks whether that signature arrived. This works after the proposal has expired too.
+    const receipt = async (): Promise<Signed | null> => {
+      if (!attempt) return null;
+      const response = await fetch(`/wp-json/spacepress/v1/actions/receipt?submissionId=${attempt.submissionId}`, { signal: AbortSignal.timeout(15000) }).catch(() => null);
+      if (!response?.ok) throw new Error("We couldn't save that. Check your connection and try again.");
+      return (await response.json()).data;
+    };
+    const finish = (signed: Signed) => {
+      const record: Acceptance = { ...signed, sent: attempt!.sent, until: attempt!.until };
+      attempt = null;
+      try {
+        localStorage.setItem(KEY, JSON.stringify(record));
+        localStorage.removeItem(TRY_KEY);
+      } catch {}
+      show(record);
+    };
+
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      if (expired()) return open(); // it ran out while the page was open
+      if (expired() && !attempt) return open(); // it ran out while the page was open
       const failed = [
         fail('name-input', value('name-input') ? '' : 'Enter your full name.'),
         fail('email-input', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value('email-input')) ? '' : 'Enter a valid email address.'),
@@ -248,22 +273,20 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
         return;
       }
       const answers = { name: value('name-input'), email: value('email-input'), signature: value('sign-input'), tier: picked().value, price: priceOf(picked()) };
-      const signed: Signed | null = await saveReply(form, answers);
-      if (!signed) return;
-      const record: Acceptance = {
-        reference: signed.reference,
-        tier: signed.tier,
-        price: signed.price,
-        name: answers.name,
-        signature: answers.signature,
-        date: longDate(new Date()),
-        sent: longDate(sent),
-        until: longDate(until),
-      };
-      try { localStorage.setItem(KEY, JSON.stringify(record)); } catch {}
-      show(record);
-      accepted.classList.add('is-new');
-      accepted.focus();
+      const signed: Signed | null = await saveReply(form, answers, async () => {
+        const earlier = await receipt();
+        if (earlier || expired()) return earlier;
+        const key = JSON.stringify(answers);
+        const submissionId = attempt?.answers === key ? attempt.submissionId : crypto.randomUUID();
+        attempt = { submissionId, answers: key, sent: longDate(sent), until: longDate(until) };
+        try { localStorage.setItem(TRY_KEY, JSON.stringify(attempt)); } catch {}
+        return postReply({ ...answers, submissionId });
+      });
+      if (signed) {
+        finish(signed);
+        accepted.classList.add('is-new');
+        accepted.focus();
+      } else if (!form.querySelector('[data-save-error]')!.textContent) open(); // expired, and nothing was signed
     });
 
     byId('reset').addEventListener('click', () => {
@@ -287,7 +310,13 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
     let saved: Acceptance | null = null;
     try { saved = JSON.parse(localStorage.getItem(KEY) ?? 'null'); } catch {}
     if (saved?.reference) show(saved);
-    else open();
+    else {
+      open();
+      receipt().then((signed) => signed && finish(signed)).catch(() => {
+        form.hidden = false; // it may have arrived, so let them ask again
+        byId('expired').hidden = true;
+      });
+    }
 
     byId('print').addEventListener('click', () => print());
   </script>

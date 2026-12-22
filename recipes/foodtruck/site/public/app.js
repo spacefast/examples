@@ -183,7 +183,7 @@
       name: form.elements.name.value,
       email: form.elements.email.value,
       date: form.elements.date.value,
-      guests: form.elements.guests.value,
+      guests: form.elements.guests.value && String(Number(form.elements.guests.value)),
       message: form.elements.message.value,
     };
     saveReply(form, answers).then(function (result) {

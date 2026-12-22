@@ -54,7 +54,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; align-item
 .intro li { display: flex; align-items: center; gap: 10px; }
 .intro i { width: 20px; height: 20px; background: var(--blue); }
 .intro i.present { background: var(--orange); border-radius: 50%; }
-@container (max-height: 170px) { /* a short phone */
+@container (max-height: 210px) { /* a short window */
   .intro { gap: 6px; }
   .intro p { max-width: none; font-size: 1.0625rem; }
   .intro ul { gap: 0; }

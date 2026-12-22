@@ -114,7 +114,8 @@ async function check(slug, port, browser) {
     const alert = page.getByText("We couldn't save that. Check your connection and try again.");
     await alert.waitFor();
     assert.ok(await form.isVisible(), "The form disappeared without a saved reply");
-    const saved = page.waitForResponse(action);
+    // A retry sends the form again, or asks for the receipt of the first try.
+    const saved = page.waitForResponse(/\/actions\/(saveReply|receipt)/);
     await form.locator("[type=submit]").click();
     assert.equal((await saved).status(), 200);
     await alert.waitFor({ state: "hidden" });

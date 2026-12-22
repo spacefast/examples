@@ -12,8 +12,8 @@ import Faq from '../components/Faq.astro';
 import Footer from '../components/Footer.astro';
 import { wedding } from '../data/wedding';
 
-const title = `${wedding.partnerA} & ${wedding.partnerB} — ${wedding.dateLong}`;
-const description = `${wedding.partnerA} and ${wedding.partnerB} are getting married at ${wedding.venue} in ${wedding.city} on ${wedding.dateLong}. RSVP, travel, registry, and all the details.`;
+const title = `${wedding.partnerA} & ${wedding.partnerB}, ${wedding.dateLong}`;
+const description = `${wedding.partnerAFull} and ${wedding.partnerBFull} are getting married at ${wedding.venue} in ${wedding.city} on ${wedding.dateLong}. Schedule, travel, and RSVP.`;
 ---
 
 <Layout title={title} description={description}>

@@ -70,10 +70,11 @@ Run the commands from the project root so Spacefast includes
 `out/_redirects` and `out/_headers` before publishing.
 
 ```sh
-npx --yes spacefast@0.17.0 build
-npx --yes spacefast@0.17.0 publish --wait
+npx --yes spacefast@0.19.0 build
+npx --yes spacefast@0.19.0 publish --wait
 ```
 
-Give me the published URL. For an unclaimed Space, share the preview link,
-claim link and claim instructions with me privately. Keep `.spacefast/`
-out of Git.
+Give me the published URL. If I'm not signed in, the CLI starts a temporary
+account. Its Spaces are private and expire, so tell me to run
+`npx --yes spacefast@0.19.0 open --dashboard` and add my email before I share
+the link. Keep `.spacefast/` out of Git.

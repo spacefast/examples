@@ -5,7 +5,7 @@ export function Header({ theme, onToggleTheme }) {
   return (
     <header className="site-header">
       <div className="container site-header-inner">
-        <Link to="/" className="brand" aria-label={`${SITE_TITLE} — home`}>
+        <Link to="/" className="brand" aria-label={SITE_TITLE}>
           <span className="brand-mark" aria-hidden="true">¶</span>
           <span className="brand-text">
             <span className="brand-title">{SITE_TITLE}</span>

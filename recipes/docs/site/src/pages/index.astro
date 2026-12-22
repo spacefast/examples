@@ -27,26 +27,23 @@ function TodoList() {
 }`;
 
 const features = [
-  { icon: '🔒', title: 'Type-safe by default', body: 'Collections are generic. Inserts, queries, and results are fully inferred — no codegen, no decorators.' },
-  { icon: '⚡', title: 'Reactive queries', body: 'Call .live() on any query and subscribe. Ledger recomputes only what changed and emits the new result.' },
-  { icon: '💾', title: 'Local-first', body: 'Pluggable IndexedDB and localStorage adapters keep data on the device and survive reloads and offline use.' },
-  { icon: '🪶', title: '4 kB, zero deps', body: 'The whole core is 4 kB min+gzip with no runtime dependencies. Tree-shakeable down to what you import.' },
-  { icon: '🧩', title: 'Framework bindings', body: 'First-party hooks for React, Vue, and Svelte. The core is framework-agnostic and works in plain JS too.' },
-  { icon: '🚚', title: 'Safe migrations', body: 'Version your schema and ship migration steps. Ledger upgrades stored data on load, in order, exactly once.' },
+  { title: 'Type-safe by default', body: 'Collections are generic. Inserts, queries, and results are inferred from your TypeScript types.' },
+  { title: 'Reactive queries', body: 'Call .live() on any query and subscribe. Ledger recomputes affected queries and emits when results change.' },
+  { title: 'Local-first', body: 'IndexedDB and localStorage adapters keep data on the device across reloads and offline sessions.' },
+  { title: '4 kB, zero dependencies', body: 'The core is 4 kB min+gzip with no runtime dependencies and supports tree-shaking.' },
+  { title: 'Framework bindings', body: 'Includes hooks for React, Vue, and Svelte. The core also runs in plain JavaScript.' },
+  { title: 'Schema migrations', body: 'Version your schema and register upgrade functions. Ledger runs each pending step once on load.' },
 ];
 ---
 
 <Base title="Overview" description={site.blurb}>
   <main id="main">
     <section class="wrap hero">
-      <span class="hero__pill">
-        <b>{site.currentVersion}</b> · local-first state for TypeScript
-      </span>
-      <h1>Reactive data for web apps, <span class="grad">in 4 kilobytes.</span></h1>
+      <h1>Reactive data for web apps in 4 kB</h1>
       <p>{site.blurb}</p>
 
       <div class="hero__cta">
-        <a class="btn btn--primary" href="/getting-started/">Get started →</a>
+        <a class="btn btn--primary" href="/getting-started/">Read quickstart</a>
         <a class="btn btn--ghost" href="/api/">API reference</a>
       </div>
 
@@ -59,7 +56,7 @@ const features = [
       <figure class="hero-figure">
         <img
           src="https://images.unsplash.com/photo-1542831371-29b0f74f9713?auto=format&fit=crop&w=1400&q=70"
-          alt="A code editor on a dark theme showing TypeScript source on a developer's screen"
+          alt="Source code in a dark editor"
           loading="eager"
           width="1400"
           height="700"
@@ -69,15 +66,12 @@ const features = [
 
     <section class="wrap section">
       <div class="section__head">
-        <span class="eyebrow">Why Ledger</span>
-        <h2>A data layer that gets out of your way</h2>
-        <p>Everything you need to model, query, and persist app state — without dragging in a database server or a megabyte of client code.</p>
+        <h2>Core capabilities</h2>
       </div>
       <div class="features">
         {
           features.map((f) => (
             <div class="feature">
-              <div class="feature__ico" aria-hidden="true">{f.icon}</div>
               <h3>{f.title}</h3>
               <p>{f.body}</p>
             </div>
@@ -89,13 +83,12 @@ const features = [
     <section class="wrap section">
       <div class="showcase">
         <div class="showcase__copy">
-          <span class="eyebrow">Quick look</span>
-          <h2>Define a collection, write a live query</h2>
-          <p>Ledger queries are plain functions over typed records. Add <code>.live()</code> and you get a subscription that stays in sync as data changes — no manual invalidation.</p>
+          <h2>Define a collection and subscribe</h2>
+          <p>Queries are typed functions over records. Call <code>.live()</code> to subscribe to changes automatically.</p>
           <ul class="checklist">
-            <li>Full type inference from your record types</li>
-            <li>Chainable <code>where</code> / <code>sort</code> / <code>limit</code></li>
-            <li>Fine-grained updates — subscribers fire only when their result changes</li>
+            <li>Type inference from record definitions</li>
+            <li>Chainable <code>where</code>, <code>sort</code>, and <code>limit</code></li>
+            <li>Subscribers fire only when the query result changes</li>
           </ul>
         </div>
         <CodeBlock code={quickExample} lang="ts" file="todos.ts" />
@@ -106,13 +99,12 @@ const features = [
       <div class="showcase">
         <CodeBlock code={reactExample} lang="tsx" file="TodoList.tsx" />
         <div class="showcase__copy">
-          <span class="eyebrow">Framework bindings</span>
-          <h2>One hook, zero boilerplate</h2>
-          <p>The React binding turns any live query into reactive component state. The same query works untouched on the server, in a worker, or in plain JavaScript.</p>
+          <h2>Use queries in components</h2>
+          <p>The React binding connects a live query to component state. The same query runs on the server, in a worker, or in plain JavaScript.</p>
           <ul class="checklist">
-            <li>Hooks for React, Vue, and Svelte</li>
-            <li>Automatic subscribe / unsubscribe on mount</li>
-            <li>SSR-safe — queries run anywhere</li>
+            <li>Bindings for React, Vue, and Svelte</li>
+            <li>Subscribes on mount and unsubscribes on unmount</li>
+            <li>Safe for server-side rendering</li>
           </ul>
         </div>
       </div>
@@ -121,36 +113,34 @@ const features = [
         <div class="stat"><b>4 kB</b><span>min + gzip</span></div>
         <div class="stat"><b>0</b><span>dependencies</span></div>
         <div class="stat"><b>100%</b><span>typed API</span></div>
-        <div class="stat"><b>MIT</b><span>licensed</span></div>
+        <div class="stat"><b>MIT</b><span>license</span></div>
       </div>
     </section>
 
     <section class="wrap section">
       <div class="section__head">
-        <span class="eyebrow">Start here</span>
-        <h2>Pick a path</h2>
-        <p>Whether you're wiring up your first store or migrating a production schema, there's a short guide for it.</p>
+        <h2>Guides and reference</h2>
       </div>
       <div class="next-steps">
         <a class="next-card" href="/getting-started/">
           <h3>Getting started</h3>
-          <p>Install, create a store, and render your first reactive list in five minutes.</p>
-          <span class="next-card__arrow">Read the guide →</span>
+          <p>Install Ledger, create a store, and render a reactive list.</p>
+          <span class="next-card__arrow">Read guide</span>
         </a>
         <a class="next-card" href="/guides/reactive-queries/">
           <h3>Reactive queries</h3>
-          <p>Filters, sorting, derived queries, and how live subscriptions stay efficient.</p>
-          <span class="next-card__arrow">Learn queries →</span>
+          <p>Filter, sort, derive queries, and subscribe to changes.</p>
+          <span class="next-card__arrow">Read guide</span>
         </a>
         <a class="next-card" href="/guides/persistence/">
           <h3>Persistence</h3>
-          <p>Keep data on the device with the IndexedDB and localStorage adapters.</p>
-          <span class="next-card__arrow">Persist data →</span>
+          <p>Store data locally with the IndexedDB and localStorage adapters.</p>
+          <span class="next-card__arrow">Read guide</span>
         </a>
         <a class="next-card" href="/api/">
           <h3>API reference</h3>
-          <p>Every function, option, and return type — with copy-paste examples.</p>
-          <span class="next-card__arrow">Browse the API →</span>
+          <p>Functions, options, and return types with examples.</p>
+          <span class="next-card__arrow">Open reference</span>
         </a>
       </div>
     </section>
@@ -165,7 +155,7 @@ const features = [
     const text = document.querySelector('[data-install]')?.textContent || '';
     navigator.clipboard?.writeText(text).then(() => {
       const prev = installBtn.textContent;
-      installBtn.textContent = 'Copied!';
+      installBtn.textContent = 'Copied';
       setTimeout(() => (installBtn.textContent = prev), 1400);
     });
   });
@@ -176,7 +166,7 @@ const features = [
       const code = btn.closest('.codeblock')?.querySelector('pre')?.innerText || '';
       navigator.clipboard?.writeText(code).then(() => {
         const prev = btn.textContent;
-        btn.textContent = 'Copied!';
+        btn.textContent = 'Copied';
         setTimeout(() => (btn.textContent = prev), 1400);
       });
     });

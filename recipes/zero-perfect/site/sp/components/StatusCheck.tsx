@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 
 export function StatusCheck() {
-  const [message, setMessage] = useState("Not checked yet.");
+  const [message, setMessage] = useState("Checking status...");
 
   async function check() {
     try {
@@ -10,9 +10,9 @@ export function StatusCheck() {
       if (!response.ok) throw new Error("HTTP " + response.status);
       const { items, checkedAt } = await response.json();
       const time = new Date(checkedAt).toLocaleTimeString();
-      setMessage(`Working. ${items.open} open and ${items.done} done at ${time}.`);
+      setMessage(`Online. ${items.open} open, ${items.done} done (checked ${time}).`);
     } catch {
-      setMessage("The list didn't answer. Check your connection and try again.");
+      setMessage("Could not reach the list. Check your connection and try again.");
     }
   }
 

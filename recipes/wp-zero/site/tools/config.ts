@@ -12,7 +12,7 @@ export const WORDPRESS_URL = process.env.WORDPRESS_URL || "https://wordpress.org
 /** The publication. Used in the masthead and page titles. */
 export const SITE_NAME = "Broadsheet";
 
-export const SITE_TAGLINE = "Dispatches from the open web, republished statically.";
+export const SITE_TAGLINE = "News and dispatches from WordPress.org.";
 
 /** One accent. Everything else is paper, ink, and a rule or two. */
 export const ACCENT = "#d9410b";

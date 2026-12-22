@@ -18,7 +18,7 @@ export const property = {
   mlsId: "LJ-2406-1428",
   propertyType: "Single Family Residence",
   tagline:
-    "A reimagined coastal contemporary perched above the cove — walls of glass, an infinity pool, and whitewater views that run the length of the home.",
+    "Coastal contemporary rebuilt in 2019 above La Jolla Cove, with pocketing glass walls, an infinity pool, and ocean views across three levels.",
 };
 
 export const gallery = [
@@ -75,32 +75,32 @@ export const gallery = [
 export const highlights = [
   {
     title: "Chef's kitchen",
-    body: "Calacatta marble waterfall island, dual Sub-Zero refrigeration, a 48\" Wolf range, and a walk-in pantry that doubles as a butler's station.",
+    body: "Calacatta marble waterfall island, dual Sub-Zero refrigerators, a 48\" Wolf range, and a walk-in butler's pantry.",
     icon: "kitchen",
   },
   {
     title: "Ocean-view primary suite",
-    body: "A private floor with a sitting room, dual walk-in closets, and a wrap terrace that frames whitewater views from the cove to the horizon.",
+    body: "Full upper-level primary suite with a sitting room, dual walk-in closets, and a wrap terrace facing the Pacific.",
     icon: "bed",
   },
   {
-    title: "Infinity pool & spa",
-    body: "A negative-edge pool and raised spa appear to spill toward the Pacific, with an outdoor kitchen and a sunken fire lounge alongside.",
+    title: "Infinity pool and spa",
+    body: "Negative-edge pool and raised spa overlooking the water, beside an outdoor kitchen and sunken fire lounge.",
     icon: "pool",
   },
   {
     title: "Walls of glass",
-    body: "Fleetwood pocketing sliders dissolve the line between the great room and the terrace, opening the entire main level to the sea breeze.",
+    body: "Fleetwood pocketing sliders open the main-level living and dining area directly onto the ocean terrace.",
     icon: "glass",
   },
   {
-    title: "Smart & efficient",
-    body: "Owned 14.2 kW solar, a Tesla Powerwall, Lutron lighting, and full-home Control4 automation keep running costs low and comfort high.",
+    title: "Solar and home systems",
+    body: "Owned 14.2 kW solar array, Tesla Powerwall battery, Lutron lighting, and Control4 automation.",
     icon: "bolt",
   },
   {
-    title: "Wellness wing",
-    body: "A glass-fronted gym, an infrared sauna, and a temperature-controlled 600-bottle wine room anchor the lower level.",
+    title: "Lower-level wellness wing",
+    body: "Glass-fronted gym, infrared sauna, media lounge, and a temperature-controlled 600-bottle wine room.",
     icon: "spa",
   },
 ];
@@ -123,7 +123,7 @@ export const features = [
 export const neighborhood = {
   name: "Lower Hermosa, La Jolla",
   blurb:
-    "Tucked between the village and the shoreline, this pocket of La Jolla trades nothing on convenience. The cove and the tide pools are a five-minute walk; Girard Avenue's cafés, galleries, and the farmers market are minutes by foot. Mornings here are for sea-lion barks and a flat white at Bird Rock Coffee Roasters; evenings belong to the green flash over the water from your own terrace.",
+    "Between La Jolla Village and the shoreline. La Jolla Cove and the tide pools are a five-minute walk; Girard Avenue cafés, galleries, and the farmers market are under a mile away.",
   walkScore: 84,
   points: [
     ["La Jolla Cove", "0.4 mi"],
@@ -137,13 +137,13 @@ export const neighborhood = {
 
 export const agent = {
   name: "Marisol Vega",
-  title: "Founding Partner · DRE #01984472",
+  title: "Founding Partner, DRE #01984472",
   brokerage: "Coastline & Co. Realty",
   phone: "(858) 555-0142",
   phoneHref: "tel:+18585550142",
   email: "marisol@coastlineco.com",
   blurb:
-    "Marisol has represented La Jolla's coastal properties for sixteen years and lives three streets from this one. She'll meet you at the door — no call center, no handoff.",
+    "Marisol has represented coastal properties in La Jolla for sixteen years and lives three blocks from this house.",
   headshot: U("1573496359142-b8d87734a5a2", 320),
 };
 

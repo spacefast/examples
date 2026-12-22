@@ -98,7 +98,7 @@
     };
     if (isOpen) {
       badge.classList.remove("shut");
-      badge.innerHTML = '<span class="pulse"></span> Open now · until ' + fmt(todayHours[1]);
+      badge.innerHTML = '<span class="pulse"></span> Open now until ' + fmt(todayHours[1]);
     } else {
       badge.classList.add("shut");
       // find next opening day
@@ -110,15 +110,15 @@
           var when = (i === 1) ? "tomorrow" : names[d];
           // opening later today?
           if (i === 0) when = "today";
-          nextLabel = "Opens " + when + " at " + fmt(HOURS[d][0]);
+          nextLabel = "opens " + when + " at " + fmt(HOURS[d][0]);
           break;
         }
       }
       // opening later today (closed before open time)
       if (todayHours && mins < todayHours[0]) {
-        nextLabel = "Opens today at " + fmt(todayHours[0]);
+        nextLabel = "opens today at " + fmt(todayHours[0]);
       }
-      badge.innerHTML = '<span class="pulse"></span> Closed now · ' + nextLabel;
+      badge.innerHTML = '<span class="pulse"></span> Closed now, ' + nextLabel;
     }
   }
 

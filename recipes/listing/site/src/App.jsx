@@ -37,7 +37,7 @@ export default function App() {
           <a href="#estimate">Estimate</a>
           <a href="#floorplan">Floor plan</a>
           <a href="#tour" className="topnav__cta">
-            Book a tour
+            Request a tour
           </a>
         </nav>
       </header>
@@ -54,7 +54,7 @@ export default function App() {
           <div className="hero__scrim" />
           <div className="hero__inner">
             <p className="hero__status">
-              <span className="dot" /> {property.status} · {property.propertyType}
+              <span className="dot" /> {property.status}, {property.propertyType}
             </p>
             <h1 className="hero__title">{property.address}</h1>
             <p className="hero__sub">{property.cityState}</p>
@@ -70,10 +70,10 @@ export default function App() {
             </div>
             <div className="hero__actions">
               <a href="#tour" className="btn btn--primary">
-                Schedule a tour
+                Request a tour
               </a>
               <a href="#gallery" className="btn btn--ghost">
-                View {gallery.length + 26} photos
+                View {gallery.length} photos
               </a>
             </div>
           </div>
@@ -84,25 +84,22 @@ export default function App() {
 
         {/* INTRO */}
         <section id="intro" className="section section--intro">
-          <p className="eyebrow">The story</p>
           <p className="intro-lede">{property.tagline}</p>
           <p className="intro-body">
-            Set on a quiet bluff in lower La Jolla, 1428 Vista Del Mar was taken
-            to the studs in 2019 and rebuilt as a glass-and-oak contemporary that
-            lives entirely toward the water. The main level is one continuous
-            room — kitchen, dining, and living flowing through pocketing sliders
-            onto a terrace and an infinity pool that read as a single plane of
-            blue. Upstairs, a full-floor primary suite claims the best of the
-            view; below, a wellness wing keeps the household's gym, sauna, and
-            wine close at hand.
+            Taken to the studs in 2019 on a bluff in lower La Jolla, 1428 Vista
+            Del Mar pairs white oak floors with floor-to-ceiling ocean glass.
+            The main level combines kitchen, dining, and living space opening
+            through pocketing sliders onto the terrace and infinity pool.
+            Upstairs holds the full-floor primary suite and three bedrooms; the
+            lower level houses the gym, infrared sauna, wine room, and guest
+            suite.
           </p>
         </section>
 
         {/* HIGHLIGHTS */}
         <section id="highlights" className="section" aria-labelledby="hl-h">
           <div className="section-head">
-            <p className="eyebrow">Highlights</p>
-            <h2 id="hl-h">What makes it special</h2>
+            <h2 id="hl-h">Highlights</h2>
           </div>
           <div className="hl-grid">
             {highlights.map((h) => (
@@ -120,8 +117,7 @@ export default function App() {
         {/* FEATURES TABLE */}
         <section className="section section--tint" aria-labelledby="feat-h">
           <div className="section-head">
-            <p className="eyebrow">The details</p>
-            <h2 id="feat-h">Facts &amp; features</h2>
+            <h2 id="feat-h">Facts and features</h2>
           </div>
           <dl className="feat-grid">
             {features.map(([k, v]) => (
@@ -153,7 +149,7 @@ export default function App() {
               <strong>Type</strong> {property.propertyType}
             </p>
             <p>
-              <strong>Built</strong> {property.yearBuilt} ·{" "}
+              <strong>Built</strong> {property.yearBuilt},{" "}
               {property.sqft.toLocaleString()} sq ft
             </p>
             <p>

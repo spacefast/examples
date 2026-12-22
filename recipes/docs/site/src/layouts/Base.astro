@@ -9,7 +9,7 @@ interface Props {
   description?: string;
 }
 const { title, description = site.blurb } = Astro.props;
-const fullTitle = title === 'Overview' ? `${site.name} — ${site.tagline}` : `${title} · ${site.name} docs`;
+const fullTitle = title === 'Overview' ? `${site.name}: ${site.tagline}` : `${title} | ${site.name} docs`;
 ---
 
 <!doctype html>
@@ -39,8 +39,8 @@ const fullTitle = title === 'Overview' ? `${site.name} — ${site.tagline}` : `$
     <a class="skip-link" href="#main">Skip to content</a>
 
     <div class="verbanner" data-verbanner role="status">
-      <span>You're viewing the <b data-verlabel>v2.3</b> docs.</span>
-      <button type="button" data-verlatest>Switch to latest →</button>
+      <span>Viewing <b data-verlabel>v2.3</b> docs.</span>
+      <button type="button" data-verlatest>Switch to latest</button>
     </div>
 
     <TopNav />

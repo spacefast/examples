@@ -15,7 +15,7 @@ const {
   current = '',
 } = Astro.props;
 
-const pageTitle = title ? `${title} — ${site.title}` : `${site.title} — ${site.tagline}`;
+const pageTitle = title ? `${title}, ${site.title}` : site.title;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
@@ -68,10 +68,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 
     <header class="site-header">
       <div class="wrap wrap--wide site-header__inner">
-        <a class="brand" href="/" aria-label={`${site.title} — home`}>
+        <a class="brand" href="/" aria-label={`${site.title} home`}>
           <span class="brand__dot" aria-hidden="true"></span>
           {site.title}
-          <span class="brand__sub">/ a writing &amp; dev blog</span>
         </a>
         <nav class="nav" aria-label="Primary">
           {
@@ -88,8 +87,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
             class="theme-toggle"
             type="button"
             id="theme-toggle"
-            aria-label="Toggle color theme"
-            title="Toggle light / dark"
+            aria-label="Switch color theme"
+            title="Switch color theme"
           >
             <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" stroke-linecap="round" stroke-linejoin="round" />
@@ -109,7 +108,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 
     <footer class="site-footer">
       <div class="wrap wrap--wide site-footer__inner">
-        <span>© {new Date().getFullYear()} {site.author.name}. Written in plain Markdown.</span>
+        <span>© {new Date().getFullYear()} {site.author.name}</span>
         <div class="footer-social">
           {site.social.map((s) => <a href={s.href} rel="me noopener">{s.label}</a>)}
         </div>

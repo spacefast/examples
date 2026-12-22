@@ -54,7 +54,7 @@ Build me a **portfolio site for my brand &amp; web design studio** as a vanilla-
 - Give me an editor-only `/inbox` page and a CSV download.
 - Don't promise an email unless you have set up sending. [The private inbox
   guide](https://spacefast.com/docs/guides/request-inbox) has working code.
-- Test it with `npx --yes spacefast@0.17.0 dev`: submit once signed out, find the row
+- Test it with `npx --yes spacefast@0.19.0 dev`: submit once signed out, find the row
   in `/inbox` as an editor, and check that a signed-out visitor can't open `/inbox`.
 
 **Add this exact line right before `</body>` so the site carries its badge:**
@@ -70,10 +70,11 @@ Publish the project folder, so the pages and the form's server code go live toge
 Check the files for private data and leave out credentials and local state.
 
 ```sh
-npx --yes spacefast@0.17.0 check .
-npx --yes spacefast@0.17.0 publish . --wait
+npx --yes spacefast@0.19.0 check .
+npx --yes spacefast@0.19.0 publish . --wait
 ```
 
-Give me the published URL. For an unclaimed Space, share the preview link,
-claim link and claim instructions with me privately. Keep `.spacefast/`
-out of Git.
+Give me the published URL. If I'm not signed in, the CLI starts a temporary
+account. Its Spaces are private and expire, so tell me to run
+`npx --yes spacefast@0.19.0 open --dashboard` and add my email before I share
+the link. Keep `.spacefast/` out of Git.

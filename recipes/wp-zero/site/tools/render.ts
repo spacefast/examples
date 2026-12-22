@@ -86,10 +86,10 @@ function masthead(source: URL): string {
         <span class="masthead-rule" aria-hidden="true"></span>
         <form class="search" role="search" data-search>
           <label for="q">Search articles</label>
-          <input id="q" name="q" type="search" placeholder="Search articles…" autocomplete="off">
+          <input id="q" name="q" type="search" placeholder="Search articles" autocomplete="off">
         </form>
         <p class="source-note">
-          Words from <a href="${escapeHtml(source.href)}" rel="noopener">${escapeHtml(source.host)}</a>
+          From <a href="${escapeHtml(source.href)}" rel="noopener">${escapeHtml(source.host)}</a>
         </p>
       </div>
     </header>
@@ -105,27 +105,10 @@ function colophon(source: URL): string {
   return `<footer class="colophon">
       <div class="shell colophon-grid">
         <div>
-          <h2>Static half</h2>
+          <h2>${escapeHtml(SITE_NAME)}</h2>
           <p>
-            Every word and image on this page was pulled from
-            <a href="${escapeHtml(source.href)}" rel="noopener">${escapeHtml(source.host)}</a>
-            through the WordPress REST API when the site was built, and written to a flat
-            file. No server ran to show it to you.
-          </p>
-        </div>
-        <div>
-          <h2>Live half</h2>
-          <p>
-            The reaction bar and the search box talk to server code published alongside
-            these files. It keeps a private table of reactions, tells open pages when one
-            changes, and searches the articles from this build.
-          </p>
-        </div>
-        <div>
-          <h2>Colophon</h2>
-          <p>
-            Built with <a href="https://spacefast.com" rel="noopener">Spacefast</a>. Content
-            belongs to its authors.
+            Articles from <a href="${escapeHtml(source.href)}" rel="noopener">${escapeHtml(source.host)}</a>.
+            Content belongs to its authors.
           </p>
         </div>
       </div>
@@ -160,7 +143,7 @@ function tags(names: string[]): string {
   return `<p class="tags">${names
     .slice(0, 3)
     .map((name) => escapeHtml(name))
-    .join(" · ")}</p>`;
+    .join(", ")}</p>`;
 }
 
 export function renderIndex(articles: Article[], source: URL): string {
@@ -172,7 +155,6 @@ export function renderIndex(articles: Article[], source: URL): string {
 
         <article class="lead">
           <div>
-            <p class="kicker">Lead story</p>
             <h2><a href="${articleUrl(lead)}">${escapeHtml(lead.title)}</a></h2>
             <p>${escapeHtml(lead.excerpt)}</p>
             ${byline(lead)}
@@ -182,7 +164,7 @@ export function renderIndex(articles: Article[], source: URL): string {
           </a>
         </article>
 
-        <h2 class="section-head">More from the wire</h2>
+        <h2 class="section-head">More stories</h2>
         <div class="cards">
 ${rest
   .map(
@@ -201,7 +183,7 @@ ${rest
       </div>`;
 
   return page({
-    title: `${SITE_NAME} — ${SITE_TAGLINE}`,
+    title: SITE_NAME,
     description: SITE_TAGLINE,
     source,
     body,
@@ -219,12 +201,12 @@ function reactionBar(article: Article): string {
   );
   return `<section class="island reactions" aria-labelledby="reactions" data-article="${escapeHtml(article.slug)}">
           <p class="reactions-lede">
-            <span class="reactions-title" id="reactions">Was this any good?</span>
-            <span class="reactions-hint">No sign-in. Counts update live for everyone reading right now.</span>
+            <span class="reactions-title" id="reactions">Reactions</span>
+            <span class="reactions-hint">Updates live without signing in.</span>
           </p>
           <div class="reaction-buttons" role="group" aria-label="React to this article">${buttons.join("")}
           </div>
-          <p class="reactions-status" role="status" data-status>Reading reactions…</p>
+          <p class="reactions-status" role="status" data-status>Loading reactions</p>
         </section>`;
 }
 
@@ -237,7 +219,7 @@ export function renderArticle(article: Article, source: URL): string {
 
   const body = `      <article class="shell article">
         <div class="article-header">
-          <a class="back" href="/">← ${escapeHtml(SITE_NAME)}</a>
+          <a class="back" href="/">Back to ${escapeHtml(SITE_NAME)}</a>
           ${tags(article.categories)}
           <h1>${escapeHtml(article.title)}</h1>
           <p class="standfirst">${escapeHtml(article.excerpt)}</p>
@@ -257,7 +239,7 @@ ${article.contentHtml}
       </article>`;
 
   return page({
-    title: `${article.title} — ${SITE_NAME}`,
+    title: `${article.title} | ${SITE_NAME}`,
     description: article.excerpt.slice(0, 180),
     source,
     body,

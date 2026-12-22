@@ -67,7 +67,7 @@ export function seedTasks() {
       { id: "s1", title: "Reproduce on Pixel 6a", done: true },
       { id: "s2", title: "Add retry + regression test", done: true },
     ],
-    comments: [{ id: "c1", author: "m_theo", text: "Nice — crash-free sessions back to 99.9%.", at: day(-4) }],
+    comments: [{ id: "c1", author: "m_theo", text: "Crash-free sessions are back to 99.9%.", at: day(-4) }],
   });
 
   // ---- In Review ----
@@ -103,7 +103,7 @@ export function seedTasks() {
       { id: "s1", title: "Cursor schema + endpoint", done: true },
       { id: "s2", title: "Client infinite-scroll wiring", done: false },
     ],
-    comments: [{ id: "c1", author: "m_theo", text: "Pulling this into the client now — looks clean.", at: day(0) }],
+    comments: [{ id: "c1", author: "m_theo", text: "Pulling this into the client now. Looks clean.", at: day(0) }],
   });
 
   // ---- In Progress ----
@@ -124,7 +124,7 @@ export function seedTasks() {
       { id: "s4", title: "Empty state (first week)", done: false },
     ],
     comments: [
-      { id: "c1", author: "m_mara", text: "Spacing on the stat tiles is 4px tight — bumped the spec.", at: day(-1) },
+      { id: "c1", author: "m_mara", text: "Spacing on the stat tiles was 4px tight; updated the spec.", at: day(-1) },
     ],
   });
   push({
@@ -172,7 +172,7 @@ export function seedTasks() {
       { id: "s1", title: "Confirm HealthKit entitlement", done: false },
       { id: "s2", title: "Permission priming screen", done: false },
     ],
-    comments: [{ id: "c1", author: "m_dani", text: "Keep this read-only for v1 — no writing back to Health.", at: day(-1) }],
+    comments: [{ id: "c1", author: "m_dani", text: "Keep this read-only for v1, no writing back to Health.", at: day(-1) }],
   });
   push({
     title: "Referral loop: 'invite a focus buddy'",
@@ -238,7 +238,7 @@ export function seedTasks() {
     description:
       "A few users report check-ins that silently fail to sync on the subway. Add offline queue + conflict resolution; reproduce with a throttled connection first.",
     subtasks: [],
-    comments: [{ id: "c1", author: "m_sam", text: "Two App Store reviews mention this — worth bumping.", at: day(-3) }],
+    comments: [{ id: "c1", author: "m_sam", text: "Two App Store reviews mention this. Worth bumping.", at: day(-3) }],
   });
 
   return t;

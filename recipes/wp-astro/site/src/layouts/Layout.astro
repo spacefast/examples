@@ -8,7 +8,7 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
-const pageTitle = title ? `${title} — ${BLOG_TITLE}` : `${BLOG_TITLE} — ${TAGLINE}`;
+const pageTitle = title ? `${title} | ${BLOG_TITLE}` : BLOG_TITLE;
 const pageDesc = description ?? TAGLINE;
 
 // The site URL the API lives on, for the "view source" pill in the header.
@@ -51,25 +51,12 @@ const rootStyle = `--accent:${ACCENT};--accent-ink:${accentInk};`;
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <div class="buildnote">
-      <div class="wrap buildnote__inner">
-        <span class="buildnote__chips" aria-hidden="true">
-          <span>WordPress</span><span>Astro</span><span class="is-accent">Spacefast</span>
-        </span>
-        <p>
-          Content from <strong>WordPress</strong>, rendered statically with
-          <strong>Astro</strong> at build time, hosted on <strong>Spacefast</strong>.
-        </p>
-      </div>
-    </div>
-
     <header class="site-header">
       <div class="wrap site-header__bar">
-        <a class="brand" href="/" aria-label={`${BLOG_TITLE} home`}>
+        <a class="brand" href="/" aria-label={BLOG_TITLE}>
           <span class="brand__mark" aria-hidden="true">{initial}</span>
           <span>
             <span class="brand__name">{BLOG_TITLE}</span>
-            <span class="brand__tag">{TAGLINE}</span>
           </span>
         </a>
         <a class="source-pill" href={wpSite} target="_blank" rel="noopener">
@@ -86,13 +73,8 @@ const rootStyle = `--accent:${ACCENT};--accent-ink:${accentInk};`;
     <footer class="site-footer">
       <div class="wrap site-footer__inner">
         <span>
-          © {new Date().getFullYear()} {BLOG_TITLE}. Posts pulled from the
-          <a href={wpSite} target="_blank" rel="noopener">WordPress REST API</a>.
-        </span>
-        <span>
-          Built with <a href="https://astro.build" target="_blank" rel="noopener">Astro</a> ·
-          Published on
-          <a href="https://spacefast.com" target="_blank" rel="noopener">Spacefast</a>
+          © {new Date().getFullYear()} {BLOG_TITLE}. Source:{' '}
+          <a href={wpSite} target="_blank" rel="noopener">{wpHost}</a>.
         </span>
       </div>
     </footer>

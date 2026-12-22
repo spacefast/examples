@@ -26,7 +26,7 @@ export const saveReply = mutation(
   async (ctx, input: { name: string; message: string; submissionId: string }) => {
     const reply = { name: input.name.trim(), message: input.message.trim() };
     if (!reply.name || reply.name.length > 120) {
-      throw new HttpError(422, "invalid_input", "Add a name of 120 characters or fewer.", "/name");
+      throw new HttpError(422, "invalid_input", "Enter a name of 120 characters or fewer.", "/name");
     }
     if (reply.message.length < 3 || reply.message.length > 2000) {
       throw new HttpError(422, "invalid_input", "Write between 3 and 2000 characters.", "/message");

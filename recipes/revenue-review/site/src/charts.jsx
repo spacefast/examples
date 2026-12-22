@@ -203,7 +203,7 @@ export function MrrMovement({ months, data, showNet }) {
                   return (
                     <rect key={s.key} x={x} y={yTop} width={groupW} height={Math.max(1, h)}
                       fill={s.color} className="mrr-bar"
-                      onMouseEnter={(e) => t.show(<><strong>{m} · {s.label}</strong><span>{currencyK(v)} MRR</span></>, e)}
+                      onMouseEnter={(e) => t.show(<><strong>{m}, {s.label}</strong><span>{currencyK(v)} MRR</span></>, e)}
                       onMouseMove={t.move} onMouseLeave={t.hide} />
                   );
                 } else {
@@ -214,7 +214,7 @@ export function MrrMovement({ months, data, showNet }) {
                   return (
                     <rect key={s.key} x={x} y={yTop} width={groupW} height={Math.max(1, h)}
                       fill={s.color} className="mrr-bar"
-                      onMouseEnter={(e) => t.show(<><strong>{m} · {s.label}</strong><span>{currencyK(v)} MRR</span></>, e)}
+                      onMouseEnter={(e) => t.show(<><strong>{m}, {s.label}</strong><span>{currencyK(v)} MRR</span></>, e)}
                       onMouseMove={t.move} onMouseLeave={t.hide} />
                   );
                 }
@@ -240,7 +240,7 @@ export function MrrMovement({ months, data, showNet }) {
             const x = padL + i * (groupW + gap) + groupW / 2;
             return (
               <circle key={m} cx={x} cy={yPos(netByMonth[i])} r="3.5" className="net-dot"
-                onMouseEnter={(e) => t.show(<><strong>{m} · Net new</strong><span>{currencyK(netByMonth[i])} MRR</span></>, e)}
+                onMouseEnter={(e) => t.show(<><strong>{m}, Net new</strong><span>{currencyK(netByMonth[i])} MRR</span></>, e)}
                 onMouseMove={t.move} onMouseLeave={t.hide} />
             );
           })}
@@ -294,7 +294,7 @@ export function CohortHeatmap({ cohorts, maxMonths }) {
                   style={{ width: cell, background: color(v) }}
                   onMouseEnter={(e) =>
                     v != null &&
-                    t.show(<><strong>{row.label} · month {i}</strong><span>{v}% retained</span></>, e)
+                    t.show(<><strong>{row.label}, month {i}</strong><span>{v}% retained</span></>, e)
                   }
                   onMouseMove={t.move}
                   onMouseLeave={t.hide}

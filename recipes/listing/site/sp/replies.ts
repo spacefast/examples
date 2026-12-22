@@ -26,18 +26,18 @@ export const saveReply = mutation(
       time: input.time.trim(),
       message: input.message.trim(),
     };
-    if (!reply.name) throw new HttpError(422, "invalid_input", "Tell us your name.", "/name");
+    if (!reply.name) throw new HttpError(422, "invalid_input", "Enter your name.", "/name");
     if (reply.name.length > 120) {
       throw new HttpError(422, "invalid_input", "Use 120 characters or fewer.", "/name");
     }
-    if (!reply.phone) throw new HttpError(422, "invalid_input", "Add a phone number.", "/phone");
+    if (!reply.phone) throw new HttpError(422, "invalid_input", "Enter a phone number.", "/phone");
     if (reply.phone.length > 40) {
       throw new HttpError(422, "invalid_input", "Use 40 characters or fewer.", "/phone");
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reply.email) || reply.email.length > 191) {
       throw new HttpError(422, "invalid_input", "Enter a valid email address.", "/email");
     }
-    if (!reply.date) throw new HttpError(422, "invalid_input", "Pick a date.", "/date");
+    if (!reply.date) throw new HttpError(422, "invalid_input", "Choose a date.", "/date");
     if (reply.date.length > 40) {
       throw new HttpError(422, "invalid_input", "Use 40 characters or fewer.", "/date");
     }

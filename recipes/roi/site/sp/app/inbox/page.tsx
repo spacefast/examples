@@ -15,8 +15,8 @@ export default async function Inbox() {
         <a href="/inbox/export">Download CSV</a>
       </header>
       <Live id="replies">
-        {rows.length === 0 && <p>Nothing here yet. New replies appear as they arrive.</p>}
-        {rows.length === 100 && <p>Showing the newest 100. The CSV has every reply.</p>}
+        {rows.length === 0 && <p>No report requests yet. New requests appear here as they arrive.</p>}
+        {rows.length === 100 && <p>Showing the newest 100. The CSV has every request.</p>}
         <ul>
           {rows.map((row) => (
             <li key={row.id}>
@@ -25,6 +25,7 @@ export default async function Inbox() {
                 <div><dt>Email</dt><dd>{row.email}</dd></div>
                 {row.company && <div><dt>Company</dt><dd>{row.company}</dd></div>}
                 {row.savings && <div><dt>Estimated savings</dt><dd>{row.savings}</dd></div>}
+                <div><dt>Received</dt><dd>{row.createdAt} UTC</dd></div>
               </dl>
             </li>
           ))}

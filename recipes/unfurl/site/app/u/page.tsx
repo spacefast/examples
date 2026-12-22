@@ -16,26 +16,25 @@ export const dynamic = "force-dynamic";
 type SearchParams = Promise<{ url?: string | string[] }>;
 
 const ERROR_TITLES: Record<string, string> = {
-  missing_url: "No URL given",
-  invalid_url: "That doesn't look like a URL",
+  missing_url: "No URL provided",
+  invalid_url: "Invalid URL",
   unsupported_scheme: "Unsupported scheme",
   blocked_host: "Blocked host",
   blocked_address: "Blocked address",
   unresolvable_host: "Host not found",
   too_many_redirects: "Too many redirects",
-  timeout: "The site timed out",
-  upstream_error: "The site returned an error",
-  not_html: "Not a web page",
-  fetch_failed: "Couldn't reach that site",
+  timeout: "Request timed out",
+  upstream_error: "Site returned an error",
+  not_html: "Not an HTML page",
+  fetch_failed: "Could not reach site",
 };
 
 const ERROR_TIPS: Record<string, string> = {
-  blocked_host: "Private and internal hosts are refused so this server can't be used as a proxy.",
-  blocked_address:
-    "Private, loopback, and link-local addresses are refused so this server can't be used as a proxy.",
-  unsupported_scheme: "Only http and https URLs are fetched.",
-  timeout: "The fetch gives up after 8 seconds. Try again, or try a different page.",
-  too_many_redirects: "Redirects are followed at most 3 hops, and every hop is re-checked.",
+  blocked_host: "Private and internal hosts are blocked.",
+  blocked_address: "Private, loopback, and link-local addresses are blocked.",
+  unsupported_scheme: "Only http and https URLs are supported.",
+  timeout: "Requests time out after 8 seconds. Try again or test another URL.",
+  too_many_redirects: "At most 3 redirects are followed, and each hop is validated.",
 };
 
 function firstParam(value: string | string[] | undefined): string {
@@ -48,11 +47,11 @@ export async function generateMetadata({
   searchParams: SearchParams;
 }): Promise<Metadata> {
   const target = firstParam((await searchParams).url);
-  if (!target) return { title: "Unfurl a link" };
+  if (!target) return { title: "Unfurl link" };
   try {
-    return { title: `${new URL(target).hostname.replace(/^www\./, "")} — unfurled` };
+    return { title: `${new URL(target).hostname.replace(/^www\./, "")} preview` };
   } catch {
-    return { title: "Unfurl a link" };
+    return { title: "Unfurl link" };
   }
 }
 
@@ -68,15 +67,15 @@ export default async function Result({ searchParams }: { searchParams: SearchPar
     failure =
       error instanceof UnfurlError
         ? { code: error.code, message: error.message }
-        : { code: "fetch_failed", message: "Something went wrong unfurling that URL." };
+        : { code: "fetch_failed", message: "Could not unfurl that URL." };
   }
 
   return (
     <main className="page" id="main">
       <div className="result-head">
-        <h1>{result ? `Preview of ${result.domain}` : "Couldn't unfurl that"}</h1>
+        <h1>{result ? `Preview for ${result.domain}` : "Could not unfurl link"}</h1>
         <a className="back-link" href="/">
-          ← Unfurl another
+          Unfurl another
         </a>
       </div>
 
@@ -86,9 +85,8 @@ export default async function Result({ searchParams }: { searchParams: SearchPar
             <div className="notice">
               <h2>No preview metadata</h2>
               <p>
-                <code>{result.domain}</code> answered {result.status}, but the page carries no
-                OpenGraph tags, no Twitter-card tags, and no title. Chat apps would show a bare link
-                too.
+                <code>{result.domain}</code> returned {result.status}, but no Open Graph tags,
+                Twitter Card tags, or title were found. Chat apps show a bare link for this page.
               </p>
             </div>
           ) : (
@@ -96,7 +94,7 @@ export default async function Result({ searchParams }: { searchParams: SearchPar
           )
         ) : (
           <div className="notice">
-            <h2>{ERROR_TITLES[failure?.code ?? "fetch_failed"] ?? "Couldn't unfurl that"}</h2>
+            <h2>{ERROR_TITLES[failure?.code ?? "fetch_failed"] ?? "Could not unfurl link"}</h2>
             <p>{failure?.message}</p>
             {failure && ERROR_TIPS[failure.code] ? (
               <p className="notice-tip">{ERROR_TIPS[failure.code]}</p>
@@ -107,15 +105,13 @@ export default async function Result({ searchParams }: { searchParams: SearchPar
 
       {result ? (
         <details className="raw">
-          <summary>Raw JSON from GET /api/unfurl</summary>
+          <summary>Raw JSON (GET /api/unfurl)</summary>
           <pre>{JSON.stringify(result, null, 2)}</pre>
         </details>
       ) : null}
 
       <p className="rendered-note">
-        This card was rendered on the server during this request — view source and the title and
-        description are already in the HTML. The same data is available as JSON at{" "}
-        <code>/api/unfurl?url=…</code>.
+        JSON endpoint: <code>/api/unfurl?url=https://example.com</code>
       </p>
     </main>
   );

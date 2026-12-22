@@ -7,8 +7,8 @@ interface Props {
   description?: string;
 }
 const {
-  title = `${meta.project} — Proposal for ${meta.preparedFor}`,
-  description = `A ${meta.project.toLowerCase()} proposal prepared by ${meta.preparedBy} for ${meta.preparedFor}. Scope, timeline, pricing, and a one-click accept.`,
+  title = `${meta.project} for ${meta.preparedFor}`,
+  description = `${meta.project} proposal from ${meta.preparedBy} for ${meta.preparedFor}. Scope, schedule, pricing, and sign-off.`,
 } = Astro.props;
 ---
 

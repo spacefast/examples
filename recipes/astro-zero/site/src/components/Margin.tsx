@@ -133,7 +133,7 @@ export default function Margin({ post }: { post: string }) {
         {!thread && !offline && <Skeleton />}
         {thread && comments.length === 0 && (
           <p class="thread-state">
-            Nothing in the margin yet. Being first is the good slot — everyone reads the top comment.
+            No notes in the margin yet. Leave the first one below.
           </p>
         )}
         {thread && thread.total > comments.length && (
@@ -179,7 +179,7 @@ export default function Margin({ post }: { post: string }) {
             name="body"
             ref={bodyRef}
             maxLength={bodyMax}
-            placeholder="Say the thing."
+            placeholder="Write a note"
             readOnly={posting}
             value={body}
             onInput={(event) => setBody(event.currentTarget.value)}
@@ -203,8 +203,8 @@ export default function Margin({ post }: { post: string }) {
       </form>
 
       <p class="identity">
-        You're commenting as a guest, with no account or email. Comments are public. This browser
-        remembers which comments and reactions are yours.
+        Guest commenting, no account required. Comments are public. This browser
+        remembers which notes and reactions are yours.
       </p>
     </>
   );

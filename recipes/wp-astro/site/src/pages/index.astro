@@ -10,27 +10,21 @@ const [lead, ...rest] = posts;
 
 <Layout>
   <section class="wrap masthead">
-    <h1>{TAGLINE}</h1>
-    <p>
-      The Spacefast WordPress client brings in the latest posts when Astro builds
-      the magazine. Each story opens as a static page.
-    </p>
+    <h1>Front page</h1>
+    <p>{TAGLINE}</p>
   </section>
 
   <div class="wrap">
     {
       posts.length === 0 ? (
-        <p class="empty">No posts came back from the WordPress API. Check the API base in <code>src/config.ts</code>.</p>
+        <p class="empty">No posts available right now.</p>
       ) : (
-        <>
-          <p class="section-label">Latest from the blog</p>
-          <div class="grid">
-            {lead && <PostCard post={lead} lead />}
-            {rest.map((post) => (
-              <PostCard post={post} />
-            ))}
-          </div>
-        </>
+        <div class="grid">
+          {lead && <PostCard post={lead} lead />}
+          {rest.map((post) => (
+            <PostCard post={post} />
+          ))}
+        </div>
       )
     }
   </div>

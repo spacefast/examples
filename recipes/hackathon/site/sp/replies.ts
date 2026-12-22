@@ -22,7 +22,7 @@ export const saveReply = mutation(
       school: input.school.trim(),
       experience: input.experience.trim(),
     };
-    if (!reply.name) throw new HttpError(422, "invalid_input", "Tell us your name.", "/name");
+    if (!reply.name) throw new HttpError(422, "invalid_input", "Enter your name.", "/name");
     if (reply.name.length > 120) {
       throw new HttpError(422, "invalid_input", "Use 120 characters or fewer.", "/name");
     }

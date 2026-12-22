@@ -40,9 +40,8 @@ const toc = [
   <!-- ======================= HERO ======================= -->
   <header class="hero">
     <div class="wrap hero-inner">
-      <p class="hero-kicker num">Annual community survey · {meta.year} edition</p>
       <h1 class="hero-title">
-        The State of the<br /><span class="grad">Indie Web</span>
+        The state of the<br /><span class="grad">indie web {meta.year}</span>
       </h1>
       <p class="hero-lede">{meta.tagline}</p>
 
@@ -58,12 +57,12 @@ const toc = [
       </ul>
 
       <p class="hero-by">
-        Published by <a href={meta.publisherUrl}>{meta.publisher}</a> · Fieldwork
-        {meta.fieldStart}–{meta.fieldEnd}
+        Published by <a href={meta.publisherUrl}>{meta.publisher}</a>, fieldwork
+        {meta.fieldStart} to {meta.fieldEnd}.
       </p>
 
-      <a href="#methodology" class="hero-scroll" aria-label="Scroll to the report">
-        Read the report <span aria-hidden="true">↓</span>
+      <a href="#methodology" class="hero-scroll">
+        Read the report
       </a>
     </div>
     <div class="hero-photo" aria-hidden="true"></div>
@@ -89,7 +88,6 @@ const toc = [
     <!-- ==================== METHODOLOGY ==================== -->
     <section id="methodology" class="section">
       <div class="wrap reveal">
-        <p class="eyebrow">01 — Methodology</p>
         <h2 class="section-title">How this survey was run</h2>
         <div class="prose">
           {methodology.map((p) => <p>{p}</p>)}
@@ -119,11 +117,10 @@ const toc = [
     <section id="demographics" class="section">
       <div class="wrap">
         <div class="reveal">
-          <p class="eyebrow">02 — Who answered</p>
-          <h2 class="section-title">A community of mostly one</h2>
+          <h2 class="section-title">Who answered</h2>
           <p class="lede">
-            The 2025 respondent is, more than ever, a single person: experienced,
-            full-stack, and running their own shop. Here is the shape of who showed up.
+            Most respondents work alone or on teams under ten, with six or more
+            years building for the web.
           </p>
         </div>
 
@@ -131,7 +128,7 @@ const toc = [
           <div class="panel reveal">
             <div class="panel-head">
               <h3>Years building for the web</h3>
-              <span class="panel-sub">single choice</span>
+              <span class="panel-sub">Single choice</span>
             </div>
             <BarChart bars={experience.bars} unit={experience.unit} />
           </div>
@@ -139,7 +136,7 @@ const toc = [
           <div class="panel reveal">
             <div class="panel-head">
               <h3>Team size</h3>
-              <span class="panel-sub">single choice</span>
+              <span class="panel-sub">Single choice</span>
             </div>
             <DonutChart slices={companySize.slices} centerLabel={companySize.centerLabel} />
           </div>
@@ -147,15 +144,15 @@ const toc = [
           <div class="panel reveal">
             <div class="panel-head">
               <h3>Primary role</h3>
-              <span class="panel-sub">single choice</span>
+              <span class="panel-sub">Single choice</span>
             </div>
             <DonutChart slices={role.slices} centerLabel={role.centerLabel} />
           </div>
 
           <div class="panel reveal">
             <div class="panel-head">
-              <h3>Where they're based</h3>
-              <span class="panel-sub">top responses</span>
+              <h3>Where respondents live</h3>
+              <span class="panel-sub">Top responses</span>
             </div>
             <HBarChart bars={countries.bars} unit={countries.unit} />
           </div>
@@ -167,25 +164,24 @@ const toc = [
     <section id="tools" class="section">
       <div class="wrap">
         <div class="reveal">
-          <p class="eyebrow">03 — Tools & frameworks</p>
-          <h2 class="section-title">Used a lot ≠ loved a lot</h2>
+          <h2 class="section-title">Framework usage vs. satisfaction</h2>
           <p class="lede">
-            We asked which tools people reached for this year, and — separately —
-            which they'd happily use again. The gap between the two is the whole story:
-            React leads on reach, but the lighter, newer tools own satisfaction.
+            We asked which tools respondents used in {meta.year} and whether they
+            would pick each one again. React still leads reach; smaller tools lead
+            satisfaction.
           </p>
         </div>
         <div class="panel reveal">
           <div class="panel-head">
-            <h3>Usage vs. would-use-again</h3>
-            <span class="panel-sub">sorted by satisfaction</span>
+            <h3>Usage vs. would use again</h3>
+            <span class="panel-sub">Sorted by satisfaction</span>
           </div>
           <ToolBars tools={tools} />
         </div>
         <p class="callout reveal">
-          <strong>The takeaway in one line:</strong> Astro (92%), Svelte (89%), and HTMX
-          (86%) top satisfaction; React (61%) and Next.js (58%) sit at the bottom despite
-          leading usage — and "no framework at all" climbed to 44%.
+          Astro (92%), Svelte (89%), and HTMX (86%) rank highest for repeat use.
+          React (61%) and Next.js (58%) sit lowest despite leading usage, while
+          Vanilla JS reached 44%.
         </p>
       </div>
     </section>
@@ -194,25 +190,23 @@ const toc = [
     <section id="hosting" class="section">
       <div class="wrap">
         <div class="reveal">
-          <p class="eyebrow">04 — Hosting & deployment</p>
-          <h2 class="section-title">The static-first wave</h2>
+          <h2 class="section-title">Where sites get deployed</h2>
           <p class="lede">
-            Where do indie builders actually ship? Share of respondents who deployed to
-            each platform at least once this year, with the change since the 2024 survey.
+            Share of respondents who shipped to each host at least once in {meta.year},
+            compared with 2024.
           </p>
         </div>
         <div class="panel reveal">
           <div class="panel-head">
-            <h3>Platforms shipped to this year</h3>
-            <span class="panel-sub">% of respondents · Δ vs 2024</span>
+            <h3>Platforms shipped to in {meta.year}</h3>
+            <span class="panel-sub">% of respondents, change vs 2024</span>
           </div>
           <HostingBars hosts={hosting} />
         </div>
         <p class="callout reveal">
-          <strong>Mover of the year:</strong> Cloudflare Pages (+7), with a cohort of
-          newer static hosts — including first-year entrant Spacefast at 18% — chipping
-          away at the incumbents. The recurring write-in: <em>"I want to push files and
-          get a URL, not configure a platform."</em>
+          Cloudflare Pages posted the largest gain (+7 points), and Spacefast
+          entered the survey at 18%. Respondents repeatedly asked to upload built
+          files for a URL without configuring a platform.
         </p>
       </div>
     </section>
@@ -221,17 +215,16 @@ const toc = [
     <section id="pain" class="section">
       <div class="wrap">
         <div class="reveal">
-          <p class="eyebrow">05 — Pain points</p>
-          <h2 class="section-title">What keeps indie builders up at night</h2>
+          <h2 class="section-title">Top pain points</h2>
           <p class="lede">
-            Respondents picked up to three. Churn and burnout top the list — and notice
-            how many of the leaders are about the <em>person</em>, not the code.
+            Respondents chose up to three. Framework churn leads, followed closely
+            by solo burnout and finding paying customers.
           </p>
         </div>
         <div class="panel reveal">
           <div class="panel-head">
             <h3>Biggest pain points</h3>
-            <span class="panel-sub">pick up to 3 · votes</span>
+            <span class="panel-sub">Pick up to 3, vote count</span>
           </div>
           <PainPoints items={painPoints} />
         </div>
@@ -242,12 +235,10 @@ const toc = [
     <section id="sentiment" class="section">
       <div class="wrap">
         <div class="reveal">
-          <p class="eyebrow">06 — Sentiment</p>
-          <h2 class="section-title">Tired, but optimistic</h2>
+          <h2 class="section-title">Sentiment on the web platform</h2>
           <p class="lede">
-            Six statements about the web platform, each on a five-point agree/disagree
-            scale. The bars diverge from a shared centre line — agreement to the right,
-            disagreement to the left.
+            Six statements rated on a five-point scale. Agreement extends right
+            from the centre line; disagreement extends left.
           </p>
         </div>
         <div class="panel reveal">
@@ -260,11 +251,9 @@ const toc = [
     <section id="takeaways" class="section">
       <div class="wrap">
         <div class="reveal">
-          <p class="eyebrow">07 — Editor's takeaways</p>
-          <h2 class="section-title">What changed since last year</h2>
+          <h2 class="section-title">What changed since 2024</h2>
           <p class="lede">
-            Four things we can't stop thinking about, from <strong>{meta.editor}</strong>,
-            editor of {meta.publisher}.
+            Notes from <strong>{meta.editor}</strong>, editor of {meta.publisher}.
           </p>
         </div>
         <div class="takeaways">
@@ -289,11 +278,9 @@ const toc = [
     <section id="appendix" class="section">
       <div class="wrap">
         <div class="reveal">
-          <p class="eyebrow">08 — Appendix</p>
           <h2 class="section-title">Full respondent counts</h2>
           <p class="lede">
-            Raw numbers behind every chart above, for anyone who wants to check our math
-            or cite a figure.
+            Raw counts behind each chart above.
           </p>
         </div>
         <div class="appendix-grid">
@@ -328,32 +315,26 @@ const toc = [
       <div class="foot-share">
         <h2 class="foot-title">Share the report</h2>
         <p>
-          Found a number worth arguing about? Send it to a friend who builds on the
-          side. The full {meta.year} dataset is open and the methodology is above.
+          All {meta.year} figures and methodology are open to cite.
         </p>
         <div class="foot-actions">
           <a
             class="btn btn-primary"
             href={`https://bsky.app/intent/compose?text=${encodeURIComponent(
-              'The State of the Indie Web 2025 is out — 4,812 solo builders on tools, hosting, and burnout.'
+              'The State of the Indie Web 2025: 4,812 solo builders on tools, hosting, and burnout.'
             )}`}
             target="_blank"
             rel="noopener"
           >
             Share on Bluesky
           </a>
-          <a class="btn btn-ghost" href="#methodology">Back to top ↑</a>
+          <a class="btn btn-ghost" href="#methodology">Back to top</a>
         </div>
       </div>
       <div class="foot-meta">
-        <p class="num">{meta.respondents.toLocaleString()} respondents · {meta.countries} countries</p>
+        <p class="num">{meta.respondents.toLocaleString()} respondents across {meta.countries} countries</p>
         <p>
-          © {meta.year} {meta.publisher}. An independent, reader-supported survey of the
-          indie web. Numbers are self-reported and rounded.
-        </p>
-        <p class="foot-built">
-          Built with Astro · published on
-          <a href="https://spacefast.com">Spacefast</a>.
+          © {meta.year} {meta.publisher}. Reader-supported survey. Figures are self-reported and rounded.
         </p>
       </div>
     </div>

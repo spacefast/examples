@@ -233,7 +233,7 @@
 
   function submitGuess() {
     var r = state.guesses.length;
-    if (current.length < COLS) { toast("Not enough letters"); shakeRow(r); return; }
+    if (current.length < COLS) { toast("Need five letters"); shakeRow(r); return; }
     if (!VALID.has(current)) { toast("Not in word list"); shakeRow(r); return; }
 
     var guess = current;
@@ -272,8 +272,8 @@
     if (won) {
       state.status = "won";
       rowEl(r).classList.add("win");
-      var praise = ["Genius", "Magnificent", "Impressive", "Splendid", "Great", "Phew"];
-      setTimeout(function () { toast(praise[r] || "Solved!", 2200); }, 200);
+      var praise = ["In one", "Sharp", "Clean", "Solid", "Close", "Just in time"];
+      setTimeout(function () { toast(praise[r] || "Solved", 2200); }, 200);
       recordResult(true, r + 1);
       setTimeout(openStats, 1700);
     } else if (state.guesses.length >= ROWS) {
@@ -344,7 +344,7 @@
         return s === "correct" ? "🟩" : s === "present" ? "🟨" : "⬛";
       }).join("");
     }).join("\n");
-    return head + "\n\n" + grid + "\n\nplay at lexicle.example";
+    return head + "\n\n" + grid;
   }
 
   function share() {
@@ -358,7 +358,7 @@
   function copyShare(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(
-        function () { toast("Copied to clipboard"); },
+        function () { toast("Result copied"); },
         function () { fallbackCopy(text); }
       );
     } else { fallbackCopy(text); }
@@ -369,8 +369,8 @@
     ta.style.position = "fixed"; ta.style.opacity = "0";
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand("copy"); toast("Copied to clipboard"); }
-    catch (e) { toast("Press to copy"); }
+    try { document.execCommand("copy"); toast("Result copied"); }
+    catch (e) { toast("Could not copy result"); }
     ta.remove();
   }
 
@@ -397,7 +397,7 @@
     buildBoard();
     paintKeyboard();
     closeModal();
-    toast("Practice word — good luck!", 1600);
+    toast("Practice round. Does not count toward stats.", 1800);
   }
 
   // ---- Modals ---------------------------------------------------------

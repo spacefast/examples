@@ -106,18 +106,18 @@
       };
       var ok = true;
 
-      if (!data.name) { setError("name", "Tell us your name."); ok = false; }
+      if (!data.name) { setError("name", "Enter your name."); ok = false; }
       else setError("name", "");
 
-      if (!data.email) { setError("email", "We need an email to reply."); ok = false; }
-      else if (!validEmail(data.email)) { setError("email", "That email looks off."); ok = false; }
+      if (!data.email) { setError("email", "Enter an email address."); ok = false; }
+      else if (!validEmail(data.email)) { setError("email", "Enter a valid email address."); ok = false; }
       else setError("email", "");
 
-      if (!data["project-type"]) { setError("project-type", "Pick what you need."); ok = false; }
+      if (!data["project-type"]) { setError("project-type", "Select a project type."); ok = false; }
       else setError("project-type", "");
 
-      if (!data.message) { setError("message", "A sentence or two is plenty."); ok = false; }
-      else if (data.message.length < 10) { setError("message", "Give us a little more to go on."); ok = false; }
+      if (!data.message) { setError("message", "Enter a short project description."); ok = false; }
+      else if (data.message.length < 10) { setError("message", "Write at least 10 characters."); ok = false; }
       else setError("message", "");
 
       if (!ok) {
@@ -137,8 +137,8 @@
         var firstName = data.name.split(" ")[0];
         var heading = document.getElementById("success-heading");
         var body = document.getElementById("success-body");
-        if (heading) heading.textContent = "Thanks, " + firstName + " — it's in our inbox.";
-        if (body) body.textContent = "We've noted you're after “" + data["project-type"] + "”. A real person will reply within two business days.";
+        if (heading) heading.textContent = "Inquiry sent";
+        if (body) body.textContent = "Thanks, " + firstName + ". Your inquiry about " + data["project-type"] + " is in our inbox.";
 
         form.hidden = true;
         if (success) {

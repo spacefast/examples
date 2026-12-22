@@ -4,15 +4,13 @@ import { about, conf } from '../data/conf';
 
 <section class="section about" id="about">
   <div class="wrap">
-    <p class="eyebrow">What it is</p>
-    <h2 class="section-title">A whole day, one room, no clashes.</h2>
+    <h2 class="section-title">One room, eight talks</h2>
     <p class="lede about__lede">{about.lede}</p>
 
     <div class="about__grid">
       {
-        about.points.map((p, i) => (
+        about.points.map((p) => (
           <article class="about__card">
-            <span class="about__num">{String(i + 1).padStart(2, '0')}</span>
             <h3>{p.title}</h3>
             <p>{p.body}</p>
           </article>
@@ -22,14 +20,13 @@ import { about, conf } from '../data/conf';
 
     <div class="about__who">
       <div>
-        <p class="eyebrow">Who it's for</p>
         <p class="about__who-body">{about.who}</p>
       </div>
       <ul class="about__facts">
-        <li><span>Format</span><strong>Single track · {conf.capacity} seats</strong></li>
-        <li><span>When</span><strong>{conf.dateLong} · doors {conf.doorsTime}</strong></li>
+        <li><span>Format</span><strong>Single track, {conf.capacity} seats</strong></li>
+        <li><span>When</span><strong>{conf.dateLong}, doors {conf.doorsTime}</strong></li>
         <li><span>Where</span><strong>{conf.venue}, {conf.city}</strong></li>
-        <li><span>Language</span><strong>English · live captioned</strong></li>
+        <li><span>Language</span><strong>English, live captioned</strong></li>
       </ul>
     </div>
   </div>

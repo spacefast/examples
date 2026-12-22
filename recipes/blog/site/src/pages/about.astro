@@ -13,7 +13,7 @@ const since = '2019';
       <img
         class="avatar"
         src={site.author.avatar}
-        alt={`Portrait of ${site.author.name}`}
+        alt={site.author.name}
         width="128"
         height="128"
       />
@@ -28,47 +28,41 @@ const since = '2019';
 
     <div class="prose" style="padding-top:2.5rem;">
       <p>
-        <strong>Margins</strong> is where I keep what I figure out. I've spent the
-        better part of a decade building interfaces — design systems, the
-        unglamorous middle layer between a designer's file and a user's screen —
-        and somewhere along the way I started writing the lessons down so I'd stop
-        relearning them.
+        I spend most of my work week on design systems and frontend performance.
+        Margins is where I write down patterns I keep reusing so I stop looking
+        them up again a year later.
       </p>
       <p>
-        The posts here split roughly in two. Half are <em>code</em>: small,
-        durable patterns I reach for again and again — a state machine, a CSS
-        layout, a built-in element most of us forgot existed. The other half are
-        <em>essays</em>: arguments about why the web feels heavier than it should,
-        and what we lost when we stopped trusting the platform.
+        Some posts are small pieces of code, like a state machine or a native
+        HTML element. Others are arguments about page weight, plain text, and
+        keeping stylesheets readable after a framework swap.
       </p>
 
       <figure class="about-figure">
         <img
           src="https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=1200&q=80"
-          alt="A writing desk in warm morning light with a coffee, a laptop, and an open notebook"
+          alt="A desk in morning light with a laptop, a cup of coffee, and an open notebook"
           loading="lazy"
           width="1200"
           height="800"
         />
-        <figcaption>Where most of this gets written. Coffee is load-bearing.</figcaption>
+        <figcaption>My desk in Lisbon.</figcaption>
       </figure>
 
-      <h2>The short version</h2>
+      <h2>Details</h2>
       <ul class="about-list">
-        <li><b>Writing</b><span>Essays &amp; code, since {since} · {posts.length} posts and counting</span></li>
-        <li><b>Day job</b><span>Frontend engineer focused on design systems and performance</span></li>
-        <li><b>Tools</b><span>Plain Markdown, a static site builder, and a stubborn fondness for the cascade</span></li>
-        <li><b>Based in</b><span>{site.author.location}</span></li>
+        <li><b>Archive</b><span>{posts.length} posts since {since}</span></li>
+        <li><b>Work</b><span>Design systems and web performance</span></li>
+        <li><b>Location</b><span>{site.author.location}</span></li>
       </ul>
 
-      <h2>Stay in touch</h2>
+      <h2>Follow</h2>
       <p>
-        New posts land roughly twice a month. The most reliable way to follow
-        along is the <a href="/rss.xml">RSS feed</a> — no algorithm, no inbox,
-        just the writing when it's ready. Or find me on
+        New posts go out once or twice a month via the <a href="/rss.xml">RSS feed</a>.
+        You can also reach me on
         {site.social.map((s, i) => (
           <>
-            {i > 0 ? (i === site.social.length - 1 ? ', and ' : ', ') : ''}
+            {i > 0 ? (i === site.social.length - 1 ? ', or ' : ', ') : ' '}
             <a href={s.href}>{s.label}</a>
           </>
         ))}.

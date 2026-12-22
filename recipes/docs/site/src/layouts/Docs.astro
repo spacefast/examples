@@ -38,7 +38,7 @@ const next = idx >= 0 && idx < flat.length - 1 ? flat[idx + 1] : null;
           <nav class="pager" aria-label="Pagination">
             {prev ? (
               <a class="pager__card pager__card--prev" href={prev.href}>
-                <span class="pager__dir">← Previous</span>
+                <span class="pager__dir">Previous</span>
                 <span class="pager__name">{prev.title}</span>
               </a>
             ) : (
@@ -46,7 +46,7 @@ const next = idx >= 0 && idx < flat.length - 1 ? flat[idx + 1] : null;
             )}
             {next ? (
               <a class="pager__card pager__card--next" href={next.href}>
-                <span class="pager__dir">Next →</span>
+                <span class="pager__dir">Next</span>
                 <span class="pager__name">{next.title}</span>
               </a>
             ) : (
@@ -96,7 +96,7 @@ const next = idx >= 0 && idx < flat.length - 1 ? flat[idx + 1] : null;
       const code = wrap?.querySelector('pre')?.innerText || '';
       navigator.clipboard?.writeText(code).then(() => {
         const prev = btn.textContent;
-        btn.textContent = 'Copied!';
+        btn.textContent = 'Copied';
         setTimeout(() => (btn.textContent = prev), 1400);
       });
     });

@@ -22,7 +22,7 @@ export default function HabitModal({ habit, onSave, onClose }) {
     e.preventDefault();
     const trimmed = name.trim();
     if (!trimmed) {
-      setError("Give your habit a name.");
+      setError("Enter a habit name.");
       return;
     }
     const frequency =
@@ -49,7 +49,7 @@ export default function HabitModal({ habit, onSave, onClose }) {
             type="text"
             value={name}
             maxLength={40}
-            placeholder="e.g. Stretch, Journal, No phone before noon"
+            placeholder="Stretch, journal, walk 20 minutes"
             autoFocus
             onChange={(e) => {
               setName(e.target.value);
@@ -95,7 +95,7 @@ export default function HabitModal({ habit, onSave, onClose }) {
         </fieldset>
 
         <fieldset className="field">
-          <legend className="field__label">How often?</legend>
+          <legend className="field__label">Frequency</legend>
           <div className="seg">
             <button
               type="button"
@@ -139,7 +139,7 @@ export default function HabitModal({ habit, onSave, onClose }) {
             Cancel
           </button>
           <button type="submit" className="btn btn--primary">
-            {editing ? "Save changes" : "Add habit"}
+            {editing ? "Save habit" : "Add habit"}
           </button>
         </div>
       </form>

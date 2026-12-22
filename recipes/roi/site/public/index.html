@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Beacon ROI Calculator — See what AI support saves your team</title>
-  <meta name="description" content="Beacon resolves up to 42% of support tickets automatically. Plug in your team size and support spend to see your projected annual savings, payback period, and reclaimed agent hours." />
+  <title>Beacon ROI Calculator: Estimate support automation savings</title>
+  <meta name="description" content="Estimate annual support savings, reclaimed agent hours, and payback period with Beacon based on your team size, monthly spend, and ticket volume." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -21,9 +21,8 @@
       <nav class="nav-links">
         <a href="#calculator">Calculator</a>
         <a href="#how">How it works</a>
-        <a href="#proof">Customers</a>
       </nav>
-      <a class="btn btn-ghost" href="#report">Book a demo</a>
+      <a class="btn btn-ghost" href="#report">Request ROI breakdown</a>
     </div>
   </header>
 
@@ -32,29 +31,26 @@
     <section class="hero">
       <div class="wrap hero-grid">
         <div class="hero-copy">
-          <span class="eyebrow">Interactive ROI calculator</span>
-          <h1>See what AI support resolution<br />saves your team this year.</h1>
+          <h1>Estimate what AI support automation saves your team</h1>
           <p class="lede">
-            Beacon reads every incoming ticket, resolves the repetitive ones on its own, and
-            hands your agents only the conversations that need a human. Move the sliders below
-            with your real numbers — the savings update live.
+            Enter your team size, monthly spend, and ticket volume below to model
+            projected annual savings, reclaimed agent hours, and payback time with Beacon.
           </p>
           <div class="hero-stats" role="list">
-            <div role="listitem"><strong>42%</strong><span>tickets auto-resolved</span></div>
-            <div role="listitem"><strong>9&nbsp;min</strong><span>saved per deflected ticket</span></div>
-            <div role="listitem"><strong>3&nbsp;wks</strong><span>median time to payback</span></div>
+            <div role="listitem"><strong>42%</strong><span>assumed auto-resolution</span></div>
+            <div role="listitem"><strong>9&nbsp;min</strong><span>assumed per deflected ticket</span></div>
+            <div role="listitem"><strong>$49</strong><span>per agent / month</span></div>
           </div>
-          <a class="btn btn-primary hero-cta" href="#calculator">Calculate my savings ↓</a>
+          <a class="btn btn-primary hero-cta" href="#calculator">Calculate savings</a>
         </div>
         <figure class="hero-figure">
           <img
             src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1100&q=80"
-            alt="A laptop on a desk showing a business analytics dashboard with line and bar charts"
+            alt="Analytics charts on a laptop screen"
             loading="eager"
             width="1100" height="733"
             onerror="this.onerror=null;this.src='https://picsum.photos/seed/roi-hero/1100/733';"
           />
-          <figcaption>Real customers cut first-response time by 61% in the first month.</figcaption>
         </figure>
       </div>
     </section>
@@ -63,14 +59,14 @@
     <section id="calculator" class="calc">
       <div class="wrap">
         <div class="section-head">
-          <h2>Your support ROI, in real numbers</h2>
-          <p>Three inputs. Beacon does the math the way our finance team does it for every new customer.</p>
+          <h2>Support ROI calculator</h2>
+          <p>Adjust the three inputs to update your projected annual savings and charts.</p>
         </div>
 
         <div class="calc-grid">
           <!-- INPUTS -->
           <form class="card inputs" id="calc-form" novalidate aria-describedby="calc-help">
-            <p class="card-kicker">Tell us about your support desk</p>
+            <p class="card-kicker">Your support desk</p>
 
             <div class="field">
               <label for="team">Support agents on the team</label>
@@ -85,7 +81,7 @@
 
             <div class="field">
               <label for="spend">Current monthly support spend</label>
-              <p class="field-hint">Fully loaded — agent salaries, contractors, and tooling.</p>
+              <p class="field-hint">Agent salaries, contractors, and tooling.</p>
               <div class="field-row">
                 <input type="range" id="spend-range" min="2000" max="400000" step="1000" value="32000" aria-hidden="true" tabindex="-1" />
                 <div class="num">
@@ -107,14 +103,14 @@
             </div>
 
             <p id="calc-help" class="card-foot">
-              We assume Beacon auto-resolves 42% of tickets and bills $49 per agent / month.
-              <button type="button" class="link-btn" id="reset-btn">Reset to a typical mid-market desk</button>
+              Model assumptions: 42% auto-resolution, 9 minutes per ticket, and $49 per agent / month.
+              <button type="button" class="link-btn" id="reset-btn">Reset to defaults</button>
             </p>
           </form>
 
           <!-- RESULTS -->
           <div class="card results" aria-live="polite">
-            <p class="card-kicker">Your projected savings</p>
+            <p class="card-kicker">Projected savings</p>
             <div class="headline">
               <span class="headline-label">Net savings, year one</span>
               <span class="headline-value" id="r-annual">$156,576</span>
@@ -159,9 +155,9 @@
         <div class="card cumulative">
           <div class="chart-head">
             <h3>Cumulative net savings over 12 months</h3>
-            <p class="trend-total" id="r-cumulative">$156,576 banked by month 12</p>
+            <p class="trend-total" id="r-cumulative">$156,576 by month 12</p>
           </div>
-          <svg id="area-chart" viewBox="0 0 1000 320" role="img" aria-label="Area chart showing cumulative net savings climbing across twelve months">
+          <svg id="area-chart" viewBox="0 0 1000 320" role="img" aria-label="Area chart showing cumulative net savings across twelve months">
             <!-- area injected by JS -->
           </svg>
         </div>
@@ -172,24 +168,23 @@
     <section id="how" class="how">
       <div class="wrap">
         <div class="section-head">
-          <h2>Where the savings come from</h2>
-          <p>No hand-waving. Here's the chain of events behind the number above.</p>
+          <h2>How the estimate works</h2>
         </div>
         <ol class="steps">
           <li>
             <span class="step-n">1</span>
-            <h3>Beacon triages every ticket</h3>
-            <p>Each incoming message is classified and matched against your help center, past resolutions, and product data in under a second.</p>
+            <h3>Triage every incoming ticket</h3>
+            <p>Incoming messages are classified against your help center, past resolutions, and product data.</p>
           </li>
           <li>
             <span class="step-n">2</span>
-            <h3>The repetitive 42% resolve themselves</h3>
-            <p>Password resets, order status, plan changes, refund eligibility — Beacon answers, acts, and closes the loop without a human touching it.</p>
+            <h3>Resolve repetitive requests</h3>
+            <p>Password resets, order status, plan changes, and refund checks are handled automatically, modeled at 42% of ticket volume.</p>
           </li>
           <li>
             <span class="step-n">3</span>
-            <h3>Agents focus on the hard 58%</h3>
-            <p>Your team inherits clean, context-rich threads. Average handle time drops, and you stop hiring just to keep up with volume.</p>
+            <h3>Route complex threads to agents</h3>
+            <p>Agents receive tickets with full context, saving an assumed 9 minutes for each deflected ticket.</p>
           </li>
         </ol>
       </div>
@@ -199,73 +194,41 @@
     <section id="report" class="report">
       <div class="wrap report-grid">
         <div class="report-copy">
-          <span class="eyebrow eyebrow-light">Take it to your CFO</span>
-          <h2>Get the full ROI report as a PDF</h2>
+          <h2>Request the full ROI breakdown</h2>
           <p>
-            We'll turn the numbers above into a one-page board-ready report — three-year projection,
-            assumptions, and a side-by-side cost comparison — and email it to you in about a minute.
+            Save your estimate to request a three-year projection, assumptions sheet,
+            and side-by-side cost comparison.
           </p>
           <ul class="report-list">
             <li>Three-year cumulative savings model</li>
-            <li>Per-agent productivity breakdown</li>
-            <li>Implementation timeline &amp; payback curve</li>
+            <li>Per-agent workload breakdown</li>
+            <li>Implementation timeline and payback curve</li>
           </ul>
         </div>
 
         <form class="card report-form" id="lead-form" novalidate>
           <div class="field">
-            <label for="lead-name">Your name</label>
+            <label for="lead-name">Name</label>
             <input type="text" id="lead-name" name="name" autocomplete="name" required placeholder="Jordan Avery" />
           </div>
           <div class="field">
             <label for="lead-email">Work email</label>
             <input type="email" id="lead-email" name="email" autocomplete="email" required placeholder="jordan@company.com" />
-            <span class="error" id="email-error" role="alert" hidden>Enter a valid work email so we can send the report.</span>
+            <span class="error" id="email-error" role="alert" hidden>Enter a valid email address.</span>
           </div>
           <div class="field">
             <label for="lead-company">Company</label>
             <input type="text" id="lead-company" name="company" autocomplete="organization" placeholder="Acme Inc." />
           </div>
-          <button type="submit" class="btn btn-primary btn-block">Email me the report</button>
-          <p class="form-fine">Your snapshot: <strong id="lead-summary">$156,576 / year</strong>. No spam — one report, then we'll get out of your inbox.</p>
+          <button type="submit" class="btn btn-primary btn-block">Request ROI breakdown</button>
+          <p class="form-fine">Current estimate: <strong id="lead-summary">$156,576 / year</strong>.</p>
 
           <div class="success" id="lead-success" hidden>
-            <div class="success-check" aria-hidden="true">✓</div>
-            <h3>Request received</h3>
-            <p id="success-line">We have your estimate and will follow up by email.</p>
+            <h3>ROI breakdown requested</h3>
+            <p id="success-line">Your estimate has been saved.</p>
             <button type="button" class="link-btn" id="lead-reset">Run another scenario</button>
           </div>
         </form>
-      </div>
-    </section>
-
-    <!-- SOCIAL PROOF -->
-    <section id="proof" class="proof">
-      <div class="wrap">
-        <p class="proof-kicker">Support teams that stopped scaling headcount with volume</p>
-        <div class="logos" aria-label="Customer logos">
-          <span>Northwind</span>
-          <span>Atlas Pay</span>
-          <span>Brightline</span>
-          <span>Verdure</span>
-          <span>Cobalt</span>
-          <span>Hearth&nbsp;&amp;&nbsp;Co</span>
-        </div>
-        <blockquote class="quote">
-          <p>“We were three hires away from blowing the support budget. Beacon deflected almost half our volume in the first six weeks — we put the calculator's number in front of the board and the renewal signed itself.”</p>
-          <footer>
-            <img
-              src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=200&q=80"
-              alt="A calculator and financial documents on a desk"
-              width="56" height="56"
-              onerror="this.onerror=null;this.src='https://picsum.photos/seed/roi-quote/56/56';"
-            />
-            <div>
-              <strong>Priya Nair</strong>
-              <span>VP Customer Operations, Atlas Pay</span>
-            </div>
-          </footer>
-        </blockquote>
       </div>
     </section>
   </main>
@@ -276,8 +239,7 @@
         <span class="brand-mark" aria-hidden="true"></span>
         <span class="brand-name">Beacon</span>
       </div>
-      <p>AI support resolution for teams that refuse to scale headcount with volume.</p>
-      <p class="footer-fine">Illustrative model for demonstration. Built on <a href="https://spacefast.com">Spacefast</a>.</p>
+      <p class="footer-fine">Illustrative ROI model.</p>
     </div>
   </footer>
 

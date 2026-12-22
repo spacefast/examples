@@ -58,10 +58,11 @@ Check the files for private data and leave out source files, credentials
 and local state. Run the Spacefast CLI from the same directory for updates.
 
 ```sh
-npx --yes spacefast@0.17.0 check ./dist
-npx --yes spacefast@0.17.0 publish ./dist --prebuilt --wait
+npx --yes spacefast@0.19.0 check ./dist
+npx --yes spacefast@0.19.0 publish ./dist --prebuilt --wait
 ```
 
-Give me the published URL. For an unclaimed Space, share the preview link,
-claim link and claim instructions with me privately. Keep `.spacefast/`
-out of Git.
+Give me the published URL. If I'm not signed in, the CLI starts a temporary
+account. Its Spaces are private and expire, so tell me to run
+`npx --yes spacefast@0.19.0 open --dashboard` and add my email before I share
+the link. Keep `.spacefast/` out of Git.

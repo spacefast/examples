@@ -142,7 +142,7 @@
     setText(els.score, score.toLocaleString());
     setText(els.level, level);
     setText(els.best, best.toLocaleString());
-    els.lives.textContent = lives > 0 ? "●".repeat(lives) : "—";
+    els.lives.textContent = lives > 0 ? "●".repeat(lives) : "0";
   }
 
   function addScore(n, x, y) {
@@ -254,9 +254,9 @@
       state = State.LEVELCLEAR;
       els.launchHint.classList.remove("is-active");
       showMessage({
-        kicker: "Level " + level + " cleared",
-        heading: "NICE BREAK",
-        btn: "Next level →",
+        kicker: "",
+        heading: "Level " + level + " cleared",
+        btn: "Next level",
         onBtn: () => { level++; loadLevel(); },
       });
     }
@@ -268,8 +268,8 @@
     Audio.play("gameover");
     els.launchHint.classList.remove("is-active");
     showMessage({
-      kicker: "Game over",
-      heading: "WALL WINS",
+      kicker: "Level " + level,
+      heading: "Game over",
       btn: "Play again",
       onBtn: () => startGame(),
     });
@@ -281,8 +281,8 @@
     Audio.play("levelup");
     els.launchHint.classList.remove("is-active");
     showMessage({
-      kicker: "All five levels cleared",
-      heading: "PRISM MASTER",
+      kicker: "",
+      heading: "All 5 levels cleared",
       btn: "Play again",
       onBtn: () => startGame(),
     });
@@ -783,9 +783,9 @@
 
   function drawEffectBadges() {
     const active = [];
-    if (effects.wide > 0) active.push(["WIDE", COLORS.lime, effects.wide]);
-    if (effects.slow > 0) active.push(["SLOW-MO", COLORS.violet, effects.slow]);
-    if (effects.laser > 0) active.push(["LASER", COLORS.magenta, effects.laser]);
+    if (effects.wide > 0) active.push(["Wide", COLORS.lime, effects.wide]);
+    if (effects.slow > 0) active.push(["Slow", COLORS.violet, effects.slow]);
+    if (effects.laser > 0) active.push(["Laser", COLORS.magenta, effects.laser]);
     let y = 8;
     ctx.save();
     ctx.font = "700 11px Rajdhani, sans-serif";
@@ -948,7 +948,7 @@
   els.muteBtn.addEventListener("click", toggleMute);
 
   // ---------- Boot ----------
-  els.titleBest.textContent = best > 0 ? "Best score: " + best.toLocaleString() : "";
+  els.titleBest.textContent = best > 0 ? "Best: " + best.toLocaleString() : "";
   renderHud();
   requestAnimationFrame((t) => { lastT = t; requestAnimationFrame(frame); });
 })();

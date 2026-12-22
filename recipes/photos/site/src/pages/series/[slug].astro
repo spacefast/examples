@@ -17,13 +17,13 @@ const full = (seed: string) => `https://picsum.photos/seed/${seed}/1600/1100${gs
 ---
 
 <Layout
-  title={`${s.title} — ${s.place} · Eliot Vance`}
+  title={`${s.title}, ${s.place} — Eliot Vance`}
   description={`${s.title}: ${s.blurb}`}
 >
   <Nav base="/" />
   <main>
     <section class="wrap series-head">
-      <a class="series-back" href="/#work">← All work</a>
+      <a class="series-back" href="/#work">All work</a>
       <h1 class="series-title">{s.title}</h1>
       <div class="series-sub">
         <span>{s.place}</span>

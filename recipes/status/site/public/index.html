@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Northwind API — System Status</title>
-  <meta name="description" content="Live operational status, uptime history, and incident reports for the Northwind API, Dashboard, Webhooks, CDN, and Database." />
+  <title>Northwind Status</title>
+  <meta name="description" content="Operational status, 90-day uptime history, and incident reports for Northwind API, Dashboard, Webhooks, CDN, and Database." />
   <meta name="theme-color" content="#0b1120" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -40,11 +40,11 @@
         </span>
         <div class="banner-copy">
           <h1 class="banner-title">All systems operational</h1>
-          <p class="banner-meta">Last updated <time id="last-updated" datetime="">just now</time> · refreshes automatically</p>
+          <p class="banner-meta">Last updated <time id="last-updated" datetime="">just now</time>.</p>
         </div>
         <div class="banner-uptime">
           <span class="banner-uptime-num">99.98%</span>
-          <span class="banner-uptime-label">uptime, 90 days</span>
+          <span class="banner-uptime-label">90-day uptime</span>
         </div>
       </div>
     </section>
@@ -108,7 +108,7 @@
           <div class="maint-body">
             <h3>Database failover drill &amp; minor-version upgrade</h3>
             <p>We'll promote a read replica and upgrade Postgres to 16.4 in <code>us-east-1</code>. Expect up to two brief connection resets (&lt;&nbsp;5&nbsp;s each). Reads and writes recover automatically; no action needed on your side.</p>
-            <p class="maint-window"><strong>Window:</strong> Jul 6, 09:00–10:00 UTC · 02:00–03:00 PT</p>
+            <p class="maint-window"><strong>Window:</strong> Jul 6, 09:00 to 10:00 UTC (02:00 to 03:00 PT)</p>
           </div>
         </article>
         <article class="maint-item">
@@ -119,7 +119,7 @@
           <div class="maint-body">
             <h3>CDN edge cache migration (no expected downtime)</h3>
             <p>We're moving static asset caching to a new edge provider for faster cold reads in APAC. Cache-control behavior is unchanged; you may see one-time cache misses as the new edges warm up.</p>
-            <p class="maint-window"><strong>Window:</strong> Jul 14, 22:00–23:30 UTC · 15:00–16:30 PT</p>
+            <p class="maint-window"><strong>Window:</strong> Jul 14, 22:00 to 23:30 UTC (15:00 to 16:30 PT)</p>
           </div>
         </article>
       </section>
@@ -165,7 +165,7 @@
           <article class="history-incident">
             <header>
               <span class="sev-pill sev-maint">Maintenance</span>
-              <h4>Planned Postgres upgrade to 16.3 — completed</h4>
+              <h4>Planned Postgres upgrade to 16.3 (completed)</h4>
               <span class="history-duration">52 min</span>
             </header>
             <ol class="timeline timeline--compact">
@@ -175,14 +175,14 @@
           </article>
         </div>
 
-        <p class="history-more"><a href="https://status.northwindapi.com/history" rel="nofollow">View full incident history →</a></p>
+        <p class="history-more"><a href="https://status.northwindapi.com/history" rel="nofollow">View full incident history</a></p>
       </section>
 
       <!-- Subscribe -->
       <section class="card subscribe" id="subscribe" aria-labelledby="subscribe-h">
         <div class="subscribe-copy">
-          <h2 id="subscribe-h">Get notified</h2>
-          <p>Subscribe to receive an email the moment we open or resolve an incident, plus a heads-up before scheduled maintenance.</p>
+          <h2 id="subscribe-h">Incident updates</h2>
+          <p>Save your email address for incident updates and scheduled maintenance notices.</p>
         </div>
         <form class="subscribe-form" id="subscribe-form" novalidate>
           <div class="field">
@@ -191,15 +191,15 @@
               <input type="email" id="email" name="email" inputmode="email" autocomplete="email" placeholder="you@company.com" required aria-describedby="subscribe-note" />
               <button type="submit" class="btn-primary">Subscribe</button>
             </div>
-            <p class="field-error" id="email-error" role="alert" hidden>Please enter a valid email address.</p>
-            <p class="field-note" id="subscribe-note">No spam — incident notifications only. Unsubscribe anytime.</p>
+            <p class="field-error" id="email-error" role="alert" hidden>Enter a valid email address.</p>
+            <p class="field-note" id="subscribe-note">Incident and maintenance updates only.</p>
           </div>
           <p class="subscribe-success" id="subscribe-success" role="status" hidden>
-            <span aria-hidden="true">✓</span> You're subscribed. We'll email <strong id="success-email"></strong> when status changes.
+            Subscription saved for <strong id="success-email"></strong>.
           </p>
         </form>
         <div class="subscribe-alt">
-          <span>Prefer another channel?</span>
+          <span>Other channels:</span>
           <a href="https://twitter.com/northwindstatus" rel="nofollow">@northwindstatus</a>
           <a href="https://status.northwindapi.com/feed.rss" rel="nofollow">RSS feed</a>
           <a href="https://docs.northwindapi.com/status-webhooks" rel="nofollow">Status webhook</a>
@@ -210,7 +210,7 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>© 2026 Northwind, Inc. · This page is hosted independently so it stays up even when we don't.</p>
+      <p>© 2026 Northwind, Inc.</p>
       <nav aria-label="Footer">
         <a href="https://northwindapi.com" rel="nofollow">northwindapi.com</a>
         <a href="https://docs.northwindapi.com" rel="nofollow">Docs</a>

@@ -9,7 +9,7 @@ export function PostDetail({ id }) {
 
   // Keep the document title in sync for nice tabs and shareable links.
   useEffect(() => {
-    document.title = post ? `${post.title} — ${SITE_TITLE}` : SITE_TITLE;
+    document.title = post ? `${post.title} | ${SITE_TITLE}` : SITE_TITLE;
     return () => {
       document.title = SITE_TITLE;
     };
@@ -17,7 +17,7 @@ export function PostDetail({ id }) {
 
   return (
     <main className="container article-wrap">
-      <Link to="/" className="back-link">← All stories</Link>
+      <Link to="/" className="back-link">All stories</Link>
 
       {status === "loading" && (
         <div className="article-loading">
@@ -45,9 +45,7 @@ function Article({ post }) {
           <div className="article-byline-text">
             {post.author?.name && <span className="byline-name">{post.author.name}</span>}
             <span className="byline-meta">
-              <time dateTime={post.date}>{formatDate(post.date)}</time>
-              <span aria-hidden="true"> · </span>
-              {post.readingMinutes} min read
+              <time dateTime={post.date}>{formatDate(post.date)}</time>, {post.readingMinutes} min read
             </span>
           </div>
         </div>
@@ -65,7 +63,7 @@ function Article({ post }) {
       {/* Content is sanitized in api.js before it ever reaches the DOM. */}
       <div
         className="prose"
-        dangerouslySetInnerHTML={{ __html: post.contentHtml || "<p>This story has no content.</p>" }}
+        dangerouslySetInnerHTML={{ __html: post.contentHtml || "<p>No content available for this story.</p>" }}
       />
 
       <footer className="article-foot">
@@ -80,7 +78,7 @@ function Article({ post }) {
         )}
         {post.link && (
           <a className="source-link" href={post.link} target="_blank" rel="noreferrer noopener">
-            Read on the original site ↗
+            Read original
           </a>
         )}
       </footer>

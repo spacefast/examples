@@ -5,15 +5,13 @@ import Hero from '../components/Hero.astro';
 import CodeExample from '../components/CodeExample.astro';
 import Features from '../components/Features.astro';
 import HowItWorks from '../components/HowItWorks.astro';
-import Benchmark from '../components/Benchmark.astro';
-import UsedBy from '../components/UsedBy.astro';
 import Community from '../components/Community.astro';
 import Footer from '../components/Footer.astro';
 import { project } from '../data/site';
 ---
 
 <Layout
-  title={`${project.name} — ${project.tagline}`}
+  title={`${project.name}: ${project.tagline}`}
   description={project.blurb}
 >
   <Nav />
@@ -22,8 +20,6 @@ import { project } from '../data/site';
     <CodeExample />
     <Features />
     <HowItWorks />
-    <Benchmark />
-    <UsedBy />
     <Community />
   </main>
   <Footer />

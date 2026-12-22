@@ -19,16 +19,13 @@ export function PostList() {
   return (
     <main className="container">
       <section className="lede">
-        <h1 className="lede-title">Latest reading</h1>
-        <p className="lede-sub">
-          Search the archive or catch up on recent stories.
-        </p>
+        <h1 className="lede-title">Latest</h1>
         <div className="search">
           <span className="search-icon" aria-hidden="true">⌕</span>
           <input
             type="search"
             className="search-input"
-            placeholder="Search stories…"
+            placeholder="Search stories"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             aria-label="Search stories"
@@ -42,8 +39,8 @@ export function PostList() {
 
       {status === "success" && data.posts.length === 0 && (
         <EmptyState
-          title={search ? "No stories match that search" : "No stories yet"}
-          body={search ? "Try a different word or clear the search." : "Check back soon."}
+          title={search ? `No stories match "${search}"` : "No stories yet"}
+          body={search ? "Try another term or clear the search." : ""}
         />
       )}
 
@@ -82,9 +79,7 @@ function PostCard({ post, featured }) {
           {post.excerpt && <p className="card-excerpt">{post.excerpt}</p>}
           <div className="card-meta">
             {post.author?.name && <span className="byline">{post.author.name}</span>}
-            <span aria-hidden="true">·</span>
             <time dateTime={post.date}>{formatDate(post.date)}</time>
-            <span aria-hidden="true">·</span>
             <span>{post.readingMinutes} min read</span>
           </div>
         </div>
@@ -103,7 +98,7 @@ function Pager({ page, totalPages, onPage }) {
         disabled={page <= 1}
         onClick={() => onPage(page - 1)}
       >
-        ← Newer
+        Newer
       </button>
       <span className="pager-status">
         Page {page} of {totalPages}
@@ -114,7 +109,7 @@ function Pager({ page, totalPages, onPage }) {
         disabled={page >= totalPages}
         onClick={() => onPage(page + 1)}
       >
-        Older →
+        Older
       </button>
     </nav>
   );

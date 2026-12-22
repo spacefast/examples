@@ -28,11 +28,11 @@ const mins = readingTime(post.body ?? '');
   <article>
     <div class="wrap">
       <header class="article-header">
-        <a class="back" href="/">← All writing</a>
+        <a class="back" href="/">All writing</a>
         <h1>{post.data.title}</h1>
         <p class="dek">{post.data.description}</p>
         <div class="byline">
-          <img src={site.author.avatar} alt={`Portrait of ${site.author.name}`} width="34" height="34" />
+          <img src={site.author.avatar} alt={site.author.name} width="34" height="34" />
           <span>{site.author.name}</span>
           <time class="dot-sep" datetime={isoDate(post.data.pubDate)}>
             {formatDate(post.data.pubDate)}
@@ -54,7 +54,7 @@ const mins = readingTime(post.body ?? '');
           {
             older ? (
               <a href={`/posts/${older.id}/`}>
-                <span class="dir">← Older</span>
+                <span class="dir">Older</span>
                 <span class="title">{older.data.title}</span>
               </a>
             ) : (
@@ -64,7 +64,7 @@ const mins = readingTime(post.body ?? '');
           {
             newer ? (
               <a class="next" href={`/posts/${newer.id}/`}>
-                <span class="dir">Newer →</span>
+                <span class="dir">Newer</span>
                 <span class="title">{newer.data.title}</span>
               </a>
             ) : (

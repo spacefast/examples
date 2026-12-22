@@ -25,7 +25,7 @@
       // Event over.
       clock.innerHTML =
         '<span class="countdown-live"><span class="live-dot" style="background:var(--ink-mute);animation:none"></span>' +
-        "That's a wrap — see you in 2027! 🐏</span>";
+        "RamHacks 2026 ended October 18. See you in 2027.</span>";
       if (label) label.textContent = "RamHacks 2026";
       return false; // stop ticking
     }
@@ -33,7 +33,7 @@
     if (now >= KICKOFF.getTime()) {
       // Event live — count down to closing instead.
       wrap.classList.add("is-live");
-      if (label) label.textContent = "Hacking is live — submissions close in";
+      if (label) label.textContent = "Hacking is live. Submissions close in";
       var rem = ENDS.getTime() - now;
       renderClock(clock, rem, true);
       return true;
@@ -80,26 +80,26 @@
   /* ---------- Schedule ---------- */
   var SCHEDULE = {
     sat: [
-      { time: "8:00 AM",  title: "Check-in & breakfast",       desc: "Grab your badge, swag bag, and a bagel. Wi-Fi creds at the door.", tag: "food" },
-      { time: "10:00 AM", title: "Opening ceremony",           desc: "Welcome, sponsor intros, prize reveal, and the rules. Don't miss it.", key: true },
-      { time: "11:00 AM", title: "Team-formation mixer",       desc: "Solo or short a teammate? Pitch your idea and find your crew." },
-      { time: "11:30 AM", title: "Hacking begins!",            desc: "The clock starts. 34 and a half hours on the board. Go build.", key: true },
-      { time: "1:00 PM",  title: "Workshop: Intro to APIs",    desc: "Hands-on, beginner-friendly. Make your first request in 30 min.", tag: "work" },
-      { time: "1:30 PM",  title: "Lunch",                      desc: "Build-your-own burrito bar in the Commons atrium.", tag: "food" },
-      { time: "3:00 PM",  title: "Workshop: Ship your first AI app", desc: "From zero to a working LLM demo, hosted by Nimbus.", tag: "work" },
-      { time: "6:00 PM",  title: "Dinner",                     desc: "Wood-fired pizza and a very large salad nobody will eat.", tag: "food" },
-      { time: "8:00 PM",  title: "Cup-stacking grudge match",  desc: "Optional chaos. Winner gets a mechanical keyboard. Bracket on Discord." },
-      { time: "11:59 PM", title: "Midnight snack",             desc: "Mac & cheese, cold brew, and questionable life choices.", tag: "food" }
+      { time: "8:00 AM",  title: "Check-in and breakfast",     desc: "Pick up your badge, bag, and breakfast. Wi-Fi details at the desk.", tag: "food" },
+      { time: "10:00 AM", title: "Opening ceremony",           desc: "Welcome, sponsor introductions, prize tracks, and rules.", key: true },
+      { time: "11:00 AM", title: "Team-formation mixer",       desc: "Find teammates or pitch an idea if you arrived solo." },
+      { time: "11:30 AM", title: "Hacking begins",             desc: "Start building. Submissions close Sunday at 10:00 AM.", key: true },
+      { time: "1:00 PM",  title: "Workshop: Intro to APIs",    desc: "Hands-on starter session. Make your first API request in 30 minutes.", tag: "work" },
+      { time: "1:30 PM",  title: "Lunch",                      desc: "Burrito bar in the Commons atrium.", tag: "food" },
+      { time: "3:00 PM",  title: "Workshop: Ship your first AI app", desc: "Build a working LLM demo with mentors from Nimbus.", tag: "work" },
+      { time: "6:00 PM",  title: "Dinner",                     desc: "Wood-fired pizza and salad in the Commons atrium.", tag: "food" },
+      { time: "8:00 PM",  title: "Cup-stacking tournament",    desc: "Optional break. Winner gets a mechanical keyboard. Bracket on Discord." },
+      { time: "11:59 PM", title: "Midnight snack",             desc: "Mac and cheese and cold brew.", tag: "food" }
     ],
     sun: [
-      { time: "8:00 AM",  title: "Breakfast & coffee IV drip", desc: "Pancakes, fruit, and enough caffeine to finish strong.", tag: "food" },
-      { time: "10:00 AM", title: "Hacking ends — submit!",     desc: "Pencils down. Submit your project on Devpost before the buzzer.", key: true },
-      { time: "11:00 AM", title: "Project expo",               desc: "Science-fair-style demos. Judges and peers walk the floor." },
-      { time: "1:00 PM",  title: "Lunch",                      desc: "Tacos to refuel before the finals.", tag: "food" },
-      { time: "2:00 PM",  title: "Finalist demos",             desc: "Top teams pitch on the main stage. Three minutes, no slides required." },
-      { time: "4:00 PM",  title: "Sponsor demos & raffle",     desc: "Cool tech from our sponsors, plus a swag raffle for everyone." },
-      { time: "6:00 PM",  title: "Closing ceremony & awards",  desc: "Winners crowned, golden ram trophy awarded, group photo.", key: true },
-      { time: "7:00 PM",  title: "Pack up & go sleep",         desc: "You earned it. Travel safe, and tag us in your project posts. 🐏" }
+      { time: "8:00 AM",  title: "Breakfast",                  desc: "Pancakes, fruit, and coffee.", tag: "food" },
+      { time: "10:00 AM", title: "Submissions due",            desc: "Submit your project on Devpost by 10:00 AM.", key: true },
+      { time: "11:00 AM", title: "Project expo",               desc: "Demo your project to judges and other teams." },
+      { time: "1:00 PM",  title: "Lunch",                      desc: "Tacos in the Commons atrium.", tag: "food" },
+      { time: "2:00 PM",  title: "Finalist demos",             desc: "Top teams present on the main stage. Three minutes each." },
+      { time: "4:00 PM",  title: "Sponsor demos and raffle",   desc: "Live demos from sponsors and a hardware raffle." },
+      { time: "6:00 PM",  title: "Closing ceremony and awards", desc: "Track winners, grand prize, and group photo.", key: true },
+      { time: "7:00 PM",  title: "Pack up",                    desc: "Event wraps up. Safe travels home." }
     ]
   };
 
@@ -118,7 +118,7 @@
       var body = document.createElement("div");
       body.className = "ag-body";
       var tag = "";
-      if (item.tag === "food") tag = '<span class="ag-tag tag-food">🍕 food</span>';
+      if (item.tag === "food") tag = '<span class="ag-tag tag-food">food</span>';
       else if (item.tag === "work") tag = '<span class="ag-tag tag-work">workshop</span>';
       body.innerHTML =
         '<p class="ag-title">' + item.title + tag + "</p>" +
@@ -190,7 +190,7 @@
       if (!emailOk(email.value.trim())) { setInvalid(email, true); ok = false; } else setInvalid(email, false);
 
       if (!ok) {
-        status.textContent = "Add your name and a valid email so we can send your confirmation.";
+        status.textContent = "Enter your name and a valid email address.";
         status.className = "form-status err";
         (name.getAttribute("aria-invalid") === "true" ? name : email).focus();
         return;
@@ -207,8 +207,7 @@
         var first = name.value.trim().split(" ")[0];
         form.querySelectorAll(".field, button[type=submit], .form-fine").forEach(function (n) { n.style.display = "none"; });
         status.textContent =
-          "🐏 You're in, " + first + "! Your registration is saved. " +
-          "See you Oct 17 at the Engineering Commons — bring your charger.";
+          "Registration saved, " + first + ". See you October 17 at the Engineering Commons.";
         status.className = "form-status ok";
         status.style.fontSize = "1.02rem";
         if (status.focus) status.focus();

@@ -4,8 +4,7 @@ import { party, details } from '../data/party';
 
 <section class="section" id="details">
   <div class="wrap center">
-    <p class="eyebrow">The essentials</p>
-    <h2 class="section-title">Everything you need to know</h2>
+    <h2 class="section-title">Details</h2>
   </div>
 
   <div class="wrap">
@@ -19,19 +18,12 @@ import { party, details } from '../data/party';
       {
         details.map((d) => (
           <article class="card">
-            <div class="card__icon" aria-hidden="true">{d.icon}</div>
             <h3 class="card__title">{d.title}</h3>
             <p class="card__body">{d.body}</p>
           </article>
         ))
       }
     </div>
-
-    <p class="hostnote">
-      <span class="hostnote__quote" aria-hidden="true">“</span>
-      {party.note}
-      <span class="hostnote__sign">— {party.host}</span>
-    </p>
   </div>
 </section>
 

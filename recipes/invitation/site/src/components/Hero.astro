@@ -14,14 +14,13 @@ import { wedding } from '../data/wedding';
   <div class="hero__scrim"></div>
 
   <div class="wrap hero__inner">
-    <p class="hero__kicker">Together with their families</p>
     <h1 class="hero__names">
       {wedding.partnerA}
       <span class="hero__amp" aria-hidden="true">&amp;</span>
       {wedding.partnerB}
     </h1>
     <p class="hero__meta">
-      {wedding.dateLong} &nbsp;·&nbsp; {wedding.venue} &nbsp;·&nbsp; {wedding.city}
+      {wedding.dateLong}, {wedding.venue}, {wedding.city}
     </p>
 
     <div class="countdown" role="timer" aria-live="off" data-countdown data-target={wedding.dateISO}>
@@ -30,7 +29,7 @@ import { wedding } from '../data/wedding';
       <div class="countdown__unit"><span data-m>—</span><small>Minutes</small></div>
       <div class="countdown__unit"><span data-s>—</span><small>Seconds</small></div>
     </div>
-    <p class="countdown__done" data-done hidden>We're married! Thank you for celebrating with us. 🥂</p>
+    <p class="countdown__done" data-done hidden>Maya and Daniel married on September 19, 2026. Thank you for celebrating with us.</p>
 
     <a class="btn hero__btn" href="#rsvp">RSVP by August 19</a>
   </div>

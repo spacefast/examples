@@ -5,9 +5,9 @@ export type Note = CollectionEntry<'notes'>;
 export type Status = 'planted' | 'growing' | 'evergreen';
 
 export const STATUS_META: Record<Status, { label: string; glyph: string; blurb: string }> = {
-  planted: { label: 'Planted', glyph: '🌱', blurb: 'A seedling — rough and unfinished, on purpose.' },
-  growing: { label: 'Growing', glyph: '🌿', blurb: 'Actively tended — reworked, still moving.' },
-  evergreen: { label: 'Evergreen', glyph: '🌲', blurb: 'Settled — densely linked, something I’d defend.' },
+  planted: { label: 'Planted', glyph: '○', blurb: 'Early draft, still rough.' },
+  growing: { label: 'Growing', glyph: '◐', blurb: 'Revised a few times, still changing.' },
+  evergreen: { label: 'Evergreen', glyph: '●', blurb: 'Settled, linked across notes, kept current.' },
 };
 
 const STATUS_ORDER: Record<Status, number> = { evergreen: 0, growing: 1, planted: 2 };

@@ -1,85 +1,44 @@
 ---
-title: Static Isn't the Opposite of Alive
-dek: We borrowed a word from filesystems and turned it into an insult.
+title: Static is not the opposite of alive
+dek: Prerendering describes when HTML is built, not whether a page can accept input.
 date: 2026-06-14
 tags: ["architecture", "the web"]
 ---
 
-The word "static" is doing a lot of unpaid work. It came out of a filesystem —
-files that sit there, bytes that don't change between requests — and somewhere
-along the way it picked up a second meaning that has nothing to do with
-filesystems at all. Static came to mean *inert*. Brochureware. The site you make
-when you've given up on the site you wanted.
+"Static" started as a filesystem term: files written ahead of time and served
+unchanged between requests. Over time it picked up a second meaning: inert
+brochure pages with no interactivity.
 
-That's a category error, and it costs people real architecture.
+That confusion leads to bad architecture. Static tells you *when* the HTML was
+produced, not what the page can do once it opens in a browser.
 
-A page is static in the useful sense when the bytes the server sends are decided
-before anyone asks for them. That is a statement about *when the work happened*,
-not about what the page can do once it's open. The two questions are completely
-independent, and we keep collapsing them into one.
+## Split work by when it is known
 
-## The thing you're actually choosing
+Every region of a page has a clear answer to one question: when does this value
+change?
 
-Every piece of a page has an honest answer to one question: when is this known?
+An essay's title, body text, and stylesheet are known the moment you finish
+editing. Re-rendering them on a server at 200 requests per second adds latency
+and failure modes without making the text more accurate.
 
-The title of this post was known on Sunday afternoon. The typography was known
-when the stylesheet was written. The paragraph you're reading was known when I
-stopped editing it. None of that gets more correct by being computed at 200
-requests per second. Rendering it per-request isn't dynamism; it's just doing
-the same work over and over and calling the repetition a feature.
+A comment thread is different. It changes whenever a reader posts, so it has to
+be fetched and updated live. Prerender what is settled; query what changes.
 
-The comment thread under this post is a different animal. It isn't known until
-someone types it. It changes while you're looking at it. It has to be true
-*now*, not true-as-of-the-last-deploy.
+## Why teams avoided comments
 
-Once you ask the question that way, the architecture writes itself. Prerender
-what's known. Subscribe to what isn't. The mistake isn't picking static; the
-mistake is letting one word decide the whole page.
+For years, adding comments to a static site meant running a separate backend,
+provisioning a database, and managing deploys just to store a few hundred short
+replies. Most blogs skipped comments altogether or embedded heavy third-party
+iframes.
 
-## Where the framing went wrong
+## Keep the seam small
 
-The industry spent a decade with a build step that could only produce files and
-a server that could only produce responses, and no comfortable way to have both.
-So the choice got framed as a personality test. Are you a static person or a
-dynamic person? Do you value speed or do you value interactivity?
+When the prerendered document and the live thread deploy together, the contract
+between them shrinks to one identifier: the post slug.
 
-Nobody actually wants that trade. What people wanted was a page that shows up
-instantly and then wakes up. We just didn't have a shape for it that didn't
-involve running a second service, giving it a database, giving that database a
-connection pool, and giving the whole apparatus a pager rotation — all to store
-four hundred rows of "great post!"
+The build owns the prose, layout, and metadata. The runtime owns comments,
+reactions, and moderation. Rewriting a paragraph does not touch the database,
+and posting a comment does not bust the cache for the essay itself.
 
-That asymmetry is why so many blogs have no comments. Not because comment
-sections are bad. Because the *server* was the expensive part, and one feature
-couldn't justify it.
-
-## The interesting part is the seam
-
-When the prerendered part and the live part can ship as one thing, the design
-question stops being "static or dynamic" and becomes something much better:
-*where's the seam?*
-
-A seam is a promise about what each side owns. On this site the build owns every
-word — the essays, the layout, the reading order — and knows nothing about
-readers. The runtime owns the conversation and knows nothing about Markdown.
-They meet at a slug. That's the entire contract. I can rewrite this paragraph
-and republish without touching a comment. Someone can leave a comment without
-invalidating a single cached byte of the article.
-
-Compare that to a page rendered whole on every request, where the words and the
-comments are entangled in one template and one cache key. Changing the header
-means busting the cache for the conversation. Nothing about that is more alive.
-It's just less separated.
-
-## Static as a discipline
-
-Here's the reframe I'd like back: static isn't a limitation you accept, it's a
-claim you make. You're claiming this part is settled. You're putting it in the
-build output and standing behind it.
-
-The parts you can't make that claim about — the ones that are still arguing,
-still arriving, still being typed — those get a runtime. Not because they're
-more important. Because they're not settled yet.
-
-A page can be almost entirely settled and still be completely alive. Most good
-pages are.
+Treating static output as a claim ("this text is settled") leaves the runtime
+free to handle only the parts that are still changing.

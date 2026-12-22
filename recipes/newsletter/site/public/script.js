@@ -42,8 +42,7 @@
         if (!saved) return;
         markSubscribed(email);
         if (okName) {
-          var handle = email.split("@")[0];
-          okName.textContent = handle ? handle : "friend";
+          okName.textContent = email;
         }
         if (box) box.classList.add("is-done");
       });
@@ -61,7 +60,7 @@
       if (inline) {
         var box = inline.closest(".subscribe");
         var okName = box.querySelector(".subscribe__ok-name");
-        if (okName) okName.textContent = sub.email.split("@")[0];
+        if (okName) okName.textContent = sub.email;
         box.classList.add("is-done");
       }
     }

@@ -25,7 +25,7 @@ const { posts } = Astro.props;
               #{tag}
             </a>
           ))}
-          <span class="read-min">· {readingTime(post.body ?? '')} min read</span>
+          <span class="read-min">{readingTime(post.body ?? '')} min read</span>
         </div>
       </li>
     ))

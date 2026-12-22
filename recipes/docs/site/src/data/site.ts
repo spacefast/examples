@@ -3,9 +3,9 @@
 
 export const site = {
   name: 'Ledger',
-  tagline: 'A tiny, type-safe reactive store for TypeScript.',
+  tagline: 'Type-safe reactive store for TypeScript',
   blurb:
-    'Local-first state for the web. Define typed collections, write reactive queries, and persist to IndexedDB — in 4 kB, with zero dependencies.',
+    'Define typed collections, subscribe to reactive queries, and persist to IndexedDB in 4 kB with zero dependencies.',
   repo: 'https://github.com/ledger-js/ledger',
   npm: 'https://www.npmjs.com/package/ledger',
   currentVersion: 'v2.4',

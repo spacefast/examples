@@ -64,12 +64,11 @@ export default function TourForm() {
           <div className="tour-success__check" aria-hidden="true">
             &#10003;
           </div>
-          <h2 id="tour-h">Request received, {form.name.split(" ")[0]}.</h2>
+          <h2 id="tour-h">Tour request saved, {form.name.split(" ")[0]}.</h2>
           <p>
-            {agent.name} will confirm your private showing of {property.address}{" "}
-            for <strong>{chosen ? chosen.label : form.date}</strong>,{" "}
-            <strong>{form.time.toLowerCase()}</strong>. Expect a text at{" "}
-            {form.phone || "your number"} within the hour.
+            {agent.name} has your request to view {property.address} on{" "}
+            <strong>{chosen ? chosen.label : form.date}</strong> (
+            {form.time.toLowerCase()}).
           </p>
           <button className="btn btn--ghost" onClick={() => setSent(false)}>
             Request another time
@@ -83,12 +82,10 @@ export default function TourForm() {
     <section id="tour" className="section" aria-labelledby="tour-h">
       <div className="tour">
         <div className="tour-copy">
-          <p className="eyebrow">Private showing</p>
-          <h2 id="tour-h">Schedule a tour</h2>
+          <h2 id="tour-h">Request a tour</h2>
           <p className="lede">
-            See {property.address} in person. Pick a window that works and{" "}
-            {agent.name.split(" ")[0]} will confirm by text — usually within the
-            hour.
+            Pick a preferred day and window to see {property.address} in person.
+            Your request goes directly to {agent.name}.
           </p>
 
           <div className="agent-card">
@@ -173,22 +170,21 @@ export default function TourForm() {
           </div>
 
           <label className="field">
-            <span className="field__label">Anything we should know? (optional)</span>
+            <span className="field__label">Notes (optional)</span>
             <textarea
               rows={3}
               value={form.message}
               onChange={set("message")}
-              placeholder="We're relocating from Austin and would love to see the primary suite and pool area."
+              placeholder="Questions or rooms you want to focus on"
             />
           </label>
 
           <button type="submit" className="btn btn--primary btn--block" disabled={sending}>
-            Request this showing
+            Request a tour
           </button>
           {error && <p role="alert">{error}</p>}
           <p className="form-fine">
-            By requesting a tour you agree to be contacted about this property.
-            No spam, ever.
+            Your contact details are used only to arrange this showing.
           </p>
         </form>
       </div>

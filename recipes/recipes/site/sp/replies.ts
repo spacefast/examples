@@ -19,13 +19,13 @@ export const saveReply = mutation(
       email: input.email.trim().toLowerCase(),
     };
     if (reply.name.length > 120) {
-      throw new HttpError(422, "invalid_input", "Use 120 characters or fewer.", "/name");
+      throw new HttpError(422, "invalid_input", "Keep your name under 120 characters.", "/name");
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reply.email) || reply.email.length > 191) {
       throw new HttpError(422, "invalid_input", "Enter a valid email address.", "/email");
     }
     if (!/^[0-9a-f-]{36}$/.test(input.submissionId)) {
-      throw new HttpError(422, "invalid_input", "Reload the page and try again.");
+      throw new HttpError(422, "invalid_input", "Reload the page and join the recipe list again.");
     }
     // A retry of the same submission returns the first result instead of a second row.
     return await ctx.once(`reply:${input.submissionId}`, async () => {

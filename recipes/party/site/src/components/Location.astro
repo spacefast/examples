@@ -5,9 +5,8 @@ const embedSrc = `https://www.google.com/maps?q=${party.mapQuery}&output=embed`;
 
 <section class="section" id="getting-there">
   <div class="wrap center">
-    <p class="eyebrow">Getting there</p>
     <h2 class="section-title">{party.venueName}</h2>
-    <p class="lede">{party.venueFloor} · {party.address}</p>
+    <p class="lede">{party.venueFloor}, {party.address}</p>
   </div>
 
   <div class="wrap loc">
@@ -19,7 +18,7 @@ const embedSrc = `https://www.google.com/maps?q=${party.mapQuery}&output=embed`;
         referrerpolicy="no-referrer-when-downgrade"
         allowfullscreen></iframe>
       <a class="btn btn--gold loc__open" href={party.mapUrl} target="_blank" rel="noopener">
-        Open in Google Maps ↗
+        Open in Google Maps
       </a>
     </div>
 

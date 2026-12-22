@@ -3,27 +3,24 @@ title: Zettelkasten
 status: growing
 planted: 2024-01-20
 updated: 2024-03-30
-summary: Niklas Luhmann's slip-box — a network of linked index cards that he credited with an absurdly productive career. The ancestor of every modern note network.
+summary: Niklas Luhmann's cabinet of linked index cards, the paper ancestor of modern note networks.
 tags: [note-taking, history]
 ---
 
-The **Zettelkasten** ("slip box") is a method, and an attitude, from the German
-sociologist Niklas Luhmann. Over his career he filled a wooden cabinet with around
-90,000 index cards, each carrying a single idea and a hand-written address, each
-pointing to others. He wrote ~70 books and 400 papers and gave the slip-box the
-credit, half-joking that he never forced himself to write — he just asked the box
-what it wanted to say next.
+**Zettelkasten** ("slip box") is the filing system developed by German
+sociologist Niklas Luhmann. Over his career he filled a wooden cabinet with
+about 90,000 index cards, each holding one idea, a handwritten ID, and
+cross-references to related cards. He published around 70 books and 400 papers
+from it.
 
-The mechanics are simple enough to feel anticlimactic:
+The rules are straightforward:
 
-- Every card is an [[Atomic notes|atomic note]] — one thought.
-- Every card has an ID, so others can reference it precisely.
-- New cards link to existing cards. The *links*, not the folders, are the
-  organisation.
-- An index points at a few entry cards; from there you follow your nose.
+- Each card is an [[Atomic notes|atomic note]] with a single idea.
+- Each card has a stable ID so other cards can cite it directly.
+- New cards link to existing cards; links replace folder hierarchies.
+- A short index points to a few entry cards, and reading follows the links from
+  there.
 
-What's striking is how exactly this maps onto a website. A card is a page, an ID is
-a URL, and a reference is a hyperlink. Add automatic [[Backlinks]] — something
-Luhmann had to maintain by hand — and a paper slip-box becomes a digital garden
-with almost nothing lost in translation. The cabinet was a hypertext system fifty
-years early.
+The structure maps directly onto hypertext: a card is a page, an ID is a URL,
+and a cross-reference is a link. Adding automatic [[Backlinks]] does the one
+piece of bookkeeping Luhmann had to maintain by hand.

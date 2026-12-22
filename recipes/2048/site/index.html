@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#faf8ef" />
-  <title>2048 — Join the tiles, reach 2048</title>
-  <meta name="description" content="The classic 2048 sliding-tile puzzle. Use arrow keys or swipe to slide tiles, merge matching numbers, and reach the 2048 tile. Score and best score saved locally." />
+  <title>2048</title>
+  <meta name="description" content="Slide and merge matching numbers on a 4x4 board to reach the 2048 tile." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -16,7 +16,6 @@
     <header class="masthead">
       <div class="title-block">
         <h1 class="logo">2048</h1>
-        <p class="tagline">Join the numbers to get to the <strong>2048</strong> tile!</p>
       </div>
 
       <div class="scores" aria-live="polite">
@@ -34,11 +33,9 @@
 
     <section class="controls">
       <p class="how-to">
-        <strong>How to play:</strong> use your <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd>
-        arrow keys (or swipe) to slide the tiles. When two tiles with the same number touch, they
-        <strong>merge into one!</strong>
+        <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> or swipe to slide tiles. Matching numbers merge.
       </p>
-      <button class="btn btn-primary" id="newGame" type="button">New Game</button>
+      <button class="btn btn-primary" id="newGame" type="button">New game</button>
     </section>
 
     <section class="board-wrap" aria-label="Game board">
@@ -51,11 +48,11 @@
         <!-- win / lose overlay -->
         <div class="overlay" id="overlay" hidden>
           <div class="overlay-card">
-            <h2 class="overlay-title" id="overlayTitle">You win!</h2>
-            <p class="overlay-text" id="overlayText">You reached the 2048 tile.</p>
+            <h2 class="overlay-title" id="overlayTitle">You reached 2048</h2>
+            <p class="overlay-text" id="overlayText">Keep playing for a higher score, or start a new game.</p>
             <div class="overlay-actions">
               <button class="btn btn-ghost" id="keepGoing" type="button">Keep going</button>
-              <button class="btn btn-primary" id="tryAgain" type="button">Try again</button>
+              <button class="btn btn-primary" id="tryAgain" type="button">New game</button>
             </div>
           </div>
         </div>
@@ -64,18 +61,18 @@
 
     <section class="meta">
       <div class="meta-row">
-        <button class="btn btn-link" id="undoBtn" type="button" disabled>↩ Undo</button>
+        <button class="btn btn-link" id="undoBtn" type="button" disabled>Undo</button>
         <span class="meta-stat">Moves: <strong id="moves">0</strong></span>
         <span class="meta-stat">Goal: <strong id="goalLabel">2048</strong></span>
       </div>
       <p class="credit">
-        A faithful remake of Gabriele Cirulli's <em>2048</em>. Slide, merge, repeat.
+        Based on <em>2048</em> by Gabriele Cirulli.
       </p>
     </section>
   </main>
 
   <footer class="site-footer">
-    <p>Built as a Spacefast example · your score is saved in this browser only.</p>
+    <p>Best score is saved in this browser.</p>
   </footer>
 
   <script src="game.js" defer></script>

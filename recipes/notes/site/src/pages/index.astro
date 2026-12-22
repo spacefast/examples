@@ -36,23 +36,21 @@ const fmt = (d: Date) =>
     <div class="hero__media">
       <img
         src="https://images.unsplash.com/photo-1545241047-6083a3684587?auto=format&fit=crop&w=1600&q=80"
-        alt="Sunlight falling through the panes of a glasshouse onto rows of green plants."
+        alt="Sunlight through glasshouse panes onto green plants"
         loading="eager"
         width="1600"
         height="900"
       />
     </div>
     <div class="wrap hero__inner">
-      <p class="hero__eyebrow">{SITE.tagline}</p>
       <h1 class="hero__title">{SITE.title}</h1>
       <p class="hero__lede">
-        {SITE.about} Nothing here is finished — that's the point. Notes link to one
-        another, carry a growth status, and get re-tended a little at a time. Wander
-        by following links, search below, or open the <a href="#graph">map</a>.
+        {SITE.about} Each note carries a growth stage and links to related
+        ideas. Search below, browse the index, or open the <a href="#graph">map</a>.
       </p>
 
       <form class="search" role="search" aria-label="Search notes">
-        <label class="search__label" for="q">Search the garden</label>
+        <label class="search__label" for="q">Search notes</label>
         <div class="search__field">
           <svg viewBox="0 0 24 24" aria-hidden="true" class="search__icon">
             <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2" />
@@ -62,18 +60,18 @@ const fmt = (d: Date) =>
             id="q"
             type="search"
             name="q"
-            placeholder="Try “evergreen”, “memory”, “backlinks”…"
+            placeholder="Search notes (evergreen, memory, backlinks)"
             autocomplete="off"
             aria-controls="results"
           />
         </div>
         <ul id="results" class="results" hidden></ul>
-        <p class="search__hint">{notes.length} notes, {graph.edges.length} links between them.</p>
+        <p class="search__hint">{notes.length} notes, {graph.edges.length} links.</p>
       </form>
     </div>
   </section>
 
-  <section class="wrap legend" aria-label="What the growth statuses mean">
+  <section class="wrap legend" aria-label="Note growth stages">
     {groups.map((s) => (
       <div class={`legend__item legend__item--${s}`}>
         <StatusBadge status={s} />
@@ -86,7 +84,6 @@ const fmt = (d: Date) =>
   <section class="wrap section">
     <div class="section__head">
       <h2>Recently tended</h2>
-      <p>The notes I’ve watered most lately.</p>
     </div>
     <ul class="cards">
       {recent.map((n) => (
@@ -98,7 +95,7 @@ const fmt = (d: Date) =>
             </div>
             <h3 class="card__title">{n.data.title}</h3>
             <p class="card__summary">{n.data.summary}</p>
-            <span class="card__cue">Read note →</span>
+            <span class="card__cue">Read note</span>
           </a>
         </li>
       ))}
@@ -108,7 +105,6 @@ const fmt = (d: Date) =>
   <section class="wrap section">
     <div class="section__head">
       <h2>The map</h2>
-      <p>How everything connects. Hover a note to light up its neighbourhood.</p>
     </div>
     <Graph layout={layout} />
   </section>
@@ -116,7 +112,6 @@ const fmt = (d: Date) =>
   <section class="wrap section" id="index">
     <div class="section__head">
       <h2>Full index</h2>
-      <p>Every note, grouped by how grown-up it is.</p>
     </div>
     {groups.map((s) => (
       <div class="indexgroup">
@@ -126,15 +121,20 @@ const fmt = (d: Date) =>
         <ul class="notelist">
           {ordered
             .filter((n) => n.data.status === s)
-            .map((n) => (
-              <li>
-                <a href={`/notes/${n.id}/`}>
-                  <span class="notelist__title">{n.data.title}</span>
-                  <span class="notelist__summary">{n.data.summary}</span>
-                </a>
-                <span class="notelist__links">{graph.backlinks.get(n.id)?.length ?? 0} backlinks</span>
-              </li>
-            ))}
+            .map((n) => {
+              const linkCount = graph.backlinks.get(n.id)?.length ?? 0;
+              return (
+                <li>
+                  <a href={`/notes/${n.id}/`}>
+                    <span class="notelist__title">{n.data.title}</span>
+                    <span class="notelist__summary">{n.data.summary}</span>
+                  </a>
+                  <span class="notelist__links">
+                    {linkCount} {linkCount === 1 ? 'backlink' : 'backlinks'}
+                  </span>
+                </li>
+              );
+            })}
         </ul>
       </div>
     ))}
@@ -146,7 +146,7 @@ const fmt = (d: Date) =>
     const docs = el ? JSON.parse(el.textContent || '[]') : [];
     const input = document.getElementById('q');
     const results = document.getElementById('results');
-    const glyph = { planted: '🌱', growing: '🌿', evergreen: '🌲' };
+    const glyph = { planted: '○', growing: '◐', evergreen: '●' };
 
     function score(doc, q) {
       const t = doc.title.toLowerCase();
@@ -174,7 +174,7 @@ const fmt = (d: Date) =>
 
       results.hidden = false;
       if (!hits.length) {
-        results.innerHTML = '<li class="results__empty">No notes match — try another word.</li>';
+        results.innerHTML = '<li class="results__empty">No matching notes.</li>';
         return;
       }
       results.innerHTML = hits

@@ -24,7 +24,7 @@ const initial = post.title.trim().charAt(0).toUpperCase() || 'W';
 
 <Layout title={post.title} description={description}>
   <article class="wrap post">
-    <a class="backlink" href="/">← All posts</a>
+    <a class="backlink" href="/">All posts</a>
 
     <header class="post__header">
       {
@@ -40,9 +40,7 @@ const initial = post.title.trim().charAt(0).toUpperCase() || 'W';
       <p class="byline">
         {post.author.avatar && <img class="avatar" src={post.author.avatar} alt="" width="32" height="32" />}
         <span>By <strong>{post.author.name}</strong></span>
-        <span aria-hidden="true">·</span>
         <time datetime={post.date.toISOString()}>{formatDate(post.date)}</time>
-        <span aria-hidden="true">·</span>
         <span>{post.readingMinutes} min read</span>
       </p>
     </header>
@@ -62,8 +60,7 @@ const initial = post.title.trim().charAt(0).toUpperCase() || 'W';
     <div class="prose" set:html={post.contentHtml} />
 
     <footer class="post__foot">
-      <p>Edited in WordPress. Built with Astro. Served by Spacefast.</p>
-      <a class="btn" href="/">Read more posts</a>
+      <a class="btn" href="/">All posts</a>
     </footer>
   </article>
 </Layout>

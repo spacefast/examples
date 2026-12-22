@@ -6,22 +6,11 @@ import { conf, venue } from '../data/conf';
   <div class="wrap">
     <div class="venue__top">
       <div class="venue__intro">
-        <p class="eyebrow">Venue & travel</p>
         <h2 class="section-title">{conf.venue}</h2>
         <p class="venue__address">{conf.address}</p>
         <p class="lede venue__lede">{venue.intro}</p>
         <a class="btn btn--ghost" href={conf.mapUrl} target="_blank" rel="noopener noreferrer">
           Open in Maps
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-            <path
-              d="M5 3h8v8M13 3L4 12"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
         </a>
       </div>
       <figure class="venue__photo">

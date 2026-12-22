@@ -149,7 +149,7 @@ export default function TaskDrawer({ task, onClose, onPatch, onDelete }) {
                   <option value="">Unassigned</option>
                   {MEMBERS.map((m) => (
                     <option key={m.id} value={m.id}>
-                      {m.name} · {m.role}
+                      {m.name} ({m.role})
                     </option>
                   ))}
                 </select>
@@ -221,7 +221,7 @@ export default function TaskDrawer({ task, onClose, onPatch, onDelete }) {
             <textarea
               className="drawer__desc"
               value={task.description}
-              placeholder="Add more detail…"
+              placeholder="Add a description"
               onChange={(e) => patch({ description: e.target.value })}
               aria-label="Description"
             />
@@ -269,7 +269,7 @@ export default function TaskDrawer({ task, onClose, onPatch, onDelete }) {
               <input
                 value={newSub}
                 onChange={(e) => setNewSub(e.target.value)}
-                placeholder="Add a subtask…"
+                placeholder="Add a subtask"
                 aria-label="New subtask"
               />
             </form>
@@ -283,7 +283,7 @@ export default function TaskDrawer({ task, onClose, onPatch, onDelete }) {
             </h4>
             <ul className="comments">
               {task.comments.length === 0 && (
-                <li className="comments__empty">No comments yet — start the thread.</li>
+                <li className="comments__empty">No comments yet.</li>
               )}
               {task.comments.map((c) => {
                 const m = memberById(c.author);
@@ -306,11 +306,11 @@ export default function TaskDrawer({ task, onClose, onPatch, onDelete }) {
               <input
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
-                placeholder="Write a comment…"
-                aria-label="Write a comment"
+                placeholder="Add a comment"
+                aria-label="Add a comment"
               />
               <button className="btn btn--small" type="submit" disabled={!comment.trim()}>
-                Send
+                Add comment
               </button>
             </form>
           </section>

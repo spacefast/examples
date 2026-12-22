@@ -89,7 +89,7 @@
     }
 
     var opts = { weekday: "long", month: "long", day: "numeric" };
-    out.textContent = d.toLocaleDateString(undefined, opts) + " · 9 am–12 pm";
+    out.textContent = d.toLocaleDateString(undefined, opts) + ", 9 AM to 12 PM";
     box.hidden = false;
   })();
 
@@ -128,9 +128,8 @@
     function showSuccess(name, size) {
       var bit = size && sizeLabels[size] ? " for " + sizeLabels[size] : "";
       successMsg.textContent =
-        (name ? name.split(" ")[0] + ", you're" : "You're") +
-        " on the waitlist" + bit + ". A coordinator will be in touch within 48 hours — usually sooner. " +
-        "Welcome to the block!";
+        (name ? name.split(" ")[0] + ", your" : "Your") +
+        " spot on the plot waitlist" + bit + " is saved. Our plot coordinator reviews requests in order.";
       form.querySelectorAll(".field, h3, .form-sub, button[type=submit], .form-policy").forEach(function (el) {
         el.style.display = "none";
       });
@@ -152,10 +151,10 @@
 
       clearError(name); clearError(email);
 
-      if (!name.value.trim()) { setError(name, "Please tell us your name."); ok = false; }
+      if (!name.value.trim()) { setError(name, "Enter your name."); ok = false; }
       var emailVal = email.value.trim();
-      if (!emailVal) { setError(email, "We need an email to reach you."); ok = false; }
-      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) { setError(email, "That email doesn't look right."); ok = false; }
+      if (!emailVal) { setError(email, "Enter an email address."); ok = false; }
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) { setError(email, "Enter a valid email address."); ok = false; }
 
       if (!ok) {
         var firstBad = form.querySelector('[aria-invalid="true"]');

@@ -4,9 +4,9 @@
 export const conf = {
   name: 'DevHorizon',
   year: '2026',
-  tagline: 'One room. One day. The web, looking forward.',
+  tagline: 'One day on the web platform in Lisbon.',
   theme:
-    'A single-track, single-day conference about the modern web platform — practical front-end talks you can use the Monday after.',
+    'Eight single-track talks for front-end and full-stack engineers at Lisbon Congress Centre.',
 
   // The conference start, written in venue local time (Lisbon, WEST = UTC+1 in October).
   // The hero countdown ticks toward this exact moment.
@@ -25,38 +25,38 @@ export const conf = {
   format: 'single track',
   ticketUrl: '#tickets',
   cfpUrl: 'mailto:speakers@devhorizon.example?subject=Speaking%20in%202027',
-  newsletterNote: 'One email when the 2027 dates and the first speakers are confirmed. Nothing else.',
+  newsletterNote: 'Leave your email to hear when 2027 dates and speakers are announced.',
 } as const;
 
 export const stats = [
   { value: '8', label: 'speakers' },
-  { value: '1', label: 'track, zero clashes' },
+  { value: '1', label: 'track' },
   { value: '480', label: 'seats' },
-  { value: '7h', label: 'of talks + hallway' },
+  { value: '7h', label: 'schedule' },
 ];
 
 export const about = {
   lede:
-    'DevHorizon is a one-day, single-track conference for people who build for the browser. No parallel tracks, no FOMO, no choosing between two talks you both wanted — everyone sees everything, together, in one room.',
+    'DevHorizon is a one-day, single-track conference for engineers who build for the browser. Eight talks in one room, with long breaks between sessions.',
   points: [
     {
-      title: 'Built for builders',
+      title: 'Shipped work',
       body:
-        'Eight talks, each grounded in something the speaker actually shipped. We brief every speaker to leave you with a technique you can try the next working day — not a roadmap slide.',
+        'Eight talks grounded in real production work, each focused on techniques you can use the next week.',
     },
     {
-      title: 'One track, on purpose',
+      title: 'Single track',
       body:
-        'A single track means a shared experience. The hallway conversations over coffee are about the same talk everyone just watched, and they are usually the best part of the day.',
+        'Every attendee sees the same talks, so hallway conversations pick up straight from the room.',
     },
     {
-      title: 'The whole platform',
+      title: 'The web platform',
       body:
-        'CSS that finally does what you wanted, less JavaScript on the wire, forms that validate, view transitions, local-first sync, and accessibility as an API. The modern web, end to end.',
+        'CSS layout, JavaScript budgets, native forms, view transitions, local-first sync, color, testing, and accessibility.',
     },
   ],
   who:
-    'Front-end and full-stack engineers, design engineers, and tech leads who ship to the browser and want to keep their edge sharp. Whether you live in React all day or write the platform raw, you will leave with something to use.',
+    'Built for front-end engineers, full-stack engineers, design engineers, and tech leads shipping to the browser.',
 };
 
 export type Speaker = {
@@ -86,7 +86,7 @@ export const speakers: Speaker[] = [
     company: 'Shopify',
     talk: 'Shipping Less JavaScript',
     abstract:
-      'Islands, streaming, and the edge are not buzzwords — they are a budget. A live look at trimming a real storefront from 480 KB of JS to 90 KB without losing a single interaction.',
+      'Islands, streaming, and edge rendering as a performance budget. A walkthrough of trimming a production storefront from 480 KB of JS to 90 KB without dropping interactions.',
     seed: 'devhorizon-2026-spk-kenji',
   },
   {
@@ -95,7 +95,7 @@ export const speakers: Speaker[] = [
     company: 'Adobe',
     talk: 'Forms Are a Platform',
     abstract:
-      'Form-associated custom elements, the Constraint Validation API, and the new Popover and Anchor primitives let you build a real design-system input that validates natively. No framework required.',
+      'Form-associated custom elements, the Constraint Validation API, and the Popover and Anchor primitives let you build a design-system input that validates natively without a framework.',
     seed: 'devhorizon-2026-spk-amara',
   },
   {
@@ -104,7 +104,7 @@ export const speakers: Speaker[] = [
     company: 'Chrome',
     talk: 'View Transitions Everywhere',
     abstract:
-      'Native cross-document view transitions ship today. We will take a plain multi-page site and give it app-like page animations in about fifteen lines of CSS — then talk about when not to.',
+      'Cross-document view transitions ship in browsers today. How to add page transitions to a multi-page site in fifteen lines of CSS, and when to skip them.',
     seed: 'devhorizon-2026-spk-theo',
   },
   {
@@ -113,7 +113,7 @@ export const speakers: Speaker[] = [
     company: 'Driftsync',
     talk: 'Local-First, Finally',
     abstract:
-      'Sync engines and CRDTs have grown up. A pragmatic tour of building an app that works offline, syncs in the background, and never shows a spinner — and the three places it will bite you.',
+      'A pragmatic walkthrough of sync engines and CRDTs: building an app that works offline and syncs in the background, plus the three places it gets tricky.',
     seed: 'devhorizon-2026-spk-priya',
   },
   {
@@ -122,7 +122,7 @@ export const speakers: Speaker[] = [
     company: 'Linear',
     talk: 'oklch in Production',
     abstract:
-      'Wide-gamut color, perceptual lightness, and relative color syntax change how you build a theme. How we moved an entire product palette to oklch — and the accessibility wins we did not expect.',
+      'Wide-gamut color, perceptual lightness, and relative color syntax in a real product theme. How we migrated our palette to oklch and what improved for contrast.',
     seed: 'devhorizon-2026-spk-marco',
   },
   {
@@ -131,7 +131,7 @@ export const speakers: Speaker[] = [
     company: 'Figma',
     talk: 'Testing the Untestable',
     abstract:
-      'Playwright, the Trace Viewer, and component testing have made end-to-end tests something you actually want to write. A workflow for tests that catch real regressions and never flake.',
+      'Using Playwright, the Trace Viewer, and component testing to write end-to-end tests that catch real regressions without flaking.',
     seed: 'devhorizon-2026-spk-hannah',
   },
   {
@@ -140,7 +140,7 @@ export const speakers: Speaker[] = [
     company: 'GitHub',
     talk: 'The Accessibility Tree Is Your API',
     abstract:
-      'Closing keynote. Stop bolting on ARIA at the end. When you treat the accessibility tree as the contract your UI exposes, better semantics and better tests fall out for free.',
+      'Closing keynote. Treating the accessibility tree as a public contract leads to cleaner HTML semantics and simpler UI tests.',
     seed: 'devhorizon-2026-spk-diego',
     keynote: true,
   },
@@ -156,21 +156,21 @@ export type Slot = {
 };
 
 export const schedule: Slot[] = [
-  { time: '08:30', title: 'Doors, coffee & pastéis de nata', kind: 'break', note: 'Badge pickup opens in the foyer.' },
-  { time: '09:15', title: 'Welcome & housekeeping', kind: 'milestone', note: 'Your hosts kick off the day.' },
+  { time: '08:30', title: 'Doors, coffee, and pastéis de nata', kind: 'break', note: 'Badge pickup opens in the foyer.' },
+  { time: '09:15', title: 'Welcome and housekeeping', kind: 'milestone', note: 'Opening announcements.' },
   { time: '09:30', title: 'The Layout Engine in Your Head', kind: 'talk', speaker: 'Una Castellano', company: 'Vercel' },
   { time: '10:10', title: 'Shipping Less JavaScript', kind: 'talk', speaker: 'Kenji Watanabe', company: 'Shopify' },
-  { time: '10:50', title: 'Coffee break', kind: 'break', note: '30 minutes. Stretch, refill, find a stranger to argue with.' },
+  { time: '10:50', title: 'Coffee break', kind: 'break', note: '30-minute break in the foyer.' },
   { time: '11:20', title: 'Forms Are a Platform', kind: 'talk', speaker: 'Amara Okonkwo', company: 'Adobe' },
   { time: '12:00', title: 'View Transitions Everywhere', kind: 'talk', speaker: 'Theo Brandt', company: 'Chrome' },
-  { time: '12:40', title: 'Lunch', kind: 'break', note: 'Hot buffet in the foyer. Vegan, veggie, and gluten-free clearly labelled.' },
+  { time: '12:40', title: 'Lunch', kind: 'break', note: 'Hot buffet in the foyer. Vegan, vegetarian, and gluten-free options labelled.' },
   { time: '14:00', title: 'Local-First, Finally', kind: 'talk', speaker: 'Priya Raman', company: 'Driftsync' },
   { time: '14:40', title: 'oklch in Production', kind: 'talk', speaker: 'Marco Silva', company: 'Linear' },
-  { time: '15:20', title: 'Coffee break', kind: 'break', note: '30 minutes. The good espresso machine is by the windows.' },
+  { time: '15:20', title: 'Coffee break', kind: 'break', note: '30-minute break with coffee and pastries.' },
   { time: '15:50', title: 'Testing the Untestable', kind: 'talk', speaker: 'Hannah Lindqvist', company: 'Figma' },
   { time: '16:30', title: 'The Accessibility Tree Is Your API', kind: 'talk', speaker: 'Diego Fuentes', company: 'GitHub', note: 'Closing keynote.' },
-  { time: '17:10', title: 'Closing remarks & raffle', kind: 'milestone' },
-  { time: '17:30', title: 'After-party on the river terrace', kind: 'milestone', note: 'Drinks, DJ, and the Tagus at sunset. Runs until 19:30.' },
+  { time: '17:10', title: 'Closing remarks and raffle', kind: 'milestone' },
+  { time: '17:30', title: 'After-party on the river terrace', kind: 'milestone', note: 'Drinks and music overlooking the Tagus until 19:30.' },
 ];
 
 export type Tier = {
@@ -189,10 +189,10 @@ export const tickets: Tier[] = [
     name: 'Early Bird',
     price: '€219',
     per: 'per person',
-    blurb: 'The first 150 seats. Gone now — but this is the price returning attendees still talk about.',
+    blurb: 'First 150 seats. Sold out.',
     features: [
       'Full day, all eight talks',
-      'Lunch, coffee & pastries',
+      'Lunch, coffee, and pastries',
       'After-party on the terrace',
       'Talk recordings within two weeks',
     ],
@@ -203,13 +203,13 @@ export const tickets: Tier[] = [
     name: 'Standard',
     price: '€319',
     per: 'per person',
-    blurb: 'The main ticket. Everything you need for the day, plus the recordings to revisit it.',
+    blurb: 'Full-day admission, meals, terrace reception, recordings, and T-shirt.',
     features: [
       'Full day, all eight talks',
-      'Lunch, coffee & pastries',
+      'Lunch, coffee, and pastries',
       'After-party on the terrace',
       'Talk recordings within two weeks',
-      'Conference T-shirt & sticker pack',
+      'Conference T-shirt and stickers',
     ],
     cta: 'Get a ticket',
     featured: true,
@@ -217,13 +217,13 @@ export const tickets: Tier[] = [
   {
     name: 'Team',
     price: '€279',
-    per: 'per seat · 4 or more',
-    blurb: 'Bring the whole front-end team. One invoice, reserved seating together, and a real discount.',
+    per: 'per seat (4 or more)',
+    blurb: 'For teams of four or more on a single invoice, with seats reserved together.',
     features: [
       'Everything in Standard',
       '4+ seats on a single invoice',
       'Reserved block of seats together',
-      'Swap names up to 48h before',
+      'Free name swaps up to 48h before',
       'Priority lunch seating',
     ],
     cta: 'Buy team seats',
@@ -232,38 +232,38 @@ export const tickets: Tier[] = [
 
 export const venue = {
   intro:
-    'DevHorizon takes over Auditorium I at the Lisbon Congress Centre — a riverside venue in Alcântara with a glass façade, terrible acoustics for side conversations and excellent ones for talks, and a terrace looking straight out over the Tagus.',
+    'Auditorium I at the Lisbon Congress Centre in Alcântara, with a riverfront terrace overlooking the Tagus.',
   getThere: [
     {
       head: 'From the airport',
       body:
-        'Humberto Delgado Airport (LIS) is about 20 minutes by taxi or 30 by metro + tram. A ride-share to the venue runs roughly €15–€20.',
+        'Humberto Delgado Airport (LIS) is 20 minutes by taxi or 30 minutes by metro and tram. A ride-share runs about €15–€20.',
     },
     {
-      head: 'By tram & train',
+      head: 'By tram and train',
       body:
-        'The 15E tram and the Cascais line both stop a short walk away at Alcântara. From central Lisbon it is 15 minutes; from Cais do Sodré, ten.',
+        'The 15E tram and Cascais train line stop at Alcântara, a short walk from the venue. 15 minutes from central Lisbon, 10 from Cais do Sodré.',
     },
     {
-      head: 'On foot from the river',
+      head: 'On foot',
       body:
-        'If you are staying in Alcântara or LX Factory, it is a flat, pleasant 10-minute walk along the waterfront. We will have signage from the tram stop.',
+        'From Alcântara or LX Factory, it is a flat 10-minute walk along the riverfront. Signage starts at the tram stop.',
     },
   ],
   hotels: [
     {
       name: 'Pestana Palace Lisboa',
-      note: '7-minute drive. A grand 19th-century palace hotel. Use code DEVHORIZON for 15% off until September 18.',
-      tag: 'Splurge',
+      note: '7-minute drive. Use code DEVHORIZON for 15% off until September 18.',
+      tag: 'Upscale',
     },
     {
-      name: 'The Vintage House — Alcântara',
-      note: '10-minute walk. Mid-range, design-forward rooms right by LX Factory and the venue.',
-      tag: 'Recommended',
+      name: 'The Vintage House, Alcântara',
+      note: '10-minute walk. Mid-range hotel next to LX Factory and the venue.',
+      tag: 'Mid-range',
     },
     {
       name: 'HUB Lisbon Hostel & Suites',
-      note: '12-minute tram. Private rooms and dorms for attendees keeping it lean. Walkable to the after-party.',
+      note: '12 minutes by tram. Private rooms and dorms.',
       tag: 'Budget',
     },
   ],
@@ -278,71 +278,71 @@ export type SponsorTier = {
 export const sponsors: SponsorTier[] = [
   {
     tier: 'Platinum',
-    blurb: 'They make the day possible.',
+    blurb: 'Main event underwriters',
     sponsors: [
-      { name: 'Vercel', kind: 'The frontend cloud' },
-      { name: 'Sentry', kind: 'Error & performance monitoring' },
+      { name: 'Vercel', kind: 'Frontend cloud' },
+      { name: 'Sentry', kind: 'Error and performance monitoring' },
     ],
   },
   {
     tier: 'Gold',
-    blurb: 'They keep the coffee hot.',
+    blurb: 'Catering and coffee',
     sponsors: [
       { name: 'PlanetScale', kind: 'Serverless MySQL' },
-      { name: 'Linear', kind: 'Issue tracking, done right' },
-      { name: 'Clerk', kind: 'Auth for the modern web' },
-      { name: 'Raycast', kind: 'Your command line, for everything' },
+      { name: 'Linear', kind: 'Issue tracking' },
+      { name: 'Clerk', kind: 'Authentication' },
+      { name: 'Raycast', kind: 'Command launcher' },
     ],
   },
   {
     tier: 'Community',
-    blurb: 'Friends of the front end.',
+    blurb: 'Community partners',
     sponsors: [
-      { name: 'Resend', kind: 'Email for developers' },
+      { name: 'Resend', kind: 'Email API' },
       { name: 'Turso', kind: 'SQLite at the edge' },
       { name: 'Neon', kind: 'Serverless Postgres' },
       { name: 'Inngest', kind: 'Durable workflows' },
       { name: 'Trigger.dev', kind: 'Background jobs' },
-      { name: 'Astro', kind: 'The web framework for content' },
+      { name: 'Astro', kind: 'Web framework' },
     ],
   },
 ];
 
 export const faqs = [
   {
-    q: 'Is it really a single track?',
-    a: 'Yes. One room, one talk at a time, all day. You will never have to pick between two sessions, and every conversation at the break is about the thing everyone just watched.',
+    q: 'Is it a single track?',
+    a: 'Yes. One room and one talk at a time all day.',
   },
   {
     q: 'Will the talks be recorded?',
-    a: 'Every talk is professionally recorded. Ticket holders get the full set within two weeks, and they go public on the DevHorizon channel a month after that.',
+    a: 'Every talk is recorded. Ticket holders receive the videos within two weeks, and they are published on our YouTube channel a month later.',
   },
   {
     q: 'What is included with a ticket?',
-    a: 'The full day of talks, lunch, all-day coffee and pastries, and entry to the after-party on the river terrace. Standard and Team tickets also include the conference T-shirt and sticker pack.',
+    a: 'All eight talks, lunch, all-day coffee and pastries, talk recordings, and entry to the river terrace reception. Standard and Team tickets also include the conference T-shirt and stickers.',
   },
   {
     q: 'Can I get an invoice for my company?',
-    a: 'Of course. Every ticket type generates a proper VAT invoice at checkout, and Team tickets settle on a single invoice. Email tickets@devhorizon.dev if your finance team needs anything specific.',
+    a: 'Yes. Every order generates a VAT invoice, and Team orders settle on a single invoice. Email tickets@devhorizon.dev if your finance team needs custom details.',
   },
   {
     q: 'Do you offer diversity or hardship tickets?',
-    a: 'We hold back a block of free and discounted tickets every year for folks who would otherwise not be able to attend. Apply through the link in the footer — no long form, no questions about why.',
+    a: 'Yes. We reserve a block of free and discounted tickets each year. Email tickets@devhorizon.dev to request one.',
   },
   {
-    q: 'What about refunds?',
-    a: 'Full refund up to 30 days before the event, 50% up to 14 days before. After that you can transfer your ticket to someone else for free, right up to the morning of the conference.',
+    q: 'What is the refund policy?',
+    a: 'Full refund up to 30 days before the event, 50% up to 14 days before. After that you can transfer your ticket to someone else for free up to the morning of the conference.',
   },
 ];
 
 export const coc = {
   summary:
-    'DevHorizon is dedicated to a harassment-free experience for everyone, regardless of gender, identity, orientation, disability, ethnicity, religion, or experience level. We do not tolerate harassment in any form.',
+    'DevHorizon is committed to a harassment-free experience for everyone, regardless of gender, identity, orientation, disability, ethnicity, religion, or experience level.',
   points: [
-    'Be kind. Assume good faith. The room is full of people at every stage of their career.',
-    'Harassment, slurs, and unwelcome attention are never okay — on stage, in the hallway, or online.',
-    'Sponsors and staff are held to the same standard as everyone else.',
-    'See something? Tell any organiser in a teal lanyard, or message the on-call number on your badge. We will act, quietly and quickly.',
+    'Treat attendees, speakers, and staff with respect across all experience levels.',
+    'Harassment, slurs, and unwelcome attention are not tolerated on stage, in the venue, or online.',
+    'Sponsors and staff follow the same rules as attendees.',
+    'Tell any organiser in a teal lanyard or message the on-call number on your badge if you need help.',
   ],
   contact: 'conduct@devhorizon.dev',
 };

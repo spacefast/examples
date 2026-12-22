@@ -14,7 +14,7 @@
   const PALETTES = {
     sunset: { name: "Sunset", colors: ["#ff5e3a", "#ff9e2c", "#ffd166", "#ff4d6d", "#c44ad0"] },
     ocean: { name: "Ocean", colors: ["#2dd4bf", "#38bdf8", "#6366f1", "#0ea5e9", "#22d3ee"] },
-    mono: { name: "Ink mono", colors: ["#8a8a93", "#b4b4be", "#6b6b75", "#d0d0d8", "#5a5a63"] },
+    mono: { name: "Mono", colors: ["#8a8a93", "#b4b4be", "#6b6b75", "#d0d0d8", "#5a5a63"] },
     pastel: { name: "Pastel", colors: ["#ffadad", "#ffd6a5", "#caffbf", "#9bf6ff", "#bdb2ff"] },
     ember: { name: "Ember", colors: ["#ff3b30", "#ff7a18", "#ffb547", "#e23b3b", "#d62828"] },
     aurora: { name: "Aurora", colors: ["#34d399", "#22d3ee", "#818cf8", "#4ade80", "#c084fc"] },
@@ -233,9 +233,9 @@
       document.body.appendChild(a);
       a.click();
       a.remove();
-      toast("Saved <strong>driftfield-" + s + ".png</strong> — seed travels in the filename.");
+      toast("Saved <strong>driftfield-" + s + ".png</strong>");
     } catch (e) {
-      toast("Couldn't export here, but your seed is <strong>" + s + "</strong>.");
+      toast("Could not save PNG. Seed: <strong>" + s + "</strong>");
     }
   }
 
@@ -273,9 +273,9 @@
   }
 
   function scaleLabel(v) {
-    if (v < 0.0016) return "broad";
-    if (v < 0.0034) return "balanced";
-    return "fine";
+    if (v < 0.0016) return "Broad";
+    if (v < 0.0034) return "Medium";
+    return "Fine";
   }
 
   function wireControls() {
@@ -346,7 +346,7 @@
     });
 
     // Action buttons
-    document.getElementById("reseed").addEventListener("click", () => { reseed(); toast("New field seeded — <strong>" + DF.seedToString(state.seed) + "</strong>."); });
+    document.getElementById("reseed").addEventListener("click", () => { reseed(); toast("New seed: <strong>" + DF.seedToString(state.seed) + "</strong>"); });
     document.getElementById("clear").addEventListener("click", clearInk);
     document.getElementById("export").addEventListener("click", exportPNG);
     document.getElementById("playpause").addEventListener("click", () => setRunning(!running));
@@ -362,12 +362,12 @@
       const val = document.getElementById("seedInput").value;
       const seed = DF.stringToSeed(val);
       if (seed == null) {
-        toast("That doesn't look like a seed. Try something like <strong>DF-7K3Q09</strong>.");
+        toast("Invalid seed. Use a code like <strong>DF-7K3Q09</strong>.");
         return;
       }
       reseed(seed);
       document.getElementById("seedInput").value = "";
-      toast("Loaded seed <strong>" + DF.seedToString(seed) + "</strong>.");
+      toast("Loaded seed <strong>" + DF.seedToString(seed) + "</strong>");
     });
 
     // Panel toggle
@@ -427,7 +427,7 @@
       const link = location.origin + location.pathname + "#" + s;
       if (navigator.clipboard) {
         navigator.clipboard.writeText(link).then(
-          () => toast("Copied a shareable link for <strong>" + s + "</strong>."),
+          () => toast("Copied link for seed <strong>" + s + "</strong>"),
           () => toast("Seed <strong>" + s + "</strong>")
         );
       } else {

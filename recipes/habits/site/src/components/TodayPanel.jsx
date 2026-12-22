@@ -45,19 +45,17 @@ export default function TodayPanel({
   const describe = useCallback(
     (key) => {
       const c = dayCounts[key] || 0;
-      return `${prettyDate(key)} — ${c} of ${total} habit${total === 1 ? "" : "s"}`;
+      return `${prettyDate(key)}: ${c} of ${total} habit${total === 1 ? "" : "s"}`;
     },
     [dayCounts, total]
   );
 
   const headline =
     total === 0
-      ? "Add a habit to begin"
+      ? "Add a habit to start"
       : doneCount === total
-        ? "Perfect day — everything's done 🎉"
-        : doneCount === 0
-          ? "Nothing checked off yet"
-          : `${doneCount} of ${total} done — keep going`;
+        ? "All done for today"
+        : `${doneCount} of ${total} done`;
 
   return (
     <section className="today card" aria-label="Today">
@@ -98,14 +96,14 @@ export default function TodayPanel({
         </ul>
 
         <button className="btn btn--ghost today__add" onClick={onAdd}>
-          + Add habit
+          Add habit
         </button>
       </div>
 
       <div className="today__overview">
         <div className="today__overview-head">
-          <h3>Your year</h3>
-          <p>How many habits you finished each day</p>
+          <h3>Past 12 months</h3>
+          <p>Daily completions across all habits</p>
         </div>
         <div className="today__heatwrap">
           <Heatmap

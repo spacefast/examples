@@ -12,14 +12,14 @@ const formatDate = (date: Date) =>
 ---
 
 <Base
-  title="Marginalia — static pages, living margins"
-  description="Essays about building for the web, with a comment section that is actually alive."
+  title="Marginalia"
+  description="Essays on web architecture, page speed, and reader comments."
 >
   <div class="lede">
     <h1>Marginalia</h1>
     <p>
-      Essays about building for the web. Every page here is prerendered down to
-      the last byte — and every one of them has a margin you can write in.
+      Essays on page speed, interfaces, and reader comments. Open any piece to
+      read or write in its margin.
     </p>
   </div>
 
@@ -30,7 +30,7 @@ const formatDate = (date: Date) =>
           <a class="entry" href={`/posts/${post.id}/`}>
             <span class="entry-meta">
               <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-              {post.data.tags.length > 0 && <> · {post.data.tags.join(" · ")}</>}
+              {post.data.tags.length > 0 && <>, {post.data.tags.join(", ")}</>}
             </span>
             <h2 class="entry-title">{post.data.title}</h2>
             <p class="entry-dek">{post.data.dek}</p>

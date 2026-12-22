@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Changelog — Plank</title>
-  <meta name="description" content="What's new in Plank, the calm markdown notes app. New features, improvements, and fixes — dated, tagged, and shipped roughly every two weeks." />
+  <title>Plank Changelog</title>
+  <meta name="description" content="Release notes for Plank, a local-first markdown notes app. New features, improvements, and bug fixes." />
   <meta name="color-scheme" content="light dark" />
 
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Plank — Changelog" />
-  <meta property="og:description" content="What's new in Plank, the calm markdown notes app." />
+  <meta property="og:title" content="Plank Changelog" />
+  <meta property="og:description" content="Release notes for Plank, a local-first markdown notes app." />
 
   <!-- RSS discovery -->
   <link rel="alternate" type="application/rss+xml" title="Plank Changelog" href="feed.xml" />
@@ -48,9 +48,8 @@
   <!-- ===== Hero ===== -->
   <section class="hero" id="top">
     <div class="wrap">
-      <span class="eyebrow"><span class="pulse" aria-hidden="true"></span>Updates every other Tuesday</span>
       <h1>What's new in Plank</h1>
-      <p class="lede">Plank is a calm, local-first markdown notes app for people who think in plain text. Here's everything we've shipped — features, improvements, and fixes — newest first.</p>
+      <p class="lede">Release notes for Plank, a local-first markdown notes app. Newest updates first.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#subscribe">
           <svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16v12H4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m4 7 8 6 8-6" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
@@ -96,13 +95,13 @@
                 <svg viewBox="0 0 24 24" fill="none"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
               </a>
             </div>
-            <h2>Daily notes &amp; a calendar in the sidebar</h2>
+            <h2>Daily notes and a calendar in the sidebar</h2>
             <div class="body">
-              <p>Open a fresh note for any day with one keystroke. Press <code>⌘D</code> and Plank creates (or jumps to) today's note from your template — perfect for journaling, standups, and a running log of what you actually did.</p>
+              <p>Press <code>⌘D</code> to open or create today's note from your template.</p>
               <ul>
                 <li>A month calendar lives in the sidebar; dots mark days that already have a note.</li>
                 <li>Set a <strong>Daily Note template</strong> with placeholders like <code>{{date:dddd}}</code> and <code>{{weather}}</code>.</li>
-                <li>Yesterday / tomorrow navigation with <code>⌘[</code> and <code>⌘]</code>.</li>
+                <li>Move to yesterday or tomorrow with <code>⌘[</code> and <code>⌘]</code>.</li>
               </ul>
             </div>
             <figure class="shot">
@@ -142,19 +141,19 @@
                 <circle cx="400" cy="420" r="3.5" fill="#1f6f5c"/><rect x="416" y="414" width="500" height="11" rx="5" fill="#d9d4c8"/>
                 <circle cx="400" cy="448" r="3.5" fill="#1f6f5c"/><rect x="416" y="442" width="590" height="11" rx="5" fill="#d9d4c8"/>
                 <rect x="392" y="500" width="700" height="160" rx="12" fill="#f4f8f6" stroke="#dcebe4"/>
-                <text x="414" y="536" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#1d6b46">⌘D · New daily note</text>
+                <text x="414" y="536" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#1d6b46">⌘D: New daily note</text>
                 <rect x="414" y="556" width="500" height="9" rx="4.5" fill="#b9d9cb"/>
                 <rect x="414" y="578" width="430" height="9" rx="4.5" fill="#cfe3d9"/>
                 <rect x="414" y="600" width="470" height="9" rx="4.5" fill="#cfe3d9"/>
               </svg>
-              <figcaption>Daily notes with a month calendar — dots mark days you've already written.</figcaption>
+              <figcaption>Daily notes with a month calendar. Dots mark days that already have a note.</figcaption>
             </figure>
             <div class="contributors">
               <span class="avatars">
                 <img src="https://picsum.photos/seed/plank-ava-3/48/48" alt="" width="24" height="24" loading="lazy" />
                 <img src="https://picsum.photos/seed/plank-ava-5/48/48" alt="" width="24" height="24" loading="lazy" />
               </span>
-              <span>Shipped by Mara &amp; Devin</span>
+              <span>Shipped by Mara and Devin</span>
             </div>
           </div>
         </article>
@@ -173,13 +172,13 @@
                 <svg viewBox="0 0 24 24" fill="none"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
               </a>
             </div>
-            <h2>Sync conflicts on large vaults, resolved</h2>
+            <h2>Sync conflicts on large vaults</h2>
             <div class="body">
-              <p>A handful of you with 5,000+ note vaults hit phantom conflicts when two devices saved within the same second. We were comparing modified-times at second resolution; Plank now uses a content hash plus millisecond timestamps, so a clean save never looks like a conflict.</p>
+              <p>Vaults with 5,000+ notes could trigger phantom conflicts when two devices saved within the same second. Plank now compares content hashes and millisecond timestamps instead of second-resolution modified times.</p>
               <ul>
                 <li>Fixed duplicate <code>note (conflicted copy)</code> files appearing after a quick edit-and-switch.</li>
                 <li>The sync indicator no longer gets stuck spinning when a folder is renamed mid-sync.</li>
-                <li>Reduced memory use during the initial index of very large vaults by about 40%.</li>
+                <li>Reduced memory use during initial indexing of large vaults.</li>
               </ul>
             </div>
           </div>
@@ -199,13 +198,13 @@
                 <svg viewBox="0 0 24 24" fill="none"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
               </a>
             </div>
-            <h2>Full-text search that keeps up with your typing</h2>
+            <h2>Rebuilt full-text search</h2>
             <div class="body">
-              <p>We rebuilt search on a new on-disk index. Querying a 10,000-note vault now returns results in under <strong>15&nbsp;ms</strong> — fast enough that results stream in as you type, with the matched phrase highlighted in context.</p>
+              <p>Search now runs on a new on-disk index. Results stream in as you type across large vaults, with matched phrases highlighted in context.</p>
               <ul>
                 <li>New operators: <code>tag:#idea</code>, <code>path:journal/</code>, and <code>"exact phrase"</code>.</li>
-                <li>Recent searches and saved searches now live at the top of the palette.</li>
-                <li>Search ranks recently-opened notes higher, so the thing you want is usually first.</li>
+                <li>Recent searches and saved searches appear at the top of the palette.</li>
+                <li>Recently opened notes rank higher in results.</li>
               </ul>
             </div>
             <figure class="shot">
@@ -232,14 +231,14 @@
                   <text x="308" y="282" font-size="15" font-weight="600" fill="#28261f">Weekend project ideas</text>
                   <text x="308" y="302" font-size="13" fill="#7c766b">a tiny CRDT for notes, <tspan fill="#1d6b46" font-weight="600">offline sync</tspan> over iCloud Drive…</text>
                   <text x="308" y="344" font-size="15" font-weight="600" fill="#28261f">Plank roadmap</text>
-                  <text x="308" y="364" font-size="13" fill="#7c766b">Q3 — finish <tspan fill="#1d6b46" font-weight="600">offline sync</tspan>, ship mobile beta…</text>
+                  <text x="308" y="364" font-size="13" fill="#7c766b">Q3: finish <tspan fill="#1d6b46" font-weight="600">offline sync</tspan>, ship mobile beta…</text>
                   <text x="308" y="406" font-size="15" font-weight="600" fill="#28261f">Conflict resolution notes</text>
                   <text x="308" y="426" font-size="13" fill="#7c766b">last-writer-wins felt wrong for <tspan fill="#1d6b46" font-weight="600">offline</tspan> editing…</text>
                   <text x="308" y="468" font-size="15" font-weight="600" fill="#28261f">Reading: local-first software</text>
                   <text x="308" y="488" font-size="13" fill="#7c766b">Ink &amp; Switch essay on <tspan fill="#1d6b46" font-weight="600">sync</tspan> and ownership…</text>
                 </g>
                 <rect x="288" y="510" width="624" height="1" fill="#eee9df"/>
-                <text x="308" y="534" font-family="ui-monospace,monospace" font-size="12" fill="#a09a8d">↑↓ navigate · ↵ open · esc to close</text>
+                <text x="308" y="534" font-family="ui-monospace,monospace" font-size="12" fill="#a09a8d">↑↓ navigate, ↵ open, esc close</text>
               </svg>
               <figcaption>Search ranks by recency and highlights the matched phrase in context.</figcaption>
             </figure>
@@ -262,11 +261,11 @@
             </div>
             <h2>Wikilinks and a live backlinks panel</h2>
             <div class="body">
-              <p>Type <code>[[</code> to link to any note — Plank autocompletes titles as you go, and creates the note if it doesn't exist yet. Every note now has a <strong>backlinks</strong> panel showing where else it's mentioned, so your vault quietly turns into a connected graph.</p>
+              <p>Type <code>[[</code> to link to any note. Plank autocompletes titles as you type and creates the note if it does not exist yet. Every note includes a <strong>backlinks</strong> panel listing where it is referenced.</p>
               <ul>
                 <li>Hover a wikilink to preview the linked note without leaving the page.</li>
                 <li>Rename a note and every <code>[[link]]</code> to it updates automatically.</li>
-                <li>An optional local graph view shows a note and its immediate neighbours.</li>
+                <li>An optional local graph view shows a note and its immediate neighbors.</li>
               </ul>
             </div>
             <figure class="shot">
@@ -281,7 +280,7 @@
                 <g fill="#dcd7cb"><rect x="26" y="200" width="190" height="11" rx="5"/><rect x="26" y="230" width="220" height="11" rx="5"/><rect x="26" y="260" width="160" height="11" rx="5"/></g>
                 <rect x="900" y="44" width="300" height="676" fill="#faf9f5"/>
                 <line x1="900" y1="44" x2="900" y2="720" stroke="#eae6dc"/>
-                <text x="926" y="92" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#3a372f" letter-spacing="0.04em">LINKED MENTIONS · 3</text>
+                <text x="926" y="92" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#3a372f" letter-spacing="0.04em">LINKED MENTIONS (3)</text>
                 <g>
                   <rect x="922" y="112" width="256" height="76" rx="10" fill="#ffffff" stroke="#eae6dc"/>
                   <text x="940" y="138" font-family="Inter,sans-serif" font-size="13.5" font-weight="600" fill="#28261f">Reading list</text>
@@ -316,7 +315,7 @@
                 <rect x="340" y="442" width="450" height="11" rx="5" fill="#d9d4c8"/>
                 <rect x="340" y="468" width="500" height="11" rx="5" fill="#d9d4c8"/>
               </svg>
-              <figcaption>Wikilinks autocomplete as you type; the backlinks panel keeps your graph honest.</figcaption>
+              <figcaption>Wikilinks autocomplete as you type; the backlinks panel lists incoming references.</figcaption>
             </figure>
             <div class="contributors">
               <span class="avatars">
@@ -345,11 +344,11 @@
             </div>
             <h2>Pasted code blocks keep their indentation</h2>
             <div class="body">
-              <p>Pasting a Python or YAML snippet into a fenced code block was helpfully — and infuriatingly — collapsing leading whitespace. Plank now preserves indentation exactly inside <code>```</code> fences, and won't auto-format what's between them.</p>
+              <p>Pasting Python or YAML into a fenced code block previously collapsed leading whitespace. Plank now preserves indentation inside <code>```</code> fences and skips auto-formatting inside them.</p>
               <ul>
-                <li>Tab inside a code block inserts a tab (or spaces, if that's your setting) instead of moving focus.</li>
+                <li>Tab inside a code block inserts a tab (or spaces, if that is your setting) instead of moving focus.</li>
                 <li>Smart-quote substitution is disabled inside code and inline <code>`code`</code>.</li>
-                <li>Fixed the cursor jumping to the top of the note after pasting a very long block.</li>
+                <li>Fixed the cursor jumping to the top of the note after pasting a long block.</li>
               </ul>
             </div>
           </div>
@@ -369,13 +368,13 @@
                 <svg viewBox="0 0 24 24" fill="none"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
               </a>
             </div>
-            <h2>A faster, smarter command palette</h2>
+            <h2>Fuzzy ranking in the command palette</h2>
             <div class="body">
-              <p>The command palette (<code>⌘K</code>) is now fuzzy, ranked, and fast. It learns the commands you reach for and floats them to the top, and you can run almost anything from it — create a note, toggle a setting, jump to a heading, or insert a template.</p>
+              <p>The command palette (<code>⌘K</code>) now uses fuzzy matching and ranks frequent commands first. Create a note, toggle a setting, jump to a heading, or insert a template from the keyboard.</p>
               <ul>
                 <li>Type a few letters of any command; matches highlight the characters you typed.</li>
-                <li>New quick actions: <code>Move note…</code>, <code>Pin to sidebar</code>, and <code>Export to PDF</code>.</li>
-                <li>Palette opens in roughly half the time it used to on first launch.</li>
+                <li>New quick actions: <code>Move note...</code>, <code>Pin to sidebar</code>, and <code>Export to PDF</code>.</li>
+                <li>Faster palette open on first launch.</li>
               </ul>
             </div>
           </div>
@@ -395,17 +394,17 @@
                 <svg viewBox="0 0 24 24" fill="none"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
               </a>
             </div>
-            <h2>Plank 2.0 — a brand-new editor core</h2>
+            <h2>Plank 2.0 editor core</h2>
             <div class="body">
-              <p>This is the big one. We rewrote Plank's editor from the ground up for a <strong>live-preview</strong> experience: markdown styles itself as you type, with no separate preview pane to toggle. Bold looks bold, headings look like headings, and the raw syntax appears only on the line your cursor is on.</p>
+              <p>We rewrote Plank's editor for <strong>live preview</strong>: markdown formats inline as you type without a separate preview pane. Raw syntax appears only on the line your cursor is on.</p>
               <ul>
-                <li>Native tables, callouts, task lists, and math (<code>$…$</code>) rendered inline.</li>
-                <li>Everything is local-first — your notes are plain <code>.md</code> files on disk, yours to keep.</li>
-                <li>A new theming engine with light, dark, and a warm "Paper" theme out of the box.</li>
+                <li>Native tables, callouts, task lists, and math (<code>$...$</code>) rendered inline.</li>
+                <li>Notes stay plain <code>.md</code> files stored locally on disk.</li>
+                <li>New theming engine with light, dark, and Paper themes.</li>
               </ul>
             </div>
             <figure class="shot">
-              <svg viewBox="0 0 1200 720" role="img" aria-label="The rebuilt Plank 2.0 editor with live-preview markdown — a styled heading, body text, a task list, and a fenced code block — alongside a note list sidebar.">
+              <svg viewBox="0 0 1200 720" role="img" aria-label="The rebuilt Plank 2.0 editor with live-preview markdown showing a styled heading, body text, a task list, and a fenced code block alongside a note list sidebar.">
                 <rect width="1200" height="720" fill="#ffffff"/>
                 <rect width="1200" height="44" fill="#f3f1ec"/>
                 <circle cx="26" cy="22" r="6" fill="#e0655a"/><circle cx="48" cy="22" r="6" fill="#e6b34a"/><circle cx="70" cy="22" r="6" fill="#5fc18b"/>
@@ -413,14 +412,14 @@
                 <rect x="0" y="44" width="300" height="676" fill="#f7f6f2"/>
                 <rect x="16" y="64" width="268" height="34" rx="9" fill="#ece9e1"/>
                 <path d="M40 81a8 8 0 1 1 0 .01" fill="none" stroke="#a09a8d" stroke-width="2"/>
-                <text x="58" y="86" font-family="Inter,sans-serif" font-size="13" fill="#9a948a">Search notes…</text>
+                <text x="58" y="86" font-family="Inter,sans-serif" font-size="13" fill="#9a948a">Search notes...</text>
                 <rect x="16" y="116" width="268" height="34" rx="8" fill="#1f6f5c" opacity="0.12"/>
                 <text x="34" y="138" font-family="Inter,sans-serif" font-size="13.5" font-weight="600" fill="#1d6b46">Release notes</text>
                 <g font-family="Inter,sans-serif" font-size="13.5" fill="#6f6a5f">
-                  <text x="34" y="178">Meeting · 1:1</text>
-                  <text x="34" y="214">Recipe — focaccia</text>
+                  <text x="34" y="178">Meeting 1:1</text>
+                  <text x="34" y="214">Recipe: focaccia</text>
                   <text x="34" y="250">Book highlights</text>
-                  <text x="34" y="286">Trip — Lisbon</text>
+                  <text x="34" y="286">Trip: Lisbon</text>
                 </g>
                 <g fill="#cfcabd"><rect x="34" y="318" width="180" height="9" rx="4.5"/><rect x="34" y="346" width="150" height="9" rx="4.5"/><rect x="34" y="374" width="200" height="9" rx="4.5"/></g>
                 <text x="348" y="116" font-family="Newsreader,Georgia,serif" font-size="36" font-weight="600" fill="#1d1c1a">Release notes</text>
@@ -444,7 +443,7 @@
                 <text x="372" y="482" font-family="ui-monospace,monospace" font-size="13.5" fill="#e8e4d8">- [x] local-first .md files</text>
                 <text x="372" y="508" font-family="ui-monospace,monospace" font-size="13.5" fill="#7fd0b3">```</text>
               </svg>
-              <figcaption>Plank 2.0 — markdown that styles itself as you type, no preview pane required.</figcaption>
+              <figcaption>Plank 2.0 formats markdown inline as you type without a separate preview pane.</figcaption>
             </figure>
           </div>
         </article>
@@ -454,7 +453,7 @@
       <!-- Empty state -->
       <div class="empty" id="empty">
         <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h10M4 17h13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        <p>No updates in this category yet — check back next sprint.</p>
+        <p>No updates in this category.</p>
       </div>
     </div>
   </main>
@@ -463,8 +462,8 @@
   <section class="subscribe" id="subscribe">
     <div class="wrap">
       <div class="subscribe-card">
-        <h2>Get the release notes in your inbox</h2>
-        <p>One short email whenever we ship — usually every other Tuesday. No marketing, no digests, just what changed. Prefer a feed? Grab the <a href="feed.xml">RSS</a>.</p>
+        <h2>Subscribe to release notes</h2>
+        <p>Save your email address for release notes when new versions ship, or follow the <a href="feed.xml">RSS feed</a>.</p>
         <form class="sub-form" id="subForm" novalidate>
           <label for="subEmail">Email address</label>
           <input type="email" id="subEmail" name="email" placeholder="you@example.com" autocomplete="email" required />
@@ -472,9 +471,9 @@
         </form>
         <div class="sub-success" id="subSuccess" role="status">
           <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="m8 12 3 3 5-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span id="subSuccessText">You're on the list. We'll email you the next time Plank ships.</span>
+          <span id="subSuccessText">Subscription saved.</span>
         </div>
-        <p class="sub-note">Unsubscribe anytime in one click. We never share your address. You can also <a href="feed.xml">follow by RSS</a>.</p>
+        <p class="sub-note">Release notes only. You can also <a href="feed.xml">follow by RSS</a>.</p>
       </div>
     </div>
   </section>
@@ -482,7 +481,7 @@
   <!-- ===== Footer ===== -->
   <footer class="site">
     <div class="wrap">
-      <span>© 2026 Plank — a calm place for your notes.</span>
+      <span>© 2026 Plank</span>
       <nav aria-label="Footer">
         <a href="#top">Back to top</a>
         <a href="https://plank.app" rel="nofollow">plank.app</a>

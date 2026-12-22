@@ -69,7 +69,7 @@ skip anything, choose a sensible default and tell me what you chose:**
 
 **Test it before you publish**
 
-- `npx --yes spacefast@0.17.0 dev` serves the pages from `public/` next to `sp/` and
+- `npx --yes spacefast@0.19.0 dev` serves the pages from `public/` next to `sp/` and
   `spacefast.config.ts`. It only answers literal file names, so open `/index.html` and
   `/posts/<slug>.html` there.
 - Open one article in two separate browser profiles. React in one and watch the count move
@@ -92,10 +92,11 @@ Build the pages into `./dist` with `index.html` at the root, and copy `sp/` and
 live together. Check the files for private data and leave out credentials and local state.
 
 ```sh
-npx --yes spacefast@0.17.0 check ./dist
-npx --yes spacefast@0.17.0 publish ./dist --wait
+npx --yes spacefast@0.19.0 check ./dist
+npx --yes spacefast@0.19.0 publish ./dist --wait
 ```
 
-Give me the published URL. For an unclaimed Space, share the preview link,
-claim link and claim instructions with me privately. Keep `.spacefast/`
-out of Git.
+Give me the published URL. If I'm not signed in, the CLI starts a temporary
+account. Its Spaces are private and expire, so tell me to run
+`npx --yes spacefast@0.19.0 open --dashboard` and add my email before I share
+the link. Keep `.spacefast/` out of Git.

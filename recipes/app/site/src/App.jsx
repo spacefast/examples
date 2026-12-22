@@ -84,7 +84,7 @@ export default function App() {
   const onReset = () => {
     if (
       window.confirm(
-        "Reset Tasklane to the sample sprint? Your changes will be cleared."
+        "Reset board to sample tasks? Your changes will be cleared."
       )
     ) {
       const fresh = resetState();
@@ -140,7 +140,7 @@ export default function App() {
           </span>
           <div className="brand__text">
             <h1>Tasklane</h1>
-            <p>Orbit — Q3 mobile sprint</p>
+            <p>Orbit, Q3 mobile sprint</p>
           </div>
         </div>
 
@@ -168,7 +168,7 @@ export default function App() {
             </div>
             <span className="stat__label">Cycle done</span>
           </div>
-          <button className="icon-btn icon-btn--ghost reset-btn" onClick={onReset} title="Reset to sample data">
+          <button className="icon-btn icon-btn--ghost reset-btn" onClick={onReset} title="Reset sample tasks" aria-label="Reset sample tasks">
             <IconReset size={17} />
           </button>
         </div>
@@ -191,8 +191,8 @@ export default function App() {
         {filtered.length === 0 ? (
           <div className="noresults">
             <IconFlame size={28} />
-            <h2>Nothing matches</h2>
-            <p>Try clearing a filter or your search to see more tasks.</p>
+            <h2>No matching tasks</h2>
+            <p>Clear a filter or search term to see all tasks.</p>
           </div>
         ) : view === "board" ? (
           <Board

@@ -6,7 +6,7 @@
   // open/close are minutes from midnight (e.g. 11:00 = 660). closed = no stop.
   var WEEK = [
     { day: 0, dow: "Sun", loc: "Smorgasburg LA",        addr: "785 Bay St, Los Angeles",          open: 600,  close: 960  }, // 10–4
-    { day: 1, dow: "Mon", loc: "Resting the grill",     addr: "Closed — prep & maintenance day",  open: null, close: null },
+    { day: 1, dow: "Mon", loc: "Closed",                addr: "Prep and maintenance day",       open: null, close: null },
     { day: 2, dow: "Tue", loc: "Arts District",         addr: "800 Traction Ave, Los Angeles",    open: 660,  close: 900  }, // 11–3
     { day: 3, dow: "Wed", loc: "Exposition Park / USC", addr: "700 Exposition Park Dr, Los Angeles", open: 690, close: 870 }, // 11:30–2:30
     { day: 4, dow: "Thu", loc: "Smorgasburg Dinner Pop-up", addr: "785 Bay St, Los Angeles",      open: 1020, close: 1260 }, // 5–9
@@ -82,7 +82,7 @@
       a.href = mapsHref(stop);
       a.target = "_blank";
       a.rel = "noopener";
-      a.textContent = "📍 Directions";
+      a.textContent = "Directions";
       actionCol.appendChild(a);
       if (opts.isToday) {
         var status = document.createElement("span");
@@ -127,24 +127,24 @@
 
     if (liveNow) {
       banner.classList.add("is-open");
-      text.innerHTML = "We're parked at <strong>" + todayStop.loc + "</strong> right now — open till " + fmtTime(todayStop.close) + ".";
+      text.innerHTML = "Parked at <strong>" + todayStop.loc + "</strong> now, open until " + fmtTime(todayStop.close) + ".";
       dir.href = mapsHref(todayStop); dir.hidden = false;
     } else if (laterToday) {
       banner.classList.add("is-closed");
-      text.innerHTML = "Today we roll up to <strong>" + todayStop.loc + "</strong> at " + fmtTime(todayStop.open) + ".";
+      text.innerHTML = "Today's stop: <strong>" + todayStop.loc + "</strong>, open at " + fmtTime(todayStop.open) + ".";
       dir.href = mapsHref(todayStop); dir.hidden = false;
     } else {
       // Closed for the day (day off, or after close) — point to next stop.
       var next = nextOpenStop(today);
       banner.classList.add("is-closed");
       if (next) {
-        text.innerHTML = "Off the road right now — next stop <strong>" + next.loc + "</strong> on " + DOW_LONG[next.day] + ".";
+        text.innerHTML = "Closed now. Next stop: <strong>" + next.loc + "</strong> on " + DOW_LONG[next.day] + " at " + fmtTime(next.open) + ".";
         dir.href = mapsHref(next); dir.hidden = false;
       } else {
-        text.textContent = "Check this week's route below for our next stop.";
+        text.textContent = "See this week's route below for the next stop.";
       }
     }
-    if (dir && !dir.hidden) dir.textContent = "Get directions →";
+    if (dir && !dir.hidden) dir.textContent = "Get directions";
   }
 
   function renderSchedule() {
@@ -189,7 +189,7 @@
       if (!emailOk(email.value.trim())) { setInvalid(email, true); ok = false; } else setInvalid(email, false);
 
       if (!ok) {
-        status.textContent = "Add your name and a valid email and we'll get right back to you.";
+        status.textContent = "Enter your name and a valid email address to request a catering quote.";
         status.className = "form-status err";
         (name.getAttribute("aria-invalid") === "true" ? name : email).focus();
         return;
@@ -206,7 +206,7 @@
         if (!saved) return;
         var first = name.value.trim().split(" ")[0];
         form.querySelectorAll(".field, .field-row, button[type=submit]").forEach(function (n) { n.style.display = "none"; });
-        status.textContent = "🌮 Thanks, " + first + "! Your inquiry's in — we usually reply within a day.";
+        status.textContent = "Catering quote request saved for " + first + ". Our catering coordinator reads every request.";
         status.className = "form-status ok";
         status.style.fontSize = "1.05rem";
         status.focus && status.focus();

@@ -307,12 +307,12 @@
     els.overlay.classList.remove("win", "lose");
     els.overlay.classList.add(kind);
     if (kind === "win") {
-      els.overlayTitle.textContent = "You win! 🎉";
-      els.overlayText.textContent = `You reached the ${WIN_VALUE} tile. Keep going for a higher score?`;
+      els.overlayTitle.textContent = `You reached ${WIN_VALUE}`;
+      els.overlayText.textContent = `Score: ${score}. Keep going or start a new game.`;
       els.keepGoing.hidden = false;
     } else {
       els.overlayTitle.textContent = "Game over";
-      els.overlayText.textContent = `No moves left. You scored ${score}.`;
+      els.overlayText.textContent = `No moves left. Final score: ${score}.`;
       els.keepGoing.hidden = true;
     }
   }

@@ -23,7 +23,7 @@ function buildHistory({ days = 364, base, weekendDelta = 0, recentStreak = 0 }) 
 
 export function seedState() {
   return {
-    title: "Alex's Habits",
+    title: "Alex's habits",
     weekStart: 1, // Monday
     theme: "dark",
     habits: [

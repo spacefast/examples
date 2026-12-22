@@ -11,18 +11,18 @@
 
   // Seed donors shown on the wall (most recent first).
   var SEED_DONORS = [
-    { name: "Rosa & the workshop kids", amount: 250, note: "Can't wait to paint it!" },
+    { name: "Rosa & the workshop kids", amount: 250, note: "Can't wait to paint it." },
     { name: "Delgado Family", amount: 1000, note: "For Abuelo's store." },
     { name: "Priya N.", amount: 50, note: "I take the 12 every day." },
     { name: "The Corner Cafe", amount: 500, note: "Coffee's on us during painting." },
     { name: "Marcus from 4th St", amount: 25, note: "" },
-    { name: "Anonymous", amount: 150, note: "Beautiful idea." },
+    { name: "Anonymous", amount: 150, note: "Glad to see this wall painted." },
     { name: "Lena & Tom", amount: 75, note: "Married on this block in '04." },
     { name: "Riverside Cycling Club", amount: 200, note: "" },
     { name: "Mr. Okafor", amount: 40, note: "Retired teacher, proud neighbor." },
     { name: "Jess H.", amount: 100, note: "For the elders' panel." },
-    { name: "The Park Slope Book Club", amount: 120, note: "" },
-    { name: "Sam & Dev", amount: 50, note: "Our kids will paint a panel!" },
+    { name: "Riverside Book Club", amount: 120, note: "" },
+    { name: "Sam & Dev", amount: 50, note: "Our kids will paint a panel." },
   ];
 
   var PALETTE = ["#e2563e", "#1f7a73", "#e8a93b", "#c4422c", "#155a55", "#8a5a2b"];
@@ -196,7 +196,7 @@
   // ---- Share -------------------------------------------------------------
   function pageUrl() { return window.location.href.split("#")[0]; }
   function shareText() {
-    return "We're " + Math.round(pct()) + "% of the way to a 90-foot community mural on Maple Street. Help us finish it:";
+    return "We've reached " + Math.round(pct()) + "% of the $24,000 goal for the Maple Street mural in Riverside:";
   }
   function setupShareLinks() {
     var url = encodeURIComponent(pageUrl());
@@ -204,15 +204,15 @@
     $$('[data-share="twitter"]').forEach(function (a) { a.href = "https://twitter.com/intent/tweet?text=" + text + "&url=" + url; });
     $$('[data-share="facebook"]').forEach(function (a) { a.href = "https://www.facebook.com/sharer/sharer.php?u=" + url; });
     $$('[data-share="email"]').forEach(function (a) {
-      a.href = "mailto:?subject=" + encodeURIComponent("Help fund the Maple Street Mural") + "&body=" + text + "%20" + url;
+      a.href = "mailto:?subject=" + encodeURIComponent("Maple Street Mural Fund") + "&body=" + text + "%20" + url;
     });
   }
   function copyLink() {
     var url = pageUrl();
     var done = function () {
-      toast("Link copied — go forward it to a neighbor!");
+      toast("Link copied.");
       var lbl = $("[data-copy-label]");
-      if (lbl) { var prev = lbl.textContent; lbl.textContent = "Copied!"; setTimeout(function () { lbl.textContent = prev; }, 1800); }
+      if (lbl) { var prev = lbl.textContent; lbl.textContent = "Copied"; setTimeout(function () { lbl.textContent = prev; }, 1800); }
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(url).then(done).catch(fallbackCopy);
@@ -221,7 +221,7 @@
       var ta = document.createElement("textarea");
       ta.value = url; ta.style.position = "fixed"; ta.style.opacity = "0";
       document.body.appendChild(ta); ta.select();
-      try { document.execCommand("copy"); done(); } catch (e) { toast("Copy failed — here's the link: " + url); }
+      try { document.execCommand("copy"); done(); } catch (e) { toast("Copy failed. Link: " + url); }
       document.body.removeChild(ta);
     }
   }
@@ -281,7 +281,7 @@
         var emailErr = $("[data-err-email]");
         emailErr.hidden = emailField.checkValidity();
         if (!emailErr.hidden) { emailField.focus(); return; }
-        if (amount < 1) { toast("Please choose or enter an amount."); return; }
+        if (amount < 1) { toast("Choose or enter a pledge amount."); return; }
 
         saveReply(form, {
           name: rawName,

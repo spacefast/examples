@@ -24,7 +24,7 @@ export default function SettingsModal({ state, onChange, onClose }) {
             value={title}
             maxLength={40}
             onChange={(e) => setTitle(e.target.value)}
-            onBlur={() => onChange({ title: title.trim() || "My Habits" })}
+            onBlur={() => onChange({ title: title.trim() || "My habits" })}
           />
         </label>
 
@@ -75,7 +75,7 @@ export default function SettingsModal({ state, onChange, onClose }) {
         <div className="field">
           <span className="field__label">Data</span>
           <p className="settings__note">
-            Everything lives in this browser only. Clearing your data can't be undone.
+            Saved in this browser only. Resetting erases all habits and history.
           </p>
           {confirmReset ? (
             <div className="settings__confirm">
@@ -86,7 +86,7 @@ export default function SettingsModal({ state, onChange, onClose }) {
                   window.location.reload();
                 }}
               >
-                Erase everything
+                Reset data
               </button>
               <button className="btn btn--ghost" onClick={() => setConfirmReset(false)}>
                 Cancel
@@ -94,7 +94,7 @@ export default function SettingsModal({ state, onChange, onClose }) {
             </div>
           ) : (
             <button className="btn btn--danger-ghost" onClick={() => setConfirmReset(true)}>
-              Reset all data
+              Reset data
             </button>
           )}
         </div>

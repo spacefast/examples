@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Plateful — Maya's daily food diary. Track calories, protein, carbs and fat against your goals, right in the browser." />
+  <meta name="description" content="Maya's daily food diary. Log meals and track calories, protein, carbs, and fat." />
   <meta name="theme-color" content="#0f1115" />
-  <title>Plateful — Maya's daily macros</title>
+  <title>Plateful: Maya's food diary</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -79,7 +79,7 @@
           <div class="macro__head"><span class="macro__name">Fat</span><span class="macro__val" id="fatVal">0 / 0 g</span></div>
           <div class="macro__bar"><span class="macro__fill" id="fatBar"></span></div>
         </div>
-        <p class="macro__note" id="macroNote">High-protein plan · 160g protein target</p>
+        <p class="macro__note" id="macroNote">High-protein, 160 g protein target</p>
       </div>
     </section>
 
@@ -94,14 +94,13 @@
       <aside class="side">
         <section class="panel" aria-labelledby="fav-heading">
           <h2 id="fav-heading" class="section-title">Quick add</h2>
-          <p class="panel__hint">Maya's go-to foods — one tap to log.</p>
           <ul class="fav-list" id="favList"></ul>
         </section>
 
         <section class="panel" aria-labelledby="week-heading">
           <div class="panel__headrow">
             <h2 id="week-heading" class="section-title">This week</h2>
-            <span class="panel__pill" id="weekAvgPill">avg —</span>
+            <span class="panel__pill" id="weekAvgPill">No data</span>
           </div>
           <div class="week" id="weekChart"></div>
           <dl class="week-stats" id="weekStats"></dl>
@@ -124,7 +123,7 @@
 
       <div class="field">
         <label for="fName">Food</label>
-        <input id="fName" name="name" type="text" autocomplete="off" placeholder="e.g. Greek yogurt bowl" required list="favOptions" />
+        <input id="fName" name="name" type="text" autocomplete="off" placeholder="Greek yogurt bowl" required list="favOptions" />
         <datalist id="favOptions"></datalist>
       </div>
 
@@ -150,10 +149,10 @@
         <input id="fServ" name="servings" type="range" min="0.25" max="4" step="0.25" value="1" />
       </div>
 
-      <label class="check"><input type="checkbox" name="saveFav" id="fSaveFav" /> Save to quick-add favorites</label>
+      <label class="check"><input type="checkbox" name="saveFav" id="fSaveFav" /> Save to quick add</label>
 
       <footer class="sheet__foot">
-        <button class="primary-btn" type="submit" value="add" id="addSubmit">Add to diary</button>
+        <button class="primary-btn" type="submit" value="add" id="addSubmit">Add food</button>
       </footer>
     </form>
   </dialog>
@@ -162,17 +161,17 @@
   <dialog class="sheet" id="goalsSheet" aria-labelledby="goalsTitle">
     <form method="dialog" id="goalsForm" class="sheet__form">
       <header class="sheet__head">
-        <h2 id="goalsTitle">Goals &amp; settings</h2>
+        <h2 id="goalsTitle">Goals</h2>
         <button class="icon-btn" value="cancel" type="submit" aria-label="Close">✕</button>
       </header>
 
-      <div class="field"><label for="gName">Diary name</label><input id="gName" name="owner" type="text" placeholder="Maya" /></div>
+      <div class="field"><label for="gName">Name</label><input id="gName" name="owner" type="text" placeholder="Maya" /></div>
 
-      <div class="field"><label for="gStyle">Dietary style</label>
+      <div class="field"><label for="gStyle">Plan</label>
         <select id="gStyle" name="style">
           <option>High-protein</option>
           <option>Balanced</option>
-          <option>Keto / low-carb</option>
+          <option>Low-carb</option>
           <option>Vegetarian</option>
           <option>Mediterranean</option>
         </select>
@@ -187,7 +186,7 @@
       <p class="goals__macrocheck" id="macroCheck"></p>
 
       <footer class="sheet__foot sheet__foot--split">
-        <button class="ghost-btn ghost-btn--danger" type="button" id="resetDay">Clear this day</button>
+        <button class="ghost-btn ghost-btn--danger" type="button" id="resetDay">Clear day</button>
         <button class="primary-btn" type="submit" value="save">Save goals</button>
       </footer>
     </form>
@@ -196,8 +195,8 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <footer class="sitefoot">
-    <p>Plateful keeps everything in your browser — no account, no cloud. Clearing site data resets your diary.</p>
-    <p class="sitefoot__demo">Demo diary for <strong>Maya Okafor</strong> · built as a Spacefast example.</p>
+    <p>Saved in this browser only. Clearing site data resets the diary.</p>
+    <p class="sitefoot__demo">Sample diary for <strong>Maya Okafor</strong>.</p>
   </footer>
 
   <script src="app.js"></script>

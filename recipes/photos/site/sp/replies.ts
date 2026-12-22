@@ -22,7 +22,7 @@ export const saveReply = mutation(
       topic: input.topic.trim(),
       message: input.message.trim(),
     };
-    if (!reply.name) throw new HttpError(422, "invalid_input", "Tell us your name.", "/name");
+    if (!reply.name) throw new HttpError(422, "invalid_input", "Enter your name.", "/name");
     if (reply.name.length > 120) {
       throw new HttpError(422, "invalid_input", "Use 120 characters or fewer.", "/name");
     }
@@ -32,7 +32,7 @@ export const saveReply = mutation(
     if (reply.topic.length > 120) {
       throw new HttpError(422, "invalid_input", "Use 120 characters or fewer.", "/topic");
     }
-    if (!reply.message) throw new HttpError(422, "invalid_input", "Write a short message.", "/message");
+    if (!reply.message) throw new HttpError(422, "invalid_input", "Enter a message.", "/message");
     if (reply.message.length > 5000) {
       throw new HttpError(422, "invalid_input", "Use 5000 characters or fewer.", "/message");
     }

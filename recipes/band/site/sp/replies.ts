@@ -18,7 +18,7 @@ export const saveReply = mutation(
       name: input.name.trim(),
       email: input.email.trim().toLowerCase(),
     };
-    if (!reply.name) throw new HttpError(422, "invalid_input", "Tell us your name.", "/name");
+    if (!reply.name) throw new HttpError(422, "invalid_input", "Enter your first name.", "/name");
     if (reply.name.length > 120) {
       throw new HttpError(422, "invalid_input", "Use 120 characters or fewer.", "/name");
     }

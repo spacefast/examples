@@ -17,5 +17,5 @@ The form sends no email. [Queue a notification](https://spacefast.com/docs/jobs)
 
 ```sh
 cd site
-npx --yes spacefast@0.17.0 dev
+npx --yes spacefast@0.19.0 dev
 ```

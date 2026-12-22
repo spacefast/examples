@@ -47,11 +47,9 @@ export default function FloorPlan() {
   return (
     <section id="floorplan" className="section section--tint" aria-labelledby="fp-h">
       <div className="section-head">
-        <p className="eyebrow">Layout</p>
-        <h2 id="fp-h">Floor plan & neighborhood</h2>
+        <h2 id="fp-h">Floor plan and neighborhood</h2>
         <p className="lede">
-          Three levels, each opening to light and air. Switch levels to walk the
-          home.
+          Three levels. Switch floors to inspect the layout.
         </p>
       </div>
 
@@ -111,7 +109,7 @@ export default function FloorPlan() {
               </g>
             )}
           </svg>
-          <p className="fp-note">Schematic — not to scale. Survey on request.</p>
+          <p className="fp-note">Schematic, not to scale. Survey available on request.</p>
         </div>
 
         <aside className="hood">
@@ -120,7 +118,7 @@ export default function FloorPlan() {
           <div className="hood__walk">
             <span className="hood__score">{neighborhood.walkScore}</span>
             <span className="hood__score-label">
-              Walk Score · most errands on foot
+              Walk Score (most errands on foot)
             </span>
           </div>
           <ul className="hood__list">

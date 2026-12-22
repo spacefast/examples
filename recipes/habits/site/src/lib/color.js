@@ -3,7 +3,7 @@
 // color, so a habit's grid reads as one coherent gradient.
 
 export const PALETTE = [
-  { id: "green", label: "Classic green", hex: "#26a641" },
+  { id: "green", label: "Green", hex: "#26a641" },
   { id: "sunset", label: "Sunset", hex: "#f97316" },
   { id: "ocean", label: "Ocean", hex: "#0ea5e9" },
   { id: "violet", label: "Violet", hex: "#8b5cf6" },

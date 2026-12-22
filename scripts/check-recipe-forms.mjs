@@ -21,7 +21,7 @@ const run = promisify(execFile);
 const root = path.resolve(import.meta.dirname, "..");
 const require = createRequire(path.join(root, "volunteer-roster/test/package.json"));
 const { chromium } = require(process.env.PLAYWRIGHT ?? "playwright");
-const cli = process.env.SF_CLI ? ["node", process.env.SF_CLI] : ["npx", "--yes", "spacefast"];
+const cli = process.env.SF_CLI ? ["node", process.env.SF_CLI] : ["npx", "--yes", "spacefast@0.19.0"];
 const all = readdirSync(path.join(root, "recipes")).filter((slug) =>
   existsSync(path.join(root, "recipes", slug, "site/sp/replies.ts")),
 );
@@ -91,6 +91,13 @@ async function check(slug, port, browser) {
       .filter({ has: page.locator("[type=email], [type=tel], textarea") })
       .first();
     await form.scrollIntoViewIfNeeded();
+    // A success message that shows before anyone submits is a false receipt.
+    const shown = await page.locator("[hidden]").evaluateAll((all) =>
+      all
+        .filter((node) => node.getClientRects().length > 0 && getComputedStyle(node).visibility !== "hidden")
+        .map((node) => node.id || node.className),
+    );
+    assert.deepEqual(shown, [], "Hidden elements are visible");
     const email = `mara+${slug}@example.com`;
     const typed = (await form.locator("[type=email]").count())
       ? email

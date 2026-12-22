@@ -24,24 +24,24 @@ export const saveReply = mutation(
       guests: input.guests.trim(),
       message: input.message.trim(),
     };
-    if (!reply.name) throw new HttpError(422, "invalid_input", "Tell us your name.", "/name");
+    if (!reply.name) throw new HttpError(422, "invalid_input", "Enter your name.", "/name");
     if (reply.name.length > 120) {
-      throw new HttpError(422, "invalid_input", "Use 120 characters or fewer.", "/name");
+      throw new HttpError(422, "invalid_input", "Keep your name under 120 characters.", "/name");
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reply.email) || reply.email.length > 191) {
       throw new HttpError(422, "invalid_input", "Enter a valid email address.", "/email");
     }
     if (reply.date.length > 40) {
-      throw new HttpError(422, "invalid_input", "Use 40 characters or fewer.", "/date");
+      throw new HttpError(422, "invalid_input", "Keep the date under 40 characters.", "/date");
     }
     if (reply.guests.length > 20) {
-      throw new HttpError(422, "invalid_input", "Use 20 characters or fewer.", "/guests");
+      throw new HttpError(422, "invalid_input", "Keep the guest count under 20 characters.", "/guests");
     }
     if (reply.message.length > 2000) {
-      throw new HttpError(422, "invalid_input", "Use 2000 characters or fewer.", "/message");
+      throw new HttpError(422, "invalid_input", "Keep the message under 2,000 characters.", "/message");
     }
     if (!/^[0-9a-f-]{36}$/.test(input.submissionId)) {
-      throw new HttpError(422, "invalid_input", "Reload the page and try again.");
+      throw new HttpError(422, "invalid_input", "Reload the page and request your catering quote again.");
     }
     // A retry of the same submission returns the first result instead of a second row.
     return await ctx.once(`reply:${input.submissionId}`, async () => {

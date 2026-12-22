@@ -53,12 +53,11 @@ window.addEventListener('online', () => flushOutbox());`;
   description="Keep Ledger data on the device with the IndexedDB and localStorage adapters."
   headings={headings}
 >
-  <span class="eyebrow">Guides</span>
   <h1>Persistence</h1>
   <p class="lead">
     By default a Ledger store lives in memory and resets on reload. Add a persistence
-    adapter and your data survives refreshes, tab closes, and going offline — all
-    without changing how you query.
+    adapter so data survives refreshes, tab closes, and offline sessions without
+    changing your queries.
   </p>
 
   <h2 id="choosing-an-adapter">Choosing an adapter</h2>
@@ -80,7 +79,6 @@ window.addEventListener('online', () => flushOutbox());`;
   </p>
   <CodeBlock code={idb} lang="ts" file="db.ts" />
   <div class="callout callout--warn">
-    <span class="callout__icon" aria-hidden="true">⚠️</span>
     <p>Always <code>await db.ready</code> before your first read on a persisted store, or you may query an empty index while hydration is still in flight.</p>
   </div>
 
@@ -97,12 +95,11 @@ window.addEventListener('online', () => flushOutbox());`;
 
   <h2 id="offline-first">Offline-first patterns</h2>
   <p>
-    A persisted Ledger store is already offline-first — nothing it does touches the network.
+    A persisted Ledger store reads and writes locally without network calls.
     To replicate to a backend, subscribe to changes and drain an outbox when you reconnect:
   </p>
   <CodeBlock code={offline} lang="ts" />
   <div class="callout callout--note">
-    <span class="callout__icon" aria-hidden="true">ℹ️</span>
-    <p>Ledger gives you the local half of sync (durable storage + a change feed). The remote half — conflict resolution and transport — is intentionally yours to own.</p>
+    <p>Ledger handles local storage and the change feed. Conflict resolution and transport stay in your application code.</p>
   </div>
 </Docs>

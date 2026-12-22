@@ -4,11 +4,9 @@ import { party, meals } from '../data/party';
 
 <section class="section" id="rsvp">
   <div class="wrap center">
-    <p class="eyebrow">The important bit</p>
-    <h2 class="section-title">Are you in?</h2>
+    <h2 class="section-title">RSVP</h2>
     <p class="lede">
-      Kindly reply by <strong>{party.rsvpByLong}</strong> so we can plan the food,
-      the drinks, and exactly how many candles to buy.
+      Reply by <strong>{party.rsvpByLong}</strong> so we have the headcount for food and drinks.
     </p>
   </div>
 
@@ -17,14 +15,14 @@ import { party, meals } from '../data/party';
       <div class="field">
         <label for="rsvp-name">Your name <span aria-hidden="true">*</span></label>
         <input id="rsvp-name" name="name" type="text" autocomplete="name" required />
-        <p class="field__error" data-error-for="name" hidden>Please tell us your name.</p>
+        <p class="field__error" data-error-for="name" hidden>Enter your name.</p>
       </div>
 
       <div class="field">
         <label for="rsvp-email">Email <span aria-hidden="true">*</span></label>
         <input id="rsvp-email" name="email" type="email" autocomplete="email" required />
         <p class="field__error" data-error-for="email" hidden>
-          Please enter a valid email so we can send you the address details.
+          Enter a valid email address.
         </p>
       </div>
 
@@ -33,21 +31,21 @@ import { party, meals } from '../data/party';
         <div class="choices">
           <label class="choice choice--yes">
             <input type="radio" name="attendance" value="accept" required />
-            <span>Wouldn't miss it 🎉</span>
+            <span>I'll be there</span>
           </label>
           <label class="choice choice--no">
             <input type="radio" name="attendance" value="decline" />
-            <span>Can't make it 💔</span>
+            <span>Can't make it</span>
           </label>
         </div>
-        <p class="field__error" data-error-for="attendance" hidden>Please choose one.</p>
+        <p class="field__error" data-error-for="attendance" hidden>Choose an option.</p>
       </fieldset>
 
       <!-- Shown only when attending -->
       <div class="rsvp__conditional" data-when="accept" hidden>
         <div class="grid2">
           <div class="field">
-            <label for="rsvp-guests">How many of you?</label>
+            <label for="rsvp-guests">Guests</label>
             <select id="rsvp-guests" name="guests">
               <option value="1">Just me</option>
               <option value="2">Me +1</option>
@@ -56,7 +54,7 @@ import { party, meals } from '../data/party';
             </select>
           </div>
           <div class="field">
-            <label for="rsvp-meal">Anything we should know to feed you well?</label>
+            <label for="rsvp-meal">Dietary preference</label>
             <select id="rsvp-meal" name="meal">
               {meals.map((m) => <option value={m.value}>{m.label}</option>)}
             </select>
@@ -64,36 +62,36 @@ import { party, meals } from '../data/party';
         </div>
 
         <div class="field" data-plus-one hidden>
-          <label for="rsvp-plusone">Your +1's name</label>
-          <input id="rsvp-plusone" name="plusone" type="text" placeholder="Who are you bringing?" />
+          <label for="rsvp-plusone">Plus-one's name</label>
+          <input id="rsvp-plusone" name="plusone" type="text" placeholder="Full name" />
         </div>
 
         <div class="field">
-          <label for="rsvp-song">A song that has to be on the playlist</label>
-          <input id="rsvp-song" name="song" type="text" placeholder="Artist — Title" />
+          <label for="rsvp-song">Song for the playlist</label>
+          <input id="rsvp-song" name="song" type="text" placeholder="Artist, title" />
         </div>
       </div>
 
       <!-- Shown only when declining (the can't-make-it path) -->
       <div class="rsvp__conditional rsvp__conditional--soft" data-when="decline" hidden>
         <div class="field">
-          <label for="rsvp-message">Leave {party.host} a birthday note</label>
+          <label for="rsvp-message">Note for {party.host}</label>
           <textarea
             id="rsvp-message"
             name="message"
             rows="3"
-            placeholder="We'll read every one out loud (the nice ones, anyway)."></textarea>
+            placeholder="Leave a birthday note for Mia"></textarea>
         </div>
       </div>
 
-      <button class="btn rsvp__submit" type="submit">Send my reply</button>
+      <button class="btn rsvp__submit" type="submit">Send reply</button>
     </form>
 
     <div class="rsvp__success" data-success hidden role="status" aria-live="polite">
       <div class="rsvp__success-mark" aria-hidden="true">✓</div>
-      <h3 data-success-title>You're on the list!</h3>
+      <h3 data-success-title>Reply saved.</h3>
       <p data-success-body></p>
-      <button class="btn btn--ghost" type="button" data-reset>Send an updated reply</button>
+      <button class="btn btn--ghost" type="button" data-reset>Send another reply</button>
     </div>
   </div>
 </section>
@@ -311,22 +309,19 @@ import { party, meals } from '../data/party';
     const first = (d.name || '').split(' ')[0] || 'friend';
     const accepting = d.attendance === 'accept';
     if (successTitle) {
-      successTitle.textContent = accepting
-        ? `See you there, ${first}! 🎉`
-        : `We'll miss you, ${first} 💔`;
+      successTitle.textContent = `Reply saved, ${first}.`;
     }
     if (successBody) {
       if (accepting) {
         const count =
-          d.guests === '1' ? 'just you' : `${d.guests} of you${d.plusone ? ` (hi, ${d.plusone}!)` : ''}`;
+          d.guests === '1' ? '1 guest' : `${d.guests} guests${d.plusone ? ` (with ${d.plusone})` : ''}`;
         successBody.textContent =
-          `You're down for ${count}. ` +
-          (d.song ? `"${d.song}" is going on the playlist. ` : '') +
-          `We'll use ${d.email} if anything changes.`;
+          `We have ${count} down for July 25.` +
+          (d.song ? ` Added "${d.song}" to the playlist.` : '');
       } else {
         successBody.textContent =
-          (d.message ? `Thank you for the note — it means a lot. ` : `Totally understood. `) +
-          `We'll raise a glass to you and send photos to ${d.email}.`;
+          (d.message ? `Thanks for the note. ` : `Thanks for letting us know. `) +
+          `We'll miss seeing you on July 25.`;
       }
     }
     form?.setAttribute('hidden', '');

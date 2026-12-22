@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-<title>Avery Chen — Explorable Portfolio</title>
-<meta name="description" content="Walk around Avery Chen's room and interact with objects to explore projects, about, resume, and contact. A playful pixel-art developer portfolio." />
-<meta property="og:title" content="Avery Chen — Explorable Portfolio" />
-<meta property="og:description" content="A cozy pixel-art room you can actually walk around. Visit the desk, bookshelf, poster, and mailbox to explore Avery's work." />
+<title>Avery Chen, frontend engineer</title>
+<meta name="description" content="Interactive room portfolio for Avery Chen, frontend engineer. Visit the desk, bookshelf, poster, and mailbox." />
+<meta property="og:title" content="Avery Chen, frontend engineer" />
+<meta property="og:description" content="Walk around Avery Chen's room to view projects, background, resume, and contact links." />
 <meta property="og:type" content="website" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%237a9a93'/%3E%3Crect x='5' y='3' width='6' height='5' fill='%23f2c6a0'/%3E%3Crect x='4' y='2' width='8' height='3' fill='%233a2a22'/%3E%3Crect x='5' y='8' width='6' height='6' fill='%23c0573f'/%3E%3C/svg%3E" />
 <style>
@@ -231,14 +231,14 @@
 <div class="stage">
   <div class="titlebar">
     <span class="dot" aria-hidden="true"></span>
-    <span><b>Avery Chen</b> · creative frontend engineer</span>
+    <span><b>Avery Chen</b>, creative frontend engineer</span>
     <span class="spacer"></span>
     <button type="button" id="helpLink">Controls</button>
   </div>
 
   <div class="frame">
     <canvas id="game" width="320" height="208" role="img"
-      aria-label="A cozy pixel-art room with a desk and computer, a bookshelf, a framed poster, and a mailbox. Use the controls to walk Avery's avatar around and interact with objects."></canvas>
+      aria-label="Pixel-art room with a desk, bookshelf, framed poster, and mailbox. Use arrow keys, WASD, or tap objects to explore."></canvas>
 
     <div class="hud" id="hud" aria-hidden="true">
       <span id="hudLabel"></span>
@@ -253,19 +253,17 @@
         <button class="dbtn left"  data-dir="left"  aria-label="Move left">◀</button>
         <button class="dbtn right" data-dir="right" aria-label="Move right">▶</button>
       </div>
-      <button class="abtn" id="abtn" aria-label="Interact">OPEN</button>
+      <button class="abtn" id="abtn" aria-label="Open object">Open</button>
     </div>
 
     <!-- intro overlay -->
     <div class="overlay" id="introOverlay">
       <div class="card intro">
         <div class="pad">
-          <p class="eyebrow"><span class="ic">✦</span> a portfolio you can walk around</p>
-          <h1>Welcome to Avery's room</h1>
-          <p class="role">// frontend · creative coding · design systems</p>
-          <p class="lede">Move the little avatar around the room and step up to objects to explore.
-            The <b>desk</b> shows my projects, the <b>bookshelf</b> tells my story,
-            the <b>poster</b> is my resume, and the <b>mailbox</b> has my links.</p>
+          <h1>Avery Chen</h1>
+          <p class="role">Frontend, creative coding, design systems</p>
+          <p class="lede">Walk to the <b>desk</b> for projects, the <b>bookshelf</b> for bio,
+            the <b>poster</b> for resume, and the <b>mailbox</b> for links.</p>
           <div class="keys">
             <div class="keycap">
               <span class="glyphs"><span class="glyph">←</span><span class="glyph">↑</span><span class="glyph">↓</span><span class="glyph">→</span></span>
@@ -273,10 +271,10 @@
             </div>
             <div class="keycap">
               <span class="glyphs"><span class="glyph">E</span></span>
-              <span>or <b>tap an object</b> to interact</span>
+              <span>or <b>tap an object</b> to open</span>
             </div>
           </div>
-          <button class="btn" id="startBtn" autofocus>Enter the room →</button>
+          <button class="btn" id="startBtn" autofocus>Enter room</button>
         </div>
       </div>
     </div>
@@ -291,7 +289,7 @@
   </div>
 
   <div class="titlebar" style="justify-content:center;font-size:12px;opacity:.75">
-    <span>Made with Spacefast · walk in, look around, say hi</span>
+    <span>Arrow keys or WASD to walk. Press E or tap an object to open it.</span>
   </div>
 </div>
 
@@ -308,19 +306,19 @@
     name: "Avery Chen",
     role: "creative frontend engineer",
     projects: [
-      { name:"Lumen", blurb:"A real-time collaborative whiteboard where cursors leave light trails. Built the CRDT sync layer and the buttery 120fps canvas renderer.",
+      { name:"Lumen", blurb:"Collaborative whiteboard where cursors leave light trails. Built the CRDT sync layer and 120fps canvas renderer.",
         stack:["React","WebRTC","Canvas","Yjs"], link:"https://github.com/averychen/lumen" },
-      { name:"Tidepool", blurb:"A generative-art toy: drag to stir a pool of living color that reacts to sound. A love letter to shaders.",
+      { name:"Tidepool", blurb:"Generative-art tool: drag to stir fluid color that reacts to sound.",
         stack:["WebGL","GLSL","Web Audio","Vite"], link:"https://github.com/averychen/tidepool" },
-      { name:"Postcard", blurb:"A tiny static-site generator that turns a folder of Markdown into a fast, themed site in one command. Powers this very portfolio's blog.",
+      { name:"Postcard", blurb:"Static-site generator that turns a folder of Markdown into a themed site in one command.",
         stack:["TypeScript","Node","esbuild"], link:"https://github.com/averychen/postcard" },
-      { name:"Chiptune Studio", blurb:"A browser music tracker for writing 8-bit songs. Sequencer, synth voices, and export to .wav — all client-side.",
+      { name:"Chiptune Studio", blurb:"Browser music tracker for 8-bit songs. Sequencer, synth voices, and client-side .wav export.",
         stack:["Svelte","Web Audio","WASM"], link:"https://github.com/averychen/chiptune-studio" },
     ],
     about: [
-      "Hi — I'm Avery. I build playful, fast interfaces for the web, and I'm happiest when the line between “app” and “toy” gets blurry.",
-      "I started as a kid making Flash games, took a long detour through design systems at a fintech, and came back around to creative coding. These days I care about three things: things that feel alive, ship quickly, and stay accessible to everyone.",
-      "When I'm not pushing pixels you'll find me restoring an old mechanical keyboard, over-watering my plants, or losing at chess online.",
+      "I'm Avery. I build fast interfaces for the web, especially where tools and toys overlap.",
+      "I started making Flash games as a kid, spent a few years on design systems at a fintech, and came back to creative coding. I focus on software that responds quickly and works for everyone.",
+      "Outside work, I restore old mechanical keyboards, keep too many houseplants, and lose at online chess.",
     ],
     skills: {
       craft: [
@@ -332,14 +330,14 @@
       tools: [
         ["Accessibility (WCAG)", 85],
         ["Node & build tooling", 80],
-        ["Figma → code", 88],
+        ["Figma to code", 88],
         ["Web Audio / WASM", 70],
       ],
     },
     timeline: [
-      { when:"2023 — now", what:"Senior Frontend, Northlight Labs", note:"Design-system lead for a 30-person product team." },
-      { when:"2020 — 2023", what:"Frontend Engineer, Cardinal (fintech)", note:"Built the component library and a11y program." },
-      { when:"2018 — 2020", what:"Freelance / creative dev", note:"Interactive sites & generative art commissions." },
+      { when:"2023–present", what:"Senior Frontend, Northlight Labs", note:"Design-system lead for a 30-person product team." },
+      { when:"2020–2023", what:"Frontend Engineer, Cardinal (fintech)", note:"Built the component library and accessibility program." },
+      { when:"2018–2020", what:"Independent developer", note:"Interactive websites and generative art commissions." },
     ],
     contacts: [
       { icon:"✉", label:"Email", value:"avery@averychen.dev", href:"mailto:avery@averychen.dev" },
@@ -506,16 +504,14 @@
           <div class="tags">${p.stack.map((t)=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
           <a class="link" href="${esc(p.link)}" target="_blank" rel="noopener">View project</a>
         </article>`).join("");
-      return `<p class="eyebrow"><span class="ic">🖥️</span> at the desk</p>
-        <h2 id="cTitle">Things I've built</h2>
-        <p class="lede">A few projects I keep coming back to — most are open source.</p>
+      return `<h2 id="cTitle">Projects</h2>
+        <p class="lede">Four projects, mostly open source.</p>
         ${items}`;
     }
     if (id==="about"){
       const paras = DATA.about.map((p)=>`<p>${esc(p)}</p>`).join("");
-      return `<p class="eyebrow"><span class="ic">📚</span> from the bookshelf</p>
-        <h2 id="cTitle">A little about me</h2>
-        <div class="about">${paras}<p class="sig">— ${esc(DATA.name)}</p></div>`;
+      return `<h2 id="cTitle">About</h2>
+        <div class="about">${paras}<p class="sig">${esc(DATA.name)}</p></div>`;
     }
     if (id==="resume"){
       const col = (title, rows) => `
@@ -526,9 +522,8 @@
       const tl = DATA.timeline.map((t)=>`
         <li><span class="when">${esc(t.when)}</span><br><b>${esc(t.what)}</b>
           <p>${esc(t.note)}</p></li>`).join("");
-      return `<p class="eyebrow"><span class="ic">🪧</span> the framed poster</p>
-        <h2 id="cTitle">Resume &amp; skills</h2>
-        <p class="lede">Six years turning designs into fast, accessible interfaces.</p>
+      return `<h2 id="cTitle">Resume</h2>
+        <p class="lede">Six years building frontend interfaces and design systems.</p>
         <div class="skills">${col("Craft",DATA.skills.craft)}${col("Toolkit",DATA.skills.tools)}</div>
         <ul class="timeline">${tl}</ul>`;
     }
@@ -538,9 +533,8 @@
           <span class="ci" aria-hidden="true">${esc(x.icon)}</span>
           <span class="meta"><b>${esc(x.label)}</b><span>${esc(x.value)}</span></span>
         </a>`).join("");
-      return `<p class="eyebrow"><span class="ic">📬</span> check the mailbox</p>
-        <h2 id="cTitle">Say hello</h2>
-        <p class="lede">I'm open to collaborations and the occasional good problem. Drop a line.</p>
+      return `<h2 id="cTitle">Contact</h2>
+        <p class="lede">Open to collaborations and contract work.</p>
         <div class="contacts">${c}</div>`;
     }
     return "";

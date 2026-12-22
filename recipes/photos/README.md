@@ -23,5 +23,5 @@ The form sends no email. [Queue a notification](https://spacefast.com/docs/jobs)
 cd site
 npm install
 npm run build
-npx --yes spacefast@0.17.0 publish dist --wait
+npx --yes spacefast@0.19.0 publish dist --wait
 ```

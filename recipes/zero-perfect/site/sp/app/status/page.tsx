@@ -10,8 +10,7 @@ export default function Status() {
     <main>
       <h1>Status</h1>
       <p>
-        This page asks <a href="/api/status">/api/status</a>, which counts the items in the database
-        on every request.
+        Live count from <a href="/api/status">/api/status</a>.
       </p>
       <StatusCheck />
     </main>

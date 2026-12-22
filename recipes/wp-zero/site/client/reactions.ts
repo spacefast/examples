@@ -5,7 +5,7 @@ import type { Actions, Collections } from "./_generated/types";
 
 type Tally = Actions["articleReactions"]["output"][number];
 
-const unreachable = "That didn't go through. Check your connection and try again.";
+const unreachable = "Could not save reaction. Check your connection and try again.";
 
 // The public pulses table holds one changing stamp per article and no reader data.
 const space = createClient<{ collections: Pick<Collections, "pulses"> }>(SCHEMA, {
@@ -38,7 +38,7 @@ async function call<Name extends "articleReactions" | "react">(
   }).catch(() => {
     throw new Error(unreachable);
   });
-  if (response.status === 429) throw new Error("That's a lot at once. Wait a minute and try again.");
+  if (response.status === 429) throw new Error("Too many reactions at once. Wait a minute and try again.");
   if (!response.ok) throw new Error(unreachable);
   return (await response.json()).data;
 }
@@ -53,14 +53,14 @@ function mount(bar: HTMLElement, article: string) {
 
   function summary() {
     if (problem) return problem;
-    if (offline) return "Can't load reactions right now. Still trying.";
+    if (offline) return "Could not load reactions. Retrying.";
     const total = tallies.reduce((sum, tally) => sum + tally.count, 0);
-    if (total === 0) return "No reactions yet. Go first.";
+    if (total === 0) return "No reactions yet.";
     const mine = buttons
       .filter((button) => button.getAttribute("aria-pressed") === "true")
       .map((button) => button.dataset.emoji)
       .join(" ");
-    return `${total} ${total === 1 ? "reaction" : "reactions"}${mine ? ` · yours: ${mine}` : ""}`;
+    return `${total} ${total === 1 ? "reaction" : "reactions"}${mine ? `, yours: ${mine}` : ""}`;
   }
 
   function show() {

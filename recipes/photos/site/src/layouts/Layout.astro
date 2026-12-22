@@ -7,8 +7,8 @@ interface Props {
   description?: string;
 }
 const {
-  title = `${studio.name} — ${studio.role}`,
-  description = `${studio.tagline} ${studio.role} based in ${studio.base}. Landscape, coastal, portrait, and aerial work, available as archival prints.`,
+  title = `${studio.name}, ${studio.role}`,
+  description = `${studio.name}, ${studio.role.toLowerCase()} based in ${studio.base}. Four series of landscape, coastal, portrait, and aerial work.`,
 } = Astro.props;
 ---
 

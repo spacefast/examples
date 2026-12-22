@@ -33,11 +33,10 @@ export default function MortgageCalculator() {
   return (
     <section id="estimate" className="section section--tint" aria-labelledby="calc-h">
       <div className="section-head">
-        <p className="eyebrow">Affordability</p>
-        <h2 id="calc-h">Estimate the monthly payment</h2>
+        <h2 id="calc-h">Monthly payment estimate</h2>
         <p className="lede">
-          Move the sliders to model a purchase. Numbers are estimates for
-          planning only — your lender will have the final word.
+          Adjust the sliders to estimate monthly payments. Numbers are for
+          planning only.
         </p>
       </div>
 
@@ -59,7 +58,7 @@ export default function MortgageCalculator() {
 
           <label className="field">
             <span className="field__label">
-              Down payment <strong>{downPct}% · {fmtUSD(result.down)}</strong>
+              Down payment <strong>{downPct}% ({fmtUSD(result.down)})</strong>
             </span>
             <input
               type="range"

@@ -62,10 +62,9 @@ export function Spinner({ label = "Loading" }) {
 export function ErrorState({ error, onRetry }) {
   return (
     <div className="state state-error" role="alert">
-      <div className="state-emoji" aria-hidden="true">·_·</div>
-      <h2 className="state-title">Something went sideways</h2>
+      <h2 className="state-title">Could not load stories</h2>
       <p className="state-body">
-        {error?.message || "We couldn't load this just now."}
+        {error?.message || "Try again in a moment."}
       </p>
       {onRetry && (
         <button type="button" className="btn" onClick={onRetry}>
@@ -79,7 +78,6 @@ export function ErrorState({ error, onRetry }) {
 export function EmptyState({ title, body }) {
   return (
     <div className="state">
-      <div className="state-emoji" aria-hidden="true">···</div>
       <h2 className="state-title">{title}</h2>
       {body && <p className="state-body">{body}</p>}
     </div>

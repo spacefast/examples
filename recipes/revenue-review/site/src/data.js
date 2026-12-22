@@ -15,7 +15,7 @@ export const company = {
   heroImage:
     "https://images.unsplash.com/photo-1639762681485-074b7f938ba0?auto=format&fit=crop&w=1600&h=900&q=80",
   reviewedAt: "January 14, 2026",
-  confidentiality: "Board materials · Confidential",
+  confidentiality: "Board materials, confidential",
 };
 
 // ── Executive summary KPIs ────────────────────────────────────────────────
@@ -30,16 +30,16 @@ export const kpis = [
     note: "Up from $11.0M at the start of the year",
   },
   {
-    label: "Net Revenue Retention",
+    label: "Net revenue retention",
     value: 1.12,
     format: "pct",
     delta: 0.03,
     deltaLabel: "+3 pts YoY",
     good: true,
-    note: "Expansion outran contraction + churn",
+    note: "Expansion exceeded contraction and churn",
   },
   {
-    label: "Gross Logo Churn",
+    label: "Gross logo churn",
     value: 0.064,
     format: "pct",
     delta: -0.011,
@@ -54,10 +54,10 @@ export const kpis = [
     delta: 0.08,
     deltaLabel: "+8% YoY",
     good: true,
-    note: "Mix shift toward Growth & Enterprise",
+    note: "Mix shift toward Growth and Enterprise",
   },
   {
-    label: "CAC Payback",
+    label: "CAC payback",
     value: 14,
     format: "months",
     delta: -2,

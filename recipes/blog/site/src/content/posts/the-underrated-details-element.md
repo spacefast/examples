@@ -1,40 +1,35 @@
 ---
-title: The Underrated `<details>` Element
-description: An accordion, a disclosure widget, a whole FAQ — with open/close state, keyboard support, and accessibility baked in, and not one line of JavaScript. The platform has been quietly carrying us.
+title: The underrated `<details>` element
+description: Built-in disclosure widgets and accordions with keyboard support and screen-reader semantics, using four lines of HTML.
 pubDate: 2026-04-16
 tags: ['html', 'frontend', 'code']
 ---
 
-I once reviewed a pull request that added a 140-line React component, a piece of
-state, an `aria-expanded` attribute, a keyboard handler, and a focus trap — to
-build a thing that opens and closes when you click it. A disclosure widget.
+I once reviewed a pull request that added 140 lines of React, local state,
+`aria-expanded`, and a keyboard handler just to toggle a panel open and closed.
 
-The platform has shipped exactly that, for free, since roughly 2011. It's called
-`<details>`, and I'd bet most of us have never typed it.
+Browsers have supported `<details>` for over a decade. For most disclosure
+widgets and FAQs, four lines of HTML are enough.
 
-## The whole thing
+## Basic markup
 
 ```html
 <details>
-  <summary>What's your refund policy?</summary>
+  <summary>What is your refund policy?</summary>
   <p>
-    Full refund within 30 days, no questions asked. After that, store credit for
-    another 30. We'll never make you sit through a retention call.
+    Full refund within 30 days. After that, store credit for another 30 days.
   </p>
 </details>
 ```
 
-That's a complete, accessible disclosure widget. It opens and closes on click.
-It works with the keyboard — `Enter` and `Space` toggle it, because the
-`<summary>` is a real focusable control. Screen readers announce its expanded
-state correctly, because the semantics are built in rather than bolted on with
-ARIA. You wrote zero JavaScript and zero attributes.
+Clicking `<summary>` toggles the content. `Enter` and `Space` work with the
+keyboard, and screen readers announce the expanded state automatically without
+extra ARIA attributes or JavaScript.
 
-## It styles like a normal element
+## Styling the toggle
 
-The old knock on `<details>` was that it looked like a 1998 form control. Not
-anymore. You can take the default triangle off and style the marker however you
-like.
+You can replace the default disclosure triangle and style the open state using
+the `details[open]` attribute selector.
 
 ```css
 details {
@@ -43,7 +38,7 @@ details {
   padding: 0 1rem;
 }
 
-/* Remove the default disclosure triangle... */
+/* Hide the default marker. */
 summary {
   list-style: none;
   cursor: pointer;
@@ -57,7 +52,7 @@ summary::-webkit-details-marker {
   display: none;
 }
 
-/* ...and draw your own that rotates when open. */
+/* Draw a plus sign that rotates when open. */
 summary::after {
   content: '+';
   font-size: 1.4rem;
@@ -68,18 +63,16 @@ details[open] summary::after {
 }
 ```
 
-The magic selector there is `details[open]`. The element exposes its state as an
-attribute in the DOM, so your CSS can react to open/close *without you managing
-any state at all*. That's the part people miss: the state is already there to
-style against.
+Because the browser reflects open state onto the `[open]` attribute, CSS handles
+the visual change directly.
 
-## A real FAQ, and an exclusive accordion
+## Exclusive accordions
 
-Stack a few and you have a FAQ. Give them a shared `name` and the browser
-enforces "only one open at a time" — a true accordion, still with no script:
+Giving several `<details>` elements the same `name` attribute makes them
+mutually exclusive, so opening one closes the others:
 
 ```html
-<!-- The shared name makes these mutually exclusive. -->
+<!-- Shared name allows only one item open at a time. -->
 <details name="faq">
   <summary>Do I need an account?</summary>
   <p>No. You can publish first and claim the URL afterwards.</p>
@@ -87,15 +80,14 @@ enforces "only one open at a time" — a true accordion, still with no script:
 
 <details name="faq">
   <summary>Can I use my own domain?</summary>
-  <p>Yes — point a CNAME and it's live in a minute.</p>
+  <p>Yes. Point a CNAME record at your Space.</p>
 </details>
 ```
 
-## When you *do* need JavaScript
+## Listening for state changes
 
-Sometimes you genuinely need to react to the toggle — to lazy-load an image, say,
-or fire analytics. There's a clean event for that, and it's far less code than
-reimplementing the whole widget:
+When you need to lazy-load media or record an event when a panel opens, listen
+for the native `toggle` event instead of rebuilding the control:
 
 ```js
 document.querySelectorAll('details').forEach((d) => {
@@ -105,11 +97,5 @@ document.querySelectorAll('details').forEach((d) => {
 });
 ```
 
-> The best component is the one you didn't have to write, can't ship a bug in,
-> and the browser maintains for you forever.
-
-I'm not anti-framework. But before you reach for one to build a thing that opens
-and closes, check whether the platform already did it — accessibly, with
-keyboard support, in four lines of HTML. More often than you'd think, the answer
-is yes, and the most senior move on the table is to delete the component you were
-about to write.
+Before writing a custom accordion component, check if `<details>` covers the
+requirements. Usually it does.

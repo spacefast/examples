@@ -8,13 +8,13 @@
 // ---------------------------------------------------------------------------
 
 export const meta = {
-  title: 'The State of the Indie Web',
+  title: 'The state of the indie web',
   year: 2025,
   publisher: 'Off-Main-Thread',
   publisherUrl: 'https://example.com/off-main-thread',
   editor: 'Mara Quinn',
   tagline:
-    'What 4,812 solo founders, freelancers, and one-person dev shops told us about how they build for the web in 2025.',
+    'How 4,812 solo founders, freelancers, and small web teams build and host sites in 2025.',
   fieldStart: 'September 8',
   fieldEnd: 'October 3, 2025',
   fieldDays: 26,
@@ -32,9 +32,9 @@ export const headline = [
 
 // --- Methodology --------------------------------------------------------------
 export const methodology = [
-  'The survey ran for 26 days, from September 8 to October 3, 2025. We collected 4,812 complete responses — anyone who finished at least the demographics and tooling sections counts as complete, an 82% completion rate from 5,869 starts.',
-  'Respondents were sampled from the Off-Main-Thread newsletter (about 38,000 subscribers), the #indieweb and #buildinpublic communities, and organic sharing on Mastodon and Bluesky. This is a self-selecting, opt-in audience of people who already identify as indie or solo builders — it is not a random sample of all web developers, and it skews toward people who like answering surveys about their tools.',
-  'Percentages are rounded to the nearest whole number, so a few stacked bars total 99 or 101. Questions where respondents could choose more than one answer are marked “pick up to 3”. Raw counts for every question are in the appendix.',
+  'The survey stayed open for 26 days, from September 8 to October 3, 2025. We received 4,812 complete responses out of 5,869 starts (82% completion). A response counted as complete once the demographics and tooling sections were finished.',
+  'Invitations went out through the Off-Main-Thread newsletter (38,000 subscribers), #indieweb and #buildinpublic channels, Mastodon, and Bluesky. This is a self-selected opt-in group of independent builders, not a random sample of all web developers.',
+  'Percentages are rounded to whole numbers, so stacked bars occasionally sum to 99 or 101. Multi-select questions are marked "Pick up to 3". Raw counts for every chart appear in the appendix.',
 ];
 
 // --- Demographics -------------------------------------------------------------
@@ -161,28 +161,28 @@ export const sentiment = [
 // --- Key takeaways / editor's commentary --------------------------------------
 export const takeaways = [
   {
-    heading: 'Solo is the default now',
+    heading: 'Solo builders are the largest group',
     delta: '+6 pts',
     deltaUp: true,
-    body: 'For the first time, “just me” is an outright majority of how respondents describe their team — 43%, up from 37% last year. The indie web in 2025 is overwhelmingly one person at a desk, which colors every other answer in this report: the pain points are personal, the budgets are small, and “it has to be boring and reliable” keeps winning.',
+    body: 'For the first time, "Just me" is the single largest team-size answer at 43%, up from 37% in 2024. That skews the rest of the survey: respondents operate on small budgets, carry product and ops work alone, and favour boring tools that need little maintenance.',
   },
   {
-    heading: 'The framework pendulum is mid-swing',
-    delta: 'React −4 pts',
+    heading: 'Usage and satisfaction split sharply',
+    delta: 'React -4 pts',
     deltaUp: false,
-    body: 'React is still the most-used tool by a mile, but its satisfaction (61%) trails the field, and Next.js sits dead last at 58%. Meanwhile Astro, Svelte, and HTMX top the satisfaction chart and “Vanilla JS — no framework” jumped to 44% usage. People aren’t abandoning frameworks; they’re reaching for lighter ones, and reaching for them later.',
+    body: 'React still leads usage at 68%, but its would-use-again score sits at 61%, with Next.js last at 58%. Astro (92%), Svelte (89%), and HTMX (86%) top satisfaction, while plain Vanilla JS reached 44% usage.',
   },
   {
-    heading: 'Hosting got a static-first wave',
+    heading: 'Static hosts gained ground',
     delta: 'Cloudflare +7 pts',
     deltaUp: true,
-    body: 'Cloudflare Pages was the biggest mover, and a cluster of newer static hosts — including first-year entrant Spacefast at 18% — pulled share away from the incumbents. The throughline in the write-in comments: “I want to push files and get a URL, not configure a platform.”',
+    body: 'Cloudflare Pages gained seven points year over year, and first-year entrant Spacefast appeared at 18%. Both pulled share from Vercel (-3) and Netlify (-5). The common write-in comment asked for direct file uploads without platform configuration.',
   },
   {
-    heading: 'The mood is tired but optimistic',
-    delta: '77% agree it’s easier',
+    heading: 'Easier to ship, harder to keep up',
+    delta: '68% agree it is easier',
     deltaUp: true,
-    body: 'Two truths sit side by side. 68% agree shipping a side project has never been easier — and 77% agree that keeping up with the ecosystem is exhausting. The indie web feels more capable and more burned out at the same time. If there’s one editorial wish for 2026, it’s tools that ask less of the person using them.',
+    body: '68% agree shipping a side project is easier than ever, while 77% agree keeping up with the ecosystem is exhausting. Builders feel more capable on day one, then worn down by tool churn over the year.',
   },
 ];
 
@@ -190,27 +190,27 @@ export const takeaways = [
 export const appendix = [
   {
     title: 'Years building for the web',
-    note: 'single choice',
+    note: 'Single choice',
     rows: experience.bars.map((b) => ({ label: b.label, count: b.value })),
   },
   {
     title: 'Team size',
-    note: 'single choice',
+    note: 'Single choice',
     rows: companySize.slices.map((s) => ({ label: s.label, count: s.value })),
   },
   {
     title: 'Primary role',
-    note: 'single choice',
+    note: 'Single choice',
     rows: role.slices.map((s) => ({ label: s.label, count: s.value })),
   },
   {
     title: 'Country',
-    note: 'top responses',
+    note: 'Top responses',
     rows: countries.bars.map((b) => ({ label: b.label, count: b.value })),
   },
   {
     title: 'Biggest pain points',
-    note: 'pick up to 3 — votes, not respondents',
+    note: 'Pick up to 3 (votes, not respondents)',
     rows: painPoints.map((p) => ({ label: p.label, count: p.votes })),
   },
 ];

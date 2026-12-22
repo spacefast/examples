@@ -187,9 +187,9 @@ describe("Technical planning recipe output", () => {
     const document = await inspectHtml(html, selectors);
 
     expect(document.get("html")?.[0]?.attributes.lang).toBe("en");
-    expect(document.get("title")?.[0]?.text).toBe("Northstar Sync — Technical Plan");
+    expect(document.get("title")?.[0]?.text).toBe("Northstar Sync: offline project sync");
     expect(document.get("meta[name=viewport]")?.length).toBe(1);
-    expect(document.get("main h1")?.[0]?.text).toContain("Technical plan");
+    expect(document.get("main h1")?.[0]?.text).toContain("project sync");
     for (const id of sectionIds) {
       expect(document.get(`main section#${id} h2`)?.length, id).toBe(1);
       expect(document.get(`nav a[href="#${id}"]`)?.length, id).toBe(1);
@@ -204,7 +204,7 @@ describe("Technical planning recipe output", () => {
       "Owner",
     ]);
     expect(document.get("#scope .constraints dt")?.map((entry) => entry.text)).toEqual(
-      expect.arrayContaining(["Goals", "Target users", "Assumptions and boundaries"]),
+      expect.arrayContaining(["Goals", "Target users", "Assumptions", "Security", "Compatibility", "Operations"]),
     );
     expect(document.get("#decisions li")?.length).toBeGreaterThanOrEqual(3);
     expect(document.get("#decisions dt")?.map((entry) => entry.text)).toEqual(

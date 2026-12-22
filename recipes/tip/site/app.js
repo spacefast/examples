@@ -108,8 +108,8 @@
     }
 
     out.note.textContent = state.tipOnTotal
-      ? "Tip is figured on the post-tax total — your call."
-      : "Tip is figured on the bill before tax — the fair way.";
+      ? "Tip calculated on post-tax total."
+      : "Tip calculated on pre-tax subtotal.";
   }
 
   function formatPct(n) {
@@ -197,14 +197,14 @@
     setTip(18, false);
     setPeople(2);
     billInput.focus();
-    showToast("Fresh bill — enter a new amount");
+    showToast("Bill cleared");
   });
 
   // ---- Copy ----
   copyBtn.addEventListener("click", async () => {
     const { tip, total, perPerson, cushion } = compute();
     const lines = [
-      `Even Split — ${state.people} ${state.people === 1 ? "person" : "people"}`,
+      `Even Split (${state.people} ${state.people === 1 ? "person" : "people"})`,
       `Bill (pre-tax): ${money.format(state.bill)}`,
       `Tip (${formatPct(state.tipPercent)}%${state.tipOnTotal ? " of total" : ""}): ${money.format(tip)}`,
       `Tax: ${money.format(state.tax)}`,
@@ -221,11 +221,11 @@
       ta.remove();
     }
     copyBtn.classList.add("is-copied");
-    copyLabel.textContent = "Copied!";
-    showToast(`${money.format(perPerson)} each · copied to clipboard`);
+    copyLabel.textContent = "Split copied";
+    showToast(`${money.format(perPerson)} each, split copied`);
     setTimeout(() => {
       copyBtn.classList.remove("is-copied");
-      copyLabel.textContent = "Copy the split";
+      copyLabel.textContent = "Copy split";
     }, 1800);
   });
 

@@ -11,8 +11,7 @@
   // and the "Targeting …" line in the markup.
   var LAUNCH = new Date("2026-09-16T16:00:00Z");
 
-  var STORE_KEY = "northpeak.signup";
-  var BASE_WAITLIST = 1294;
+  var STORE_KEY = "northpeak.saved";
 
   // ---- Helpers -------------------------------------------------------------
   function $(sel, ctx) { return (ctx || document).querySelector(sel); }
@@ -20,7 +19,6 @@
   function isEmail(v) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
   }
-  function fmtCount(n) { return n.toLocaleString("en-US"); }
 
   // ---- Countdown -----------------------------------------------------------
   var cells = {
@@ -48,7 +46,7 @@
       setCell(cells.mins, "00");
       setCell(cells.secs, "00");
       var label = $(".countdown__label");
-      if (label) label.textContent = "We're live";
+      if (label) label.textContent = "Early access is open";
       return false;
     }
 
@@ -70,16 +68,9 @@
     if (tick() === false) clearInterval(timer);
   }, 1000);
 
-  // ---- Waitlist counter ----------------------------------------------------
-  var countEl = $("#count");
+  // ---- Saved state ---------------------------------------------------------
   var saved = null;
   try { saved = JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) {}
-
-  function renderCount(joined) {
-    if (!countEl) return;
-    countEl.textContent = fmtCount(BASE_WAITLIST + (joined ? 1 : 0));
-  }
-  renderCount(saved && saved.joined);
 
   // ---- Signup form ---------------------------------------------------------
   var form = $("#signup-form");
@@ -87,16 +78,14 @@
   var msg = $("#form-msg");
   var success = $("#success");
   var successSub = $("#success-sub");
-  var countLine = $("#count-line");
 
   function showSuccess(email) {
     form.hidden = true;
     success.hidden = false;
     if (successSub && email) {
       successSub.textContent =
-        "We'll email " + email + " the moment Northpeak opens. No spam, just the invite.";
+        email + " is on the Northpeak early access list.";
     }
-    renderCount(true);
   }
 
   // Returning visitor who already signed up: skip straight to the thank-you.
@@ -111,13 +100,13 @@
 
       if (!value) {
         form.classList.add("invalid");
-        msg.textContent = "Pop in your email and we'll save you a spot.";
+        msg.textContent = "Enter an email address to request early access.";
         input.focus();
         return;
       }
       if (!isEmail(value)) {
         form.classList.add("invalid");
-        msg.textContent = "That doesn't look like an email — mind checking it?";
+        msg.textContent = "Enter a valid email address.";
         input.focus();
         return;
       }

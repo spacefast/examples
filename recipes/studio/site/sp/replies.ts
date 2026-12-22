@@ -22,18 +22,18 @@ export const saveReply = mutation(
       projectType: input.projectType.trim(),
       message: input.message.trim(),
     };
-    if (!reply.name) throw new HttpError(422, "invalid_input", "Tell us your name.", "/name");
+    if (!reply.name) throw new HttpError(422, "invalid_input", "Enter your name.", "/name");
     if (reply.name.length > 120) {
       throw new HttpError(422, "invalid_input", "Use 120 characters or fewer.", "/name");
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reply.email) || reply.email.length > 191) {
       throw new HttpError(422, "invalid_input", "Enter a valid email address.", "/email");
     }
-    if (!reply.projectType) throw new HttpError(422, "invalid_input", "Pick what you need.", "/projectType");
+    if (!reply.projectType) throw new HttpError(422, "invalid_input", "Select a project type.", "/projectType");
     if (reply.projectType.length > 120) {
       throw new HttpError(422, "invalid_input", "Use 120 characters or fewer.", "/projectType");
     }
-    if (!reply.message) throw new HttpError(422, "invalid_input", "Write a short message.", "/message");
+    if (!reply.message) throw new HttpError(422, "invalid_input", "Enter a short project description.", "/message");
     if (reply.message.length > 5000) {
       throw new HttpError(422, "invalid_input", "Use 5000 characters or fewer.", "/message");
     }

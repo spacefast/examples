@@ -1,5 +1,5 @@
 ---
-import { about, studio } from '../data/portfolio';
+import { about } from '../data/portfolio';
 ---
 
 <section class="section about-band" id="about">
@@ -13,22 +13,16 @@ import { about, studio } from '../data/portfolio';
       height="1000"
     />
     <div class="about-body reveal">
-      <p class="eyebrow">About</p>
+      <h2 class="section-title" style="margin-bottom:1.2rem;">About</h2>
       <p>{about.bio[0]}</p>
       <p>{about.bio[1]}</p>
       <p>
         <a
           href="/about"
           style="color:var(--ink);border-bottom:1px solid var(--ink-faint);text-decoration:none;"
-          >Read the full story, press &amp; client list →</a
+          >Read full bio</a
         >
       </p>
-      <div class="clients">
-        <p class="clients__label">Selected clients</p>
-        <ul class="clients__list">
-          {about.clients.slice(0, 8).map((c) => <li>{c}</li>)}
-        </ul>
-      </div>
     </div>
   </div>
 </section>

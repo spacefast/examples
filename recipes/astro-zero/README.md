@@ -45,7 +45,7 @@ hide, show or delete them.
 ```sh
 cd site
 bun install
-npx --yes spacefast@0.17.0 dev
+npx --yes spacefast@0.19.0 dev
 ```
 
 The CLI prints two addresses. Open the `astro` one in two browsers and comment in one of
@@ -67,5 +67,5 @@ After changing a table or an action, run `npm run generate` and commit
 cd site
 bun install
 bun run build
-npx --yes spacefast@0.17.0 publish dist --wait
+npx --yes spacefast@0.19.0 publish dist --wait
 ```

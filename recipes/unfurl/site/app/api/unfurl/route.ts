@@ -31,7 +31,7 @@ function problem(error: UnfurlError): Response {
 export async function GET(request: Request): Promise<Response> {
   const target = new URL(request.url).searchParams.get("url");
   if (!target) {
-    return problem(new UnfurlError("missing_url", "Pass a URL: /api/unfurl?url=https://example.com"));
+    return problem(new UnfurlError("missing_url", "Missing url parameter. Example: /api/unfurl?url=https://example.com"));
   }
 
   try {
@@ -46,7 +46,7 @@ export async function GET(request: Request): Promise<Response> {
   } catch (error) {
     if (error instanceof UnfurlError) return problem(error);
     return problem(
-      new UnfurlError("fetch_failed", "Something went wrong unfurling that URL.", 500),
+      new UnfurlError("fetch_failed", "Could not unfurl that URL.", 500),
     );
   }
 }

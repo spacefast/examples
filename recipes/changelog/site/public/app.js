@@ -151,7 +151,7 @@
       if (!ok) {
         if (input) {
           input.focus();
-          input.setCustomValidity("Please enter a valid email address.");
+          input.setCustomValidity("Enter a valid email address.");
           input.reportValidity();
           input.addEventListener("input", function clear() {
             input.setCustomValidity("");
@@ -162,11 +162,8 @@
       }
       saveReply(form, { email: email }).then(function (saved) {
         if (!saved) return;
-        var name = email.split("@")[0].replace(/[._-]+/g, " ").trim();
         if (successText) {
-          successText.textContent = "You're on the list" +
-            (name ? ", " + name.charAt(0).toUpperCase() + name.slice(1) : "") +
-            ". We'll email you the next time Plank ships.";
+          successText.textContent = "Subscription saved for " + email + ".";
         }
         form.style.display = "none";
         if (success) success.classList.add("show");

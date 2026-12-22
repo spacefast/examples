@@ -41,15 +41,15 @@ export default async function List({ db, search: params, user }: PageProps<"list
             />
             <button type="submit">Add</button>
           </div>
-          <p id="add-note" className="note">Everyone who can open this page sees what you add.</p>
+          <p id="add-note" className="note">Everyone with the link sees what you add.</p>
           {added.error && (
             <p role="alert">
               {added.error.code === "idempotency_mismatch"
-                ? "Your first try was saved. Check the list before you add this one."
+                ? "Your first item was saved. Check the list before adding another."
                 : added.error.message}
             </p>
           )}
-          {added.result && <p role="status">Added.</p>}
+          {added.result && <p role="status">Item added.</p>}
         </form>
       ) : (
         <p className="join">
@@ -60,7 +60,7 @@ export default async function List({ db, search: params, user }: PageProps<"list
       <Live id="items">
         {total === 0 && (
           <p className="empty">
-            {user ? "The list is empty. Add the first item above." : "The list is empty."}
+            {user ? "No items yet. Add one above." : "No items yet."}
           </p>
         )}
         <ul className="items">

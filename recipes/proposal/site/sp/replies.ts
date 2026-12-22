@@ -19,7 +19,7 @@ export const saveReply = mutation(
   { access: "anyone", rateLimit: "10/min", agents: false },
   async (ctx, input: { name: string; email: string; signature: string; tier: string; submissionId: string }) => {
     const tier = tiers.find((item) => item.id === input.tier);
-    if (!tier) throw new HttpError(422, "invalid_input", "Pick one of the options.", "/tier");
+    if (!tier) throw new HttpError(422, "invalid_input", "Select one of the options.", "/tier");
     // The price comes from tiers.ts, so a changed page can't change what was agreed.
     const reply = {
       name: input.name.trim(),
@@ -29,13 +29,13 @@ export const saveReply = mutation(
       price: tier.price,
     };
     if (!reply.name || reply.name.length > 120) {
-      throw new HttpError(422, "invalid_input", "Add a name of 120 characters or fewer.", "/name");
+      throw new HttpError(422, "invalid_input", "Enter a name of 120 characters or fewer.", "/name");
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reply.email) || reply.email.length > 191) {
       throw new HttpError(422, "invalid_input", "Enter a valid email address.", "/email");
     }
     if (reply.signature.toLowerCase() !== reply.name.toLowerCase()) {
-      throw new HttpError(422, "invalid_input", "The signature must match your name.", "/signature");
+      throw new HttpError(422, "invalid_input", "Signature must match your full name.", "/signature");
     }
     if (!/^[0-9a-f-]{36}$/.test(input.submissionId)) {
       throw new HttpError(422, "invalid_input", "Reload the page and try again.");

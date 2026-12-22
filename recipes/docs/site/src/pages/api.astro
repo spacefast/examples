@@ -53,10 +53,9 @@ const admins = useQuery(() => db.users.where((u) => u.role === 'admin').live());
 
 <Docs
   title="API reference"
-  description="Every Ledger function, option, and return type — with copy-paste examples."
+  description="Ledger functions, options, and return types with examples."
   headings={headings}
 >
-  <span class="eyebrow">Reference</span>
   <h1>API reference</h1>
   <p class="lead">
     The complete public surface of Ledger <strong>v2.4</strong>. Everything is exported from the
@@ -112,7 +111,6 @@ const admins = useQuery(() => db.users.where((u) => u.role === 'admin').live());
   <p>Turns a query into a reactive subscription. The callback fires immediately and on every change to the result.</p>
   <CodeBlock code={liveSig} lang="ts" />
   <div class="callout callout--tip">
-    <span class="callout__icon" aria-hidden="true">💡</span>
     <p><code>subscribe</code> returns its unsubscribe function. Call it to stop receiving updates and free the query.</p>
   </div>
 

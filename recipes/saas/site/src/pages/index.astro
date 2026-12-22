@@ -4,10 +4,7 @@ import ProductMock from "../components/ProductMock.astro";
 import {
   site,
   nav,
-  logos,
   features,
-  stats,
-  testimonials,
   pricing,
   faqs,
   footer,
@@ -15,7 +12,7 @@ import {
 ---
 
 <Base
-  title={`${site.name} — ${site.tagline}`}
+  title={`${site.name}: ${site.tagline}`}
   description={site.sub}
 >
   <!-- ===================== NAV ===================== -->
@@ -46,8 +43,7 @@ import {
       </nav>
 
       <div class="nav-cta">
-        <a class="signin" href="#pricing">Sign in</a>
-        <a class="btn btn-primary" href="#cta">Start free</a>
+        <a class="btn btn-primary" href="#cta">Request early access</a>
       </div>
     </div>
   </header>
@@ -55,10 +51,6 @@ import {
   <!-- ===================== HERO ===================== -->
   <section class="hero">
     <div class="container">
-      <a class="badge-pill" href="#features">
-        <span class="ping"></span> New — Realtime sync v2 is live
-        <span aria-hidden="true">→</span>
-      </a>
       <h1>{site.tagline}</h1>
       <p class="lede">{site.sub}</p>
 
@@ -73,25 +65,15 @@ import {
           placeholder="you@company.com"
           required
         />
-        <button class="btn btn-grad" type="submit">Get early access</button>
+        <button class="btn btn-grad" type="submit">Request early access</button>
         <p class="signup-ok" id="hero-ok" role="status" aria-live="polite" hidden>
-          You're on the early access list. We'll write to <b id="hero-ok-email">you</b> when your spot opens.
+          Early access request saved for <b id="hero-ok-email">you</b>.
         </p>
       </form>
-      <p class="micro">Free for up to 10 members · No credit card · SOC 2 Type II</p>
+      <p class="micro">Free for up to 10 members, no credit card required.</p>
 
       <div class="hero-shot">
-        <ProductMock variant="hero" label="tideline.app — Northwind / Web" />
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================== LOGO CLOUD ===================== -->
-  <section class="logos" aria-label="Companies using Tideline">
-    <div class="container">
-      <p class="logos-kicker">Trusted by product teams shipping every day</p>
-      <div class="logo-row">
-        {logos.map((name) => <span class="logo-word">{name}</span>)}
+        <ProductMock variant="hero" label="tideline.app / Northwind / Web" />
       </div>
     </div>
   </section>
@@ -100,20 +82,13 @@ import {
   <section class="section" id="features">
     <div class="container">
       <div class="section-head">
-        <span class="eyebrow">Everything in one place</span>
-        <h2>The tracker that gets out of your way</h2>
-        <p>
-          Tideline replaces the sprawl of trackers, spreadsheets, and status
-          docs with one fast, opinionated tool — from a single issue to the
-          whole roadmap.
-        </p>
+        <h2>Issues, cycles, and roadmaps</h2>
       </div>
 
       <div class="features">
         {features.map((f) => (
           <div class={`feature ${f.align === "right" ? "rev" : ""}`}>
             <div class="feature-copy">
-              <span class="eyebrow">{f.eyebrow}</span>
               <h3>{f.title}</h3>
               <p>{f.body}</p>
               <ul class="checks">
@@ -137,71 +112,19 @@ import {
     </div>
   </section>
 
-  <!-- ===================== STAT BAND ===================== -->
-  <section class="stats-band">
-    <div class="container">
-      <div class="stats-head">
-        <span class="eyebrow" style="justify-content:center">By the numbers</span>
-        <h2>Teams ship 30% faster on Tideline</h2>
-      </div>
-      <div class="stats-grid">
-        {stats.map((s) => (
-          <div class="stat-card">
-            <span class="stat-v">{s.value}</span>
-            <span class="stat-l">{s.label}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================== TESTIMONIALS ===================== -->
-  <section class="section" id="customers">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">Customers</span>
-        <h2>Loved by the people who plan the work</h2>
-      </div>
-      <div class="quotes">
-        {testimonials.map((t) => (
-          <figure class="quote card">
-            <blockquote>"{t.quote}"</blockquote>
-            <figcaption>
-              <img
-                class="avatar"
-                src={t.avatar}
-                width="44"
-                height="44"
-                loading="lazy"
-                alt={`Portrait of ${t.name}`}
-              />
-              <span class="q-meta">
-                <b>{t.name}</b>
-                <span>{t.role}</span>
-              </span>
-            </figcaption>
-          </figure>
-        ))}
-      </div>
-    </div>
-  </section>
-
   <!-- ===================== PRICING ===================== -->
   <section class="section" id="pricing">
     <div class="container">
       <div class="section-head" style="margin-inline:auto;text-align:center">
-        <span class="eyebrow" style="justify-content:center">Pricing</span>
-        <h2>Simple plans that scale with the team</h2>
+        <h2>Plans</h2>
         <p style="margin-inline:auto">
-          Start free, upgrade when you outgrow it. Every paid plan is billed only
-          for active members.
+          Billed only for active members.
         </p>
       </div>
 
       <div class="plans">
         {pricing.map((p) => (
           <div class={`plan ${p.featured ? "featured" : ""}`}>
-            {p.featured && <span class="plan-flag">Most popular</span>}
             <h3 class="plan-name">{p.name}</h3>
             <p class="plan-blurb">{p.blurb}</p>
             <div class="plan-price">
@@ -234,9 +157,7 @@ import {
   <section class="section faq" id="faq">
     <div class="container faq-inner">
       <div class="section-head">
-        <span class="eyebrow">FAQ</span>
-        <h2>Questions, answered</h2>
-        <p>Still curious? Email <a class="ilink" href="#cta">hello@tideline.app</a> and a human will reply.</p>
+        <h2>Frequently asked questions</h2>
       </div>
       <div class="faq-list">
         {faqs.map((f, i) => (
@@ -258,8 +179,8 @@ import {
   <section class="cta" id="cta">
     <div class="container">
       <div class="cta-card">
-        <h2>Plan your next cycle in Tideline</h2>
-        <p>Set up your workspace in under two minutes. Free for up to 10 members.</p>
+        <h2>Request early access</h2>
+        <p>Free for up to 10 members.</p>
         <form class="signup signup-cta" id="cta-form" novalidate>
           <label class="sr" for="cta-email">Work email</label>
           <input
@@ -271,12 +192,11 @@ import {
             placeholder="you@company.com"
             required
           />
-          <button class="btn btn-primary" type="submit">Get early access</button>
+          <button class="btn btn-primary" type="submit">Request early access</button>
           <p class="signup-ok" id="cta-ok" role="status" aria-live="polite" hidden>
-            You're on the early access list. We'll write to <b id="cta-ok-email">you</b> when your spot opens.
+            Early access request saved for <b id="cta-ok-email">you</b>.
           </p>
         </form>
-        <p class="micro">No credit card required · Cancel anytime</p>
       </div>
     </div>
   </section>
@@ -294,7 +214,7 @@ import {
           </svg>
           <span>Tideline</span>
         </a>
-        <p class="foot-tag">The issue tracker for teams that ship.</p>
+        <p class="foot-tag">Issue tracking for product and engineering teams.</p>
       </div>
       {footer.columns.map((col) => (
         <div class="foot-col">
@@ -332,7 +252,7 @@ import {
         ok.hidden = false;
         input.disabled = true;
         const btn = form.querySelector("button");
-        if (btn) { btn.disabled = true; btn.textContent = "Saved ✓"; }
+        if (btn) { btn.disabled = true; btn.textContent = "Request saved"; }
       });
     }
     wire("hero-form", "hero-ok", "hero-ok-email");

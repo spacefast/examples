@@ -29,7 +29,7 @@ export const wedding = {
   },
   dressCode: 'Garden formal',
   dressCodeNote:
-    'Think summer cocktail — linen suits, midi and floor-length dresses, earth tones welcome. Block heels over stilettos; we promise your shoes will thank you on the lawn.',
+    'Summer cocktail attire: linen suits, midi or floor-length dresses. Block heels or flats are easier on the lawn.',
 } as const;
 
 export const story = [
@@ -37,25 +37,25 @@ export const story = [
     year: '2019',
     title: 'A spilled flat white',
     body:
-      'Maya was reading at Sightglass in Oakland when Daniel, in a hurry, knocked her coffee clean off the counter. He bought her another and stayed for three hours. Neither of them remembers what they talked about — only that they closed the place down.',
+      'Maya was reading at Sightglass in Oakland when Daniel knocked her coffee off the counter. He bought her another and they stayed until closing.',
   },
   {
     year: '2021',
-    title: 'The first real trip',
+    title: 'Point Reyes',
     body:
-      'A rained-out camping weekend in Point Reyes that turned into two days of board games and diner pie. Somewhere between the Scrabble and the second slice, they both knew.',
+      'A rained-out camping trip in Point Reyes turned into two days of Scrabble and diner pie.',
   },
   {
     year: '2022',
-    title: 'Home, and a very good dog',
+    title: 'Temescal and Biscuit',
     body:
-      'They signed a lease on a tiny place in Temescal and immediately adopted Biscuit, a 12-pound mutt with strong opinions and no manners. He will not be attending the wedding. He sends his regrets.',
+      'They moved into a small apartment in Temescal and adopted Biscuit, a 12-pound mutt. He is sitting the wedding out.',
   },
   {
     year: 'Dec 2025',
-    title: 'The question',
+    title: 'The proposal',
     body:
-      'Back in Point Reyes, on the same foggy bluff where it all started, Daniel got down on one knee with the ring hidden in a thermos of cocoa. Maya said yes before he finished asking, then made him do it again so she could actually hear it.',
+      'Back on the same bluff in Point Reyes, Daniel proposed with the ring tucked into a thermos of cocoa.',
   },
 ];
 
@@ -63,17 +63,17 @@ export const travel = [
   {
     name: 'Fly in',
     body:
-      'San Francisco (SFO) and Oakland (OAK) are each about 75 minutes away. Charles M. Schulz–Sonoma County (STS) is the closest at 25 minutes if you can find a flight. We recommend renting a car — the wine country is best with one.',
+      'San Francisco (SFO) and Oakland (OAK) are about 75 minutes away. Charles M. Schulz–Sonoma County (STS) is 25 minutes away. A rental car is useful in wine country.',
   },
   {
     name: 'Where to stay',
     body:
-      'We have a room block at The Lodge at Sonoma, a 15-minute drive from the estate. Use code MAYADANIEL when booking by August 19 for the group rate. The Sonoma Plaza is a lovely walkable base if you prefer a B&B.',
+      'We have a room block at The Lodge at Sonoma, 15 minutes from the estate. Use code MAYADANIEL when booking by August 19 for the group rate. Sonoma Plaza also has walkable inns.',
   },
   {
     name: 'Getting there',
     body:
-      'The estate is at 4120 Arnold Drive. Parking is free and on-site. We will run a complimentary shuttle from The Lodge starting at 3:45 PM, looping back after the reception so no one has to think about the drive home.',
+      'The estate is at 4120 Arnold Drive, with free on-site parking. A shuttle runs from The Lodge starting at 3:45 PM and returns after the reception.',
   },
 ];
 
@@ -89,17 +89,17 @@ export const gallery = [
 export const registries = [
   {
     name: 'Zola',
-    note: 'The big list — kitchen things, the good knives, a tent for someday.',
+    note: 'Kitchen pieces, knives, and a tent.',
     url: 'https://www.zola.com/registry/mayaanddaniel2026',
   },
   {
     name: 'Crate & Barrel',
-    note: 'Dishes we will actually use and a stand mixer in a color we agreed on.',
+    note: 'Everyday dishes and a stand mixer.',
     url: 'https://www.crateandbarrel.com/gift-registry/maya-and-daniel',
   },
   {
     name: 'Honeymoon fund',
-    note: 'Two weeks in Portugal. A coffee in Lisbon counts. A night in the Douro counts more.',
+    note: 'Contributions toward two weeks in Portugal.',
     url: 'https://www.zola.com/registry/mayaanddaniel2026/honeymoon',
   },
 ];
@@ -108,32 +108,32 @@ export const meals = [
   { value: 'chicken', label: 'Herb-roasted chicken with charred lemon' },
   { value: 'salmon', label: 'Pan-seared salmon, summer corn succotash' },
   { value: 'risotto', label: 'Wild mushroom risotto (vegan)' },
-  { value: 'kids', label: "Kids' plate — buttered pasta & fruit" },
+  { value: 'kids', label: "Kids' plate: buttered pasta and fruit" },
 ];
 
 export const faqs = [
   {
     q: 'Can I bring a plus-one?',
-    a: 'Your invitation will name everyone we have a seat for. If it says "and guest," bring someone wonderful. If you are unsure, just ask us — we would rather you ask than wonder.',
+    a: 'Your invitation names everyone invited. If it says "and guest," bring someone. Ask us if you are unsure.',
   },
   {
     q: 'Are kids welcome?',
-    a: 'We love your little ones, and we have a kids’ plate on the menu and a quiet room with a sitter from 7 PM. That said, we completely understand if you treat this as a date night.',
+    a: "Yes. We have a kids' plate on the menu and a quiet room with a sitter from 7:00 PM.",
   },
   {
     q: 'What about parking?',
-    a: 'Free on-site parking, and you can leave a car overnight and grab it the next morning. We also run a shuttle from The Lodge at Sonoma both ways.',
+    a: 'Free on-site parking, and cars can stay overnight until the next morning. A shuttle also runs both ways from The Lodge at Sonoma.',
   },
   {
     q: 'What if it rains?',
-    a: 'September in Sonoma is reliably gorgeous, but the estate has a covered barrel room on standby. The party happens rain or shine — dress for a warm evening that cools off after dark.',
+    a: 'The estate has a covered barrel room on standby. Dress for a warm afternoon and a cool evening.',
   },
   {
     q: 'When should I RSVP by?',
-    a: 'Please let us know by August 19, 2026 using the form on this page. Earlier is a gift to our caterer and our spreadsheet.',
+    a: 'Please reply by August 19, 2026 using the form above.',
   },
   {
-    q: 'Is it really cashless / phone-free?',
-    a: 'No cash needed anywhere. We are asking for phones away during the ceremony only — our photographer has it covered, and we will share every photo afterward.',
+    q: 'Are phones allowed?',
+    a: 'Please keep phones away during the ceremony. Our photographer will cover it and we will share the photos afterward.',
   },
 ];

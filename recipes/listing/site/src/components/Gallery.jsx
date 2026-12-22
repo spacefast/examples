@@ -40,11 +40,9 @@ export default function Gallery() {
   return (
     <section id="gallery" className="section" aria-labelledby="gallery-h">
       <div className="section-head">
-        <p className="eyebrow">Gallery</p>
-        <h2 id="gallery-h">Step inside</h2>
+        <h2 id="gallery-h">Photos</h2>
         <p className="lede">
-          Eight of {gallery.length + 26} photographs. Tap any image to open the
-          full-screen viewer — use the arrow keys to move through the home.
+          {gallery.length} photographs. Select any image to view full screen.
         </p>
       </div>
 

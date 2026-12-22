@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     alternates: { canonical: `/trails/${trail.slug}/` },
     openGraph: {
       type: "article",
-      title: `${trail.name} — ${trail.park}`,
+      title: `${trail.name}, ${trail.park}`,
       description,
       images: [
         {

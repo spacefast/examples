@@ -7,7 +7,7 @@ export const tiers = [
     name: 'Essential',
     price: 18000,
     cadence: 'fixed project fee',
-    tagline: 'A focused refresh to get you looking sharp, fast.',
+    tagline: 'Identity refresh and a 6-page marketing site.',
     features: [
       'Brand identity refresh',
       '6-page website',
@@ -23,7 +23,7 @@ export const tiers = [
     name: 'Signature',
     price: 32000,
     cadence: 'fixed project fee',
-    tagline: 'The complete rebrand and site, built to scale.',
+    tagline: 'Full brand system, guidelines book, and 12-page site.',
     features: [
       'Full brand identity system',
       '40-page brand guidelines book',
@@ -39,7 +39,7 @@ export const tiers = [
     name: 'Partner',
     price: 54000,
     cadence: 'project + 3-month retainer',
-    tagline: 'Everything, plus a team in your corner after launch.',
+    tagline: 'Everything in Signature plus a 3-month post-launch retainer.',
     features: [
       'Everything in Signature',
       '3-month post-launch retainer',

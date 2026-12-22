@@ -725,3 +725,5 @@ kbd {
 
 .event__body { min-width: 0; }
 @media (max-width: 360px) { .event { grid-template-columns: minmax(0, 1fr); } .event__time { grid-column: 1; } }
+
+[hidden] { display: none !important; }

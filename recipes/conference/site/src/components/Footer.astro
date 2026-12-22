@@ -7,7 +7,7 @@ const year = new Date().getFullYear();
   <div class="wrap">
     <div class="footer__cta">
       <div class="footer__cta-copy">
-        <h2 class="footer__cta-title">Be first in line for {Number(conf.year) + 1}.</h2>
+        <h2 class="footer__cta-title">Get {Number(conf.year) + 1} updates</h2>
         <p>{conf.newsletterNote}</p>
       </div>
 
@@ -24,13 +24,13 @@ const year = new Date().getFullYear();
             placeholder="you@studio.dev"
             required
           />
-          <button class="btn signup__btn" type="submit">Notify me</button>
+          <button class="btn signup__btn" type="submit">Join the {Number(conf.year) + 1} list</button>
         </div>
         <p class="signup__error" data-error role="alert" hidden>
-          That doesn't look like an email — mind checking it?
+          Enter a valid email address.
         </p>
         <p class="signup__ok" data-ok role="status" hidden>
-          You're on the list. We'll email you the moment {Number(conf.year) + 1} dates are set. 🎟️
+          Saved. You're on the {Number(conf.year) + 1} notify list.
         </p>
       </form>
     </div>
@@ -55,9 +55,9 @@ const year = new Date().getFullYear();
 
       <nav class="footer__nav" aria-label="More">
         <h3>More</h3>
-        <a href="#venue">Venue & travel</a>
+        <a href="#venue">Venue and travel</a>
         <a href="#sponsors">Sponsors</a>
-        <a href="#faq">FAQ & conduct</a>
+        <a href="#faq">FAQ and conduct</a>
         <a href={conf.cfpUrl}>Speak in 2027</a>
       </nav>
 
@@ -74,10 +74,10 @@ const year = new Date().getFullYear();
     </div>
 
     <div class="footer__base">
-      <p>© {year} DevHorizon. Run by humans who love the web, in Lisbon.</p>
+      <p>© {year} DevHorizon, Lisbon.</p>
       <p class="footer__credits">
-        Tickets · <a href="mailto:tickets@devhorizon.dev">tickets@devhorizon.dev</a> &nbsp;·&nbsp;
-        Hardship & diversity tickets available
+        Tickets: <a href="mailto:tickets@devhorizon.dev">tickets@devhorizon.dev</a>.
+        Hardship and diversity tickets available.
       </p>
     </div>
   </div>

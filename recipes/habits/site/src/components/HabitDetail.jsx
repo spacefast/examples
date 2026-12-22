@@ -25,15 +25,18 @@ export default function HabitDetail({
 
   const getLevel = useCallback((key) => (habit.done[key] ? 4 : 0), [habit.done]);
   const describe = useCallback(
-    (key) => `${prettyDate(key)} — ${habit.done[key] ? "done" : "not done"}`,
+    (key) => `${prettyDate(key)}: ${habit.done[key] ? "done" : "not done"}`,
     [habit.done]
   );
 
+  const cur = currentStreak(habit);
+  const best = longestStreak(habit);
+  const total = countDone(habit);
   const stats = [
-    { label: "Current streak", value: currentStreak(habit), unit: "days", flame: true },
-    { label: "Longest streak", value: longestStreak(habit), unit: "days" },
+    { label: "Current streak", value: cur, unit: cur === 1 ? "day" : "days" },
+    { label: "Longest streak", value: best, unit: best === 1 ? "day" : "days" },
     { label: "30-day rate", value: Math.round(completionRate(habit) * 100), unit: "%" },
-    { label: "Total done", value: countDone(habit), unit: "days" },
+    { label: "Total done", value: total, unit: total === 1 ? "day" : "days" },
   ];
 
   return (
@@ -61,7 +64,6 @@ export default function HabitDetail({
               <dd>
                 {s.value}
                 <span className="detail__unit">{s.unit}</span>
-                {s.flame && s.value >= 3 && <span aria-hidden="true"> 🔥</span>}
               </dd>
             </div>
           ))}
@@ -69,7 +71,7 @@ export default function HabitDetail({
 
         <section className="detail__section">
           <h3>Last 12 months</h3>
-          <p className="detail__hint">Tap any square to toggle that day.</p>
+          <p className="detail__hint">Select any day to toggle it.</p>
           <div className="detail__heat">
             <Heatmap
               getLevel={getLevel}
@@ -97,9 +99,9 @@ export default function HabitDetail({
           </button>
           {confirmDelete ? (
             <span className="detail__confirm">
-              Delete forever?
+              Delete this habit?
               <button className="btn btn--danger" onClick={onDelete}>
-                Yes, delete
+                Delete habit
               </button>
               <button className="btn btn--ghost" onClick={() => setConfirmDelete(false)}>
                 Cancel
@@ -107,7 +109,7 @@ export default function HabitDetail({
             </span>
           ) : (
             <button className="btn btn--danger-ghost" onClick={() => setConfirmDelete(true)}>
-              Delete
+              Delete habit
             </button>
           )}
         </footer>

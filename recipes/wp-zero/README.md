@@ -26,8 +26,8 @@ them. The other catches up within a few seconds.
 Publish `dist/`:
 
 ```sh
-npx --yes spacefast@0.17.0 check dist
-npx --yes spacefast@0.17.0 publish dist --wait
+npx --yes spacefast@0.19.0 check dist
+npx --yes spacefast@0.19.0 publish dist --wait
 ```
 
 ## Use your own WordPress

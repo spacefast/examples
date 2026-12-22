@@ -5,8 +5,7 @@ import { faqs, coc } from '../data/conf';
 <section class="section section--line faq" id="faq">
   <div class="wrap faq__inner">
     <div class="faq__col">
-      <p class="eyebrow">Good to know</p>
-      <h2 class="section-title">Questions, answered.</h2>
+      <h2 class="section-title">FAQ</h2>
       <div class="faq__list">
         {
           faqs.map((f, i) => (
@@ -31,15 +30,14 @@ import { faqs, coc } from '../data/conf';
     </div>
 
     <aside class="coc">
-      <p class="eyebrow">Code of conduct</p>
-      <h3 class="coc__title">Everyone gets to enjoy the day.</h3>
+      <h3 class="coc__title">Code of conduct</h3>
       <p class="coc__summary">{coc.summary}</p>
       <ul class="coc__points">
         {coc.points.map((p) => <li>{p}</li>)}
       </ul>
       <p class="coc__contact">
-        Report anything to <a href={`mailto:${coc.contact}`}>{coc.contact}</a> — confidential, day or
-        night.
+        Report concerns to <a href={`mailto:${coc.contact}`}>{coc.contact}</a>. Reports are handled
+        confidentially.
       </p>
     </aside>
   </div>

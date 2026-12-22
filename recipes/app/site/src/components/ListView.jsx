@@ -118,7 +118,7 @@ export default function ListView({ tasks, onOpen, sort, setSort }) {
                         {due.label}
                       </span>
                     ) : (
-                      <span className="due due--none">—</span>
+                      <span className="due due--none">No date</span>
                     )}
                   </span>
                 </button>

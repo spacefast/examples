@@ -4,15 +4,15 @@ import { party } from '../data/party';
 
 <footer class="footer">
   <div class="wrap footer__inner">
-    <p class="footer__big">{party.host} turns 30 · {party.dateShort}</p>
+    <p class="footer__big">{party.host} turns 30, {party.dateShort}</p>
     <p class="footer__meta">
-      {party.venueName} · {party.address}
+      {party.venueName}, {party.address}
     </p>
     <div class="footer__actions">
       <a class="btn btn--gold" href="#rsvp">RSVP by {party.rsvpBy}</a>
-      <a class="btn btn--ghost" href={party.mapUrl} target="_blank" rel="noopener">Directions ↗</a>
+      <a class="btn btn--ghost" href={party.mapUrl} target="_blank" rel="noopener">Directions</a>
     </div>
-    <p class="footer__tag">{party.hashtag} · Made with confetti and a little help from Spacefast.</p>
+    <p class="footer__tag">{party.hashtag}</p>
   </div>
 </footer>
 

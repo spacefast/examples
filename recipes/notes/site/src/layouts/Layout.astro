@@ -7,7 +7,7 @@ interface Props {
   description?: string;
 }
 const { title, description } = Astro.props;
-const pageTitle = title ? `${title} · ${SITE.title}` : `${SITE.title} — ${SITE.tagline}`;
+const pageTitle = title ? `${title}, ${SITE.title}` : SITE.title;
 const pageDesc = description ?? SITE.about;
 ---
 
@@ -46,7 +46,6 @@ const pageDesc = description ?? SITE.about;
           </span>
           <span class="brand__text">
             <span class="brand__name">{SITE.title}</span>
-            <span class="brand__tag">{SITE.tagline}</span>
           </span>
         </a>
         <nav class="site-nav" aria-label="Primary">
@@ -64,12 +63,7 @@ const pageDesc = description ?? SITE.about;
     <footer class="site-footer">
       <div class="wrap site-footer__inner">
         <span>
-          {SITE.title} · tended by {SITE.author}.
-          {SITE.access === 'shared' ? 'Shared privately.' : 'Open to read.'}
-        </span>
-        <span>
-          Grown with <a href="https://astro.build" target="_blank" rel="noopener">Astro</a> ·
-          Published on <a href="https://spacefast.com" target="_blank" rel="noopener">Spacefast</a>
+          {SITE.title}, notes by {SITE.author}.{SITE.access === 'shared' ? ' Shared privately.' : ''}
         </span>
       </div>
     </footer>

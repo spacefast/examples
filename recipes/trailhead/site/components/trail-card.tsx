@@ -24,7 +24,7 @@ export function TrailCard({ trail, priority = false }: { trail: Trail; priority?
           <Link href={`/trails/${trail.slug}/`}>{trail.name}</Link>
         </h3>
         <p className="card-where">
-          {trail.park} &middot; {trail.country}
+          {trail.park}, {trail.country}
         </p>
         <p className="card-tagline">{trail.tagline}</p>
         <p className="card-stats">

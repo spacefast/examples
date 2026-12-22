@@ -28,24 +28,9 @@ const brand = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" heig
         {meta.preparedBy}
       </a>
       <div class="topbar__meta mono">
-        {meta.proposalNo} · Valid until {meta.validUntil}
+        {meta.proposalNo}, valid until {meta.validUntil}
       </div>
-      <a class="topbar__cta" href="#accept">
-        Accept proposal
-        <svg
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M5 12h14M13 6l6 6-6 6" />
-        </svg>
-      </a>
+      <a class="topbar__cta" href="#accept">Accept proposal</a>
       <div class="progress" id="progress"></div>
     </div>
   </header>
@@ -56,16 +41,12 @@ const brand = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" heig
       <img class="cover__bg" src={meta.heroImage} alt={meta.heroImageAlt} />
       <div class="cover__scrim"></div>
       <div class="wrap cover__inner">
-        <p class="cover__prepared">
-          Prepared for {meta.preparedFor}
-        </p>
         <h1>
-          A <em>{meta.project}</em><br />for {meta.preparedFor}
+          {meta.project}<br />for {meta.preparedFor}
         </h1>
         <p class="cover__sub">
-          A complete rebrand and a fast, modern marketing site — designed,
-          built, and launched in fourteen weeks. Here's exactly what we'll do,
-          when, and what it costs.
+          Rebrand and 12-page marketing site in 14 weeks. Scope, schedule, fees,
+          and sign-off below.
         </p>
 
         <div class="cover__facts">
@@ -104,7 +85,6 @@ const brand = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" heig
     <section class="section" id="intro">
       <div class="wrap">
         <div class="letter reveal">
-          <p class="eyebrow">A note before we begin</p>
           <p class="greeting">{intro.greeting}</p>
           <p>{intro.body}</p>
           <p class="signoff">{intro.signoff}</p>
@@ -118,20 +98,13 @@ const brand = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" heig
     <section class="section" id="scope">
       <div class="wrap">
         <div class="section-head reveal">
-          <p class="eyebrow">Scope of work</p>
-          <h2>Everything that's included</h2>
-          <p>
-            Four workstreams, one team. Each deliverable below is fixed-scope —
-            no vague "and more" — so you know precisely what you're getting.
-          </p>
+          <h2>Scope of work</h2>
+          <p>Four fixed-scope workstreams.</p>
         </div>
         <div class="scope-grid">
           {
-            scope.map((s, i) => (
+            scope.map((s) => (
               <article class="scope-card reveal">
-                <div class="scope-card__no mono">
-                  {String(i + 1).padStart(2, '0')}
-                </div>
                 <h3>{s.title}</h3>
                 <p class="scope-card__summary">{s.summary}</p>
                 <ul class="checklist">
@@ -150,12 +123,8 @@ const brand = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" heig
     <section class="section" id="timeline">
       <div class="wrap">
         <div class="section-head reveal">
-          <p class="eyebrow">Timeline</p>
-          <h2>Fourteen weeks, five gates</h2>
-          <p>
-            Each phase ends at an approval gate. Nothing moves forward until
-            you've signed off, so you're always in control of the schedule.
-          </p>
+          <h2>14-week schedule</h2>
+          <p>Each phase ends with a sign-off gate before the next begins.</p>
         </div>
         <div class="timeline">
           {
@@ -181,13 +150,9 @@ const brand = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" heig
     <section class="section" id="pricing">
       <div class="wrap">
         <div class="section-head reveal">
-          <p class="eyebrow">Investment</p>
-          <h2>Choose the engagement that fits</h2>
+          <h2>Options and pricing</h2>
           <p>
-            Pick a tier to build your agreement — the accept form below updates
-            automatically. Most teams your size choose <strong
-              >{recommended.name}</strong
-            >.
+            Select an option below to update the agreement summary.
           </p>
         </div>
         <div class="pricing-grid" id="pricing-grid">
@@ -249,11 +214,10 @@ const brand = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" heig
     <section class="section accept" id="accept">
       <div class="wrap">
         <div class="section-head reveal" style="margin-bottom:0">
-          <p class="eyebrow">Accept &amp; sign</p>
-          <h2>Ready when you are, {meta.preparedFor}</h2>
+          <h2>Accept proposal</h2>
           <p class="accept__lead">
-            Review the summary, type your name to sign, and you're done. We'll
-            counter-sign and send a kickoff date within one business day.
+            Review the summary and sign below. Your acceptance is saved directly
+            to {meta.preparedBy}'s private inbox.
           </p>
         </div>
 
@@ -302,7 +266,7 @@ const brand = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" heig
                   autocomplete="name"
                   required
                 />
-                <p class="err">Please enter your name.</p>
+                <p class="err">Enter your full name.</p>
               </div>
 
               <div class="field" id="f-email">
@@ -315,23 +279,23 @@ const brand = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" heig
                   autocomplete="email"
                   required
                 />
-                <p class="err">Please enter a valid email address.</p>
+                <p class="err">Enter a valid email address.</p>
               </div>
 
               <div class="field" id="f-sign">
-                <label for="sign-input">Type your name to sign</label>
+                <label for="sign-input">Signature</label>
                 <input
                   type="text"
                   id="sign-input"
                   name="signature"
-                  placeholder="Your signature"
+                  placeholder="Dana Whitfield"
                   autocomplete="off"
                   required
                 />
                 <p class="hint" id="sign-hint">
-                  Your typed name is a legally binding e-signature.
+                  Type your full name to sign.
                 </p>
-                <p class="err">Your signature must match your full name.</p>
+                <p class="err">Signature must match your full name.</p>
               </div>
 
               <label class="agree">
@@ -343,9 +307,9 @@ const brand = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" heig
               </label>
 
               <button type="submit" class="btn-accept" id="accept-btn">
-                Accept &amp; sign for <span id="btn-total" class="mono"
+                Accept proposal (<span id="btn-total" class="mono"
                   >{fmt(recommended.price)}</span
-                >
+                >)
               </button>
             </form>
 
@@ -367,7 +331,7 @@ const brand = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" heig
               <p id="accepted-body"></p>
               <div class="receipt mono" id="accepted-receipt"></div>
               <button type="button" class="btn-reset" id="reset-btn">
-                Back to the proposal
+                Return to proposal
               </button>
             </div>
           </div>
@@ -379,8 +343,7 @@ const brand = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" heig
     <section class="section" id="faq">
       <div class="wrap">
         <div class="section-head reveal">
-          <p class="eyebrow">Good to know</p>
-          <h2>A few common questions</h2>
+          <h2>Questions</h2>
         </div>
         <div class="faq-grid">
           {
@@ -407,9 +370,9 @@ const brand = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" heig
         </div>
       </div>
       <div class="foot__contact">
-        <a href={`mailto:${meta.contactEmail}`}>{meta.contactEmail}</a> ·
+        <a href={`mailto:${meta.contactEmail}`}>{meta.contactEmail}</a>,
         {meta.contactPhone}<br />
-        {meta.website} · Proposal {meta.proposalNo}
+        {meta.website}, Proposal {meta.proposalNo}
       </div>
     </div>
   </footer>
@@ -543,23 +506,25 @@ const brand = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" heig
 
       function showAccepted(rec) {
         document.getElementById('accepted-title').textContent =
-          'Thank you, ' + rec.name.split(' ')[0] + ' — accepted!';
+          'Proposal accepted';
         acceptedBody.textContent =
           rec.name +
           ' accepted the ' +
           rec.tier +
-          ' engagement (' +
+          ' option (' +
           fmt(rec.price) +
           ') on ' +
           rec.date +
           '. Save or print this page for your records.';
-        acceptedReceipt.innerHTML =
-          '<b>Signed</b> ' +
-          rec.signature +
-          '<br><b>Reference</b> ' +
-          rec.ref +
-          '<br><b>Accepted</b> ' +
-          rec.datetime;
+        acceptedReceipt.replaceChildren(
+          ...[['Signed', rec.signature], ['Reference', rec.ref], ['Accepted', rec.datetime]].map(function (line) {
+            var row = document.createElement('div');
+            var label = document.createElement('b');
+            label.textContent = line[0];
+            row.append(label, ' ' + line[1]);
+            return row;
+          }),
+        );
         card.classList.add('is-accepted');
       }
 

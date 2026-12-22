@@ -14,12 +14,10 @@ export default function Home() {
   return (
     <main className="page" id="main">
       <section className="hero">
-        <h1>
-          See what your link looks like <em>before</em> you paste it.
-        </h1>
+        <h1>Preview how a link unfurls</h1>
         <p className="hero-lede">
-          Drop in any URL. The server fetches the page, reads its OpenGraph and Twitter-card tags,
-          and renders the same preview card Slack, Discord, and iMessage would build.
+          Paste a URL to fetch its Open Graph and Twitter Card tags and preview the card chat apps
+          display.
         </p>
 
         <form className="unfurl-form" action="/u" method="get">
@@ -37,11 +35,11 @@ export default function Home() {
             aria-label="URL to unfurl"
             required
           />
-          <button type="submit">Unfurl</button>
+          <button type="submit">Unfurl link</button>
         </form>
 
         <p className="examples">
-          <span>Or try:</span>
+          <span>Try:</span>
           {EXAMPLES.map((example) => (
             <a key={example} href={`/u?url=${encodeURIComponent(example)}`}>
               {new URL(example).hostname.replace(/^www\./, "")}
@@ -52,25 +50,24 @@ export default function Home() {
 
       <div className="split">
         <article>
-          <h2>Why a server</h2>
+          <h2>Tags read</h2>
           <p>
-            A browser can&apos;t fetch a cross-origin page and read its <code>&lt;head&gt;</code> —
-            CORS stops it. Unfurling has to happen server-side, which is exactly what this
-            demonstrates.
+            Reads Open Graph, Twitter Card, and standard HTML <code>&lt;title&gt;</code> and icon
+            tags in the same fallback order chat apps use.
           </p>
         </article>
         <article>
-          <h2>What runs where</h2>
+          <h2>JSON endpoint</h2>
           <p>
-            This page is prerendered and served from disk. <code>/u</code> renders per request and{" "}
-            <code>/api/unfurl</code> does the fetching — both hit the worker.
+            Send a GET request to <code>/api/unfurl?url=https://example.com</code> to fetch the
+            parsed metadata as JSON.
           </p>
         </article>
         <article>
-          <h2>Hardened on purpose</h2>
+          <h2>Fetch limits</h2>
           <p>
-            Visitors pick the target, so the fetcher blocks private and link-local addresses, vets
-            every redirect hop, caps the body at 512 KB, and times out at 8 seconds.
+            Blocks private and link-local addresses, checks up to 3 redirect hops, reads at most
+            512 KB, and times out after 8 seconds.
           </p>
         </article>
       </div>

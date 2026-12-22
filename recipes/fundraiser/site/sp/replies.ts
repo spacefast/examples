@@ -52,7 +52,7 @@ export const saveReply = mutation(
       anonymous: input.anonymous,
     };
     if (!reply.name || reply.name.length > 120) {
-      throw new HttpError(422, "invalid_input", "Add a name of 120 characters or fewer.", "/name");
+      throw new HttpError(422, "invalid_input", "Enter a name of 120 characters or fewer.", "/name");
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reply.email) || reply.email.length > 191) {
       throw new HttpError(422, "invalid_input", "Enter a valid email address.", "/email");

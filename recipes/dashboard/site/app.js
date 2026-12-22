@@ -82,11 +82,11 @@ function movingAverage(arr, win) {
 }
 
 const PRODUCTS = [
-  { name: "Solstice Blend", tag: "Medium · whole bean 12oz", seed: "solstice", base: 412, price: 21 },
-  { name: "Midnight Espresso", tag: "Dark · whole bean 12oz", seed: "midnight", base: 356, price: 22 },
-  { name: "Ethiopia Yirgacheffe", tag: "Single origin · 12oz", seed: "yirga", base: 268, price: 26 },
-  { name: "Cold Brew Concentrate", tag: "1L bottle · 2-pack", seed: "coldbrew", base: 244, price: 28 },
-  { name: "Decaf Sunset", tag: "Swiss water · 12oz", seed: "decaf", base: 173, price: 21 },
+  { name: "Solstice Blend", tag: "Medium, whole bean 12 oz", seed: "solstice", base: 412, price: 21 },
+  { name: "Midnight Espresso", tag: "Dark, whole bean 12 oz", seed: "midnight", base: 356, price: 22 },
+  { name: "Ethiopia Yirgacheffe", tag: "Single origin, 12 oz", seed: "yirga", base: 268, price: 26 },
+  { name: "Cold Brew Concentrate", tag: "1L bottle, 2-pack", seed: "coldbrew", base: 244, price: 28 },
+  { name: "Decaf Sunset", tag: "Swiss water, 12 oz", seed: "decaf", base: 173, price: 21 },
 ];
 
 const CHANNELS = [
@@ -361,7 +361,7 @@ function renderProducts() {
         <td><div class="prod-cell">
           <img class="prod-thumb" loading="lazy"
             src="https://picsum.photos/seed/brightside-${r.seed}/80/80"
-            alt="${r.name} coffee product" />
+            alt="${r.name}" />
           <div><div class="prod-name">${r.name}</div><div class="prod-tag">${r.tag}</div></div>
         </div></td>
         <td class="num">${num(r.units)}</td>
@@ -388,7 +388,7 @@ function renderChannels() {
       const color = cls === "good" ? getCSS("--up") : cls === "ok" ? getCSS("--accent") : getCSS("--down");
       return `<li>
         <div><div class="ch-name">${r.name}</div>
-          <div class="ch-spend">${money(r.spend)} spend → ${money(r.revenue)} rev</div></div>
+          <div class="ch-spend">${money(r.spend)} spend, ${money(r.revenue)} revenue</div></div>
         <div class="ch-roas ${cls}">${r.roas.toFixed(1)}<small>x ROAS</small></div>
         <div class="ch-meter"><span style="width:${(r.roas / maxRoas) * 100}%;background:${color}"></span></div>
       </li>`;
@@ -436,7 +436,7 @@ function tickClock() {
 let lastRefresh = Date.now();
 function tickUpdated() {
   const secs = Math.round((Date.now() - lastRefresh) / 1000);
-  $("#updated-time").textContent = secs < 5 ? "just now" : `${secs}s ago`;
+  $("#updated-time").textContent = secs < 5 ? "Just now" : `${secs}s ago`;
 }
 
 function refresh() {
@@ -445,7 +445,7 @@ function refresh() {
   renderDonut();
   renderEmail();
   lastRefresh = Date.now();
-  $("#updated-time").textContent = "just now";
+  $("#updated-time").textContent = "Just now";
 }
 
 /* slow-moving panels: re-roll less often so the screen feels calm */
@@ -456,7 +456,7 @@ function refreshSlow() {
 
 /* ----------------------------- boot ----------------------------- */
 function init() {
-  document.title = `${CONFIG.brand} — Growth Dashboard`;
+  document.title = `${CONFIG.brand}: Growth dashboard`;
   $(".brand-text h1").textContent = CONFIG.brand;
   seedHistories();
   nudge();

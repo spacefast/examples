@@ -5,20 +5,17 @@ import { travel } from '../data/wedding';
 <section class="section" id="travel">
   <div class="wrap travel__head">
     <div>
-      <p class="eyebrow">Travel &amp; Stay</p>
-      <h2 class="section-title">Make a weekend of it</h2>
+      <h2 class="section-title">Travel and stay</h2>
       <p class="lede">
-        Sonoma in September is warm days and cool, starry nights. Come early, stay late, and drink
-        something local while you're here.
+        Sonoma is warm during the day and cool after sunset in September.
       </p>
     </div>
   </div>
 
   <div class="wrap travel__grid">
     {
-      travel.map((t, i) => (
+      travel.map((t) => (
         <article class="travel__card">
-          <span class="travel__num">{String(i + 1).padStart(2, '0')}</span>
           <h3>{t.name}</h3>
           <p>{t.body}</p>
         </article>

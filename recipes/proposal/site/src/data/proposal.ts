@@ -17,7 +17,7 @@ export const meta = {
   heroImage:
     'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1400&q=80',
   heroImageAlt:
-    'Two people shaking hands across a meeting table after agreeing on a project',
+    'Two people shaking hands across a meeting table',
   contactEmail: 'studio@meridianand.co',
   contactPhone: '+1 (415) 555-0188',
   website: 'meridianand.co',
@@ -26,13 +26,11 @@ export const meta = {
 // A one-paragraph framing note that opens the proposal, in the studio's voice.
 export const intro = {
   greeting: `Dear Dana,`,
-  body: `Thank you for inviting Meridian & Co. to reimagine the Acme Co. brand and
-website. Over the past few weeks we've studied your category, your competitors,
-and the way your customers actually shop — and we're convinced the opportunity is
-bigger than a coat of paint. This proposal lays out exactly what we'll do, when
-we'll do it, and what it costs, so you can say yes with total confidence. We'd be
-proud to build the next chapter of Acme with you.`,
-  signoff: `Warmly,`,
+  body: `Thank you for inviting Meridian & Co. to refresh the Acme Co. brand and
+website. Over the past few weeks we studied your category, competitors, and how
+customers move through your site. This proposal sets out the scope, schedule,
+and fees for a 14-week engagement.`,
+  signoff: `Sincerely,`,
   signature: 'Priya Menon',
   signatureRole: 'Founder & Creative Director, Meridian & Co.',
 };
@@ -40,16 +38,16 @@ proud to build the next chapter of Acme with you.`,
 // Three headline outcomes shown on the cover.
 export const outcomes = [
   {
-    stat: '14 wks',
-    label: 'From kickoff to a live, fully launched site',
+    stat: '14 weeks',
+    label: 'Kickoff to live site',
   },
   {
     stat: '1 system',
-    label: 'A brand & component library your team owns forever',
+    label: 'Brand guidelines and component library your team owns',
   },
   {
-    stat: '+38%',
-    label: 'Projected lift in qualified leads, based on comparable rebrands',
+    stat: '5 gates',
+    label: 'Approval checkpoints before each phase begins',
   },
 ];
 
@@ -58,29 +56,29 @@ export const scope = [
   {
     title: 'Brand identity',
     summary:
-      'A confident, modern identity that finally looks like the category leader Acme already is.',
+      'Identity system for Acme Co. across print and digital.',
     items: [
-      'Logo system — primary mark, monogram, and responsive lockups',
+      'Logo system: primary mark, monogram, and responsive lockups',
       'Color palette, typography scale, and an iconography set',
       'Voice & tone guide with messaging pillars and example copy',
-      'A 40-page brand guidelines PDF your whole team can use',
+      '40-page brand guidelines PDF',
     ],
   },
   {
     title: 'Website design',
     summary:
-      'A 12-page marketing site designed mobile-first, from the homepage down to the smallest empty state.',
+      '12-page marketing site designed for desktop and mobile.',
     items: [
       'Sitemap, wireframes, and two homepage design directions',
       'High-fidelity designs for all 12 pages, desktop and mobile',
-      'A reusable component & design-token library in Figma',
+      'Reusable component & design-token library in Figma',
       'Accessibility pass to WCAG 2.2 AA contrast and focus standards',
     ],
   },
   {
     title: 'Build & launch',
     summary:
-      'We build the site on a fast static stack and ship it — no hand-off-and-pray.',
+      'Static production build with an editable CMS.',
     items: [
       'Production build with a CMS your marketing team can edit',
       'Analytics, SEO metadata, sitemap, and 301 redirect mapping',
@@ -91,11 +89,11 @@ export const scope = [
   {
     title: 'Enablement',
     summary:
-      'You leave the engagement able to run the brand and the site without us.',
+      'Training and documentation so your team can run the site without us.',
     items: [
       'Two live training sessions for your marketing team (recorded)',
-      'A Loom library covering every common edit and publish flow',
-      'A 30-day Slack channel for questions after launch',
+      'Loom library covering every common edit and publish flow',
+      '30-day Slack channel for post-launch questions',
     ],
   },
 ];
@@ -107,7 +105,7 @@ export const timeline = [
     title: 'Discovery & strategy',
     weeks: 'Weeks 1–2',
     blurb:
-      'Stakeholder interviews, a competitive audit, and a written strategy brief we both sign off on before any pixels move.',
+      'Stakeholder interviews, competitive audit, and a written strategy brief approved before design begins.',
     milestone: 'Strategy brief approved',
   },
   {
@@ -115,7 +113,7 @@ export const timeline = [
     title: 'Brand identity',
     weeks: 'Weeks 3–5',
     blurb:
-      'Two identity directions, one round of refinement, and a finished brand system delivered as guidelines plus working files.',
+      'Two identity directions, one round of refinement, and a finished brand system delivered as guidelines and working files.',
     milestone: 'Brand system delivered',
   },
   {
@@ -123,7 +121,7 @@ export const timeline = [
     title: 'Website design',
     weeks: 'Weeks 5–9',
     blurb:
-      'Wireframes to high-fidelity designs for all 12 pages, reviewed in weekly working sessions so there are no big surprises.',
+      'Wireframes to high-fidelity designs for all 12 pages, reviewed in weekly working sessions.',
     milestone: 'All pages approved',
   },
   {
@@ -131,7 +129,7 @@ export const timeline = [
     title: 'Build & integrate',
     weeks: 'Weeks 9–13',
     blurb:
-      'We build the site, wire up the CMS, migrate content, and put everything through QA on real devices.',
+      'Production build, CMS setup, content migration, and QA across desktop and mobile devices.',
     milestone: 'Staging site ready for review',
   },
   {
@@ -139,8 +137,8 @@ export const timeline = [
     title: 'Launch & handoff',
     weeks: 'Weeks 13–14',
     blurb:
-      'Final QA, go-live, performance verification, and two training sessions that leave your team fully in control.',
-    milestone: '🎉 Live & handed off',
+      'Final QA, go-live, performance check, and two recorded training sessions for your team.',
+    milestone: 'Live and handed off',
   },
 ];
 
@@ -166,7 +164,7 @@ export const faqs = [
   },
   {
     q: 'Can we change tiers later?',
-    a: "Yes — you can upgrade from Essential to Signature mid-project and we'll credit the difference. Downgrades aren't possible once a phase is underway.",
+    a: "Yes. You can upgrade from Essential to Signature mid-project and we credit the difference. Downgrades aren't possible once a phase starts.",
   },
   {
     q: 'Who owns the work?',

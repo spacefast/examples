@@ -50,12 +50,10 @@ function splitName(tx) {
   description="Evolve your stored data shape safely with versioned schemas and ordered migration steps."
   headings={headings}
 >
-  <span class="eyebrow">Guides</span>
   <h1>Schema migrations</h1>
   <p class="lead">
-    Apps change shape. When your record types evolve, persisted data on a user's device
-    still has the old shape — migrations bring it up to date, in order and exactly once,
-    before your code ever reads it.
+    When record types change, stored data on a user's device still has the older shape.
+    Migrations upgrade that data in order, once per version, before your code reads it.
   </p>
 
   <h2 id="why-migrations">Why migrations</h2>
@@ -88,19 +86,17 @@ function splitName(tx) {
   <p>Migrations are just code, so renames, splits, and backfills are straightforward:</p>
   <CodeBlock code={rename} lang="ts" />
   <div class="callout callout--warn">
-    <span class="callout__icon" aria-hidden="true">⚠️</span>
     <p>Migrations are not reversible. If a user downgrades the app, an older build won't understand a newer <code>schemaVersion</code> and will refuse to load that store. Treat version bumps as forward-only.</p>
   </div>
 
   <h2 id="rules-of-thumb">Rules of thumb</h2>
   <ul>
-    <li><strong>One version per shipped change.</strong> Never edit a migration that's already in production — add the next one.</li>
+    <li><strong>One version per shipped change.</strong> Add a new migration instead of editing one already in production.</li>
     <li><strong>Keep steps pure and deterministic.</strong> No network calls; a migration must finish from local data alone.</li>
     <li><strong>Backfill, don't assume.</strong> New required fields need a default for every existing record.</li>
     <li><strong>Test the chain.</strong> Seed a v1 store in a test and assert it ends up correct at the latest version.</li>
   </ul>
   <div class="callout callout--tip">
-    <span class="callout__icon" aria-hidden="true">💡</span>
-    <p>In development you can pass <code>onMigrate: 'log'</code> to print each step and its record counts as it runs — useful for catching a backfill that missed rows.</p>
+    <p>In development, pass <code>onMigrate: 'log'</code> to print each step and its record counts so you can spot missed rows during a backfill.</p>
   </div>
 </Docs>

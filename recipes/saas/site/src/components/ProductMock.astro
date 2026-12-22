@@ -7,7 +7,7 @@ interface Props {
   variant?: "hero" | "issues" | "cycle" | "roadmap" | "flow";
   label?: string;
 }
-const { variant = "hero", label = "tideline.app — Northwind" } = Astro.props;
+const { variant = "hero", label = "tideline.app / Northwind" } = Astro.props;
 
 const nav = [
   { icon: "▤", name: "Inbox", count: "3" },
@@ -46,7 +46,7 @@ const priColor: Record<string, string> = {
 const priBars: Record<string, number> = { urgent: 3, high: 3, med: 2, low: 1 };
 ---
 
-<div class={`mock mock-${variant}`} role="img" aria-label={`Tideline app — ${variant} view`}>
+<div class={`mock mock-${variant}`} role="img" aria-label={`Tideline ${variant} view`}>
   <div class="chrome">
     <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
     <span class="addr">{label}</span>
@@ -81,7 +81,7 @@ const priBars: Record<string, number> = { urgent: 3, high: 3, med: 2, low: 1 };
       {(variant === "hero" || variant === "issues") && (
         <div class="board">
           <div class="board-head">
-            <span class="crumb">Active <b>·</b> Web</span>
+            <span class="crumb">Active / Web</span>
             <span class="board-tools">
               <span class="pill">Filter</span>
               <span class="pill on">Group: Status</span>
@@ -116,7 +116,7 @@ const priBars: Record<string, number> = { urgent: 3, high: 3, med: 2, low: 1 };
       {variant === "cycle" && (
         <div class="cycle">
           <div class="board-head">
-            <span class="crumb">Cycle 24 <b>·</b> Jun 23 – Jun 29</span>
+            <span class="crumb">Cycle 24 (Jun 23 to Jun 29)</span>
             <span class="pill on">5 days left</span>
           </div>
           <div class="cyc-stats">
@@ -146,8 +146,8 @@ const priBars: Record<string, number> = { urgent: 3, high: 3, med: 2, low: 1 };
       {variant === "roadmap" && (
         <div class="road">
           <div class="board-head">
-            <span class="crumb">Roadmap <b>·</b> Q3 2026</span>
-            <span class="pill">Share ↗</span>
+            <span class="crumb">Roadmap, Q3 2026</span>
+            <span class="pill">Share</span>
           </div>
           <div class="road-grid">
             <span class="road-q">Jul</span><span class="road-q">Aug</span><span class="road-q">Sep</span>
@@ -182,12 +182,12 @@ const priBars: Record<string, number> = { urgent: 3, high: 3, med: 2, low: 1 };
             ))}
           </div>
           <div class="cmd">
-            <div class="cmd-in"><span class="cmd-caret">⌘K</span> Assign issue to…</div>
+            <div class="cmd-in"><span class="cmd-caret">⌘K</span> Assign issue to...</div>
             {[
-              { k: "→ A", t: "Assign to me", sub: "Priya Raman" },
-              { k: "→ S", t: "Change status", sub: "In Progress" },
-              { k: "→ L", t: "Add label", sub: "perf, infra…" },
-              { k: "→ C", t: "Move to cycle", sub: "Cycle 24" },
+              { k: "A", t: "Assign to me", sub: "Priya Raman" },
+              { k: "S", t: "Change status", sub: "In Progress" },
+              { k: "L", t: "Add label", sub: "perf, infra" },
+              { k: "C", t: "Move to cycle", sub: "Cycle 24" },
             ].map((c, i) => (
               <div class={`cmd-row ${i === 0 ? "on" : ""}`}>
                 <span class="cmd-t">{c.t}</span>

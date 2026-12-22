@@ -44,9 +44,9 @@ Build me a **link preview inspector** as a **Next.js app that runs on a server**
 
 **Check the app and publish it with the Spacefast CLI**
 
-From the project root, run `npx --yes spacefast@0.17.0 build`. Confirm that
+From the project root, run `npx --yes spacefast@0.19.0 build`. Confirm that
 Spacefast detected Next.js and packaged the server alongside the static pages.
-Run `npx --yes spacefast@0.17.0 publish --wait` in the same directory. Keep
+Run `npx --yes spacefast@0.19.0 publish --wait` in the same directory. Keep
 `.spacefast/` out of Git and leave access at its default.
 
 Share the URL and any claim instructions privately. Unclaimed Spaces restrict

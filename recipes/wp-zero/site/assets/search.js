@@ -22,11 +22,11 @@ if (form && input && panel && meta && list) {
     list.replaceChildren();
 
     if (results.length === 0) {
-      meta.textContent = `Nothing for “${query}” in ${indexed} articles.`;
+      meta.textContent = `No articles match "${query}".`;
       return;
     }
 
-    meta.textContent = `${results.length} of ${indexed} articles match “${query}”.`;
+    meta.textContent = `${results.length} of ${indexed} articles match "${query}".`;
     for (const hit of results) {
       const item = document.createElement("li");
       const link = document.createElement("a");

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Brightside Coffee — Growth Dashboard</title>
-  <meta name="description" content="Live growth dashboard for Brightside Coffee: revenue, orders, traffic sources, top products, and marketing channel performance on one auto-refreshing screen." />
+  <title>Brightside Coffee: Growth dashboard</title>
+  <meta name="description" content="Live revenue, orders, traffic sources, top products, and marketing channels for Brightside Coffee." />
   <meta name="theme-color" content="#15110d" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f4a259'/%3E%3Cpath d='M9 11h11a5 5 0 0 1 0 10h-1' fill='none' stroke='%23191310' stroke-width='2.4'/%3E%3Cpath d='M9 11v10h10' fill='none' stroke='%23191310' stroke-width='2.4'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -22,7 +22,7 @@
       </span>
       <div class="brand-text">
         <h1>Brightside Coffee</h1>
-        <p>Growth Dashboard · DTC subscription roastery</p>
+        <p>Growth dashboard</p>
       </div>
     </div>
 
@@ -32,12 +32,12 @@
         <span>Live</span>
       </div>
       <div class="clock">
-        <span class="clock-time" id="clock-time">—</span>
-        <span class="clock-date" id="clock-date">—</span>
+        <span class="clock-time" id="clock-time">--:--</span>
+        <span class="clock-date" id="clock-date">--</span>
       </div>
       <div class="updated">
         <span class="updated-label">Last updated</span>
-        <span class="updated-time" id="updated-time">just now</span>
+        <span class="updated-time" id="updated-time">Just now</span>
       </div>
     </div>
   </header>
@@ -50,7 +50,7 @@
         <header><span class="kpi-name">Revenue today</span></header>
         <div class="kpi-value" data-value>$0</div>
         <div class="kpi-foot">
-          <span class="delta" data-delta>—</span>
+          <span class="delta" data-delta>0.0%</span>
           <span class="kpi-sub">vs yesterday</span>
         </div>
         <svg class="spark" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true" data-spark></svg>
@@ -72,7 +72,7 @@
         <header><span class="kpi-name">Orders today</span></header>
         <div class="kpi-value" data-value>0</div>
         <div class="kpi-foot">
-          <span class="delta" data-delta>—</span>
+          <span class="delta" data-delta>0.0%</span>
           <span class="kpi-sub">vs yesterday</span>
         </div>
         <svg class="spark" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true" data-spark></svg>
@@ -82,7 +82,7 @@
         <header><span class="kpi-name">Avg. order value</span></header>
         <div class="kpi-value" data-value>$0</div>
         <div class="kpi-foot">
-          <span class="delta" data-delta>—</span>
+          <span class="delta" data-delta>0.0%</span>
           <span class="kpi-sub">vs yesterday</span>
         </div>
         <svg class="spark" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true" data-spark></svg>
@@ -92,7 +92,7 @@
         <header><span class="kpi-name">Conversion rate</span></header>
         <div class="kpi-value" data-value>0%</div>
         <div class="kpi-foot">
-          <span class="delta" data-delta>—</span>
+          <span class="delta" data-delta>0.0%</span>
           <span class="kpi-sub">vs yesterday</span>
         </div>
         <svg class="spark" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true" data-spark></svg>
@@ -103,8 +103,8 @@
     <section class="card card-trend" aria-label="Revenue trend">
       <header class="card-head">
         <div>
-          <h2>Revenue — last 30 days</h2>
-          <p class="card-sub">Daily net revenue with a 7-day moving average</p>
+          <h2>30-day revenue</h2>
+          <p class="card-sub">Daily net revenue</p>
         </div>
         <div class="legend">
           <span class="legend-item"><i class="swatch swatch-bars"></i>Daily</span>
@@ -112,7 +112,7 @@
         </div>
       </header>
       <div class="trend-wrap">
-        <svg class="trend" id="trend-chart" viewBox="0 0 720 260" preserveAspectRatio="none" role="img" aria-label="Daily revenue bar chart with a seven-day moving average line for the last 30 days"></svg>
+        <svg class="trend" id="trend-chart" viewBox="0 0 720 260" preserveAspectRatio="none" role="img" aria-label="Daily net revenue bar chart with a 7-day moving average for the last 30 days"></svg>
       </div>
       <div class="trend-axis" id="trend-axis"></div>
     </section>
@@ -121,10 +121,10 @@
     <section class="card card-traffic" aria-label="Traffic by source">
       <header class="card-head">
         <h2>Traffic by source</h2>
-        <p class="card-sub">Sessions, last 24h</p>
+        <p class="card-sub">Last 24 hours</p>
       </header>
       <div class="donut-wrap">
-        <svg class="donut" id="donut" viewBox="0 0 200 200" role="img" aria-label="Donut chart of sessions split by traffic source"></svg>
+        <svg class="donut" id="donut" viewBox="0 0 200 200" role="img" aria-label="Donut chart of sessions by traffic source"></svg>
         <div class="donut-center">
           <span class="donut-total" id="donut-total">0</span>
           <span class="donut-label">sessions</span>
@@ -137,7 +137,7 @@
     <section class="card card-products" aria-label="Top products">
       <header class="card-head">
         <h2>Top products</h2>
-        <p class="card-sub">By revenue, last 7 days</p>
+        <p class="card-sub">Last 7 days</p>
       </header>
       <table class="products">
         <thead>
@@ -151,7 +151,7 @@
     <section class="card card-channels" aria-label="Marketing channels">
       <header class="card-head">
         <h2>Marketing channels</h2>
-        <p class="card-sub">Spend &amp; return on ad spend, this month</p>
+        <p class="card-sub">This month</p>
       </header>
       <ul class="channels" id="channels"></ul>
     </section>
@@ -160,11 +160,10 @@
     <section class="card card-email" aria-label="Email list growth">
       <header class="card-head">
         <h2>Email list</h2>
-        <p class="card-sub">Subscribers &amp; daily signups</p>
       </header>
       <div class="email-count">
         <span class="email-total" id="email-total">0</span>
-        <span class="email-sub">total subscribers</span>
+        <span class="email-sub">subscribers</span>
       </div>
       <div class="email-new">
         <span class="delta delta-up" id="email-new">+0</span>
@@ -176,11 +175,8 @@
   </main>
 
   <footer class="footer">
-    <span>Brightside Coffee · Internal growth view</span>
-    <span class="footer-dot" aria-hidden="true">·</span>
-    <span>Auto-refreshing every 8s</span>
-    <span class="footer-dot" aria-hidden="true">·</span>
-    <span>Built on <a href="https://spacefast.com">Spacefast</a></span>
+    <span>Brightside Coffee</span>
+    <span>Refreshes every 8 seconds</span>
   </footer>
 
   <script src="app.js"></script>

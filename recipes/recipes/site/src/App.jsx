@@ -51,7 +51,7 @@ function Header({ route }) {
   return (
     <header className="site-header">
       <div className="container header-inner">
-        <Link to="#/" className="brand" aria-label={`${cook.blog} — home`}>
+        <Link to="#/" className="brand" aria-label={`${cook.blog} home`}>
           <span className="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 32 32" width="28" height="28">
               <circle cx="16" cy="17" r="9" fill="none" stroke="currentColor" strokeWidth="2" />
@@ -101,7 +101,7 @@ function Footer() {
           <a href="#/recipes">Newsletter</a>
         </nav>
         <p className="footer-fine">
-          © {new Date().getFullYear()} {cook.name}. Made for the love of dinner.
+          © {new Date().getFullYear()} {cook.name}
         </p>
       </div>
     </footer>
@@ -119,7 +119,7 @@ function Newsletter({ variant = "block" }) {
   async function submit(e) {
     e.preventDefault();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-      setError("That email doesn't look quite right — mind checking it?");
+      setError("Enter a valid email address.");
       return;
     }
     setError("");
@@ -137,16 +137,15 @@ function Newsletter({ variant = "block" }) {
   return (
     <section className={`newsletter newsletter--${variant}`} aria-labelledby="nl-title">
       <div className="newsletter-copy">
-        <h2 id="nl-title">Save this recipe — and get next week's</h2>
+        <h2 id="nl-title">Weekly recipe notes</h2>
         <p>
-          One thoughtful email each Friday: a new weeknight recipe, what's good at the
-          market, and the occasional half-formed idea. No spam, ever.
+          Join the list for new weeknight recipes and seasonal market notes from Nora.
         </p>
       </div>
       {done ? (
         <div className="newsletter-success" role="status">
-          <strong>You're on the list{name ? `, ${name.split(" ")[0]}` : ""}! 🎉</strong>
-          <p>Check your inbox Friday for the first one. Welcome to the kitchen.</p>
+          <strong>You're on the recipe list{name ? `, ${name.split(" ")[0]}` : ""}</strong>
+          <p>Your email is saved for Nora's weekly recipe notes.</p>
         </div>
       ) : (
         <form className="newsletter-form" onSubmit={submit} noValidate>
@@ -176,7 +175,7 @@ function Newsletter({ variant = "block" }) {
             />
           </div>
           <button type="submit" className="btn btn-primary" disabled={sending}>
-            Send me Friday's recipe
+            Join the recipe list
           </button>
           {error && (
             <p id="nl-error" className="form-error" role="alert">
@@ -229,15 +228,14 @@ function Home() {
         </div>
         <div className="hero-overlay">
           <div className="container">
-            <p className="eyebrow">This week's table</p>
             <h1 className="hero-title">{featured.title}</h1>
             <p className="hero-blurb">{featured.blurb}</p>
             <div className="hero-actions">
               <Link to={`#/recipe/${featured.slug}`} className="btn btn-primary">
-                Get the recipe
+                Read the recipe
               </Link>
               <Link to="#/recipes" className="btn btn-ghost">
-                Browse all recipes
+                All recipes
               </Link>
             </div>
           </div>
@@ -246,9 +244,9 @@ function Home() {
 
       <section className="container section">
         <div className="section-head">
-          <h2>Fresh from the kitchen</h2>
+          <h2>Latest recipes</h2>
           <Link to="#/recipes" className="see-all">
-            See all {recipes.length} →
+            All {recipes.length} recipes
           </Link>
         </div>
         <div className="grid">
@@ -321,11 +319,9 @@ function RecipeIndex() {
   return (
     <main className="container section">
       <header className="page-head">
-        <p className="eyebrow">The recipe box</p>
-        <h1>Every recipe, one place</h1>
+        <h1>All recipes</h1>
         <p className="page-lede">
-          {recipes.length} weeknight-friendly recipes. Filter by what you're in the mood for, or
-          search by ingredient — type "lemon" and see what comes up.
+          {recipes.length} weeknight recipes. Filter by course, cuisine, or diet, or search by ingredient.
         </p>
       </header>
 
@@ -336,7 +332,7 @@ function RecipeIndex() {
             <input
               id="search"
               type="search"
-              placeholder="lemon, shrimp, one-pot…"
+              placeholder="lemon, shrimp, one-pot"
               value={q}
               onChange={(e) => setQ(e.target.value)}
             />
@@ -367,7 +363,7 @@ function RecipeIndex() {
           </p>
           {results.length === 0 ? (
             <div className="empty">
-              <p>No recipes match that yet — try clearing a filter or searching something else.</p>
+              <p>No recipes match those filters. Clear a filter or try another ingredient.</p>
             </div>
           ) : (
             <div className="grid">
@@ -416,7 +412,7 @@ function RecipePage({ slug }) {
     return (
       <main className="container section">
         <h1>Recipe not found</h1>
-        <p>That recipe must have slipped off the counter. </p>
+        <p>This recipe is not in the index.</p>
         <Link to="#/recipes" className="btn btn-primary">
           Back to all recipes
         </Link>
@@ -493,7 +489,7 @@ function RecipePage({ slug }) {
                     d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M6 14h12v7H6z"
                   />
                 </svg>
-                Print card
+                Print recipe
               </button>
             </div>
 
@@ -586,7 +582,7 @@ function PrintCard({ r, servings, multiplier }) {
       <div className="print-head">
         <h1>{r.title}</h1>
         <p className="print-meta">
-          {cook.blog} · Prep {r.prep} min · Cook {r.cook} min · Serves {servings}
+          {cook.blog}, Prep {r.prep} min, Cook {r.cook} min, Serves {servings}
         </p>
       </div>
       <div className="print-cols">
@@ -617,7 +613,7 @@ function PrintCard({ r, servings, multiplier }) {
           </p>
         </div>
       </div>
-      <p className="print-foot">Recipe by {cook.name} · {cook.blog}</p>
+      <p className="print-foot">Recipe by {cook.name}, {cook.blog}</p>
     </div>
   );
 }
@@ -634,41 +630,36 @@ function About() {
           />
         </div>
         <div className="about-copy">
-          <p className="eyebrow">About the cook</p>
-          <h1>Hi, I'm Nora.</h1>
+          <h1>About Nora Whitfield</h1>
           <p>
-            I cook in a galley kitchen in Brooklyn that's roughly the size of a parking spot, with
-            one good copper skillet that my grandmother left me and a permanent layer of olive oil on
-            the backsplash. <strong>The Copper Skillet</strong> is where I keep the recipes I actually
-            make on a Tuesday — the ones that come together fast, lean on the pantry, and taste like
-            sunshine and lemons.
+            I cook in a galley kitchen in Brooklyn with a copper skillet passed down from my
+            grandmother. <strong>The Copper Skillet</strong> collects the weeknight recipes I make
+            most often: fast, pantry-heavy dishes built around olive oil, herbs, and citrus.
           </p>
           <p>
-            I grew up between a Greek grandmother and a mother who believed dinner should never take
-            longer than an episode of the news, so my cooking ended up Mediterranean at heart and
-            impatient by nature. Everything here has been made on a weeknight, by me, usually while
-            on the phone. If a recipe needs three pans and a candy thermometer, it didn't make the cut.
+            Growing up between a Greek grandmother and a mother who wanted dinner done in half an
+            hour shaped how I cook. Every recipe here is tested on a regular weeknight and uses as
+            few pans as possible.
           </p>
           <p>
-            My rules are simple: salt as you go, taste constantly, and don't be afraid of a little
-            char. I hope something here ends up on your table soon.
+            Salt as you go, taste before serving, and give vegetables room to char.
           </p>
           <div className="about-stats">
             <div>
               <span className="num">{recipes.length}</span>
-              <span className="lbl">recipes & counting</span>
+              <span className="lbl">tested recipes</span>
             </div>
             <div>
               <span className="num">1</span>
-              <span className="lbl">very loved skillet</span>
+              <span className="lbl">copper skillet</span>
             </div>
             <div>
-              <span className="num">~25</span>
-              <span className="lbl">min, most dinners</span>
+              <span className="num">30</span>
+              <span className="lbl">min, most mains</span>
             </div>
           </div>
           <Link to="#/recipes" className="btn btn-primary">
-            Start cooking
+            Browse recipes
           </Link>
         </div>
       </div>

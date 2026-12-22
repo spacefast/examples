@@ -136,28 +136,28 @@
   function gameOver() {
     state = STATE.OVER;
     commitHiscore();
-    overlayTitle.textContent = "GAME OVER";
-    overlaySub.innerHTML = "You scored <b style='color:#b6ff3d'>" + score +
-      "</b>." + (score >= hiscore && score > 0 ? " New high score!" : " Beat it on a real cabinet.");
-    startBtn.textContent = "PLAY AGAIN";
+    overlayTitle.textContent = "Game over";
+    overlaySub.innerHTML = "Score: <b style='color:#b6ff3d'>" + score +
+      "</b>." + (score >= hiscore && score > 0 ? " New local high score." : " Local best is " + hiscore + ".");
+    startBtn.textContent = "Play again";
     overlay.dataset.state = "over";
   }
 
   function gameWon() {
     state = STATE.WON;
     commitHiscore();
-    overlayTitle.textContent = "WAVE CLEAR";
-    overlaySub.innerHTML = "Wave " + level + " down — score <b style='color:#b6ff3d'>" + score + "</b>.";
-    startBtn.textContent = "NEXT WAVE";
+    overlayTitle.textContent = "Wave clear";
+    overlaySub.innerHTML = "Wave " + level + " cleared. Score: <b style='color:#b6ff3d'>" + score + "</b>.";
+    startBtn.textContent = "Next wave";
     overlay.dataset.state = "won";
   }
 
   function togglePause() {
     if (state === STATE.PLAYING) {
       state = STATE.PAUSED;
-      overlayTitle.textContent = "PAUSED";
-      overlaySub.textContent = "Take a sip. Press P or Start to resume.";
-      startBtn.textContent = "RESUME";
+      overlayTitle.textContent = "Paused";
+      overlaySub.textContent = "Press P or Resume to continue.";
+      startBtn.textContent = "Resume";
       overlay.dataset.state = "paused";
     } else if (state === STATE.PAUSED) {
       state = STATE.PLAYING;
@@ -314,7 +314,7 @@
       ctx.fillStyle = "rgba(244,236,255,0.75)";
       ctx.font = "12px 'Space Grotesk', sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("PRESS SPACE / TAP TO LAUNCH", W / 2, paddle.y - 28);
+      ctx.fillText("Press Space or tap to launch", W / 2, paddle.y - 28);
     }
   }
 

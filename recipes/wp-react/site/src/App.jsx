@@ -18,12 +18,7 @@ export default function App() {
       <footer className="site-footer">
         <div className="container site-footer-inner">
           <span>{SITE_TITLE}</span>
-          <span className="site-footer-note">
-            WordPress content via @spacefast/wordpress ·{" "}
-            <a href="https://spacefast.com" target="_blank" rel="noreferrer noopener">
-              Published on Spacefast
-            </a>
-          </span>
+          <span className="site-footer-note">Stories from WordPress.org</span>
         </div>
       </footer>
     </div>

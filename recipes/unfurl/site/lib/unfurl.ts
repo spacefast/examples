@@ -131,11 +131,11 @@ async function fetchWithVettedRedirects(start: URL): Promise<Response> {
     } catch (error) {
       const name = (error as Error | undefined)?.name;
       if (name === "TimeoutError" || name === "AbortError") {
-        throw new UnfurlError("timeout", `${target.hostname} didn't answer within 8 seconds.`, 504);
+        throw new UnfurlError("timeout", `${target.hostname} did not respond within 8 seconds.`, 504);
       }
       throw new UnfurlError(
         "fetch_failed",
-        `Couldn't reach ${target.hostname}.`,
+        `Could not reach ${target.hostname}.`,
         502,
         (error as Error | undefined)?.message,
       );
@@ -145,13 +145,13 @@ async function fetchWithVettedRedirects(start: URL): Promise<Response> {
     if (response.status >= 300 && response.status < 400 && location) {
       await response.body?.cancel().catch(() => {});
       if (hop === MAX_REDIRECTS) {
-        throw new UnfurlError("too_many_redirects", "That URL redirects too many times.", 502);
+        throw new UnfurlError("too_many_redirects", "URL redirected more than 3 times.", 502);
       }
       let next: URL;
       try {
         next = new URL(location, target);
       } catch {
-        throw new UnfurlError("invalid_url", `${target.hostname} redirected somewhere invalid.`);
+        throw new UnfurlError("invalid_url", `${target.hostname} redirected to an invalid URL.`);
       }
       try {
         // The whole reason for the manual walk: vet the hop, not just the start.
@@ -166,14 +166,14 @@ async function fetchWithVettedRedirects(start: URL): Promise<Response> {
     return response;
   }
 
-  throw new UnfurlError("too_many_redirects", "That URL redirects too many times.", 502);
+  throw new UnfurlError("too_many_redirects", "URL redirected more than 3 times.", 502);
 }
 
 /** Fetch `rawUrl` and return everything the preview card needs. */
 export async function unfurl(rawUrl: string): Promise<UnfurlResult> {
   const normalized = normalizeUserUrl(rawUrl);
   if (!normalized) {
-    throw new UnfurlError("missing_url", "Give me a URL to unfurl.");
+    throw new UnfurlError("missing_url", "Enter a URL to unfurl.");
   }
 
   let start: URL;
@@ -190,7 +190,7 @@ export async function unfurl(rawUrl: string): Promise<UnfurlResult> {
     await response.body?.cancel().catch(() => {});
     throw new UnfurlError(
       "upstream_error",
-      `${start.hostname} answered ${response.status}.`,
+      `${start.hostname} returned ${response.status}.`,
       response.status === 404 ? 404 : 502,
     );
   }
@@ -200,7 +200,7 @@ export async function unfurl(rawUrl: string): Promise<UnfurlResult> {
     await response.body?.cancel().catch(() => {});
     throw new UnfurlError(
       "not_html",
-      `That URL is ${contentType.split(";")[0]?.trim() || "not a web page"}, not a web page.`,
+      `URL returned ${contentType.split(";")[0]?.trim() || "non-HTML content"} instead of an HTML page.`,
       415,
     );
   }

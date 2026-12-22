@@ -39,7 +39,7 @@ export default function Toolbar({
           <input
             type="search"
             value={query}
-            placeholder="Search tasks…"
+            placeholder="Search tasks"
             aria-label="Search tasks"
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -76,8 +76,8 @@ export default function Toolbar({
         <button
           className="icon-btn"
           onClick={toggleTheme}
-          title={theme === "dark" ? "Switch to light" : "Switch to dark"}
-          aria-label="Toggle color theme"
+          title={theme === "dark" ? "Light theme" : "Dark theme"}
+          aria-label="Switch theme"
         >
           {theme === "dark" ? <IconSun size={18} /> : <IconMoon size={18} />}
         </button>
@@ -96,7 +96,7 @@ export default function Toolbar({
               className={`facepill${filters.assignee === m.id ? " facepill--on" : ""}`}
               style={{ "--ring": m.color }}
               onClick={() => setF("assignee", m.id)}
-              title={`${m.name} · ${m.role}`}
+              title={`${m.name}, ${m.role}`}
               aria-pressed={filters.assignee === m.id}
             >
               <img src={m.avatar} alt="" width={22} height={22} loading="lazy" />
@@ -145,7 +145,7 @@ export default function Toolbar({
               setQuery("");
             }}
           >
-            <IconClose size={13} /> Clear ({counts.shown}/{counts.total})
+            <IconClose size={13} /> Clear filters ({counts.shown}/{counts.total})
           </button>
         )}
       </div>

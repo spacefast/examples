@@ -4,7 +4,7 @@ import type { Actions, Collections } from "./_generated/client/types";
 
 export type Thread = Actions["thread"]["output"];
 
-const offline = "We couldn't reach the server. Check your connection and try again.";
+const offline = "Could not reach the server. Check your connection and try again.";
 
 // The public threads table holds one changing stamp per post and no reader data.
 const space = createClient<{ collections: Pick<Collections, "threads"> }>(SCHEMA, {
@@ -37,7 +37,7 @@ async function call<Name extends "thread" | "addComment" | "react">(
   }).catch(() => {
     throw new Error(offline);
   });
-  if (response.status === 429) throw new Error("That's a lot at once. Wait a minute and try again.");
+  if (response.status === 429) throw new Error("Too many requests. Wait a minute and try again.");
   const answer = await response.json().catch(() => ({}));
   if (response.ok && "data" in answer) return answer.data;
   throw new Error(response.status === 422 && answer.detail ? answer.detail : offline);

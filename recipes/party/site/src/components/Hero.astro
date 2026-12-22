@@ -15,14 +15,12 @@ import { party } from '../data/party';
   <div class="hero__confetti" aria-hidden="true" data-confetti></div>
 
   <div class="wrap hero__inner">
-    <p class="hero__kicker">You're invited · {party.hashtag}</p>
     <h1 class="hero__name">{party.host}</h1>
     <p class="hero__occasion">{party.occasion}</p>
-    <p class="hero__tagline">{party.tagline}</p>
 
     <p class="hero__meta">
-      {party.dateLong} &nbsp;·&nbsp; {party.timeRange}<br />
-      <span>{party.venueName} — {party.city}</span>
+      {party.dateLong}, {party.timeRange}<br />
+      <span>{party.venueName}, {party.city}</span>
     </p>
 
     <div
@@ -41,12 +39,12 @@ import { party } from '../data/party';
       <div class="countdown__unit"><span data-s>—</span><small>Sec</small></div>
     </div>
     <p class="countdown__done" data-done hidden>
-      It's happening tonight — let's celebrate! 🥂
+      Mia's 30th was on July 25, 2026. Thanks for coming out.
     </p>
 
     <div class="hero__actions">
       <a class="btn" href="#rsvp">RSVP by {party.rsvpBy}</a>
-      <a class="btn btn--ghost" href="#details">See the details</a>
+      <a class="btn btn--ghost" href="#details">Details</a>
     </div>
   </div>
 

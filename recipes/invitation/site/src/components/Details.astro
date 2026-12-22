@@ -4,8 +4,7 @@ import { wedding } from '../data/wedding';
 
 <section class="section section--tint" id="details">
   <div class="wrap center">
-    <p class="eyebrow">The Day</p>
-    <h2 class="section-title">The Details</h2>
+    <h2 class="section-title">The day</h2>
     <div class="ornament" aria-hidden="true"></div>
   </div>
 
@@ -17,7 +16,7 @@ import { wedding } from '../data/wedding';
     </article>
 
     <article class="card card--accent">
-      <h3>The Venue</h3>
+      <h3>Venue</h3>
       <p class="card__venue">{wedding.venue}</p>
       <p class="card__text">{wedding.address}</p>
       <a class="btn btn--ghost card__map" href={wedding.mapUrl} target="_blank" rel="noopener">
@@ -34,7 +33,7 @@ import { wedding } from '../data/wedding';
 
   <div class="wrap dress">
     <div class="dress__inner">
-      <span class="dress__tag">Dress code · {wedding.dressCode}</span>
+      <span class="dress__tag">Dress code: {wedding.dressCode}</span>
       <p>{wedding.dressCodeNote}</p>
     </div>
   </div>

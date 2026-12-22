@@ -57,8 +57,8 @@ export default function Board({ tasks, onOpen, onMove, onAdd }) {
               <button
                 className="icon-btn icon-btn--ghost"
                 onClick={() => onAdd(col.id)}
-                title={`Add a task to ${col.name}`}
-                aria-label={`Add a task to ${col.name}`}
+                title={`Add task to ${col.name}`}
+                aria-label={`Add task to ${col.name}`}
               >
                 <IconPlus size={17} />
               </button>
@@ -67,7 +67,7 @@ export default function Board({ tasks, onOpen, onMove, onAdd }) {
             <div className="column__body">
               {items.length === 0 && (
                 <button className="column__empty" onClick={() => onAdd(col.id)}>
-                  <IconPlus size={15} /> Add a task
+                  <IconPlus size={15} /> New task
                 </button>
               )}
               {items.map((task) => (

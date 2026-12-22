@@ -46,7 +46,7 @@ If I skip anything, choose a sensible default and tell me what you chose:**
   1.0.1) and read the thread again when it changes.
 - Show comments as plain text. Give me an editor-only `/moderate` page where I can hide,
   show or delete any comment.
-- Test it with `npx --yes spacefast@0.17.0 dev`. Comment in one browser and watch it
+- Test it with `npx --yes spacefast@0.19.0 dev`. Comment in one browser and watch it
   appear in another without a reload. Check that a signed-out visitor can't call the
   hide or delete mutation.
 
@@ -64,10 +64,11 @@ Publish `./dist`, so the pages and the server code go live together.
 Check the files for private data and leave out credentials and local state.
 
 ```sh
-npx --yes spacefast@0.17.0 check ./dist
-npx --yes spacefast@0.17.0 publish ./dist --wait
+npx --yes spacefast@0.19.0 check ./dist
+npx --yes spacefast@0.19.0 publish ./dist --wait
 ```
 
-Give me the published URL. For an unclaimed Space, share the preview link,
-claim link and claim instructions with me privately. Keep `.spacefast/`
-out of Git.
+Give me the published URL. If I'm not signed in, the CLI starts a temporary
+account. Its Spaces are private and expire, so tell me to run
+`npx --yes spacefast@0.19.0 open --dashboard` and add my email before I share
+the link. Keep `.spacefast/` out of Git.

@@ -28,10 +28,8 @@ const { tag, posts } = Astro.props;
   <div class="wrap">
     <h1 class="page-title">#{tag}</h1>
     <p class="lede">
-      {posts.length} {posts.length === 1 ? 'post' : 'posts'} tagged
-      <strong>{tag}</strong>. <a href="/tags/" style="color:var(--accent)">See all tags →</a>
+      {posts.length} {posts.length === 1 ? 'post' : 'posts'}. <a href="/tags/" style="color:var(--accent)">All tags</a>
     </p>
-    <div class="section-label">Posts</div>
     <PostList posts={posts} />
   </div>
 </Layout>

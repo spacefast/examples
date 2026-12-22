@@ -39,8 +39,8 @@
       }).then(function (saved) {
         if (!saved) return;
         success.hidden = false;
-        success.textContent = (name ? "Thanks, " + name + "! " : "Got it — thanks! ") +
-          "We'll email you within a day to lock in the back room. 🕹️";
+        success.textContent = (name ? "Back room request saved for " + name + ". " : "Back room request saved. ") +
+          "Our events manager reads every request.";
         form.querySelectorAll("input, textarea, button").forEach(function (el) {
           if (el.type !== "submit") el.value = el.defaultValue || "";
       });

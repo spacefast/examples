@@ -14,7 +14,7 @@ const year = new Date().getFullYear();
         <span>{project.name}</span>
       </a>
       <p class="footer__tag">{project.tagline}</p>
-      <p class="footer__meta">{project.version} · {project.license} · {project.ecosystem}</p>
+      <p class="footer__meta">{project.version}, {project.license} license, {project.ecosystem}</p>
     </div>
 
     <nav class="footer__cols" aria-label="Footer">
@@ -22,7 +22,6 @@ const year = new Date().getFullYear();
         <h4>Product</h4>
         <a href="#features">Features</a>
         <a href="#how">How it works</a>
-        <a href="#benchmark">Benchmarks</a>
         <a href={project.npm}>npm package</a>
       </div>
       <div class="footer__col">
@@ -30,7 +29,7 @@ const year = new Date().getFullYear();
         <a href={`${project.docs}/quickstart`}>Quickstart</a>
         <a href={`${project.docs}/schema`}>Schema reference</a>
         <a href={`${project.docs}/ci`}>CI recipes</a>
-        <a href={`${project.docs}/adopt`}>Migrating in</a>
+        <a href={`${project.docs}/adopt`}>Adopt in an existing repo</a>
       </div>
       <div class="footer__col">
         <h4>Community</h4>
@@ -47,11 +46,7 @@ const year = new Date().getFullYear();
   </div>
 
   <div class="wrap footer__base">
-    <p>© {year} Drift Labs · Released under the {project.license} license.</p>
-    <p>
-      Built with <a href="https://astro.build">Astro</a> · Published with
-      <a href="https://spacefast.com">Spacefast</a>
-    </p>
+    <p>© {year} Drift Labs. {project.license} license.</p>
   </div>
 </footer>
 

@@ -59,7 +59,7 @@
       var h = Math.floor(closeM / 60);
       var ampm = h >= 12 ? "PM" : "AM";
       var h12 = ((h + 11) % 12) + 1;
-      statusEl.textContent = "Open now · until " + h12 + ":00 " + ampm;
+      statusEl.textContent = "Open now until " + h12 + ":00 " + ampm;
     } else {
       // Find next opening day.
       var label = "Closed now";
@@ -71,7 +71,7 @@
           var oampm = oh >= 12 ? "PM" : "AM";
           var oh12 = ((oh + 11) % 12) + 1;
           var when = k === 1 ? "tomorrow" : names[d];
-          label = "Closed now · opens " + when + " at " + oh12 + ":00 " + oampm;
+          label = "Closed now, opens " + when + " at " + oh12 + ":00 " + oampm;
           break;
         }
       }
@@ -121,8 +121,8 @@
           var who = barber && barber !== "No preference" ? " with " + barber : "";
           var time = when ? " for " + when : "";
           detail.textContent =
-            "Thanks, " + name + " — we've got your " + service + who + time +
-            " down. We'll text you within the hour to lock in the time.";
+            "Chair request saved for " + name + ": " + service + who + time +
+            ". We check requests at the front desk.";
         }
 
         // Remember the visitor's name for a warmer return visit.

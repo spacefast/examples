@@ -4,11 +4,9 @@ import { schedule, conf } from '../data/conf';
 
 <section class="section section--line schedule" id="schedule">
   <div class="wrap">
-    <p class="eyebrow">The day, hour by hour</p>
-    <h2 class="section-title">One track. Everyone sees everything.</h2>
+    <h2 class="section-title">Schedule</h2>
     <p class="lede schedule__lede">
-      {conf.dateLong} at {conf.venue}. Doors and coffee from {conf.doorsTime}; the first talk lands
-      at 09:30 sharp.
+      {conf.dateLong} at {conf.venue}. Doors open at {conf.doorsTime}; first talk starts at 09:30.
     </p>
 
     <ol class="timeline">
@@ -26,7 +24,7 @@ import { schedule, conf } from '../data/conf';
               {slot.speaker && (
                 <p class="slot__meta">
                   <span class="slot__speaker">{slot.speaker}</span>
-                  {slot.company && <span class="slot__company"> · {slot.company}</span>}
+                  {slot.company && <span class="slot__company">, {slot.company}</span>}
                 </p>
               )}
               {slot.note && <p class="slot__note">{slot.note}</p>}

@@ -6,12 +6,10 @@ import { speakers } from '../data/conf';
   <div class="wrap">
     <div class="speakers__head">
       <div>
-        <p class="eyebrow">The lineup</p>
-        <h2 class="section-title">Eight people who shipped it.</h2>
+        <h2 class="section-title">Speakers</h2>
       </div>
       <p class="lede">
-        Every talk comes from someone who built the thing they are talking about. Tap a card to read
-        the abstract.
+        Eight engineers presenting work they shipped. Select a speaker to read the abstract.
       </p>
     </div>
 
@@ -34,7 +32,7 @@ import { speakers } from '../data/conf';
                 <span class="speaker__body">
                   <span class="speaker__name">{s.name}</span>
                   <span class="speaker__role">
-                    {s.role} · {s.company}
+                    {s.role}, {s.company}
                   </span>
                   <span class="speaker__talk">“{s.talk}”</span>
                   <span class="speaker__more">

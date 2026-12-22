@@ -23,22 +23,20 @@ const topTags = [...tagCounts.entries()]
 <Layout current="/">
   <section class="intro">
     <div class="wrap">
-      <h1>Notes from the <em>margins</em> of building for the web.</h1>
-      <p>{site.tagline} Essays and code by {site.author.name} — half of them are working software, half are arguments with myself.</p>
+      <h1>Notes on building for the web</h1>
+      <p>Code and essays on HTML, CSS, and JavaScript by {site.author.name}.</p>
       <div class="intro__meta">
-        <img src={site.author.avatar} alt={`Portrait of ${site.author.name}`} width="48" height="48" loading="eager" />
-        <span>{site.author.name} · {site.author.location}</span>
+        <img src={site.author.avatar} alt={site.author.name} width="48" height="48" loading="eager" />
+        <span>{site.author.name}, {site.author.location}</span>
       </div>
     </div>
   </section>
 
   <div class="wrap">
-    <div class="section-label">Browse by tag</div>
     <div class="post-meta-row" style="gap:0.55rem; padding-bottom:0.5rem;">
       {topTags.map((tag) => <a class="tag tag--accent" href={`/tags/${tag}/`}>#{tag}</a>)}
     </div>
 
-    <div class="section-label">All writing · {posts.length} posts</div>
     <PostList posts={posts} />
   </div>
 </Layout>

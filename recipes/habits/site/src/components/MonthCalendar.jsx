@@ -83,7 +83,7 @@ export default function MonthCalendar({ habit, accent, weekStart, onToggleDay })
               disabled={isFuture}
               onClick={() => onToggleDay(key)}
               aria-pressed={done}
-              aria-label={`${monthShort(view.month)} ${date.getDate()} — ${done ? "done" : "not done"}`}
+              aria-label={`${monthShort(view.month)} ${date.getDate()}: ${done ? "done" : "not done"}`}
             >
               {date.getDate()}
             </button>

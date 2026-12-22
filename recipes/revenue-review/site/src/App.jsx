@@ -19,11 +19,10 @@ import { Waterfall, MrrMovement, CohortHeatmap, Forecast, HBars } from "./charts
 
 const totalArr = 14_200_000;
 
-function Section({ id, eyebrow, title, children, sub }) {
+function Section({ id, title, children, sub }) {
   return (
     <section className="section" id={id}>
       <header className="section-head">
-        <span className="eyebrow">{eyebrow}</span>
         <h2>{title}</h2>
         {sub && <p className="section-sub">{sub}</p>}
       </header>
@@ -55,8 +54,8 @@ export default function App() {
     label: r.label,
     value: r.arr,
     color: r.color,
-    display: `${currencyM(r.arr)} · ${pct(r.arr / totalArr)}`,
-    tip: `${currencyM(r.arr)} ARR · ${r.customers} customers · ${currency0(r.arr / r.customers)} ACV`,
+    display: `${currencyM(r.arr)} (${pct(r.arr / totalArr)})`,
+    tip: `${currencyM(r.arr)} ARR, ${r.customers} customers, ${currency0(r.arr / r.customers)} ACV`,
   }));
 
   const churnRows = churnReasons.map((r, i) => ({
@@ -86,14 +85,13 @@ export default function App() {
             {company.fiscalYear} Revenue Review
           </h1>
           <p className="masthead-sub">
-            A year-end view of ARR, retention, and the path into FY2026 for{" "}
-            {company.name} — {company.product}.
+            FY2025 ARR, retention, churn, and FY2026 forecast for {company.name}.
           </p>
           <div className="byline">
             <img src={company.preparedByPhoto} alt={`${company.preparedBy}, ${company.preparedByTitle}`} loading="lazy" />
             <div>
               <strong>Prepared by {company.preparedBy}</strong>
-              <span>{company.preparedByTitle} · Reviewed {company.reviewedAt}</span>
+              <span>{company.preparedByTitle}, reviewed {company.reviewedAt}</span>
             </div>
           </div>
         </div>
@@ -103,8 +101,7 @@ export default function App() {
         {/* ── Executive summary ──────────────────────────────── */}
         <Section
           id="summary"
-          eyebrow="01 · Executive summary"
-          title="The headline"
+          title="Executive summary"
           sub={`Period: ${company.period}`}
         >
           <div className="kpi-strip">
@@ -121,18 +118,17 @@ export default function App() {
           </div>
           <p className="callout">
             Lumen closed FY2025 at <strong>{currencyM(totalArr)} ARR</strong>, up 29%
-            year over year. Growth was led by the existing base — net revenue
-            retention of <strong>112%</strong> means expansion outpaced contraction and
-            churn — while new-logo bookings added a further {currencyM(1_880_000)}.
+            year over year. Net revenue retention reached <strong>112%</strong> as
+            expansion outpaced contraction and churn, and new-logo bookings added{" "}
+            {currencyM(1_880_000)}.
           </p>
         </Section>
 
         {/* ── ARR bridge ─────────────────────────────────────── */}
         <Section
           id="bridge"
-          eyebrow="02 · ARR bridge"
-          title="How we got from $11.0M to $14.2M"
-          sub="Starting ARR + New + Expansion − Contraction − Churned = Ending ARR"
+          title="ARR bridge"
+          sub="Starting ARR ($11.0M) + New + Expansion − Contraction − Churned = Ending ARR ($14.2M)"
         >
           <div className="panel">
             <Waterfall steps={arrBridge.steps} />
@@ -155,9 +151,8 @@ export default function App() {
         {/* ── MRR movement ───────────────────────────────────── */}
         <Section
           id="mrr"
-          eyebrow="03 · MRR movement"
           title="Monthly MRR movement"
-          sub="New and expansion stack up; contraction and churn pull down. Net of all twelve months is +$266K MRR."
+          sub="Net change across all 12 months: +$266K MRR."
         >
           <div className="panel">
             <div className="panel-controls">
@@ -185,9 +180,8 @@ export default function App() {
         {/* ── Cohort heatmap ─────────────────────────────────── */}
         <Section
           id="cohorts"
-          eyebrow="04 · Retention cohorts"
-          title="Net revenue retention by cohort"
-          sub="Each row is a signup cohort; each column is months since signup. Green means a cohort grew past its starting ARR; red means it shrank."
+          title="Cohort retention"
+          sub="Percent of starting ARR retained by signup cohort and month."
         >
           <div className="panel">
             <CohortHeatmap cohorts={cohorts} maxMonths={cohortMaxMonths} />
@@ -197,9 +191,9 @@ export default function App() {
               <span>Growing</span>
             </div>
             <p className="section-sub">
-              The mature 2024-07 cohort sits at <strong>111%</strong> a year in. The
-              soft <strong>2024-11</strong> cohort — a batch of self-serve SMB signups —
-              is the one to watch.
+              The 2024-07 cohort sits at <strong>111%</strong> after 12 months. The{" "}
+              <strong>2024-11</strong> cohort (mostly self-serve SMB signups) sits at
+              97% and warrants follow-up.
             </p>
           </div>
         </Section>
@@ -207,9 +201,8 @@ export default function App() {
         {/* ── Breakdown ──────────────────────────────────────── */}
         <Section
           id="breakdown"
-          eyebrow="05 · Revenue mix"
-          title="Where the revenue lives"
-          sub="The same $14.2M, cut two ways."
+          title="Revenue mix"
+          sub="$14.2M ending ARR by plan tier or customer segment."
         >
           <div className="panel">
             <div className="segmented" role="tablist" aria-label="Breakdown dimension">
@@ -233,7 +226,7 @@ export default function App() {
             <HBars rows={breakdownRows} accent="var(--c-violet)" />
             <p className="section-sub">
               {breakdown === "tier"
-                ? "Enterprise and Growth together are 88% of ARR on a fraction of the logos — 82 Enterprise accounts average $78K ACV."
+                ? "Enterprise and Growth account for 88% of ARR; the 82 Enterprise accounts average $78K ACV."
                 : "Mid-Market and Enterprise drive 82% of ARR. SMB is high-volume, low-ACV, and carries most of the logo churn."}
             </p>
           </div>
@@ -242,9 +235,8 @@ export default function App() {
         {/* ── Churn ──────────────────────────────────────────── */}
         <Section
           id="churn"
-          eyebrow="06 · Churn analysis"
-          title="Why customers left"
-          sub={`${currencyM(1_080_000)} of ARR was lost to contraction and churn this year.`}
+          title="Churn analysis"
+          sub={`${currencyM(1_080_000)} ARR lost to contraction and churn in FY2025.`}
         >
           <div className="two-col">
             <div className="panel">
@@ -253,8 +245,8 @@ export default function App() {
             </div>
             <div className="panel">
               <h3 className="panel-title">
-                Logos at risk
-                <span className="panel-title-tag">{currency0(atRiskTotal)} ARR · {atRisk.length} accounts</span>
+                Accounts at risk
+                <span className="panel-title-tag">{currency0(atRiskTotal)} ARR across {atRisk.length} accounts</span>
               </h3>
               <div className="table-scroll">
                 <table className="risk-table">
@@ -292,9 +284,8 @@ export default function App() {
         {/* ── Forecast ───────────────────────────────────────── */}
         <Section
           id="forecast"
-          eyebrow="07 · FY2026 forecast"
-          title="The year ahead"
-          sub="Three scenarios off the $14.2M base. Toggle to compare."
+          title="FY2026 forecast"
+          sub="Three scenarios from the $14.2M FY2025 base."
         >
           <div className="panel">
             <div className="segmented" role="tablist" aria-label="Forecast scenario">
@@ -313,7 +304,7 @@ export default function App() {
 
             <div className="forecast-head">
               <div>
-                <span className="forecast-target-label">{scenario.label} case · Ending FY2026 ARR</span>
+                <span className="forecast-target-label">{scenario.label} case: ending FY2026 ARR</span>
                 <span className="forecast-target" style={{ color: scenarioColor(scenarioKey) }}>
                   {currencyM(scenario.endingArr)}
                 </span>
@@ -343,12 +334,11 @@ export default function App() {
       <footer className="site-footer">
         <div className="footer-inner">
           <div>
-            <strong>{company.name}</strong> · {company.fiscalYear} Revenue Review
-            <span className="footer-muted"> — {company.confidentiality}</span>
+            <strong>{company.name}</strong>: {company.fiscalYear} Revenue Review
+            <span className="footer-muted"> ({company.confidentiality})</span>
           </div>
           <p className="footer-muted">
-            Figures are illustrative and prepared for internal board discussion.
-            Built as a Spacefast example.
+            Illustrative figures prepared for internal board review.
           </p>
         </div>
       </footer>

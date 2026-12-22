@@ -20,7 +20,7 @@ export const saveReply = mutation(
       throw new HttpError(422, "invalid_input", "Enter a valid email address.", "/email");
     }
     if (!/^[0-9a-f-]{36}$/.test(input.submissionId)) {
-      throw new HttpError(422, "invalid_input", "Reload the page and try again.");
+      throw new HttpError(422, "invalid_input", "Reload the page and join the list again.");
     }
     // A retry of the same submission returns the first result instead of a second row.
     return await ctx.once(`reply:${input.submissionId}`, async () => {

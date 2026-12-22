@@ -2,13 +2,13 @@
 // Swap these and the whole site re-skins itself.
 export const site = {
   title: 'Margins',
-  tagline: 'Notes from the edges of building for the web.',
+  tagline: 'Frontend notes by Mara Ellison.',
   description:
-    'A writing and dev blog about the craft of software, the slow web, and the small details that make interfaces feel good. Essays and code by Mara Ellison.',
+    'Frontend engineering notes on HTML, CSS, JavaScript, and web performance by Mara Ellison.',
   author: {
     name: 'Mara Ellison',
-    role: 'Frontend engineer & occasional essayist',
-    bio: "I build interfaces for a living and read about typography for fun. Margins is where I keep the things I figure out — half of them are code, half of them are arguments with myself.",
+    role: 'Frontend engineer',
+    bio: 'Frontend engineer in Lisbon working on design systems and web performance.',
     location: 'Lisbon, Portugal',
     avatar: 'https://i.pravatar.cc/240?img=47',
   },

@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Quarter Up Barcade — Classic Cabinets &amp; Craft Beer · Philadelphia</title>
-  <meta name="description" content="Quarter Up is an '80s neon barcade in Fishtown, Philadelphia. 40+ restored arcade cabinets, 18 craft beers on draft, weekly high-score tournaments. Play a round in your browser, then come play for real." />
+  <title>Quarter Up | Fishtown, Philadelphia</title>
+  <meta name="description" content="40 restored arcade cabinets on free play, 18 local drafts, and weekly tournaments at 1142 Frankford Ave in Fishtown, Philadelphia." />
 
-  <meta property="og:title" content="Quarter Up Barcade — Classic Cabinets & Craft Beer" />
-  <meta property="og:description" content="40+ restored cabinets, 18 craft drafts, weekly tournaments. Fishtown, Philadelphia." />
+  <meta property="og:title" content="Quarter Up | Fishtown, Philadelphia" />
+  <meta property="og:description" content="40 restored arcade cabinets on free play, 18 local drafts, and weekly tournaments in Fishtown, Philadelphia." />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://images.unsplash.com/photo-1511882150382-421056c89033?auto=format&fit=crop&w=1200&q=70" />
 
@@ -27,10 +27,10 @@
     </a>
     <nav class="site-nav" aria-label="Primary">
       <a href="#cabinets">Cabinets</a>
-      <a href="#ontap">On Tap</a>
+      <a href="#ontap">On tap</a>
       <a href="#events">Events</a>
       <a href="#visit">Visit</a>
-      <a class="btn btn--small" href="#book">Book a party</a>
+      <a class="btn btn--small" href="#book">Book the back room</a>
     </nav>
     <button class="nav-toggle" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
       <span></span><span></span><span></span>
@@ -39,28 +39,26 @@
 
   <div class="mobile-nav" id="mobile-nav" hidden>
     <a href="#cabinets">Cabinets</a>
-    <a href="#ontap">On Tap</a>
+    <a href="#ontap">On tap</a>
     <a href="#events">Events</a>
     <a href="#visit">Visit</a>
-    <a href="#book">Book a party</a>
+    <a href="#book">Book the back room</a>
   </div>
 
   <main id="main">
     <!-- ===================== HERO + PLAYABLE GAME ===================== -->
     <section class="hero" id="top">
       <div class="hero__copy">
-        <p class="eyebrow">Fishtown · Philadelphia · est. 2019</p>
         <h1 class="hero__title">
-          <span class="line">QUARTER</span>
-          <span class="line line--accent">UP</span>
+          <span class="line">Quarter</span>
+          <span class="line line--accent">Up</span>
         </h1>
         <p class="hero__tagline">
-          Forty restored cabinets. Eighteen taps of cold local beer.
-          Free play, always. Pull up a stool and grab a paddle.
+          1142 Frankford Ave, Fishtown. Open daily at 4 PM, noon on weekends.
         </p>
         <div class="hero__actions">
-          <a class="btn btn--primary" href="#visit">Plan your visit</a>
-          <a class="btn btn--ghost" href="#events">This week's tournaments</a>
+          <a class="btn btn--primary" href="#visit">Hours and location</a>
+          <a class="btn btn--ghost" href="#events">Weekly events</a>
         </div>
         <dl class="hero__stats">
           <div><dt>Cabinets</dt><dd>40+</dd></div>
@@ -73,29 +71,28 @@
         <figure class="cabinet">
           <div class="cabinet__screen">
             <canvas id="game" width="480" height="600" role="img"
-              aria-label="Playable Brick Buster mini-game. Use arrow keys, A and D, or your mouse to move the paddle.">
-              Your browser does not support the canvas element, but the bar is very real.
+              aria-label="Playable Brick Buster game. Use arrow keys, A and D, or a mouse to move the paddle.">
+              Your browser cannot display the Brick Buster game.
             </canvas>
 
             <div class="overlay" id="overlay" data-state="start">
               <div class="overlay__card">
-                <p class="overlay__kicker">QUARTER UP PRESENTS</p>
-                <h2 class="overlay__title">BRICK&nbsp;BUSTER</h2>
-                <p class="overlay__sub" id="overlay-sub">Clear the wall. Don't drop the ball.</p>
-                <button class="btn btn--primary btn--start" id="startBtn">PRESS&nbsp;START</button>
-                <p class="overlay__controls">← → / A D / mouse &nbsp;·&nbsp; <kbd>Space</kbd> launch &nbsp;·&nbsp; <kbd>P</kbd> pause</p>
+                <h2 class="overlay__title">Brick&nbsp;Buster</h2>
+                <p class="overlay__sub" id="overlay-sub">Clear the wall without dropping the ball.</p>
+                <button class="btn btn--primary btn--start" id="startBtn">Start game</button>
+                <p class="overlay__controls">Move: Left/Right, A/D, or mouse. Launch: <kbd>Space</kbd>. Pause: <kbd>P</kbd>.</p>
               </div>
             </div>
           </div>
 
           <div class="cabinet__hud">
-            <span class="hud__item">SCORE <b id="score">0</b></span>
-            <span class="hud__item">HI <b id="hiscore">0</b></span>
-            <span class="hud__item">BALLS <b id="lives">3</b></span>
-            <span class="hud__item">WAVE <b id="level">1</b></span>
+            <span class="hud__item">Score <b id="score">0</b></span>
+            <span class="hud__item">High <b id="hiscore">0</b></span>
+            <span class="hud__item">Balls <b id="lives">3</b></span>
+            <span class="hud__item">Wave <b id="level">1</b></span>
           </div>
           <figcaption class="cabinet__caption">
-            Insert imaginary quarter. Real cabinets on the floor — come finish the high score.
+            High score saves in this browser.
           </figcaption>
         </figure>
       </div>
@@ -103,21 +100,20 @@
 
     <div class="marquee" aria-hidden="true">
       <div class="marquee__track">
-        <span>★ FREE PLAY ALL NIGHT</span><span>★ 18 DRAFTS</span><span>★ TUESDAY TETRIS LEAGUE</span>
-        <span>★ NO COVER, EVER</span><span>★ 21+ AFTER 9PM</span><span>★ HIGH-SCORE PAYOUTS</span>
-        <span>★ FREE PLAY ALL NIGHT</span><span>★ 18 DRAFTS</span><span>★ TUESDAY TETRIS LEAGUE</span>
-        <span>★ NO COVER, EVER</span><span>★ 21+ AFTER 9PM</span><span>★ HIGH-SCORE PAYOUTS</span>
+        <span>Free play all night</span><span>18 drafts</span><span>Tuesday Tetris league</span>
+        <span>No cover</span><span>21+ after 9 PM</span><span>Weekly tournaments</span>
+        <span>Free play all night</span><span>18 drafts</span><span>Tuesday Tetris league</span>
+        <span>No cover</span><span>21+ after 9 PM</span><span>Weekly tournaments</span>
       </div>
     </div>
 
     <!-- ===================== CABINETS ===================== -->
     <section class="section" id="cabinets">
       <div class="section__head">
-        <p class="eyebrow">On the floor</p>
         <h2 class="section__title">The cabinets</h2>
         <p class="section__lede">
-          Every machine is restored in-house and set to free play. Rotation changes
-          monthly — these are the regulars that never leave.
+          Restored in-house and set to free play. The floor lineup rotates
+          monthly; these eight stay year-round.
         </p>
       </div>
 
@@ -125,49 +121,49 @@
         <li class="cab-card">
           <span class="cab-card__badge">1981</span>
           <h3>Galaga</h3>
-          <p>The house favorite. Our standing record is 412,310 — leaderboard by the bar.</p>
+          <p>House record: 412,310, posted on the leaderboard by the bar.</p>
           <span class="cab-card__tag">Fixed shooter</span>
         </li>
         <li class="cab-card">
           <span class="cab-card__badge">1980</span>
           <h3>Pac-Man</h3>
-          <p>Original Midway upright, brand-new monitor cap kit. Pattern players welcome.</p>
+          <p>Original Midway upright with a recapped CRT monitor.</p>
           <span class="cab-card__tag">Maze</span>
         </li>
         <li class="cab-card">
-          <span class="cab-card__badge">1983</span>
+          <span class="cab-card__badge">1988</span>
           <h3>Tetris</h3>
-          <p>The Tuesday league machine. Sign-ups on the chalkboard, finals at 10pm.</p>
+          <p>Tuesday league cabinet. Chalkboard sign-ups at 7 PM, finals at 10 PM.</p>
           <span class="cab-card__tag">Puzzle</span>
         </li>
         <li class="cab-card">
-          <span class="cab-card__badge">1985</span>
+          <span class="cab-card__badge">1991</span>
           <h3>Street Fighter II</h3>
-          <p>Six-button Japanese candy cab. First to two, winner stays on.</p>
+          <p>Six-button Japanese candy cabinet. First to two, winner stays on.</p>
           <span class="cab-card__tag">Fighting</span>
         </li>
         <li class="cab-card">
           <span class="cab-card__badge">1979</span>
           <h3>Asteroids</h3>
-          <p>Crisp vector monitor, fully recapped. Hyperspace at your own risk.</p>
+          <p>Recapped vector monitor with the original control panel.</p>
           <span class="cab-card__tag">Vector</span>
         </li>
         <li class="cab-card">
           <span class="cab-card__badge">1982</span>
           <h3>Tron</h3>
-          <p>Blue-glow cab with the spinner and flightstick intact. A real one.</p>
+          <p>Original Midway cabinet with working spinner and flightstick.</p>
           <span class="cab-card__tag">Multi-game</span>
         </li>
         <li class="cab-card">
           <span class="cab-card__badge">1990</span>
           <h3>Skee-Ball</h3>
-          <p>Two lanes by the patio door. Tickets redeem for stickers and free pours.</p>
+          <p>Two lanes by the patio door. Tickets trade for stickers and drafts.</p>
           <span class="cab-card__tag">Alley</span>
         </li>
         <li class="cab-card">
-          <span class="cab-card__badge">1992</span>
+          <span class="cab-card__badge">1993</span>
           <h3>NBA Jam</h3>
-          <p>He's on fire. Four-player cab — bring three friends or make some.</p>
+          <p>Four-player cabinet. Drop in solo or with three friends.</p>
           <span class="cab-card__tag">Sports</span>
         </li>
       </ul>
@@ -175,20 +171,18 @@
       <figure class="floor-shot">
         <img
           src="https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1400&q=70"
-          alt="A row of glowing vintage arcade cabinets along a dark barroom wall, casting neon light on the floor"
+          alt="Row of lit arcade cabinets along a dark bar wall"
           loading="lazy" width="1400" height="700" />
-        <figcaption>The main wall on a Friday — roughly forty cabinets deep.</figcaption>
+        <figcaption>The main cabinet wall on Frankford Ave.</figcaption>
       </figure>
     </section>
 
     <!-- ===================== ON TAP ===================== -->
     <section class="section section--alt" id="ontap">
       <div class="section__head">
-        <p class="eyebrow">Cold &amp; local</p>
         <h2 class="section__title">On tap this week</h2>
         <p class="section__lede">
-          Eighteen rotating handles, heavy on Philly breweries, plus four house
-          arcade cocktails. List updates every Thursday.
+          18 rotating handles focused on Philadelphia breweries. List updates every Thursday.
         </p>
       </div>
 
@@ -196,37 +190,37 @@
         <ul class="tap-list" aria-label="Draft beer list">
           <li class="tap">
             <span class="tap__name">Pixel Pilsner</span>
-            <span class="tap__meta">Love City · Kensington · Pils</span>
+            <span class="tap__meta">Love City, Kensington (Pilsner)</span>
             <span class="tap__abv">4.8%</span>
             <span class="tap__price">$6</span>
           </li>
           <li class="tap">
             <span class="tap__name">Continue? IPA</span>
-            <span class="tap__meta">Evil Genius · Fishtown · Hazy IPA</span>
+            <span class="tap__meta">Evil Genius, Fishtown (Hazy IPA)</span>
             <span class="tap__abv">6.7%</span>
             <span class="tap__price">$8</span>
           </li>
           <li class="tap">
             <span class="tap__name">High Score Hefe</span>
-            <span class="tap__meta">Yards · Northern Liberties · Hefeweizen</span>
+            <span class="tap__meta">Yards, Northern Liberties (Hefeweizen)</span>
             <span class="tap__abv">5.1%</span>
             <span class="tap__price">$7</span>
           </li>
           <li class="tap">
             <span class="tap__name">Extra Life Stout</span>
-            <span class="tap__meta">Tired Hands · Ardmore · Oatmeal Stout</span>
+            <span class="tap__meta">Tired Hands, Ardmore (Oatmeal Stout)</span>
             <span class="tap__abv">6.2%</span>
             <span class="tap__price">$8</span>
           </li>
           <li class="tap">
             <span class="tap__name">Side Scroller Saison</span>
-            <span class="tap__meta">Forest &amp; Main · Ambler · Farmhouse</span>
+            <span class="tap__meta">Forest &amp; Main, Ambler (Farmhouse Saison)</span>
             <span class="tap__abv">5.6%</span>
             <span class="tap__price">$8</span>
           </li>
           <li class="tap">
             <span class="tap__name">Cherry Bonus Sour</span>
-            <span class="tap__meta">Human Robot · Kensington · Fruited Sour</span>
+            <span class="tap__meta">Human Robot, Kensington (Fruited Sour)</span>
             <span class="tap__abv">5.9%</span>
             <span class="tap__price">$9</span>
           </li>
@@ -237,7 +231,7 @@
           <ul class="cocktail-list">
             <li>
               <span class="cocktail__name">The Konami Code</span>
-              <span class="cocktail__desc">Mezcal, lime, pineapple, a little fire. $12</span>
+              <span class="cocktail__desc">Mezcal, lime, pineapple, chili. $12</span>
             </li>
             <li>
               <span class="cocktail__name">Blue Shell</span>
@@ -252,14 +246,14 @@
               <span class="cocktail__desc">Rye, demerara, black walnut bitters. $13</span>
             </li>
           </ul>
-          <p class="cocktails__note">N/A options on every cocktail — just ask. Soda &amp; coffee always free for designated drivers.</p>
+          <p class="cocktails__note">Every cocktail is available zero-proof. Soda and coffee are free for designated drivers.</p>
         </div>
       </div>
 
       <figure class="tap-shot">
         <img
           src="https://images.unsplash.com/photo-1518176258769-f227c798150e?auto=format&fit=crop&w=1400&q=70"
-          alt="A row of polished metal beer taps glowing under bar lights"
+          alt="A pint of amber beer on a wooden coaster at the bar"
           loading="lazy" width="1400" height="600" />
       </figure>
     </section>
@@ -267,66 +261,64 @@
     <!-- ===================== EVENTS ===================== -->
     <section class="section" id="events">
       <div class="section__head">
-        <p class="eyebrow">What's on</p>
-        <h2 class="section__title">Events &amp; tournaments</h2>
+        <h2 class="section__title">Events and tournaments</h2>
         <p class="section__lede">
-          Something every night of the week. Tournaments are free to enter — winners
-          take home bar tabs, tokens, and bragging rights on the big board.
+          Free entry for every tournament. Prizes are bar tabs, shirts, and bracket entries.
         </p>
       </div>
 
       <ul class="event-grid">
         <li class="event">
-          <span class="event__day">TUE</span>
+          <span class="event__day">Tue</span>
           <div class="event__body">
-            <h3>Tetris League Night</h3>
-            <p>Sixteen-player bracket on the league cab. Sign-ups 7pm, finals 10pm.</p>
-            <span class="event__prize">Winner: $50 tab + the championship belt</span>
+            <h3>Tetris League</h3>
+            <p>16-player bracket on the league cabinet. Sign-ups at 7 PM, finals at 10 PM.</p>
+            <span class="event__prize">Prize: $50 bar tab and the house belt</span>
           </div>
           <span class="event__time">7:00 PM</span>
         </li>
         <li class="event">
-          <span class="event__day">WED</span>
+          <span class="event__day">Wed</span>
           <div class="event__body">
-            <h3>Pinball Wizard Wednesday</h3>
-            <p>Match-play across all six pinball machines. Beginners genuinely welcome.</p>
-            <span class="event__prize">Winner: tokens + a t-shirt</span>
+            <h3>Pinball Match Play</h3>
+            <p>Group match play across all six pinball machines. All skill levels welcome.</p>
+            <span class="event__prize">Prize: $25 bar tab and a shirt</span>
           </div>
           <span class="event__time">8:00 PM</span>
         </li>
         <li class="event">
-          <span class="event__day">THU</span>
+          <span class="event__day">Thu</span>
           <div class="event__body">
             <h3>New Taps Thursday</h3>
-            <p>Fresh draft list drops, $1 off all Philly pours, no tournament — just hang.</p>
+            <p>Weekly draft list goes live with $1 off all Philadelphia pours.</p>
             <span class="event__prize">$1 off local drafts all night</span>
           </div>
           <span class="event__time">5:00 PM</span>
         </li>
         <li class="event">
-          <span class="event__day">FRI</span>
+          <span class="event__day">Fri</span>
           <div class="event__body">
-            <h3>Galaga High-Score Showdown</h3>
-            <p>One credit, one life, highest score by midnight wins. Watch the leaderboard climb.</p>
-            <span class="event__prize">Winner: $75 tab</span>
+            <h3>Galaga High Score</h3>
+            <p>One game per try. Highest score on the cabinet by midnight wins.</p>
+            <span class="event__prize">Prize: $75 bar tab</span>
           </div>
           <span class="event__time">9:00 PM</span>
         </li>
         <li class="event">
-          <span class="event__day">SAT</span>
+          <span class="event__day">Sat</span>
           <div class="event__body">
-            <h3>Street Fighter Winner-Stays-On</h3>
-            <p>The candy cab runs all night. Quarters down, loser racks 'em.</p>
-            <span class="event__prize">Last challenger standing: free entry to monthly major</span>
+            <h3>Street Fighter Night</h3>
+            <p>Winner stays on at the candy cabinet all night.</p>
+            <span class="event__prize">Prize: free entry to the monthly bracket</span>
           </div>
           <span class="event__time">9:00 PM</span>
         </li>
         <li class="event">
-          <span class="event__day">SUN</span>
+          <span class="event__day">Sun</span>
           <div class="event__body">
-            <h3>Co-op Sunday &amp; Happy Hour</h3>
-            <p>Two-player games all day, half-price snacks, and happy hour from open to 7pm.</p>
-            <span class="event__prize">$5 drafts · half-price tots</span>
+            <h3>Co-op Sunday</h3>
+            <p>Two-player cabinets featured all day, half-price snacks, and happy hour until 7 PM.</p>
+            <span class="event__prize">$5 drafts, half-price tots</span>
           </div>
           <span class="event__time">2:00 PM</span>
         </li>
@@ -334,8 +326,8 @@
 
       <div class="happy-hour">
         <div>
-          <h3>Daily happy hour</h3>
-          <p>Mon–Fri, open until 7pm. $5 local drafts, $7 house cocktails, $3 off baskets.</p>
+          <h3>Weekday happy hour</h3>
+          <p>Mon to Fri, 4 PM to 7 PM. $5 local drafts, $7 house cocktails, $3 off food baskets.</p>
         </div>
         <a class="btn btn--primary" href="#book">Book the back room</a>
       </div>
@@ -344,14 +336,13 @@
     <!-- ===================== VISIT ===================== -->
     <section class="section section--alt" id="visit">
       <div class="section__head">
-        <p class="eyebrow">Come play</p>
-        <h2 class="section__title">Hours &amp; location</h2>
+        <h2 class="section__title">Hours and location</h2>
       </div>
 
       <div class="visit-layout">
         <div class="visit-info">
           <div class="visit-block">
-            <h3>Find us</h3>
+            <h3>Location</h3>
             <address>
               1142 Frankford Avenue<br />
               Fishtown, Philadelphia, PA 19125
@@ -374,11 +365,11 @@
           </div>
 
           <div class="visit-block">
-            <h3>Good to know</h3>
+            <h3>House rules</h3>
             <ul class="policy">
-              <li><strong>All ages until 9 PM.</strong> 21+ only after 9, valid ID required.</li>
-              <li>Every cabinet is on free play — no quarters, no cards.</li>
-              <li>Walk-ins only on the floor; back room is reservable for parties.</li>
+              <li><strong>All ages until 9 PM.</strong> 21+ after 9 PM with valid ID.</li>
+              <li>All cabinets are on free play. No quarters or game cards needed.</li>
+              <li>Main floor is walk-in only. The back room can be reserved for private groups.</li>
               <li>Kitchen serves tots, pretzels, and pizza until close.</li>
             </ul>
           </div>
@@ -387,11 +378,11 @@
         <figure class="map">
           <img
             src="https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=900&q=70"
-            alt="Neon-lit arcade bar interior glowing magenta and cyan at night"
+            alt="Person wearing headphones at a lit gaming station in a dark room"
             loading="lazy" width="900" height="900" />
           <figcaption>
-            On Frankford Ave between Girard and Master — look for the pink ▶ sign.
-            <a href="https://maps.google.com/?q=1142+Frankford+Avenue+Philadelphia" target="_blank" rel="noopener">Open in Maps ↗</a>
+            On Frankford Ave between Girard and Master. Look for the pink play-button sign.
+            <a href="https://maps.google.com/?q=1142+Frankford+Avenue+Philadelphia" target="_blank" rel="noopener">Open in Maps</a>
           </figcaption>
         </figure>
       </div>
@@ -401,23 +392,21 @@
     <section class="section book" id="book">
       <div class="book__inner">
         <div class="book__copy">
-          <p class="eyebrow">Private events</p>
           <h2 class="section__title">Book the back room</h2>
           <p class="section__lede">
-            Birthdays, work parties, launch nights — rent the back room with eight
-            dedicated cabinets, a private bar, and a high-score tournament we run for you.
-            Tell us a little and we'll get back within a day.
+            Rent the back room for birthdays, team nights, or launch parties.
+            Includes eight free-play cabinets, a private bar, and a hosted tournament.
           </p>
           <ul class="book__perks">
-            <li>Up to 60 guests · 8 cabinets on free play</li>
-            <li>Private bartender &amp; drink packages</li>
-            <li>Custom tournament with a winner's tab</li>
+            <li>Up to 60 guests, 8 free-play cabinets</li>
+            <li>Private bartender and drink packages</li>
+            <li>Hosted high-score tournament with a winner's tab</li>
           </ul>
         </div>
 
         <form class="book-form" id="bookForm" novalidate>
           <div class="field">
-            <label for="bf-name">Your name</label>
+            <label for="bf-name">Name</label>
             <input id="bf-name" name="name" type="text" autocomplete="name" required />
           </div>
           <div class="field">
@@ -435,12 +424,12 @@
             </div>
           </div>
           <div class="field">
-            <label for="bf-notes">What's the occasion?</label>
-            <textarea id="bf-notes" name="notes" rows="3" placeholder="Mike's 30th — wants a Galaga tournament"></textarea>
+            <label for="bf-notes">Occasion and notes</label>
+            <textarea id="bf-notes" name="notes" rows="3" placeholder="Birthday party for 25, hoping to run a Galaga bracket"></textarea>
           </div>
-          <button class="btn btn--primary btn--block" type="submit">Request a date</button>
+          <button class="btn btn--primary btn--block" type="submit">Request the back room</button>
           <p class="book-form__success" id="bookSuccess" role="status" hidden>
-            Got it — thanks! We'll email you within a day to lock in the room. 🕹️
+            Back room request saved. Our events manager reads every request.
           </p>
         </form>
       </div>
@@ -451,21 +440,21 @@
     <div class="site-footer__brand">
       <span class="brand__mark" aria-hidden="true">▶</span>
       <span class="brand__name">QUARTER<span class="brand__up">UP</span></span>
-      <p>1142 Frankford Ave · Fishtown · Philadelphia</p>
+      <p>1142 Frankford Ave, Fishtown, Philadelphia</p>
     </div>
     <nav class="site-footer__links" aria-label="Footer">
       <a href="#cabinets">Cabinets</a>
-      <a href="#ontap">On Tap</a>
+      <a href="#ontap">On tap</a>
       <a href="#events">Events</a>
       <a href="#visit">Visit</a>
-      <a href="#book">Book a party</a>
+      <a href="#book">Book the back room</a>
     </nav>
     <div class="site-footer__social">
       <a href="https://instagram.com" target="_blank" rel="noopener">Instagram</a>
       <a href="https://tiktok.com" target="_blank" rel="noopener">TikTok</a>
       <a href="https://www.youtube.com" target="_blank" rel="noopener">YouTube</a>
     </div>
-    <p class="site-footer__legal">© 2026 Quarter Up Barcade · Drink responsibly · Built for play.</p>
+    <p class="site-footer__legal">© 2026 Quarter Up Barcade</p>
   </footer>
 
   <script src="./game.js" defer></script>

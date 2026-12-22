@@ -10,15 +10,14 @@ const radius = (degree: number) => 7 + Math.min(degree, 6) * 1.6;
 ---
 <figure class="graph" id="graph">
   <figcaption class="graph__cap">
-    <strong>The garden, mapped.</strong> Every line is a link between two notes.
-    Hover or tap a node to trace its neighbourhood; click to open it.
+    Lines show links between notes. Hover or focus a node to highlight its connections; click to open it.
   </figcaption>
   <div class="graph__frame">
     <svg
       viewBox={`0 0 ${width} ${height}`}
       class="graph__svg"
       role="img"
-      aria-label="A force-directed map of the notes in this garden and the links between them."
+      aria-label="Map of notes and links between them"
       preserveAspectRatio="xMidYMid meet"
     >
       <g class="graph__edges" stroke-linecap="round">

@@ -5,11 +5,10 @@ import { tickets } from '../data/conf';
 <section class="section section--line tickets" id="tickets">
   <div class="wrap">
     <div class="tickets__head center">
-      <p class="eyebrow">Tickets</p>
-      <h2 class="section-title">Pick a seat. Recordings included.</h2>
+      <h2 class="section-title">Tickets</h2>
       <p class="lede tickets__lede">
-        One flat price for the whole day — talks, lunch, coffee, the after-party, and the recordings.
-        No upsells, no platinum-only hallway.
+        Every ticket includes all eight talks, lunch, coffee, the terrace reception, and talk
+        recordings.
       </p>
     </div>
 
@@ -17,7 +16,6 @@ import { tickets } from '../data/conf';
       {
         tickets.map((t) => (
           <article class={`tier${t.featured ? ' tier--featured' : ''}${t.soldOut ? ' tier--out' : ''}`}>
-            {t.featured && <span class="tier__flag">Most popular</span>}
             <header class="tier__head">
               <h3 class="tier__name">{t.name}</h3>
               <p class="tier__price">
@@ -56,9 +54,9 @@ import { tickets } from '../data/conf';
     </div>
 
     <p class="tickets__fine" id="tickets-form">
-      Checkout is handled by our ticketing partner — VAT invoice generated automatically. Full refund
-      up to 30 days out, free name transfers right up to the morning of the event. Need a hardship or
-      diversity ticket? <a href="#footer">Apply here</a>.
+      VAT invoices are issued at checkout. Full refund up to 30 days before the event; free name
+      transfers until the morning of the conference. For hardship or diversity tickets, email
+      <a href="mailto:tickets@devhorizon.dev">tickets@devhorizon.dev</a>.
     </p>
   </div>
 </section>

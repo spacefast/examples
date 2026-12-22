@@ -39,9 +39,9 @@ const max = Math.max(...hosts.map((h) => h.share));
             }
           >
             {h.delta === null
-              ? '—'
+              ? 'n/a'
               : h.delta === 0
-                ? '±0'
+                ? '0'
                 : `${up ? '▲' : '▼'} ${Math.abs(h.delta)}`}
           </span>
         </li>

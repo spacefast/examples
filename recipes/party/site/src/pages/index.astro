@@ -9,8 +9,8 @@ import Rsvp from '../components/Rsvp.astro';
 import Footer from '../components/Footer.astro';
 import { party } from '../data/party';
 
-const title = `${party.host} turns 30 — ${party.dateLong}`;
-const description = `${party.host} ${party.occasion}! Join us at ${party.venueName} in ${party.city} on ${party.dateLong}, ${party.timeRange}. Dress code, directions, and RSVP inside.`;
+const title = `${party.host} turns 30, ${party.dateLong}`;
+const description = `${party.hostFull} is turning 30. ${party.dateLong}, ${party.timeRange} at ${party.venueName} in ${party.city}. Schedule, directions, and RSVP.`;
 ---
 
 <Layout title={title} description={description}>

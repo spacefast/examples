@@ -38,12 +38,12 @@
 
   // ---- seed (Maya Okafor, high-protein) -----------------------------------
   const FAVORITES_SEED = [
-    { name: "Greek yogurt + berries", emoji: "🥣", calories: 210, protein: 22, carbs: 20, fat: 4 },
-    { name: "Grilled chicken & rice bowl", emoji: "🍗", calories: 540, protein: 48, carbs: 55, fat: 12 },
-    { name: "Two-egg veggie scramble", emoji: "🍳", calories: 280, protein: 20, carbs: 6, fat: 19 },
-    { name: "Protein shake (whey + milk)", emoji: "🥤", calories: 230, protein: 35, carbs: 9, fat: 4 },
-    { name: "Salmon, quinoa & greens", emoji: "🐟", calories: 480, protein: 38, carbs: 34, fat: 21 },
-    { name: "Cottage cheese & almonds", emoji: "🥄", calories: 240, protein: 26, carbs: 9, fat: 12 },
+    { name: "Greek yogurt + berries", calories: 210, protein: 22, carbs: 20, fat: 4 },
+    { name: "Grilled chicken & rice bowl", calories: 540, protein: 48, carbs: 55, fat: 12 },
+    { name: "Two-egg veggie scramble", calories: 280, protein: 20, carbs: 6, fat: 19 },
+    { name: "Protein shake (whey + milk)", calories: 230, protein: 35, carbs: 9, fat: 4 },
+    { name: "Salmon, quinoa & greens", calories: 480, protein: 38, carbs: 34, fat: 21 },
+    { name: "Cottage cheese & almonds", calories: 240, protein: 26, carbs: 9, fat: 12 },
   ];
 
   const newId = () => Math.random().toString(36).slice(2, 9);
@@ -172,7 +172,7 @@
     setMacro("protein", t.protein, g.proGoal);
     setMacro("carbs", t.carbs, g.carbGoal);
     setMacro("fat", t.fat, g.fatGoal);
-    $("macroNote").textContent = `${state.style} plan · ${g.proGoal}g protein target`;
+    $("macroNote").textContent = `${state.style}, ${g.proGoal} g protein target`;
   }
 
   function setMacro(key, val, goal) {
@@ -196,7 +196,6 @@
       section.className = "meal";
       section.innerHTML = `
         <div class="meal__head">
-          <span class="meal__icon" style="background:${MEAL_TINT[meal]}">${MEAL_ICONS[meal]}</span>
           <span class="meal__name">${meal}</span>
           <span class="meal__cals">${cals.toLocaleString()} cal</span>
           <button class="meal__add" type="button" aria-label="Add to ${meal}" data-meal="${meal}">+</button>
@@ -207,7 +206,7 @@
       if (!entries.length) {
         const li = document.createElement("li");
         li.className = "meal__empty";
-        li.textContent = "Nothing logged yet.";
+        li.textContent = "Nothing logged";
         ul.appendChild(li);
       } else {
         for (const e of entries) ul.appendChild(entryEl(e));
@@ -223,10 +222,10 @@
     li.innerHTML = `
       <div class="entry__main">
         <span class="entry__name">${escapeHtml(e.name)}</span>
-        <span class="entry__macros"><b class="dot">${round(e.protein)}P</b> · ${round(e.carbs)}C · ${round(e.fat)}F</span>
+        <span class="entry__macros"><b class="dot">${round(e.protein)}P</b> ${round(e.carbs)}C ${round(e.fat)}F</span>
       </div>
       <span class="entry__cals">${round(e.calories)}</span>
-      <button class="entry__del" type="button" aria-label="Remove ${escapeHtml(e.name)}">🗑</button>`;
+      <button class="entry__del" type="button" aria-label="Remove ${escapeHtml(e.name)}">×</button>`;
     li.querySelector(".entry__del").addEventListener("click", () => removeEntry(e.id));
     return li;
   }
@@ -252,10 +251,9 @@
       btn.type = "button";
       btn.className = "fav";
       btn.innerHTML = `
-        <span class="fav__emoji" aria-hidden="true">${f.emoji || "🍽"}</span>
         <span class="fav__body">
           <span class="fav__name">${escapeHtml(f.name)}</span>
-          <span class="fav__meta">${f.calories} cal · ${f.protein}P ${f.carbs}C ${f.fat}F</span>
+          <span class="fav__meta">${f.calories} cal, ${f.protein}P ${f.carbs}C ${f.fat}F</span>
         </span>
         <span class="fav__add" aria-hidden="true">+</span>`;
       btn.setAttribute("aria-label", `Quick add ${f.name} to ${guessMeal()}`);
@@ -319,7 +317,7 @@
 
     const avgCal = daysWithData ? round(sumCal / daysWithData) : 0;
     const avgPro = daysWithData ? round(sumPro / daysWithData) : 0;
-    $("weekAvgPill").textContent = daysWithData ? `avg ${avgCal.toLocaleString()} cal` : "no data yet";
+    $("weekAvgPill").textContent = daysWithData ? `${avgCal.toLocaleString()} cal/day` : "No data";
 
     $("weekStats").innerHTML = `
       <div><dt>Avg calories</dt><dd>${avgCal.toLocaleString()}</dd></div>
@@ -397,7 +395,7 @@
     if (fd.get("saveFav") && !state.favorites.some((f) => f.name.toLowerCase() === name.toLowerCase())) {
       // store the per-serving values (divide back out)
       state.favorites.unshift({
-        id: newId(), name, emoji: "⭐",
+        id: newId(), name,
         calories: round(num("calories") / mult),
         protein: round(num("protein") / mult),
         carbs: round(num("carbs") / mult),
@@ -439,12 +437,12 @@
     const pctP = Math.round((p * 4 / fromMacros) * 100);
     const pctC = Math.round((c * 4 / fromMacros) * 100);
     const pctF = 100 - pctP - pctC;
-    const split = `Split: ${pctP}% protein · ${pctC}% carbs · ${pctF}% fat.`;
+    const split = `${pctP}% protein, ${pctC}% carbs, ${pctF}% fat.`;
     if (Math.abs(diff) <= cal * 0.06) {
-      el.textContent = `${split} Macros line up with your calorie goal. 👍`;
+      el.textContent = `${split} Matches your calorie goal.`;
       el.className = "goals__macrocheck ok";
     } else {
-      el.textContent = `${split} Macros add up to ${fromMacros.toLocaleString()} cal (${diff > 0 ? "+" : ""}${diff} vs goal).`;
+      el.textContent = `${split} Totals ${fromMacros.toLocaleString()} cal (${diff > 0 ? "+" : ""}${diff} from goal).`;
       el.className = "goals__macrocheck warn";
     }
   }
@@ -463,14 +461,14 @@
       fatGoal: Math.max(0, +goalsForm.fatGoal.value || 0),
     };
     document.querySelector(".brand__sub").textContent = `${state.owner}'s food diary`;
-    document.querySelector(".sitefoot__demo").innerHTML = `Demo diary for <strong>${escapeHtml(state.owner)} Okafor</strong> · built as a Spacefast example.`;
+    document.querySelector(".sitefoot__demo").innerHTML = `Diary for <strong>${escapeHtml(state.owner)}</strong>.`;
     save();
     renderAll();
     toast("Goals saved");
   });
 
   $("resetDay").addEventListener("click", () => {
-    if (!confirm(`Clear all foods logged on ${fmtLabel(current)}?`)) return;
+    if (!confirm(`Clear all foods logged for ${fmtLabel(current)}?`)) return;
     state.days[current] = { entries: [] };
     save();
     renderAll();

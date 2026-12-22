@@ -70,7 +70,7 @@
   }
 
   function paybackText(days) {
-    if (days == null) return "—";
+    if (days == null) return "N/A";
     if (days < 1) return "same day";
     if (days < 14) return days + (days === 1 ? " day" : " days");
     const weeks = Math.round(days / 7);
@@ -82,7 +82,7 @@
     animateValue($("r-annual"), Math.max(0, r.annual), (v) => usd0.format(v));
     animateValue($("r-monthly"), Math.max(0, r.netMonthly), (v) => usd0.format(v));
     animateValue($("r-hours"), r.hours, (v) => num0.format(v));
-    animateValue($("r-cumulative"), Math.max(0, r.annual), (v) => usd0.format(v) + " banked by month 12");
+    animateValue($("r-cumulative"), Math.max(0, r.annual), (v) => usd0.format(v) + " by month 12");
     $("r-payback").textContent = paybackText(r.paybackDays);
 
     if (r.roiMultiple >= 1) {
@@ -290,8 +290,7 @@
       if (!saved) return;
       const name = $("lead-name").value.trim().split(/\s+/)[0];
       $("success-line").textContent =
-        "Thanks " + name + " — we have your estimate of " + savings +
-        " and will reply to " + emailInput.value.trim() + ".";
+        "Saved your estimate of " + savings + " for " + name + " (" + emailInput.value.trim() + ").";
 
       // hide the fields, show success
       Array.from(leadForm.querySelectorAll(".field, .btn-block, .form-fine")).forEach((n) => (n.hidden = true));

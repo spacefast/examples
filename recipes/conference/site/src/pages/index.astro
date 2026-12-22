@@ -12,8 +12,8 @@ import Faq from '../components/Faq.astro';
 import Footer from '../components/Footer.astro';
 import { conf } from '../data/conf';
 
-const title = `${conf.name} ${conf.year} — ${conf.tagline}`;
-const description = `${conf.name} ${conf.year} is a one-day, single-track web development conference at ${conf.venue} in ${conf.city} on ${conf.dateLong}. Eight talks, one room, recordings included.`;
+const title = `${conf.name} ${conf.year} — ${conf.city}`;
+const description = `${conf.name} ${conf.year} is a one-day, single-track web conference at ${conf.venue} in ${conf.city} on ${conf.dateLong}. Eight talks, 480 seats, recordings included.`;
 ---
 
 <Layout title={title} description={description}>

@@ -24,24 +24,24 @@ export const saveReply = mutation(
       size: input.size.trim(),
       note: input.note.trim(),
     };
-    if (!reply.name) throw new HttpError(422, "invalid_input", "Tell us your name.", "/name");
+    if (!reply.name) throw new HttpError(422, "invalid_input", "Enter your name.", "/name");
     if (reply.name.length > 120) {
-      throw new HttpError(422, "invalid_input", "Use 120 characters or fewer.", "/name");
+      throw new HttpError(422, "invalid_input", "Keep your name under 120 characters.", "/name");
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reply.email) || reply.email.length > 191) {
       throw new HttpError(422, "invalid_input", "Enter a valid email address.", "/email");
     }
     if (reply.street.length > 160) {
-      throw new HttpError(422, "invalid_input", "Use 160 characters or fewer.", "/street");
+      throw new HttpError(422, "invalid_input", "Keep the street under 160 characters.", "/street");
     }
     if (reply.size.length > 60) {
-      throw new HttpError(422, "invalid_input", "Use 60 characters or fewer.", "/size");
+      throw new HttpError(422, "invalid_input", "Keep the bed size under 60 characters.", "/size");
     }
     if (reply.note.length > 2000) {
-      throw new HttpError(422, "invalid_input", "Use 2000 characters or fewer.", "/note");
+      throw new HttpError(422, "invalid_input", "Keep notes under 2,000 characters.", "/note");
     }
     if (!/^[0-9a-f-]{36}$/.test(input.submissionId)) {
-      throw new HttpError(422, "invalid_input", "Reload the page and try again.");
+      throw new HttpError(422, "invalid_input", "Reload the page and join the plot waitlist again.");
     }
     // A retry of the same submission returns the first result instead of a second row.
     return await ctx.once(`reply:${input.submissionId}`, async () => {

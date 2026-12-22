@@ -1,9 +1,9 @@
 // Workflow lanes, in board order.
 export const COLUMNS = [
-  { id: "backlog", name: "Backlog", hint: "Ideas & not-yet-scoped" },
-  { id: "todo", name: "To Do", hint: "Ready to pick up" },
-  { id: "in_progress", name: "In Progress", hint: "Being worked on" },
-  { id: "review", name: "In Review", hint: "Needs a second set of eyes" },
+  { id: "backlog", name: "Backlog", hint: "Ideas not yet scoped" },
+  { id: "todo", name: "To do", hint: "Ready to pick up" },
+  { id: "in_progress", name: "In progress", hint: "In progress" },
+  { id: "review", name: "In review", hint: "Waiting for review" },
   { id: "done", name: "Done", hint: "Shipped this cycle" },
 ];
 

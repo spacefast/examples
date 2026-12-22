@@ -24,26 +24,26 @@ export const saveReply = mutation(
       barber: input.barber.trim(),
       when: input.when.trim(),
     };
-    if (!reply.name) throw new HttpError(422, "invalid_input", "Tell us your name.", "/name");
+    if (!reply.name) throw new HttpError(422, "invalid_input", "Enter your name.", "/name");
     if (reply.name.length > 120) {
-      throw new HttpError(422, "invalid_input", "Use 120 characters or fewer.", "/name");
+      throw new HttpError(422, "invalid_input", "Keep your name under 120 characters.", "/name");
     }
-    if (!reply.phone) throw new HttpError(422, "invalid_input", "Add a phone number.", "/phone");
+    if (!reply.phone) throw new HttpError(422, "invalid_input", "Enter a phone number.", "/phone");
     if (reply.phone.length > 40) {
-      throw new HttpError(422, "invalid_input", "Use 40 characters or fewer.", "/phone");
+      throw new HttpError(422, "invalid_input", "Keep the phone number under 40 characters.", "/phone");
     }
-    if (!reply.service) throw new HttpError(422, "invalid_input", "Pick a service.", "/service");
+    if (!reply.service) throw new HttpError(422, "invalid_input", "Choose a service.", "/service");
     if (reply.service.length > 120) {
-      throw new HttpError(422, "invalid_input", "Use 120 characters or fewer.", "/service");
+      throw new HttpError(422, "invalid_input", "Keep the service under 120 characters.", "/service");
     }
     if (reply.barber.length > 120) {
-      throw new HttpError(422, "invalid_input", "Use 120 characters or fewer.", "/barber");
+      throw new HttpError(422, "invalid_input", "Keep the barber name under 120 characters.", "/barber");
     }
     if (reply.when.length > 200) {
-      throw new HttpError(422, "invalid_input", "Use 200 characters or fewer.", "/when");
+      throw new HttpError(422, "invalid_input", "Keep the preferred time under 200 characters.", "/when");
     }
     if (!/^[0-9a-f-]{36}$/.test(input.submissionId)) {
-      throw new HttpError(422, "invalid_input", "Reload the page and try again.");
+      throw new HttpError(422, "invalid_input", "Reload the page and book your chair again.");
     }
     // A retry of the same submission returns the first result instead of a second row.
     return await ctx.once(`reply:${input.submissionId}`, async () => {

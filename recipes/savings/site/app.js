@@ -228,18 +228,18 @@
     // banner / messaging
     elBanner.hidden = true;
     elBanner.classList.remove("is-good");
-    elResultKicker.textContent = "To reach your goal you'll set aside";
+    elResultKicker.textContent = "Monthly savings needed";
     if (fv <= 0) {
-      elResultKicker.textContent = "Set a target above to get started";
+      elResultKicker.textContent = "Enter a target amount";
     } else if (alreadyThere && pv >= fv) {
-      elResultKicker.textContent = "You're already there 🎉";
+      elResultKicker.textContent = "Goal reached";
       elBanner.hidden = false;
       elBanner.classList.add("is-good");
-      elBanner.textContent = "Your starting balance already meets the goal. Nice work — keep it growing.";
+      elBanner.textContent = "Your starting balance already meets this goal.";
     } else if (alreadyThere) {
       // interest alone gets you there before the deadline
       var soloMonths = monthsToReach(fv, pv, 0, i);
-      elResultKicker.textContent = "No new savings needed";
+      elResultKicker.textContent = "No monthly deposit needed";
       elBanner.hidden = false;
       elBanner.classList.add("is-good");
       if (isFinite(soloMonths)) {
@@ -250,10 +250,10 @@
       }
     } else if (n <= 0) {
       elBanner.hidden = false;
-      elBanner.textContent = "That date is here already — we figured this as a one-month sprint. Pick a later month for a gentler pace.";
+      elBanner.textContent = "That month has passed. Showing the full remainder for 1 month; choose a future month to spread it out.";
     } else if (planMonthly > 0 && clampedN <= 3) {
       elBanner.hidden = false;
-      elBanner.textContent = "That's a short runway. Pushing the deadline out even a few months drops the monthly amount a lot.";
+      elBanner.textContent = "Short timeline. Moving the target month later lowers the monthly deposit.";
     }
 
     /* ----- Chart ----- */
@@ -343,7 +343,7 @@
       '<path d="' + prinPath + '" fill="url(#gradPrincipal)"/>' +
       '<path d="' + topLine + '" fill="none" stroke="#157857" stroke-width="2.5" stroke-linejoin="round"/>' +
       '<line x1="' + PAD.l + '" y1="' + goalY + '" x2="' + (CW - PAD.r) + '" y2="' + goalY + '" stroke="#0f3d3e" stroke-width="1.5" stroke-dasharray="5 4"/>' +
-      '<text x="' + (CW - PAD.r) + '" y="' + (parseFloat(goalY) - 7) + '" text-anchor="end" font-size="11" font-weight="700" fill="#0f3d3e" font-family="Inter, sans-serif">Goal · ' + fmtMoney(goal) + '</text>' +
+      '<text x="' + (CW - PAD.r) + '" y="' + (parseFloat(goalY) - 7) + '" text-anchor="end" font-size="11" font-weight="700" fill="#0f3d3e" font-family="Inter, sans-serif">Goal: ' + fmtMoney(goal) + '</text>' +
       xLabels +
       '<g class="hover-layer"></g>' +
       '</svg>';
@@ -387,15 +387,15 @@
       var d = dateFromMonths(p.m);
       tip.innerHTML = "<strong>" + fmtMoney(p.balance) + "</strong><br>" +
         fmtMonthYear(d) + "<br>" +
-        "in: " + fmtMoney(p.principal) + " · int: " + fmtMoney(p.interest);
+        "Principal: " + fmtMoney(p.principal) + ", Interest: " + fmtMoney(p.interest);
       tip.classList.add("is-on");
-      elChartCap.textContent = fmtMonthYear(d) + ": balance " + fmtMoney(p.balance) +
-        " (" + Math.round(p.balance / goal * 100) + "% of goal).";
+      elChartCap.textContent = fmtMonthYear(d) + ": " + fmtMoney(p.balance) +
+        " (" + Math.round(p.balance / goal * 100) + "% of goal)";
     }
     function hide() {
       layer.innerHTML = "";
       tip.classList.remove("is-on");
-      elChartCap.textContent = "Hover the chart to see any month.";
+      elChartCap.textContent = "Hover or tap the chart to inspect any month.";
     }
 
     svg.addEventListener("mousemove", function (e) { show(e.clientX); });
@@ -456,7 +456,7 @@
       var tr = document.createElement("tr");
       if (isFinal) tr.className = "is-final";
       tr.innerHTML =
-        "<td>" + d.toLocaleDateString("en-US", { month: "short", year: "numeric" }) + (isFinal ? " · goal" : "") + "</td>" +
+        "<td>" + d.toLocaleDateString("en-US", { month: "short", year: "numeric" }) + (isFinal ? " (target)" : "") + "</td>" +
         '<td class="num">' + fmtMoney(contributed) + "</td>" +
         '<td class="num">' + fmtMoney(interest) + "</td>" +
         '<td class="num">' + fmtMoney(bal) + "</td>" +
@@ -488,11 +488,11 @@
 
     var months = monthsToReach(fv, pv, monthly, i);
     if (!isFinite(months) || months > MAX_MONTHS) {
-      whatDate.textContent = "not at this pace";
-      whatDelta.textContent = "Add a little each month — or a touch more return — to get there.";
+      whatDate.textContent = "Not reached";
+      whatDelta.textContent = "Increase the monthly deposit or return rate to reach the target.";
       whatDelta.className = "whatif__delta is-slower";
-      whatTotalInterest.textContent = "—";
-      whatMonthsOut.textContent = "—";
+      whatTotalInterest.textContent = "0";
+      whatMonthsOut.textContent = "0";
       return;
     }
     var whole = Math.ceil(months);
@@ -509,13 +509,13 @@
     var planMonths = lastPlan ? lastPlan.n : monthsUntil(state.targetDate);
     var diff = planMonths - whole;
     if (Math.abs(diff) <= 0) {
-      whatDelta.textContent = "Right on your target date.";
+      whatDelta.textContent = "On your target date.";
       whatDelta.className = "whatif__delta";
     } else if (diff > 0) {
-      whatDelta.textContent = aheadText(diff) + " sooner than your deadline.";
+      whatDelta.textContent = aheadText(diff) + " earlier than your target.";
       whatDelta.className = "whatif__delta is-faster";
     } else {
-      whatDelta.textContent = aheadText(-diff) + " later than your deadline.";
+      whatDelta.textContent = aheadText(-diff) + " later than your target.";
       whatDelta.className = "whatif__delta is-slower";
     }
   }
@@ -577,17 +577,15 @@
     var n = lastPlan ? lastPlan.n : monthsUntil(state.targetDate);
     var d = dateFromMonths(n);
     var lines = [
-      "MILESTONE — my savings plan",
-      "Goal: " + cap(state.goalName),
+      "Savings plan: " + cap(state.goalName),
       "Target: " + fmtMoney(state.target) + " by " + fmtMonthYear(d),
-      "Starting with: " + fmtMoney(state.start),
-      "Assumed return: " + trimRate(state.annualRate) + "% / year",
-      "→ Set aside " + fmtMoney(lastPlan ? lastPlan.pmt : 0) + " every month (" + n + " months)",
-      "Interest does about " + fmtMoney(lastPlan ? lastPlan.totalInterest : 0) + " of the work.",
-      "Planned with milestone — built on Spacefast."
+      "Starting balance: " + fmtMoney(state.start),
+      "Expected return: " + trimRate(state.annualRate) + "% / year",
+      "Monthly deposit: " + fmtMoney(lastPlan ? lastPlan.pmt : 0) + " for " + n + (n === 1 ? " month" : " months"),
+      "Estimated interest: " + fmtMoney(lastPlan ? lastPlan.totalInterest : 0)
     ];
     var text = lines.join("\n");
-    function done() { flash("Plan copied to clipboard"); copyLabel.textContent = "Copied!"; setTimeout(function () { copyLabel.textContent = "Copy my plan"; }, 1800); }
+    function done() { flash("Plan copied"); copyLabel.textContent = "Plan copied"; setTimeout(function () { copyLabel.textContent = "Copy plan"; }, 1800); }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done, fallbackCopy);
     } else { fallbackCopy(); }
@@ -595,7 +593,7 @@
       var ta = document.createElement("textarea");
       ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
       document.body.appendChild(ta); ta.select();
-      try { document.execCommand("copy"); done(); } catch (e) { flash("Couldn't copy — select and copy manually"); }
+      try { document.execCommand("copy"); done(); } catch (e) { flash("Could not copy plan"); }
       document.body.removeChild(ta);
     }
   }
@@ -659,7 +657,7 @@
         applyRate(4.5);
         elCustomRate.value = "";
         recompute();
-        flash("Reset to a fresh plan");
+        flash("Plan reset");
       }, 0);
     });
 
@@ -669,7 +667,7 @@
       if (lastPlan) { seedWhatIf(lastPlan.pmt); }
       whatRate.value = String(state.annualRate);
       updateWhatIf();
-      flash("Sliders matched to your plan");
+      flash("Matched current plan");
     });
 
     copyBtn.addEventListener("click", copyPlan);

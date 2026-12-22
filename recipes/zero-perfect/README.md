@@ -13,7 +13,7 @@ build step and nothing to install.
 
 ```sh
 cd site
-npx --yes spacefast@0.17.0 dev
+npx --yes spacefast@0.19.0 dev
 ```
 
 Open the address it prints and choose **Open the list**. **Sign in to edit** in the
@@ -34,6 +34,6 @@ admin and sign in as each one in a separate browser profile.
 The add form carries a submission ID. If the response is lost and someone sends
 the form again, the server returns the first result instead of adding a second item.
 
-Publish `site/` with `npx --yes spacefast@0.17.0 publish . --wait`.
+Publish `site/` with `npx --yes spacefast@0.19.0 publish . --wait`.
 
 Live: <https://zero-perfect.view.fast/>

@@ -4,11 +4,9 @@ import { registries } from '../data/wedding';
 
 <section class="section" id="registry">
   <div class="wrap center">
-    <p class="eyebrow">Registry</p>
-    <h2 class="section-title">Your presence is the gift</h2>
+    <h2 class="section-title">Registry</h2>
     <p class="lede">
-      Truly — having you there is everything. But a few people have asked, so if you'd like to give
-      something, here's where to look.
+      No gifts expected. If you would like to send something, we are registered below.
     </p>
   </div>
 
@@ -18,12 +16,7 @@ import { registries } from '../data/wedding';
         <a class="registry__card" href={r.url} target="_blank" rel="noopener">
           <h3>{r.name}</h3>
           <p>{r.note}</p>
-          <span class="registry__link">
-            View registry
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </span>
+          <span class="registry__link">View registry</span>
         </a>
       ))
     }

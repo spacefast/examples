@@ -102,7 +102,7 @@ export default function App() {
               </span>
             </h2>
             <button className="btn btn--ghost" onClick={() => setEditing("new")}>
-              + New habit
+              Add habit
             </button>
           </div>
 
@@ -110,7 +110,7 @@ export default function App() {
             <div className="empty">
               <p>No habits yet.</p>
               <button className="btn btn--primary" onClick={() => setEditing("new")}>
-                Add your first habit
+                Add habit
               </button>
             </div>
           ) : (
@@ -130,13 +130,7 @@ export default function App() {
         </section>
 
         <footer className="app__footer">
-          <p>
-            Tally keeps everything in your browser — no account, no cloud.{" "}
-            <a href="https://spacefast.com" target="_blank" rel="noreferrer">
-              Published with Spacefast
-            </a>
-            .
-          </p>
+          <p>Saved in this browser only.</p>
         </footer>
       </main>
 

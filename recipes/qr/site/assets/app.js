@@ -80,7 +80,7 @@
       }
     } catch (e) {
       box.innerHTML =
-        '<span class="qr__pending">Couldn’t draw the code — copy the link below.</span>';
+        '<span class="qr__pending">Could not generate the QR code. Copy the link below.</span>';
     }
   }
 
@@ -95,7 +95,7 @@
         toast("Code " + code + " copied");
         setTimeout(function () { chip.classList.remove("is-copied"); }, 1400);
       }).catch(function () {
-        toast("Couldn’t copy — code is " + code);
+        toast("Could not copy. Use code " + code);
       });
     });
   }
@@ -107,7 +107,7 @@
     if (!btn) return;
     btn.addEventListener("click", function () {
       copyText(SHARE_URL).then(function () {
-        if (label) label.textContent = "Link copied!";
+        if (label) label.textContent = "Link copied";
         btn.classList.add("is-copied");
         toast("Link copied to clipboard");
         setTimeout(function () {
@@ -115,7 +115,7 @@
           btn.classList.remove("is-copied");
         }, 1600);
       }).catch(function () {
-        toast("Couldn’t copy the link");
+        toast("Could not copy the link");
       });
     });
   }

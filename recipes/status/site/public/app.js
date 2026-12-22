@@ -8,7 +8,7 @@
   var COMPONENTS = [
     {
       name: "API",
-      desc: "REST & GraphQL endpoints · api.northwindapi.com",
+      desc: "REST and GraphQL endpoints (api.northwindapi.com)",
       status: "up",
       seed: 7,
       // sparse real-feeling incidents on specific days (0 = today, counting back)
@@ -16,7 +16,7 @@
     },
     {
       name: "Dashboard",
-      desc: "app.northwindapi.com web console",
+      desc: "Web console (app.northwindapi.com)",
       status: "up",
       seed: 19,
       events: { 19: "degraded" }
@@ -30,14 +30,14 @@
     },
     {
       name: "CDN",
-      desc: "Static assets & file downloads",
+      desc: "Static assets and file downloads",
       status: "up",
       seed: 31,
       events: {}
     },
     {
       name: "Database",
-      desc: "Primary Postgres cluster · us-east-1",
+      desc: "Primary Postgres cluster (us-east-1)",
       status: "up",
       seed: 11,
       events: { 32: "maint" }
@@ -142,8 +142,8 @@
       hist.cells.forEach(function (c) {
         var cell = el("span", "uptime-cell c-" + c.state);
         var label = c.state === "up"
-          ? dayLabel(c.ago) + " — operational"
-          : dayLabel(c.ago) + " — " + STATUS_LABEL[c.state].toLowerCase();
+          ? dayLabel(c.ago) + ": operational"
+          : dayLabel(c.ago) + ": " + STATUS_LABEL[c.state].toLowerCase();
         cell.title = label;
         bar.appendChild(cell);
       });

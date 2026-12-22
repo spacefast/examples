@@ -58,7 +58,7 @@ export default function HabitCard({
           aria-pressed={done}
           aria-label={done ? `Mark ${habit.name} not done today` : `Mark ${habit.name} done today`}
         >
-          {done ? "✓ Done" : "Mark today"}
+          {done ? "Done" : "Mark done"}
         </button>
       </div>
 
@@ -68,14 +68,13 @@ export default function HabitCard({
           <dd>
             <span className="statrow__num">{cur}</span>
             <span className="statrow__unit">{cur === 1 ? "day" : "days"}</span>
-            {cur >= 3 && <span aria-hidden="true"> 🔥</span>}
           </dd>
         </div>
         <div>
           <dt>Longest</dt>
           <dd>
             <span className="statrow__num">{best}</span>
-            <span className="statrow__unit">days</span>
+            <span className="statrow__unit">{best === 1 ? "day" : "days"}</span>
           </dd>
         </div>
         <div>

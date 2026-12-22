@@ -51,9 +51,7 @@ const initial = post.title.trim().charAt(0).toUpperCase() || 'W';
     <div class="card__meta">
       {post.author.avatar && <img class="avatar" src={post.author.avatar} alt="" width="26" height="26" />}
       <span>{post.author.name}</span>
-      <span class="sep" aria-hidden="true">·</span>
       <time datetime={post.date.toISOString()}>{formatDate(post.date)}</time>
-      <span class="sep" aria-hidden="true">·</span>
       <span>{post.readingMinutes} min read</span>
     </div>
   </div>

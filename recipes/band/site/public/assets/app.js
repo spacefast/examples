@@ -23,19 +23,19 @@
     { month: "Aug", day: "22", city: "Seattle, WA", venue: "The Tractor Tavern", state: "on" },
     { month: "Sep", day: "05", city: "San Francisco, CA", venue: "The Chapel", state: "on" },
     { month: "Sep", day: "12", city: "Denver, CO", venue: "Globe Hall", state: "few" },
-    { month: "Sep", day: "19", city: "Austin, TX", venue: "The Parish · Album release", state: "on" }
+    { month: "Sep", day: "19", city: "Austin, TX", venue: "The Parish, album release", state: "on" }
   ];
 
   var MERCH = [
-    { name: "Low Tide Cathedral — LP", desc: "180g sea-glass green vinyl, gatefold sleeve, hand-numbered.", price: "$32", seed: "tidal-wolves-vinyl",
+    { name: "Low Tide Cathedral LP", desc: "180g sea-glass green vinyl, hand-numbered gatefold sleeve.", price: "$32", seed: "tidal-wolves-vinyl",
       img: "https://images.unsplash.com/photo-1539375665275-f9de415ef9ac?auto=format&fit=crop&w=700&q=80",
-      alt: "A vinyl record half out of its sleeve on a wooden surface" },
-    { name: "Tour Tee — Heather Slate", desc: "Soft cotton tee with the wolf-and-wave crest, 2026 tour dates on the back.", price: "$28", seed: "tidal-wolves-tee",
+      alt: "Close-up of a vinyl record reflecting blue and purple light" },
+    { name: "Tour tee, heather slate", desc: "Cotton tee with the crest on the front and 2026 tour dates on the back.", price: "$28", seed: "tidal-wolves-tee",
       img: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=700&q=80",
-      alt: "A folded grey band t-shirt on a neutral background" },
-    { name: "Coast Tote", desc: "Heavy natural canvas, screen-printed crest. Holds two records and a thermos.", price: "$18", seed: "tidal-wolves-tote",
+      alt: "A plain cotton t-shirt worn in front of a brick wall" },
+    { name: "Coast tote", desc: "Heavy natural canvas with screen-printed crest. Fits two records.", price: "$18", seed: "tidal-wolves-tote",
       img: "https://images.unsplash.com/photo-1597484661643-2f5fef640dd1?auto=format&fit=crop&w=700&q=80",
-      alt: "A natural canvas tote bag hanging on a hook" }
+      alt: "Assorted craft tools and supplies arranged on a dark table" }
   ];
 
   function $(sel, ctx) { return (ctx || document).querySelector(sel); }
@@ -64,7 +64,7 @@
       '<span class="track__num">' + (i + 1) + "</span>" +
       '<span class="track__title">' + t.title + "</span>" +
       (t.tag ? '<span class="track__tag">' + t.tag + "</span>" : "<span></span>") +
-      '<span class="track__dur" aria-hidden="true">—:—</span>';
+      '<span class="track__dur" aria-hidden="true">--:--</span>';
     li.addEventListener("click", function () { selectTrack(i, true); });
     li.addEventListener("keydown", function (e) {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectTrack(i, true); }
@@ -85,7 +85,7 @@
     if (s.state === "soldout") {
       cta = '<span class="show__soldout">Sold out</span>';
     } else if (s.state === "few") {
-      cta = '<a class="btn btn--solid show__few" href="' + hold + '">Few left: email to hold</a>';
+      cta = '<a class="btn btn--solid show__few" href="' + hold + '">Few left, email to hold</a>';
     } else {
       cta = '<a class="btn btn--ghost" href="' + hold + '">Email for tickets</a>';
     }
@@ -244,7 +244,7 @@
 
   try {
     var saved = localStorage.getItem(STORE_KEY);
-    if (saved) showStatus("You're already on the list, " + saved + ". See you on the coast. 🌊", true);
+    if (saved) showStatus("You're on the mailing list, " + saved + ".", true);
   } catch (e) {}
 
   form.addEventListener("submit", function (e) {
@@ -252,13 +252,13 @@
     var name = $("#ml-name").value.trim();
     var email = $("#ml-email").value.trim();
     var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-    if (!name) { showStatus("What should we call you?", false); $("#ml-name").focus(); return; }
-    if (!emailOk) { showStatus("That email doesn't look right — mind checking it?", false); $("#ml-email").focus(); return; }
+    if (!name) { showStatus("Enter your first name.", false); $("#ml-name").focus(); return; }
+    if (!emailOk) { showStatus("Enter a valid email address.", false); $("#ml-email").focus(); return; }
     showStatus("", true);
     saveReply(form, { name: name, email: email }).then(function (saved) {
       if (!saved) return;
       try { localStorage.setItem(STORE_KEY, name); } catch (e) {}
-      showStatus("You're on the list, " + name + ". Welcome to the pack. 🐺", true);
+      showStatus("Added to the mailing list, " + name + ".", true);
       form.reset();
     });
   });

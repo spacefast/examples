@@ -25,12 +25,12 @@ export default async function Moderate({ search: params }: PageProps<"moderate",
     <main className="moderate">
       <header>
         <h1>Comments</h1>
-        <a href="/">Back to the blog</a>
+        <a href="/">Back to Marginalia</a>
       </header>
       {hide.error && <p role="alert">{hide.error.message}</p>}
       {remove.error && <p role="alert">{remove.error.message}</p>}
       <Live id="comments">
-        {rows.length === 0 && <p>No comments here yet. New ones appear as they arrive.</p>}
+        {rows.length === 0 && <p>No comments yet.</p>}
         <ul>
           {rows.map((row) => (
             <li key={row.id}>

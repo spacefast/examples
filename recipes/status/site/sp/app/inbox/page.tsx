@@ -15,13 +15,14 @@ export default async function Inbox() {
         <a href="/inbox/export">Download CSV</a>
       </header>
       <Live id="replies">
-        {rows.length === 0 && <p>Nothing here yet. New replies appear as they arrive.</p>}
-        {rows.length === 100 && <p>Showing the newest 100. The CSV has every reply.</p>}
+        {rows.length === 0 && <p>No status subscribers yet. New addresses appear here as they arrive.</p>}
+        {rows.length === 100 && <p>Showing the newest 100. The CSV has every subscriber.</p>}
         <ul>
           {rows.map((row) => (
             <li key={row.id}>
               <dl>
                 <div><dt>Email</dt><dd>{row.email}</dd></div>
+                <div><dt>Received</dt><dd>{row.createdAt} UTC</dd></div>
               </dl>
             </li>
           ))}

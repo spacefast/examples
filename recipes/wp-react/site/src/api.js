@@ -20,7 +20,7 @@ function readerError(error) {
     return new Error("The WordPress site returned unreadable JSON.");
   if (error instanceof TypeError) {
     return new Error(
-      "Couldn’t load stories. Check that the site allows public WordPress requests from this browser.",
+      "Couldn’t load stories. Check your connection and try again.",
     );
   }
   return error;

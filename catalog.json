@@ -10,7 +10,7 @@
       "files": [
         {
           "path": "sp/actions.ts",
-          "sha256": "b0088abce8c73da2af8d48310e3ae6f7609896348375a02c1a0f8a790fae9543"
+          "sha256": "aaaff6fc7cfb3a046a62976311f5bb199863f090ad0450e5479bf4cf1cb433fd"
         },
         {
           "path": "sp/app/page.tsx",
@@ -72,7 +72,7 @@
         },
         {
           "path": "sp/components/Board.tsx",
-          "sha256": "fa108da9f79fd4cb6d6cb89fd2fc7463ee395a3af11ec65373506b659d68e03c"
+          "sha256": "f848fcd5f296366bd34871a67490120494628a1f2de8af55a6c7661460ee4b16"
         },
         {
           "path": "sp/schema.ts",
@@ -154,7 +154,7 @@
         },
         {
           "path": "sp/app/products/[slug]/page.tsx",
-          "sha256": "90b8271a8ccca719823db5ac4d619354f4d68df95b759c26d00bc05f131d6513"
+          "sha256": "387034aa55480607cd5bf4ee349a895186fac5fd5ad190dc9cb14ddb1560ed5d"
         },
         {
           "path": "sp/schema.ts",
@@ -209,11 +209,11 @@
         },
         {
           "path": "sp/app/contact/page.tsx",
-          "sha256": "b40f7ca5e3ad991c2f97b5794a7e89f4bdc983c5692fa677c45232a1696cba68"
+          "sha256": "125d86125082f2fdecfac0acaba0472256f22b01f3ef92129f41c1fdb3eb8d49"
         },
         {
           "path": "sp/contact.ts",
-          "sha256": "fcee1bc7e11887137a5264c356437c7d87d501981cd310000c30b64bc339cad9"
+          "sha256": "d9c3ed3c4247d9dbd34d1caba603b36fcb81d9b29009ef97d6f16be444618440"
         }
       ]
     },
@@ -242,7 +242,7 @@
         },
         {
           "path": "sp/app/shop/[...path]/page.tsx",
-          "sha256": "8e7ecab001f09c94fb5cf92dcfe66af5c2fb074c7d7e8cc3a5f0056d30e392fb"
+          "sha256": "66e4e3546f439db71402d8e56c95481e5fc555ed0e18a6c19c31b76f04a883f0"
         },
         {
           "path": "sp/shop.ts",

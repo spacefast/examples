@@ -9,11 +9,11 @@ function cell(value: string) {
 }
 
 export async function GET(_request: RouteRequest, { db }: RouteCtx) {
-  const lines = ["Name,Phone,Service,Barber,Preferred time"];
+  const lines = ["Name,Phone,Service,Barber,Preferred time,Received"];
   for (let offset = 0; ; offset += 100) {
     const rows = await db.replies.list({ orderBy: { id: "asc" }, limit: 100, offset });
     for (const row of rows) {
-      lines.push([row.name, row.phone, row.service, row.barber, row.when].map((value) => cell(value ?? "")).join(","));
+      lines.push([row.name, row.phone, row.service, row.barber, row.when, row.createdAt].map((value) => cell(value ?? "")).join(","));
     }
     if (rows.length < 100) break;
   }

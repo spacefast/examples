@@ -5,15 +5,15 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Unfurl — see what your link looks like when you paste it",
-    template: "%s · Unfurl",
+    default: "Unfurl: Preview link cards",
+    template: "%s | Unfurl",
   },
   description:
-    "Paste any URL. The server fetches it, reads its OpenGraph and Twitter-card metadata, and renders the preview card chat apps would show.",
+    "Paste a URL to fetch its Open Graph and Twitter Card metadata and preview how chat apps display it.",
   openGraph: {
-    title: "Unfurl — see what your link looks like when you paste it",
+    title: "Unfurl: Preview link cards",
     description:
-      "Paste any URL. The server fetches it, reads its OpenGraph and Twitter-card metadata, and renders the preview card chat apps would show.",
+      "Paste a URL to fetch its Open Graph and Twitter Card metadata and preview how chat apps display it.",
     type: "website",
   },
 };
@@ -28,28 +28,17 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <div className="glow" aria-hidden="true" />
         <header className="masthead">
           <a className="wordmark" href="/">
-            <span className="wordmark-mark" aria-hidden="true">
-              ↗
-            </span>
             Unfurl
           </a>
-          <p className="masthead-note">
-            Next.js SSR on the <strong>Spacefast Functions</strong> runtime
-          </p>
         </header>
         {children}
         <footer className="footer">
           <p>
-            Built with a Next.js Route Handler, a server-rendered page, and middleware — running on
-            the Spacefast Functions runtime. Static files serve straight off disk; everything else
-            wakes the worker.
+            Fetches Open Graph, Twitter Card, and HTML title tags server-side. Private and
+            link-local addresses are blocked.
           </p>
           <p className="footer-links">
-            <a href="https://spacefast.com/docs/functions">Functions docs</a>
-            <span aria-hidden="true">·</span>
-            <a href="https://spacefast.com/docs/frameworks">Next.js on Spacefast</a>
-            <span aria-hidden="true">·</span>
-            <a href="/api/unfurl?url=https://spacefast.com">Try the API</a>
+            <a href="/api/unfurl?url=https://spacefast.com">Try the JSON API</a>
           </p>
         </footer>
         {/* Shared Spacefast badge. Must stay the last thing in the body. */}

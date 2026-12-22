@@ -2,7 +2,7 @@
 // Submits every recipe form that saves replies, against a real local Space.
 // For each recipe it checks that a failed request shows an error, that a retry
 // stores one private row, that only an editor can read the inbox and CSV,
-// that a click before the scripts load keeps the answers out of the URL,
+// that sending the form without JavaScript keeps the answers out of the URL,
 // and that entries for a public wall stay hidden until an editor shows them.
 //
 //   npm ci --prefix volunteer-roster/test
@@ -106,20 +106,24 @@ async function check(slug, port, browser) {
     if (await radio.count()) await form.locator("label").filter({ has: page.locator('[value="accept"]') }).click();
     await fill(form, email);
 
-    // On a slow connection someone can send the form before its script is there. Some pages carry
-    // their script in the HTML, so replies are blocked too.
-    const early = await context.newPage();
-    await early.route("**/*", (route) => (route.request().resourceType() === "script" ? route.abort() : route.continue()));
-    await early.route(action, (route) => route.abort());
-    await early.goto(home, { waitUntil: "load" });
-    const bare = early.locator("form").filter({ has: early.locator("[type=email], [type=tel], textarea") }).first();
-    if ((await bare.count()) && (await bare.isVisible())) {
-      await fill(bare, email);
-      await bare.locator("[type=submit]").first().click();
-      await early.waitForTimeout(500);
+    // On a slow connection someone can send a form before its script is there.
+    const plain = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
+    const pages = existsSync(path.join(served, "public")) ? path.join(served, "public") : served;
+    for (const file of readdirSync(pages, { recursive: true }).filter((name) => name.endsWith(".html"))) {
+      const early = await plain.newPage();
+      await early.goto(`${origin}/${file}`, { waitUntil: "load" });
+      for (const bare of await early.locator("form").all()) {
+        if (!(await bare.isVisible())) continue;
+        await fill(bare, email);
+        const send = bare.locator("[type=submit], button:not([type])").first();
+        if (await send.count()) await send.click();
+        else await bare.locator("input").first().press("Enter"); // a calculator without a button
+        await early.waitForTimeout(300);
+        assert.equal(new URL(early.url()).search, "", `${file} puts the answers in the URL`);
+      }
+      await early.close();
     }
-    assert.equal(new URL(early.url()).search, "", "The answers ended up in the URL");
-    await early.close();
+    await plain.close();
 
     // Store the reply but lose the response, as a dropped connection would.
     await page.route(action, async (route) => {

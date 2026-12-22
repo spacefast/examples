@@ -30,8 +30,8 @@ page with scope, timeline, pricing tiers, and a working accept/sign button — a
   stamp with the date, a summary and the reference number. Keep it after a refresh, with the price, payments
   and dates it was signed with, even if I edit the proposal later. If the response is lost,
   ask the server whether that signature arrived before showing the form again, sending
-  again or saying it expired. Share that pending signature between tabs, one at a time,
-  and keep its ID until it is confirmed, even if the client changes their answers.
+  again or saying it expired. Keep only the signature's ID in the browser, let tabs
+  take turns, and reuse the ID even if the client changes their answers.
   Save the letter's dates with the signature, and hide the form until the script is ready.
 - After the valid-until date, replace the form with who to contact for an updated proposal.
 

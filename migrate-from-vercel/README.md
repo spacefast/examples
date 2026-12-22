@@ -1,5 +1,7 @@
 # Migrate from Vercel
 
+[Open the live site](https://vercel-migration.space.fast/) or [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fvercel-migration).
+
 Use this example to keep [`vercel.json`](./vercel.json) while moving a static
 site with redirects, a health endpoint, and a scheduled task. For a Next.js
 server with dynamic pages, use the [Next.js example](../nextjs/) instead.

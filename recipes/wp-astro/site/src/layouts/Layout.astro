@@ -25,7 +25,7 @@ const edition = new Date().toLocaleDateString('en-US', {
 ---
 
 <!doctype html>
-<html lang="en" style={`--press:${ACCENT}`}>
+<html lang="en" style={`--press:${ACCENT}`} data-example="wp-astro">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -68,6 +68,5 @@ const edition = new Date().toLocaleDateString('en-US', {
       © {new Date().getFullYear()} {BLOG_TITLE}. Source: <a href={wpSite} target="_blank" rel="noopener">{wpHost}</a>.
     </footer>
 
-    <script src="https://spacefast.com/badge.js" data-example="wp-astro"></script>
   </body>
 </html>

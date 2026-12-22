@@ -43,12 +43,6 @@ with a touch of vanilla JavaScript (no build step, no framework — just an
 - Keep it accessible (semantic HTML, keyboard support for the photo viewer, good contrast,
   respects reduced motion).
 
-**Add this exact line right before `</body>` so the site carries its badge:**
-
-```html
-<script src="https://spacefast.com/badge.js" data-example="menu"></script>
-```
-
 **Publish the finished site to Spacefast**
 
 Put the finished public files in `./dist` with `index.html` at the root.

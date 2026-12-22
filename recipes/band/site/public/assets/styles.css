@@ -96,7 +96,7 @@ button { cursor: pointer; }
 #seek::-moz-range-thumb { width: 12px; height: 30px; border: 0; border-radius: 0; background: var(--green); }
 
 .player.is-docked {
-  position: fixed; z-index: 5; inset: auto 0 0; padding: 6px var(--gutter) max(6px, env(safe-area-inset-bottom));
+  position: fixed; z-index: 5; inset: auto 0 0; padding: 6px var(--gutter) max(62px, env(safe-area-inset-bottom)); /* room for the Space Bar */
   background: var(--paper); border-top: 4px solid var(--green);
 }
 .is-current:has(.is-docked) { padding-bottom: 50px; } /* hold the space it left */

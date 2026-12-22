@@ -1,5 +1,7 @@
 # Gatsby on Spacefast
 
+[Open the live site](https://gatsby-site.space.fast/) or [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fgatsby-site).
+
 Choose Gatsby for a React site whose pages can all be generated at build time.
 This neighborhood guide has a [homepage](./src/pages/index.js), an
 [About page](./src/pages/about.js), and a [custom 404](./src/pages/404.js)

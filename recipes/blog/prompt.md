@@ -54,12 +54,6 @@ feed (run `bun install && bun run build` at the end and confirm `dist/` exists).
 - Keep it accessible (semantic HTML, a skip link, labelled controls, keyboard
   support, good contrast in both themes).
 
-**Add this exact line right before `</body>` so the site carries its badge:**
-
-```html
-<script src="https://spacefast.com/badge.js" data-example="blog"></script>
-```
-
 **Publish the finished site to Spacefast**
 
 Put the finished public files in `./dist` with `index.html` at the root.

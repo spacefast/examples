@@ -1,5 +1,7 @@
 # Ledger docs
 
+[Open the live site](https://docs.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fdocs) or [start from the prompt](./prompt.md).
+
 A multi-page documentation site for **Ledger**, a fictional type-safe reactive store for
 TypeScript. The overview opens on a **live query**: edit the code and the result beside it
 updates, tick a record or insert one and it updates again.

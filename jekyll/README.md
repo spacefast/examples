@@ -1,5 +1,7 @@
 # Jekyll on Spacefast
 
+[Open the live site](https://jekyll-blog.space.fast/) or [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fjekyll-blog).
+
 Choose this example for a Markdown blog with dated posts and Liquid layouts.
 [Small Hours](./index.md) lists the posts in [`_posts/`](./_posts/), using
 [`_layouts/default.html`](./_layouts/default.html) for the navigation and footer.

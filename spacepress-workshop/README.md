@@ -1,5 +1,7 @@
 # Confirm a workshop booking
 
+[Open the live site](https://field-school-bookings.space.fast/) or [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Ffield-school-bookings).
+
 This standalone backend example uses the same setting as the
 [Field School timetable](../astro-with-spacepress/). Run the two projects separately.
 

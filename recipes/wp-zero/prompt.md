@@ -87,12 +87,6 @@ skip anything, choose a sensible default and tell me what you chose:**
 - Search for a real headline, a word that isn't there, and `<script>`.
 - Point the build at an address that doesn't exist and check that it fails.
 
-**Add this exact line right before `</body>` on every page so the site carries its badge:**
-
-```html
-<script src="https://spacefast.com/badge.js" data-example="wp-zero"></script>
-```
-
 **Publish the finished site to Spacefast**
 
 Build the pages into `./dist` with `index.html` at the root, and copy `sp/` and

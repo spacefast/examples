@@ -1,5 +1,7 @@
 # Lumen Analytics: FY2025 Revenue Review
 
+[Open the live site](https://revenue-review.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Frevenue-review) or [start from the prompt](./prompt.md).
+
 A year-end revenue review for a fictional analytics company, laid out like a
 board paper. The ARR bridge fills the first screen as a ledger, with each bar in
 its own row. Choosing a quarter moves the bridge along a fixed axis to where that

@@ -1,5 +1,7 @@
 # The WordPress Dispatch
 
+[Open the live site](https://wp-astro.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fwp-astro) or [start from the prompt](./prompt.md).
+
 Use an existing public WordPress site as the newsroom for a static Astro
 newspaper. The demo reads [WordPress.org News](https://wordpress.org/news/).
 The home page and each article are ordinary HTML on Spacefast.

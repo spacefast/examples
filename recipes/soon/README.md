@@ -1,5 +1,7 @@
 # Soon by Northpeak
 
+[Open the live site](https://soon.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fsoon) or [start from the prompt](./prompt.md).
+
 A single-screen "coming soon" page for a fictional metrics tool, built as a no-build-step
 vanilla-JS app. A mountain stands in front of a sky that depends on the launch date: night
 months out, dawn as the days run down, daylight on launch day. The days left are the largest

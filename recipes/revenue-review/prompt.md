@@ -57,12 +57,6 @@ forecast — as a **Vite + React app**.
   contrast, signs as well as colors, and no moving bars with
   `prefers-reduced-motion`. It should also print.
 
-**Add this exact line right before `</body>` so the site carries its badge:**
-
-```html
-<script src="https://spacefast.com/badge.js" data-example="revenue-review"></script>
-```
-
 **Publish the finished site to Spacefast**
 
 Put the finished public files in `./dist` with `index.html` at the root.

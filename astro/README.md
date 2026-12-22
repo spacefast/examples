@@ -1,5 +1,7 @@
 # Early Birds · Static Astro
 
+[Open the live site](https://early-birds.space.fast/) or [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fearly-birds).
+
 A pocket guide with original SVG illustrations, a route for each bird and no
 browser JavaScript. Use Node.js 24. The commands below run the
 [Spacefast CLI](https://spacefast.com/docs/cli/) with `npx`.

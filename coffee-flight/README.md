@@ -1,5 +1,7 @@
 # Coffee Flight
 
+[Open the live site](https://coffee-flight.space.fast/) or [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fcoffee-flight).
+
 Run a blind coffee tasting at one table. Spacefast serves each flight at its
 own address. The host sets up the cups, then hands the same device to the
 taster. The browser keeps the notes and scores.

@@ -1,5 +1,7 @@
 # Live dashboard through a connector
 
+[Open the live site](https://live-rates.space.fast/) or [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Flive-rates).
+
 Choose this example for a static dashboard that shares one team connection
 across visitors. It reads euro exchange rates from the Space’s own
 `/__spacefast/connectors/rates/<tool>` route. Spacefast calls the upstream

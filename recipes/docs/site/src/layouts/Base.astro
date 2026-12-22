@@ -13,7 +13,7 @@ const fullTitle = title === 'Overview' ? `${site.name}: ${site.tagline}` : `${ti
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-example="docs">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -46,6 +46,5 @@ const fullTitle = title === 'Overview' ? `${site.name}: ${site.tagline}` : `${ti
     <slot />
     <Search />
 
-    <script src="https://spacefast.com/badge.js" data-example="docs"></script>
   </body>
 </html>

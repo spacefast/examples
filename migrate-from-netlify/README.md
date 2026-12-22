@@ -1,5 +1,7 @@
 # Migrate a full Netlify project
 
+[Open the live site](https://netlify-migration.space.fast/) or [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fnetlify-migration).
+
 Choose this example for a site that uses Netlify Functions, forms, or
 scheduled jobs. Compare the [original handlers](./netlify/functions/) with
 their [Spacefast ports](./spacefast/functions/) while keeping

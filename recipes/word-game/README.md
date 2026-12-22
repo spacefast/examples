@@ -1,5 +1,7 @@
 # Lexicle
 
+[Open the live site](https://word-game.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fword-game) or [start from the prompt](./prompt.md).
+
 A daily five-letter word game. You write in one huge row just above the keyboard, and
 finished guesses shrink and stack over it. A blue square marks the right letter in the
 right spot, an orange circle the right letter in a different spot, so color is never the

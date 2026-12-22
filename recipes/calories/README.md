@@ -1,5 +1,7 @@
 # Plateful
 
+[Open the live site](https://calories.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fcalories) or [start from the prompt](./prompt.md).
+
 A food diary drawn as a plate. Each food you log becomes a slice as wide as its
 share of the day's calorie goal, coloured by meal, so the empty part of the plate is
 what you have left. Below it are the calories remaining and protein, carbs and fat

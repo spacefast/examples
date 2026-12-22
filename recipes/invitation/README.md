@@ -1,5 +1,7 @@
 # Maya & Daniel
 
+[Open the live site](https://invitation.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Finvitation) or [start from the prompt](./prompt.md).
+
 A wedding invitation for a Sonoma vineyard celebration, built as a small static Astro
 project. It arrives as a folded card with a drawn vine on the cover, then swings open to
 the invitation on the left and the RSVP on the right. Accepting reveals the guest count,

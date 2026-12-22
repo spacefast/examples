@@ -1,5 +1,7 @@
 # Maple Street Community Garden
 
+[Open the live site](https://garden.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fgarden) or [start from the prompt](./prompt.md).
+
 A single-page site for **Maple Street Community Garden**, a fictional volunteer-run
 garden in Rosewood. It opens on a plan of the 48 raised beds, seen from above. Taken
 beds show their crops. Open and seasonal beds are buttons, and choosing one fills in the

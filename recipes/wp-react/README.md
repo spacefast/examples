@@ -1,5 +1,7 @@
 # The Reading Room, React with WordPress
 
+[Open the live site](https://wp-react.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fwp-react) or [start from the prompt](./prompt.md).
+
 Use the Spacefast WordPress SDK to read a public WordPress site in the
 browser. A reading queue sits on the left and the open story on the right, one at
 a time on phones. Readers can search the archive, page through results, open a
@@ -47,5 +49,4 @@ npm run preview
 ```
 
 Tests use local responses with the real SDK. Vite copies
-[the fallback rule](site/public/_redirects) and the shared badge reference
-into `dist/`. Use that directory as the static output on Spacefast.
+[the fallback rule](site/public/_redirects) into `dist/`. Use that directory as the static output on Spacefast.

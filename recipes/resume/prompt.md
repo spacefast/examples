@@ -16,7 +16,7 @@ and no build step, so it opens straight in a browser.
   millimetres and points, and use the *same* CSS rules for the screen sheet and for
   `@media print`, with `@page { margin: 0 }`, so the two always match.
 - A slim bar above the sheet with an email link and a "Print / Save PDF" button that
-  calls `window.print()`. Neither the bar, the background nor the badge prints.
+  calls `window.print()`. Neither the bar nor the background prints.
 - My name set large, role, a one-line summary, and contact details as real links.
 - A two-column grid: section names and dates hang in a narrow left column, and all the
   text shares one left edge.
@@ -35,12 +35,6 @@ and no build step, so it opens straight in a browser.
   invented employers or schools, make sure they aren't real organisations.
 - Keep it accessible (semantic HTML, a skip link, good contrast, visible focus styles,
   keyboard support).
-
-**Add this exact line right before `</body>` so the site carries its badge:**
-
-```html
-<script src="https://spacefast.com/badge.js" data-example="resume"></script>
-```
 
 **Publish the finished site to Spacefast**
 

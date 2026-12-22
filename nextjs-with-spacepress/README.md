@@ -1,5 +1,7 @@
 # Screen Club · Pick Friday’s film
 
+[Open the live site](https://screen-club.space.fast/) or [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fscreen-club).
+
 Run a film club vote with Next.js and a private [Spacefast Table](sp/poll.ts).
 Each browser can change its pick. The organizer can refresh the standings and
 print a tally that shows ties.

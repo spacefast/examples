@@ -1,5 +1,7 @@
 # Driftfield
 
+[Open the live site](https://generative-art.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fgenerative-art) or [start from the prompt](./prompt.md).
+
 A flow-field drawing tool. Hundreds of lines follow a Perlin-noise field and pile up
 into bands of color across the whole window. The page draws a few hundred steps before
 it shows anything, so it opens on a drawing.

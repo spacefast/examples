@@ -1,5 +1,7 @@
 # Mia's 30th
 
+[Open the live site](https://party.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fparty) or [start from the prompt](./prompt.md).
+
 A birthday invite for a fictional rooftop party, built as a static Astro project. Under the
 headline is a dance floor whose tiles spell 30. Every guest who says yes lights one more.
 The RSVP form comes next: accept or decline, guest count, a +1 name when bringing someone, a

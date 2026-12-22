@@ -1,5 +1,7 @@
 # Margins
 
+[Open the live site](https://blog.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fblog) or [start from the prompt](./prompt.md).
+
 A writing and dev blog for a fictional frontend engineer (Mara Ellison), built as
 a real, minimal **Astro** project using Markdown content collections. The
 homepage is typeset like a book's table of contents: each post's title, a dotted

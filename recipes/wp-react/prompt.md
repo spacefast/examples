@@ -56,12 +56,6 @@ to `createWordPressClient({ url })`. Read the posts when the page opens.
 - Build it with Vite (`npm create vite@latest` / `react` template), then
   `npm run build` to produce the static `dist/` you'll publish.
 
-**Add this exact line right before `</body>` in `index.html` so the site carries its badge:**
-
-```html
-<script src="https://spacefast.com/badge.js" data-example="wp-react"></script>
-```
-
 **Publish the finished site to Spacefast**
 
 Put the finished public files in `./dist` with `index.html` at the root.

@@ -1,5 +1,7 @@
 # Prism Breaker
 
+[Open the live site](https://game.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fgame) or [start from the prompt](./prompt.md).
+
 A brick-breaker in a dark room. The ball is the only lamp: its light is white up
 close and splits into a spectrum by distance where it lands on bricks and walls.
 Every paddle hit sends a ring of light up the wall. Bricks show one bar for each hit

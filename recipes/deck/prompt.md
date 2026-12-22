@@ -50,12 +50,6 @@ vanilla-JS app — a single `index.html` plus a small CSS and JS file, with
 - Keep it accessible: real heading levels, AA contrast, full keyboard use, a
   native dialog for help, and no flying object with `prefers-reduced-motion`.
 
-**Add this exact line right before `</body>` so the site carries its badge:**
-
-```html
-<script src="https://spacefast.com/badge.js" data-example="deck"></script>
-```
-
 **Publish the finished site to Spacefast**
 
 Put the finished public files in `./dist` with `index.html` at the root.

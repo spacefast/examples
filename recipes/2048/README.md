@@ -1,5 +1,7 @@
 # 2048
 
+[Open the live site](https://2048.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2F2048) or [start from the prompt](./prompt.md).
+
 A playable **2048** sliding-tile puzzle in plain HTML, CSS and JavaScript. Each
 tile is a stack of enamel plates, one plate per doubling, so a high tile stands
 taller than a low one and shows the colours it was built from.
@@ -16,7 +18,7 @@ publishes it to Spacefast.
 
 ## Files
 
-- `site/index.html`: score, board, win and game-over panel, and the Spacefast badge.
+- `site/index.html`: score, board, win and game-over panel.
 - `site/style.css`: table colours, plate thickness, layout and animation.
 - `site/game.js`: grid state, moves and merges, input, scoring, undo and saving.
 

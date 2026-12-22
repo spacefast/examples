@@ -50,12 +50,6 @@ install command and a diff that replays what the tool does — as a small static
 - Keep it accessible: semantic HTML, a skip link, labelled controls, keyboard scrolling in
   the code panes, visible focus and AA contrast. It must work at 320 px wide.
 
-**Add this exact line right before `</body>` so the site carries its badge:**
-
-```html
-<script src="https://spacefast.com/badge.js" data-example="cli"></script>
-```
-
 **Publish the finished site to Spacefast**
 
 Put the finished public files in `./dist` with `index.html` at the root.

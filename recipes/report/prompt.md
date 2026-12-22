@@ -51,12 +51,6 @@ answer — as an **Astro site** (static, no SSR).
   that the report shows sample data, and don't give figures about real companies
   or products.
 
-**Add this exact line right before `</body>` so the site carries its badge:**
-
-```html
-<script src="https://spacefast.com/badge.js" data-example="report"></script>
-```
-
 **Publish the finished site to Spacefast**
 
 Put the finished public files in `./dist` with `index.html` at the root.

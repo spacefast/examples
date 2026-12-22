@@ -1,10 +1,10 @@
 # Marginalia
 
+[Open the live site](https://astro-zero.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fastro-zero) or [start from the prompt](./prompt.md).
+
 An Astro blog where every post has live comments and emoji reactions, published as
 one Space. Astro renders the essays at build time. Server code in `site/sp/` keeps
 the notes in the margin beside them. A reader's own notes and reactions are highlighted.
-
-Live: <https://astro-zero.view.fast/>
 
 ## Where things are
 

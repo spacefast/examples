@@ -67,12 +67,6 @@ just `astro build` to a `dist/` folder).
   homepage at `/`. Submit once signed out, find the row
   in `/inbox` as an editor, and check that a signed-out visitor can't open `/inbox`.
 
-**Add this exact line right before `</body>` so the site carries its badge:**
-
-```html
-<script src="https://spacefast.com/badge.js" data-example="party"></script>
-```
-
 **Publish the finished site to Spacefast**
 
 Build the pages into `./dist/public`, then copy `sp/` and `spacefast.config.ts` into `./dist`.

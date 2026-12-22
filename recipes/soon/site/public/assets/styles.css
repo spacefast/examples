@@ -97,12 +97,12 @@ button:disabled { background: #a9b1d6; cursor: default; }
 .saved { padding-left: 1.1rem; border-left: 4px solid #ffd2ae; }
 .saved h2 { font-size: 1.35rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1.25; }
 .saved p { margin-top: 0.3rem; color: #c9cee6; overflow-wrap: anywhere; }
-footer { display: flex; flex-wrap: wrap; gap: 0 1.5rem; align-items: center; color: #c9cee6; font-size: 0.95rem; padding-bottom: 5.5rem; } /* room for the Spacefast badge */
+footer { display: flex; flex-wrap: wrap; gap: 0 1.5rem; align-items: center; color: #c9cee6; font-size: 0.95rem; padding-bottom: 5.5rem; } /* room for the Space Bar */
 footer a { display: inline-flex; align-items: center; min-height: 44px; }
 
 @media (min-width: 860px) {
   .ground { grid-template-columns: 1fr minmax(22rem, 30rem); }
-  footer { grid-column: 1 / -1; padding-bottom: 0; }
+  footer { grid-column: 1 / -1; padding-bottom: 0; padding-left: 11rem; }
 }
 @media (max-width: 700px) {
   .sky { --h: clamp(210px, 32svh, 300px); --spread: 28%; --at: 80%; --lower: 100; min-height: max(430px, 58svh); }

@@ -1,5 +1,7 @@
 # Technical planning
 
+[Open the live site](https://technical-plan.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Ftechnical-plan) or [start from the prompt](./prompt.md).
+
 Northstar Sync is a technical plan for adding offline project sync to a fictional
 field-operations product. It opens on a blueprint of the sync path, and a green
 box with the decision being asked for stays beside every section until it reaches

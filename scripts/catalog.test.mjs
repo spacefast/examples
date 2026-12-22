@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { renderCatalog, validFilePath } from "./build-catalog.mjs";
-import { sharedCopies } from "./sync-shared.mjs";
+import { readmes, sharedCopies } from "./sync-shared.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const bun = process.execPath;
@@ -105,6 +105,14 @@ describe("shared recipe code", () => {
   });
 });
 
+describe("example READMEs", () => {
+  test("open with links to the live site, its remix and any prompt", async () => {
+    for (const [file, text] of await readmes()) {
+      expect(await Bun.file(path.join(root, file)).text(), `${file}: run bun scripts/sync-shared.mjs`).toBe(text);
+    }
+  });
+});
+
 describe("canonical recipe catalog", () => {
   test("builds a recipe feed containing Technical planning", async () => {
     expect(manifestBuild.exitCode).toBe(0);
@@ -117,7 +125,7 @@ describe("canonical recipe catalog", () => {
       }),
     );
     for (const recipe of manifest) {
-      expect(recipe.prompt, recipe.slug).toContain(`data-example="${recipe.slug}"`);
+      expect(recipe.prompt, recipe.slug).not.toContain("badge.js");
     }
   });
 
@@ -143,7 +151,7 @@ describe("canonical recipe catalog", () => {
     expect(document.get('a[href="./manifest.json"]')?.[0]?.text).toBe("manifest.json");
   });
 
-  test("validates published outputs during the badge compatibility rollout", async () => {
+  test("accepts pages that carry their example marker and leave Remix to the Space Bar", async () => {
     const legacy = Bun.spawn({
       cmd: [bun, "scripts/validate-publish-dir.mjs", "status", "recipes/status/site"],
       cwd: root,
@@ -196,11 +204,10 @@ describe("Technical planning recipe output", () => {
       "#decisions dt",
       "#open-questions li",
       "#review-checklist li",
-      'script[src="https://spacefast.com/badge.js"][data-example="technical-plan"]',
     ];
     const document = await inspectHtml(html, selectors);
 
-    expect(document.get("html")?.[0]?.attributes.lang).toBe("en");
+    expect(document.get("html")?.[0]?.attributes).toEqual({ lang: "en", "data-example": "technical-plan" });
     expect(document.get("title")?.[0]?.text).toBe("Northstar Sync: offline project sync");
     expect(document.get("meta[name=viewport]")?.length).toBe(1);
     expect(document.get("main h1")?.[0]?.text).toContain("project sync");
@@ -226,10 +233,5 @@ describe("Technical planning recipe output", () => {
     );
     expect(document.get("#open-questions li")?.length).toBeGreaterThanOrEqual(3);
     expect(document.get("#review-checklist li")?.length).toBeGreaterThanOrEqual(4);
-    expect(
-      document.get(
-        'script[src="https://spacefast.com/badge.js"][data-example="technical-plan"]',
-      )?.length,
-    ).toBe(1);
   });
 });

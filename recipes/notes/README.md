@@ -1,5 +1,7 @@
 # Glasshouse
 
+[Open the live site](https://notes.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fnotes) or [start from the prompt](./prompt.md).
+
 A **digital garden**, a personal site of interlinked notes that grow over time,
 built as a real Astro project (`site/`) that compiles to static HTML with no server
 or database. The home page is the link graph, drawn as a glasshouse in

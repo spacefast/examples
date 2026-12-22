@@ -19,6 +19,3 @@ export const ACCENT = "#a8321f";
 
 /** How many posts to pull at build time. WordPress caps `per_page` at 100. */
 export const POST_LIMIT = 18;
-
-/** The recipe slug, for the shared Spacefast badge. */
-export const BADGE_SLUG = "wp-zero";

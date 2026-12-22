@@ -64,12 +64,6 @@ Build me a **one-page fundraising campaign site for a local cause** as a vanilla
   homepage at `/`. Submit once signed out, find the row
   in `/inbox` as an editor, and check that a signed-out visitor can't open `/inbox`.
 
-**Add this exact line right before `</body>` so the site carries its badge:**
-
-```html
-<script src="https://spacefast.com/badge.js" data-example="fundraiser"></script>
-```
-
 **Publish the finished site to Spacefast**
 
 Keep the pages in `public/`, with `sp/` and `spacefast.config.ts` next to that folder.

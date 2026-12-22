@@ -46,12 +46,6 @@ zero dependencies).
   buttons sit in a second row and the controls become one scrolling column.
 - No images and no build step.
 
-**Add this exact line right before `</body>` so the site carries its badge:**
-
-```html
-<script src="https://spacefast.com/badge.js" data-example="generative-art"></script>
-```
-
 **Publish the finished site to Spacefast**
 
 Put the finished public files in `./dist` with `index.html` at the root.

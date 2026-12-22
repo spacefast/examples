@@ -1,5 +1,7 @@
 # Drift
 
+[Open the live site](https://cli.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fcli) or [start from the prompt](./prompt.md).
+
 A homepage for a fictional open-source developer tool, *Drift*, a database-migration CLI,
 built as a small static **Astro** project. It is designed like a code review: paper white,
 with diff green and diff red as the only colours. Under the headline and a working

@@ -1,5 +1,7 @@
 # Migrate from Cloudflare Pages
 
+[Open the live site](https://pages-migration.space.fast/) or [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fpages-migration).
+
 Choose this example for a static Pages site with Wrangler build settings
 and existing routing files. You can keep deploying to Cloudflare during
 the move. Run these commands from this directory with Node.js 24, npm, and the

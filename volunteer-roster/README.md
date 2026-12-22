@@ -1,5 +1,7 @@
 # Sunday Soup Club
 
+[Open the live site](https://soup-club.space.fast/) or [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fsoup-club).
+
 Share the jobs at a neighborhood lunch. Each volunteer picks an open shift and
 enters a name or nickname for the organizer. Everyone else sees which jobs are
 filled. Organizers check people in at the kitchen door. The forms work even

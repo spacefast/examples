@@ -14,7 +14,25 @@ recipes/<slug>/
 
 Start with [`TEMPLATE.md`](./TEMPLATE.md) and
 [`meta.example.json`](./meta.example.json). The directory name, metadata slug,
-badge attribute, and default Spacefast space slug must agree.
+default Spacefast space slug and the `data-example` attribute on each page's
+`<html>` element must agree. spacefast.com links to a live example only when
+its page carries that attribute.
+
+## Remix
+
+Every example shows the Space's own **Remix** button, so pages don't draw one.
+The button floats over the bottom left corner. Keep 172 by 64 pixels there
+clear of fixed controls and of anything at the very end of the page. Remix copies the
+source saved in the Space. After an example changes, commit it and save its
+source again.
+
+```sh
+scripts/share-source.sh coffee-flight coffee-flight
+```
+
+The first run makes that folder public to copy, so check it for private files.
+[`spaces.json`](../spaces.json) lists the Space for each example outside `recipes/`.
+The sync command below writes the links at the top of every README.
 
 After changing a recipe title, summary or slug, rebuild the
 [CLI catalog](../catalog.json) and commit it with the recipe. Run the

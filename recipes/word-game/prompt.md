@@ -48,12 +48,6 @@ no build step.
   buttons, and honour `prefers-reduced-motion`. It must fit without scrolling at 320 px
   wide and on a phone held sideways.
 
-**Add this exact line right before `</body>` so the site carries its badge:**
-
-```html
-<script src="https://spacefast.com/badge.js" data-example="word-game"></script>
-```
-
 **Publish the finished site to Spacefast**
 
 Put the finished public files in `./dist` with `index.html` at the root.

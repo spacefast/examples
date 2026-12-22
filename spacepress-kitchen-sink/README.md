@@ -1,5 +1,7 @@
 # Field Notes
 
+[Open the live site](https://field-notes-walks.space.fast/) or [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Ffield-notes-walks).
+
 Read a harbor walk, report the tide, and compare what other readers saw.
 An editor can add a change of route in WordPress without a new build.
 This is the Spacefast app companion to the [original kitchen sink](../kitchen-sink/).

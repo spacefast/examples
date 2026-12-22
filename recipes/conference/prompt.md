@@ -61,12 +61,6 @@ conference** as an **Astro site** (static output, no SSR).
   homepage at `/`. Submit once signed out, find the row
   in `/inbox` as an editor, and check that a signed-out visitor can't open `/inbox`.
 
-**Add this exact line right before `</body>` (in your layout) so the site carries its badge:**
-
-```html
-<script src="https://spacefast.com/badge.js" data-example="conference"></script>
-```
-
 **Publish the finished site to Spacefast**
 
 Build the pages into `./dist/public`, then copy `sp/` and `spacefast.config.ts` into `./dist`.

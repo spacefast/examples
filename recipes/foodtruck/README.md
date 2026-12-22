@@ -1,5 +1,7 @@
 # Kimchi Taco Co.
 
+[Open the live site](https://foodtruck.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Ffoodtruck) or [start from the prompt](./prompt.md).
+
 A site for a Korean-Mexican taco truck that answers one question first: where is it
 today? The first screen is a painted SVG map of the week across Los Angeles, with the
 truck parked at the current stop. The list beside it opens today's hours, address and

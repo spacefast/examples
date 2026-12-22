@@ -1,5 +1,7 @@
 # Blog with custom Spacefast Pages templates
 
+[Open the live site](https://the-margins.space.fast/) or [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fthe-margins).
+
 Choose this example to give Spacefast’s error and sign-in pages the same
 style as a static site. The homepage and [posts](./posts/) are ordinary HTML.
 [System page templates](https://spacefast.com/docs/customization/) control

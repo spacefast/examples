@@ -4,10 +4,8 @@
 // wordpress.ts has already sanitized.
 
 import { reactionKinds } from "../sp/shared";
-import { ACCENT, BADGE_SLUG, SITE_NAME, SITE_TAGLINE } from "./config";
+import { ACCENT, SITE_NAME, SITE_TAGLINE } from "./config";
 import type { Article } from "./wordpress";
-
-const BADGE = `<script src="https://spacefast.com/badge.js" data-example="${BADGE_SLUG}"></script>`;
 
 function escapeHtml(value: string): string {
   return value
@@ -45,7 +43,7 @@ type PageInput = {
 
 function page(input: PageInput): string {
   return `<!doctype html>
-<html lang="en">
+<html lang="en" data-example="wp-zero">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -73,7 +71,6 @@ ${input.body}
       Content belongs to its authors.
     </footer>
     <script type="module" src="/assets/search.js"></script>
-    ${BADGE}
   </body>
 </html>
 `;

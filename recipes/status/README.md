@@ -1,5 +1,7 @@
 # Northwind Status
 
+[Open the live site](https://status.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fstatus) or [start from the prompt](./prompt.md).
+
 A public status page for a fictional developer API, built as a static site with no build step.
 It answers one question first: a very large "Yes." or "No.", worked out from the worst service,
 followed by the sentence that says why. Below it are the active incident as a UTC log, one line

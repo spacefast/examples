@@ -1,5 +1,7 @@
 # Field School · Plan a day of photography
 
+[Open the live site](https://field-school.space.fast/) or [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Ffield-school).
+
 Visitors can search by workshop, tutor or place, save a personal timetable,
 spot clashes and download a calendar. Editors can move a workshop while
 someone is reading the program.

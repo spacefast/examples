@@ -55,12 +55,6 @@ If I skip anything, choose a sensible default and tell me what you chose:**
   focus, descriptive link text, strong contrast, no color-only status signals, and a
   print stylesheet that preserves the plan's structure.
 
-**Add this exact line right before `</body>` so the site carries its badge:**
-
-```html
-<script src="https://spacefast.com/badge.js" data-example="technical-plan"></script>
-```
-
 **Publish the finished site to Spacefast**
 
 Put the finished public files in `./site` with `index.html` at the root.

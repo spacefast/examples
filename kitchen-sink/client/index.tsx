@@ -81,7 +81,7 @@ function SiteHeader() {
 
 function Home() {
   const value = useQuery<HomeData>("home");
-  const data = Array.isArray(value) ? emptyHome : value;
+  const data = !value || Array.isArray(value) ? emptyHome : value;
   const bootstrap = useMutation<[], boolean>("bootstrapBlog");
   const [started, setStarted] = useState(false);
 
@@ -185,7 +185,7 @@ function Article() {
   const location = useLocation();
   const slug = location.pathname.replace(/^\/posts\//, "").split("/")[0] ?? "";
   const value = useQuery<PostData>("post", slug);
-  const data: PostData = Array.isArray(value)
+  const data: PostData = !value || Array.isArray(value)
     ? { post: null, comments: [], reactionCount: 0 }
     : value;
   const react = useMutation<[postSlug: string, kind: string], { created: boolean; kind: string }>(

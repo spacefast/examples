@@ -71,12 +71,6 @@ and [HTTP routes](https://spacefast.com/docs/http-routes) have working code.
   calling the mutation directly. Check that a signed-out visitor can't write at all.
 - Turn JavaScript off and add, edit, finish and delete an item.
 
-**Add this exact line right before `</body>` in `public/index.html` so the site carries its badge:**
-
-```html
-<script src="https://spacefast.com/badge.js" data-example="zero-perfect"></script>
-```
-
 **Publish the finished app to Spacefast**
 
 Keep the landing page and stylesheet in `public/`, with `sp/` and `spacefast.config.ts`

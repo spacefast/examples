@@ -37,8 +37,31 @@ import {
 type Task = KindRow<"tasks">;
 
 export async function loadBuckets(): Promise<TodoBucket[]> {
-  const rows = await db.system.buckets.list({ orderBy: { sortOrder: "asc" }, limit: 200 });
-  return rows.map(toTodoBucket);
+  const buckets: TodoBucket[] = [];
+  const limit = 200;
+  for (let offset = 0; ; offset += limit) {
+    const rows = await db.system.buckets.list({ orderBy: { sortOrder: "asc" }, limit, offset });
+    for (const row of rows) buckets.push(toTodoBucket(row));
+    if (rows.length < limit) return buckets;
+  }
+}
+
+export async function loadVisibleTasks(): Promise<Task[]> {
+  const tasks: Task[] = [];
+  const limit = 250;
+  for (let offset = 0; ; offset += limit) {
+    const rows = await db.tasks.list({ orderBy: { updatedAt: "desc" }, limit, offset });
+    for (const row of rows) tasks.push(row);
+    if (rows.length < limit) return tasks;
+  }
+}
+
+function requireColumn(buckets: TodoBucket[], slug: string): TodoBucket {
+  const bucket = findBucketBySlug(buckets, slug);
+  if (!bucket || bucket.kind !== "status" || bucket.parent === 0) {
+    throw new HttpError(422, "invalid_input", "Choose an existing status column.", "/statusBucket");
+  }
+  return bucket;
 }
 
 // Older compilers omit the seed files. Only fill missing groups and columns.
@@ -235,7 +258,6 @@ export const createTask = mutation(
     const visibility = asVisibility(input.visibility, "private");
     const assigneeId =
       parseOptionalInt(input.assigneeId) ?? (visibility === "team" && ctx.user ? ctx.user.id : null);
-    const statusSlug = asStatusSlug(input.statusBucket, "inbox");
     const scheduledAt = parseDateInputToIso(input.scheduledDate);
     const recurring = parseOptionalInt(input.recurringDays) ?? 0;
     if (recurring < 0 || recurring > 3650) {
@@ -248,8 +270,8 @@ export const createTask = mutation(
     }
 
     const allBuckets = await loadBuckets();
-    const statusBucket = findBucketBySlug(allBuckets, statusSlug) ?? findBucketBySlug(allBuckets, "inbox");
-    let bucketIds: number[] = statusBucket ? [statusBucket.id] : [];
+    const statusBucket = requireColumn(allBuckets, input.statusBucket ?? "inbox");
+    let bucketIds: number[] = [statusBucket.id];
     const paraId = parseOptionalInt(input.paraBucketId);
     if (paraId !== null) {
       bucketIds = appendBucketUnique(bucketIds, paraId);
@@ -298,19 +320,12 @@ export const moveTaskBucket = mutation(
   { access: "authenticated", input: { ...taskIdInput, statusBucket: f.text() } },
   async (_ctx, { id, statusBucket }) => {
     const taskId = requireTaskId(id);
-    const validStatus = asOptionalStatusSlug(statusBucket);
-    if (validStatus === null) {
-      throw new HttpError(422, "invalid_input", "Unknown status bucket.", "/statusBucket");
-    }
     const task = await requireTask(taskId);
-
     const allBuckets = await loadBuckets();
-    const target = findBucketBySlug(allBuckets, validStatus);
-    if (!target) throw new HttpError(404, "not_found", "Status bucket is missing.");
-
+    const target = requireColumn(allBuckets, statusBucket);
     const nextBucketIds = replaceStatusBucket(task.bucketIds, statusBucketIds(allBuckets), target.id);
     await db.tasks.update(task.id, { bucketIds: nextBucketIds, completedAt: null });
-    return { id: task.id, statusBucket: validStatus };
+    return { id: task.id, statusBucket: target.slug };
   },
 );
 
@@ -489,25 +504,15 @@ export const updateTask = mutation(
     const visibility = asVisibility(input.visibility, existing.visibility);
     const assigneeId =
       input.assigneeId !== undefined ? parseOptionalInt(input.assigneeId) : existing.assigneeId;
-    const statusSlug = asStatusSlug(input.statusBucket, "inbox");
     const allBuckets = await loadBuckets();
-    const statusBucket = findBucketBySlug(allBuckets, statusSlug);
     const statusIds = statusBucketIds(allBuckets);
-
-    let nextBucketIds: number[] = [];
-    if (input.paraBucketIds !== undefined) {
-      const chosenPara = parseIdCsv(input.paraBucketIds);
-      for (const id of chosenPara) {
-        if (!statusIds.includes(id)) nextBucketIds.push(id);
-      }
-      if (statusBucket) nextBucketIds = [statusBucket.id, ...nextBucketIds];
-    } else {
-      nextBucketIds = replaceStatusBucket(
-        existing.bucketIds,
-        statusIds,
-        statusBucket ? statusBucket.id : null,
-      );
-    }
+    const chosenIds =
+      input.paraBucketIds !== undefined ? parseIdCsv(input.paraBucketIds) : existing.bucketIds;
+    const columnId =
+      input.statusBucket !== undefined
+        ? requireColumn(allBuckets, input.statusBucket).id
+        : (existing.bucketIds.find((id) => statusIds.includes(id)) ?? null);
+    const nextBucketIds = replaceStatusBucket(chosenIds, statusIds, columnId);
 
     const scheduledAt = parseDateInputToIso(input.scheduledDate);
     const pendingBucket = asOptionalStatusSlug(input.pendingBucket);
@@ -584,7 +589,7 @@ export const openTasksForAdmin = query({ access: "authenticated" }, async () => 
 });
 
 export const todoMetrics = query({ access: "authenticated" }, async () => {
-  const rows = await db.tasks.list({ limit: 250 });
+  const rows = await loadVisibleTasks();
   return computeTodoViewCounts(rows.map(toTodoTask), await loadBuckets());
 });
 

@@ -77,7 +77,7 @@ export default async function TaskDetailPage({ params, db }: PageProps) {
           {assignedBuckets.map((bucket) => (
             <Link
               key={bucket.id}
-              href={bucket.kind === "status" ? `/?view=${bucket.slug}` : `/?bucket=${bucket.slug}`}
+              href={`/?bucket=${encodeURIComponent(bucket.slug)}${item.completedAt ? "&view=done" : ""}`}
               className="chip"
             >
               {decodeWpText(bucket.name)}

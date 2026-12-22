@@ -2,7 +2,7 @@ import "./todo.css";
 export const template = "blank";
 
 import { commentCountFor } from "../lib/comments";
-import { f, type KindRow } from "spacepress";
+import { f } from "spacepress";
 import type { PageProps } from "./$types";
 import {
   get_current_user_id,
@@ -54,6 +54,7 @@ import {
   createTask,
   deleteTask,
   loadBuckets,
+  loadVisibleTasks,
   moveTaskBucket,
   moveTaskColumn,
   snoozeTask,
@@ -98,7 +99,7 @@ function resolveUserLabel(userId: number | null): { name: string; initials: stri
   return { name: data.display_name, initials: userInitials(data.display_name) };
 }
 
-export default async function TodoWorkspacePage({ search: filters, db }: PageProps<typeof search>) {
+export default async function TodoWorkspacePage({ search: filters, db, user }: PageProps<typeof search>) {
   const activeView: TodoView = asTodoView(filters.view);
   const activeBucketSlug = filters.bucket && filters.bucket.trim() !== "" ? filters.bucket.trim() : null;
   const queryText = filters.q && filters.q.trim() !== "" ? filters.q.trim() : null;
@@ -151,13 +152,7 @@ export default async function TodoWorkspacePage({ search: filters, db }: PagePro
       </main>
     );
   }
-  const PAGE_SIZE = 250;
-  const rawTasks: KindRow<"tasks">[] = [];
-  for (let offset = 0; ; offset += PAGE_SIZE) {
-    const batch = await db.tasks.list({ orderBy: { updatedAt: "desc" }, limit: PAGE_SIZE, offset });
-    for (const row of batch) rawTasks.push(row);
-    if (batch.length < PAGE_SIZE) break;
-  }
+  const rawTasks = await loadVisibleTasks();
   const allTasks: TodoTask[] = rawTasks.map(toTodoTask);
 
   const counts = computeTodoViewCounts(allTasks, allBuckets);
@@ -227,6 +222,8 @@ export default async function TodoWorkspacePage({ search: filters, db }: PagePro
     ? (allBuckets.find((b) => b.slug === activeBucketSlug) ?? null)
     : null;
   const meta = viewMeta(activeView);
+  const defaultStatus =
+    activeBucket && activeBucket.kind === "status" ? activeBucket.slug : meta.defaultStatus;
   const headerTitle = activeBucket
     ? activeBucket.name
     : activeLayout === "board" && boardScopeView === "all"
@@ -570,18 +567,11 @@ export default async function TodoWorkspacePage({ search: filters, db }: PagePro
           <div className="quick-add__controls">
             <div className="quick-add__meta">
               <select name="statusBucket" className="field-select" aria-label="Status bucket">
-                <option value="inbox" selected={meta.defaultStatus === "inbox"}>
-                  Inbox
-                </option>
-                <option value="now" selected={meta.defaultStatus === "now"}>
-                  Now
-                </option>
-                <option value="follow-up" selected={meta.defaultStatus === "follow-up"}>
-                  Follow-up
-                </option>
-                <option value="later" selected={meta.defaultStatus === "later"}>
-                  Later
-                </option>
+                {statusBuckets.map((bucket) => (
+                  <option key={bucket.id} value={bucket.slug} selected={defaultStatus === bucket.slug}>
+                    {bucket.name}
+                  </option>
+                ))}
               </select>
               <select name="priority" className="field-select" aria-label="Priority">
                 <option value="none" selected>
@@ -1013,10 +1003,12 @@ export default async function TodoWorkspacePage({ search: filters, db }: PagePro
                   <button className="btn btn--subtle btn--xs">Snooze +7d</button>
                 </form>
               )}
-              <form action={deleteTask} className="inline-form">
-                <input type="hidden" name="id" value={selectedTask.id} />
-                <button className="btn btn--danger btn--xs">Trash</button>
-              </form>
+              {(user?.role === "admin" || selectedTask.ownerId === currentUserId) && (
+                <form action={deleteTask} className="inline-form">
+                  <input type="hidden" name="id" value={selectedTask.id} />
+                  <button className="btn btn--danger btn--xs">Trash</button>
+                </form>
+              )}
             </div>
 
             {/* Interactive Subtask Checklist Island */}
@@ -1073,18 +1065,11 @@ export default async function TodoWorkspacePage({ search: filters, db }: PagePro
                     Status bucket
                   </label>
                   <select id="edit-status" name="statusBucket" className="field-select">
-                    <option value="inbox" selected={selectedStatus === "inbox"}>
-                      Inbox
-                    </option>
-                    <option value="now" selected={selectedStatus === "now"}>
-                      Now
-                    </option>
-                    <option value="follow-up" selected={selectedStatus === "follow-up"}>
-                      Follow-up
-                    </option>
-                    <option value="later" selected={selectedStatus === "later"}>
-                      Later
-                    </option>
+                    {statusBuckets.map((bucket) => (
+                      <option key={bucket.id} value={bucket.slug} selected={selectedStatus === bucket.slug}>
+                        {bucket.name}
+                      </option>
+                    ))}
                   </select>
                 </div>
                 <div className="inspector__field">

@@ -36,7 +36,7 @@ Adapted from the MIT-licensed [Todo app](https://github.com/spacefast/spacepress
 
 ## Check the app in Chromium
 
-With `sf dev` running, replace `PORT` with its local port. The test leaves one new private task in your local database. Pass `--expect-seed` after the port on a fresh site to check that the columns loaded automatically. Without that flag the test can set up the board on older versions. It checks the task link as a signed-out visitor and verifies that a move on the board also changes the list.
+With `sf dev` running, replace `PORT` with its local port. The test leaves one new private task in your local database. It checks keyboard shortcuts and holds a checklist request open to verify the input stays read-only until the save finishes. Pass `--expect-seed` after the port on a fresh site to check that the columns loaded automatically. Without that flag the test can set up the board on older versions. It checks the task link as a signed-out visitor and verifies that a move on the board also changes the list.
 
 ```sh
 pnpm --dir tests add -D @playwright/test
@@ -44,7 +44,7 @@ pnpm --dir tests exec playwright install chromium
 node tests/smoke-todo.mjs PORT
 ```
 
-For the cross-account check, use a disposable local Studio site. This command adds two subscribers with random passwords and leaves their test data on that site. It verifies that completing someone else’s shared task neither exposes their private dependent nor transfers ownership of their recurring task.
+For the cross-account check, use a disposable local Studio site. This command adds two subscribers with random passwords and leaves their test data on that site. It checks who can trash a shared task, then verifies that completing it keeps the dependent task private and the recurring task with its owner. It also creates a custom column, adds a card and follows its status link after an edit.
 
 ```sh
 node tests/shared-tasks.mjs PORT

@@ -91,6 +91,7 @@ export function TodoShortcuts({ hasInspector }: { hasInspector: boolean }) {
     }
 
     if (event.key === "Enter" && shortcutState.activeIndex >= 0) {
+      if (target?.closest("button, a, summary, [role=button], [role=link]")) return;
       const row = rows[shortcutState.activeIndex];
       const link = row?.querySelector<HTMLAnchorElement>(".task-row__title");
       if (link) {

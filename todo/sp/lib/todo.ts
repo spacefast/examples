@@ -349,12 +349,11 @@ export function statusBucketIds(buckets: TodoBucket[]): number[] {
   return bucketIdsForKind(buckets, "status");
 }
 
-export function taskStatusSlug(task: TodoTask, buckets: TodoBucket[]): TodoStatusSlug | null {
+export function taskStatusSlug(task: TodoTask, buckets: TodoBucket[]): string | null {
   for (const bucketId of task.bucketIds) {
     for (const bucket of buckets) {
-      if (bucket.id === bucketId && bucket.kind === "status") {
-        const slug = asOptionalStatusSlug(bucket.slug);
-        if (slug !== null) return slug;
+      if (bucket.id === bucketId && bucket.kind === "status" && bucket.parent > 0) {
+        return bucket.slug;
       }
     }
   }

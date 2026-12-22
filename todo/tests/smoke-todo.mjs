@@ -37,10 +37,35 @@ try {
   await editor.locator("#quick-add-title").fill(title);
   assert.equal(await editor.getByLabel("Visibility", { exact: true }).inputValue(), "private");
   await editor.getByRole("button", { name: "Add task", exact: true }).click();
+  await editor.getByText(title, { exact: true }).first().waitFor();
+  await editor.keyboard.press("j");
+  const help = editor.getByRole("button", { name: /Shortcuts/ });
+  await help.press("Enter");
+  await editor.getByRole("dialog", { name: "Keyboard shortcuts" }).waitFor();
+  await editor.keyboard.press("Escape");
   await editor.getByText(title, { exact: true }).first().click();
   const input = editor.getByPlaceholder("Add a subtask…");
   await input.fill(subtask);
+  const endpoint = "**/abilities/todo/add-checklist-item/run*";
+  const request = editor.waitForRequest(endpoint);
+  const release = Promise.withResolvers();
+  await editor.route(
+    endpoint,
+    async (route) => {
+      await release.promise;
+      await route.continue();
+    },
+    { times: 1 },
+  );
   await input.press("Enter");
+  await request;
+  try {
+    await editor.locator(".checklist-add__input[readonly]").waitFor();
+  } finally {
+    release.resolve();
+  }
+  await editor.getByRole("button", { name: subtask, exact: true }).waitFor();
+  assert.equal(await input.isEditable(), true);
   await editor.getByRole("button", { name: subtask, exact: true }).click();
   await editor.getByRole("button", { name: subtask, pressed: true, exact: true }).waitFor();
   await editor.getByRole("link", { name: "Full page" }).click();

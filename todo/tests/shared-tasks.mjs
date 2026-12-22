@@ -133,6 +133,16 @@ try {
       seed.recurringDays === 7,
     "starting state",
   );
+  step = "trash permissions";
+  for (const [tab, allowed] of [
+    [a.tab, true],
+    [b.tab, false],
+    [adminTab, true],
+  ]) {
+    await tab.goto(origin + "/?task=" + shared.id);
+    assert.equal(await tab.locator("#edit-title").inputValue(), sharedTitle);
+    assert.equal(await tab.getByRole("button", { name: "Trash", exact: true }).count(), allowed ? 1 : 0);
+  }
   step = "B completes";
   const res = await b.request("actions/toggleTask", { id: shared.id });
   assert.deepEqual(res, { id: shared.id, completed: true });
@@ -169,7 +179,34 @@ try {
       !(await b.tab.content()).includes(privateTitle),
     "permalink role visibility",
   );
-  console.log("Private task access, blocker release and recurring ownership passed.");
+  step = "custom status";
+  const name = "Review " + stem;
+  const column = await a.request("actions/createBucket", { name, kind: "status" });
+  await a.tab.goto(origin + "/?view=all&layout=board");
+  const board = a.tab.locator(".kanban-col").filter({ has: a.tab.getByText(name, { exact: true }) });
+  await board.getByText("+ Add card", { exact: true }).click();
+  const card = "Check proofs " + stem;
+  await board.getByPlaceholder("Add to " + name + "…").fill(card);
+  await board.getByRole("button", { name: "Add", exact: true }).click();
+  await board.getByText(card, { exact: true }).first().click();
+  assert.equal(await a.tab.locator("#edit-status").inputValue(), column.slug);
+  await a.tab.locator("#edit-title").fill(card + " today");
+  await a.tab.getByRole("button", { name: "Save changes" }).click();
+  await board
+    .getByText(card + " today", { exact: true })
+    .first()
+    .waitFor();
+  await a.tab.getByRole("link", { name: "Full page" }).click();
+  await a.tab.waitForURL("**/tasks/**");
+  await a.tab.getByRole("link", { name, exact: true }).click();
+  await a.tab.waitForURL((url) => url.searchParams.get("bucket") === column.slug);
+  await a.tab
+    .getByText(card + " today", { exact: true })
+    .first()
+    .waitFor();
+
+  assert.equal(await a.tab.locator('.quick-add [name="statusBucket"]').inputValue(), column.slug);
+  console.log("Task access, trash permissions, blocker release, recurrence and custom columns passed.");
 } catch (error) {
   if (error instanceof assert.AssertionError) throw error;
   console.log("failed at", step, error.message.startsWith("test ") ? error.message.slice(0, 90) : error.name);

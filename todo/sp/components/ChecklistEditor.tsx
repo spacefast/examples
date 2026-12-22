@@ -104,6 +104,7 @@ export function ChecklistEditor({
           className="field-input checklist-add__input"
           placeholder="Add a subtask…"
           value={draft}
+          readOnly={addItem.pending}
           maxLength={200}
           onInput={(event: Event) => {
             setDraft((event.target as HTMLInputElement).value);

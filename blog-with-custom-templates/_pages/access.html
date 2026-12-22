@@ -6,127 +6,285 @@
     <meta name="robots" content="noindex" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; style-src 'unsafe-inline'; form-action 'self'"
+      content="default-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; form-action 'self'"
     />
     <title>Private draft - The Margins</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..700;1,400..700&family=Alegreya+Sans:wght@400;500;700&display=swap"
+    />
     <style>
       :root {
-        --bg: #f1ede3;
-        --ink: #1c1d1a;
-        --muted: #686a63;
-        --line: #c7c4ba;
-        --accent: #e25d33;
-        --panel: #fffaf0;
-        font-family: ui-sans-serif, system-ui, sans-serif;
+        --ink: #1b1e24;
+        --pencil: #2456a6;
+        --edge: clamp(16px, 4.5vw, 64px);
+        --margin: clamp(15rem, 27vw, 22rem);
+        --gap: clamp(24px, 3.4vw, 48px);
+        background: #fff;
+        color: var(--ink);
+        font: 400 1.125rem/1.5 "Alegreya Sans", system-ui, sans-serif;
       }
 
       * {
         box-sizing: border-box;
       }
 
+      [hidden] {
+        display: none !important;
+      }
+
       body {
+        margin: 0;
+      }
+
+      /* The ruled margin. It runs the full height of every page. */
+      .sheet {
         min-height: 100vh;
         display: grid;
-        place-items: center;
-        margin: 0;
-        padding: 24px;
-        background: var(--bg);
+        grid-template-columns: var(--margin) minmax(0, 1fr);
+        column-gap: calc(var(--gap) * 2);
+        align-content: start;
+        padding: 0 var(--edge);
+        background: linear-gradient(var(--pencil) 0 0) no-repeat
+          calc(var(--edge) + var(--margin) + var(--gap)) 0 / 2px 100%;
+      }
+
+      .brand {
+        justify-self: start;
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        margin: 22px 0;
         color: var(--ink);
+        font: 700 1.5rem/1 "Alegreya", Georgia, serif;
+        text-decoration: none;
       }
 
-      main {
-        width: min(900px, 100%);
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        border-block: 1px solid var(--line);
+      a {
+        color: var(--pencil);
+        text-underline-offset: 0.18em;
       }
 
-      .intro,
-      .gate {
-        padding: 48px;
-      }
-
-      .gate {
-        border-left: 1px solid var(--line);
-        background: var(--panel);
-      }
-
-      .eyebrow {
-        color: var(--accent);
-        font: 700 0.75rem ui-monospace, monospace;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
+      :is(a, button, input, summary, [tabindex]):focus-visible {
+        outline: 3px solid var(--pencil);
+        outline-offset: 3px;
       }
 
       h1 {
-        margin: 20px 0;
-        font: 400 clamp(3rem, 7vw, 5.5rem) / 0.92 Georgia, serif;
-        letter-spacing: -0.06em;
+        grid-column: 2;
+        grid-row: 2;
+        margin: 1vh 0 0;
+        font: 500 clamp(3.2rem, 8.4vw, 7.5rem) / 0.92 "Alegreya", Georgia, serif;
+        letter-spacing: -0.025em;
       }
 
-      h2 {
-        margin-top: 0;
-        font: 400 1.8rem Georgia, serif;
+      .note {
+        grid-column: 1;
+        grid-row: 2;
+        margin: calc(1vh + 0.9rem) 0 0;
+        color: var(--pencil);
+        font: italic 400 1.375rem/1.35 "Alegreya", Georgia, serif;
       }
 
-      .intro p:last-child,
-      sf-access-status {
-        display: block;
-        color: var(--muted);
-        line-height: 1.7;
+      .gate {
+        grid-column: 2;
+        grid-row: 3;
+        max-width: 26rem;
+        margin: 40px 0 0;
       }
 
+      .gate h2 {
+        margin: 0;
+        font: 700 1.5rem/1.2 "Alegreya", Georgia, serif;
+      }
+
+      sf-access-status,
       sf-access-lanes {
         display: block;
-        margin-top: 26px;
       }
 
-      sf-spacefast-branding {
-        display: block;
-        margin-top: 30px;
-        color: var(--muted);
-        font-size: 0.8rem;
+      sf-spacefast-branding,
+      .sf-colophon {
+        grid-column: 2;
+        grid-row: 4;
+        margin: 56px 0 28px;
+        font-size: 0.9375rem;
       }
 
-      button,
-      input {
-        min-height: 44px;
+      .sf-colophon .sf-colophon {
+        margin: 0;
+      }
+
+      /* Spacefast fills the slots with these forms, buttons and messages. */
+      .sf-copy,
+      .sf-account-help {
+        --sf-dim: #4c525e;
+        margin: 10px 0 0;
+      }
+
+      .sf-access-status {
+        padding-left: 14px;
+        border-left: 2px solid var(--pencil);
+      }
+
+      .sf-access-lanes,
+      .sf-access-lanes form {
+        display: grid;
+        gap: 12px;
+        margin: 20px 0 0;
+      }
+
+      .sf-access-lanes form,
+      .sf-access-lanes > :first-child,
+      .sf-access-lanes form .sf-copy {
+        margin-top: 0;
+      }
+
+      .sf-access-password-row {
+        display: grid;
+        gap: 12px;
+      }
+
+      .sf-label {
+        font-weight: 700;
+      }
+
+      .sf-field {
+        position: relative;
+      }
+
+      .sf-field-icon {
+        display: none;
+      }
+
+      .sf-input,
+      .sf-button {
+        width: 100%;
+        min-height: 48px;
+        border: 2px solid var(--pencil);
+        border-radius: 3px;
         font: inherit;
       }
 
-      @media (max-width: 700px) {
-        main {
-          grid-template-columns: 1fr;
+      .sf-input {
+        padding: 8px 52px 8px 12px;
+        background: #fff;
+        color: var(--ink);
+      }
+
+      .sf-input[aria-invalid="true"],
+      .sf-error {
+        border-color: #b3261e;
+      }
+
+      .sf-error {
+        margin: 0;
+        color: #b3261e;
+      }
+
+      .sf-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 8px 18px;
+        background: var(--pencil);
+        color: #fff;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      .sf-button:hover {
+        background: #1a4182;
+      }
+
+      .sf-button-quiet {
+        background: #fff;
+        color: var(--pencil);
+      }
+
+      .sf-button-quiet:hover {
+        background: #edf2fa;
+      }
+
+      .sf-button svg {
+        fill: currentColor;
+      }
+
+      .sf-password-toggle {
+        position: absolute;
+        inset: 2px 2px 2px auto;
+        width: 44px;
+        border: 0;
+        background: transparent;
+        color: var(--pencil);
+        cursor: pointer;
+      }
+
+      .sf-colophon,
+      .sf-colophon-row,
+      .sf-powered {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 18px;
+      }
+
+      .sf-wordmark {
+        display: block;
+        width: auto;
+        height: 18px;
+      }
+
+      .sf-colophon a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        color: inherit;
+      }
+
+      @media (max-width: 760px) {
+        .sheet {
+          --margin: 0px;
+          --gap: 0px;
+          grid-template-columns: minmax(0, 1fr);
+          padding-left: 36px;
+          background-position: 18px 0;
         }
 
-        .intro,
-        .gate {
-          padding: 34px 0;
+        .sheet > *,
+        .gate + .sf-colophon {
+          grid-column: 1;
+          grid-row: auto;
         }
 
-        .gate {
-          border-top: 1px solid var(--line);
-          border-left: 0;
-          background: transparent;
+        h1 {
+          margin-top: 4vh;
+        }
+
+        .note {
+          margin-top: 20px;
         }
       }
     </style>
   </head>
   <body>
-    <main>
-      <section class="intro">
-        <h1>Private draft</h1>
-        <p>
-          Shared with a small review group. Sign in with the method from your
-          invitation.
-        </p>
-      </section>
+    <main class="sheet">
+      <a class="brand" href="/" aria-label="Homepage">The Margins</a>
+      <h1>Private draft</h1>
+      <p class="note">
+        Shared with a small review group. Sign in with the method from your
+        invitation.
+      </p>
       <section class="gate">
         <h2>Sign in to read</h2>
         <sf-access-status></sf-access-status>
         <sf-access-lanes></sf-access-lanes>
-        <sf-spacefast-branding></sf-spacefast-branding>
       </section>
+      <sf-spacefast-branding></sf-spacefast-branding>
     </main>
   </body>
 </html>

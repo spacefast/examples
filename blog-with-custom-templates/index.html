@@ -8,6 +8,12 @@
       content="Essays about the small decisions that shape useful software."
     />
     <title>The Margins</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..700;1,400..700&family=Alegreya+Sans:wght@400;500;700&display=swap"
+    />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
@@ -16,54 +22,27 @@
     </header>
 
     <main>
-      <section class="hero">
-        <h1>Essays on software boundaries and maintenance</h1>
-      </section>
+      <h1 class="subject">Essays on software boundaries and maintenance</h1>
 
-      <section class="posts" aria-labelledby="latest">
-        <div class="section-head">
-          <h2 id="latest">Essays</h2>
-          <span>3 essays</span>
-        </div>
+      <article class="entry">
+        <time datetime="2026-08-21">21 Aug 2026</time>
+        <h2><a href="/posts/the-useful-edge.html">The useful edge</a></h2>
+        <p>Where a product stops is part of its design.</p>
+      </article>
 
-        <article>
-          <time datetime="2026-08-21">21 Aug 2026</time>
-          <div>
-            <h3>
-              <a href="/posts/the-useful-edge.html">The useful edge</a>
-            </h3>
-            <p>Where a product stops is part of its design.</p>
-          </div>
-        </article>
+      <article class="entry">
+        <time datetime="2026-08-14">14 Aug 2026</time>
+        <h2><a href="/posts/maintenance-is-a-product-surface.html">Maintenance is a product surface</a></h2>
+        <p>The future maintainer is already one of your users.</p>
+      </article>
 
-        <article>
-          <time datetime="2026-08-14">14 Aug 2026</time>
-          <div>
-            <h3>
-              <a href="/posts/maintenance-is-a-product-surface.html">
-                Maintenance is a product surface
-              </a>
-            </h3>
-            <p>The future maintainer is already one of your users.</p>
-          </div>
-        </article>
-
-        <article>
-          <time datetime="2026-08-02">02 Aug 2026</time>
-          <div>
-            <h3>
-              <a href="/posts/let-the-file-be-a-file.html">
-                Let the file be a file
-              </a>
-            </h3>
-            <p>Avoid a runtime when it cannot change the answer.</p>
-          </div>
-        </article>
-      </section>
+      <article class="entry">
+        <time datetime="2026-08-02">02 Aug 2026</time>
+        <h2><a href="/posts/let-the-file-be-a-file.html">Let the file be a file</a></h2>
+        <p>Avoid a runtime when it cannot change the answer.</p>
+      </article>
     </main>
 
-    <footer>
-      <span>The Margins</span>
-    </footer>
+    <footer class="site-footer">The Margins</footer>
   </body>
 </html>

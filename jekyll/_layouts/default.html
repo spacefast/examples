@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="{{ page.description | default: site.description }}" />
     <title>{{ page.title }} - {{ site.title }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Vollkorn:ital,wght@0,400..700;1,400..700&display=swap"
+    />
     <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}" />
   </head>
   <body>
@@ -15,9 +21,14 @@
         <a href="{{ '/about/' | relative_url }}">About</a>
       </nav>
     </header>
-    <main>{{ content }}</main>
-    <footer>
-      <span>Small Hours</span>
-    </footer>
+    <main>
+      <svg class="lamp" viewBox="0 0 220 96" aria-hidden="true">
+        <path class="cord" d="M110 0V40" />
+        <path class="shade" d="M94 40h32l58 44H36z" />
+        <path class="bulb" d="M84 84a26 12 0 0 0 52 0z" />
+      </svg>
+      {{ content }}
+    </main>
+    <footer>{{ site.title }}</footer>
   </body>
 </html>

@@ -1,6 +1,7 @@
 import * as React from "react";
 
-import { Layout } from "../components/layout";
+import { SharedHead, Layout } from "../components/layout";
+import { StreetMap, stopPositions } from "../components/street-map";
 
 const places = [
   { name: "Juniper Bakehouse", kind: "Morning", note: "Cardamom knots, good light, no laptop glare." },
@@ -11,26 +12,26 @@ const places = [
 export default function IndexPage() {
   return (
     <Layout>
-      <section className="hero">
-        <h1>Three places in Portland, Maine</h1>
-        <p className="lede">One walkable route from morning coffee to an evening record.</p>
-        <a className="button" href="#places">See the places</a>
-      </section>
-      <section className="places" id="places" aria-labelledby="places-title">
-        <div className="section-head">
-          <h2 id="places-title">The route</h2>
+      <div className="guide">
+        <div className="harbor">
+          <h1>Three places in Portland, Maine</h1>
+          <p>One walkable route from morning coffee to an evening record.</p>
         </div>
-        {places.map((place) => (
-          <article key={place.name}>
-            <div>
-              <h3>{place.name}</h3>
-              <p>{place.kind}. {place.note}</p>
-            </div>
-          </article>
-        ))}
-      </section>
+        <StreetMap />
+        <section className="places" id="places" aria-labelledby="places-title">
+          <h2 id="places-title">The route</h2>
+          <ol>
+            {places.map((place, index) => (
+              <li key={place.name} style={stopPositions[index]}>
+                <h3>{place.name}</h3>
+                <p>{place.kind}. {place.note}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
     </Layout>
   );
 }
 
-export const Head = () => <><title>Common Ground</title><meta name="description" content="Three places to spend a Saturday in Portland, Maine." /></>;
+export const Head = () => <><title>Common Ground</title><meta name="description" content="Three places to spend a Saturday in Portland, Maine." /><SharedHead /></>;

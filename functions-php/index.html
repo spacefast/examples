@@ -8,97 +8,78 @@
       content="Try three PHP endpoints ported to JavaScript Workers."
     />
     <title>Functions Lab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Chivo:wght@400..900&family=Chivo+Mono:wght@400..700&display=swap"
+    />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <header class="site-header">
-      <a class="brand" href="/" aria-label="Homepage">Functions Lab</a>
-      <span><i aria-hidden="true"></i> JavaScript workers</span>
-    </header>
-
     <main>
-      <section class="hero">
-        <h1>JavaScript worker routes</h1>
-        <p>
-          Three PHP endpoints ported to JavaScript workers. Each file in
-          <code>functions/</code> exports a handler named for its HTTP method.
-        </p>
-      </section>
+      <div class="console" data-state="idle">
+        <header class="intro">
+          <a class="brand" href="/" aria-label="Homepage">Functions Lab</a>
+          <h1>JavaScript worker routes</h1>
+          <p>
+            Three PHP endpoints ported to JavaScript workers. Each file in
+            <code>functions/</code> exports a handler named for its HTTP method.
+          </p>
+        </header>
 
-      <section class="lab" aria-labelledby="lab-title">
-        <div class="section-heading">
-          <h2 id="lab-title">Try the handlers</h2>
-          <p>Each button sends a request and shows the JSON response.</p>
-        </div>
-
-        <article class="experiment">
-          <div class="experiment-copy">
-            <div>
-              <p class="route">POST /hello</p>
-              <h3>Parse a request body</h3>
-              <p>
-                Reads JSON with <code>request.json()</code> and form submissions
-                with <code>request.formData()</code>.
-              </p>
-            </div>
-          </div>
-          <form data-endpoint="/hello" data-field="name">
+        <form class="route" data-method="POST" data-endpoint="/hello" data-field="name">
+          <h2>Parse a request body</h2>
+          <p>
+            Reads JSON with <code>request.json()</code> and form submissions
+            with <code>request.formData()</code>.
+          </p>
+          <div class="request">
             <label for="name">Name</label>
-            <div class="control-row">
-              <input id="name" name="name" value="Spacefast" required />
-              <button type="submit">Send POST /hello</button>
-            </div>
-            <pre aria-live="polite"><code>No response yet</code></pre>
-          </form>
-        </article>
-
-        <article class="experiment">
-          <div class="experiment-copy">
-            <div>
-              <p class="route">POST /echo</p>
-              <h3>Validate and choose a status</h3>
-              <p>
-                Returns <code>202</code> for accepted input and
-                <code>422</code> when the message is empty.
-              </p>
-            </div>
+            <input id="name" name="name" value="Spacefast" autocomplete="off" />
+            <button type="submit">Send POST /hello</button>
           </div>
-          <form data-endpoint="/echo" data-field="message">
+        </form>
+
+        <form class="route" data-method="POST" data-endpoint="/echo" data-field="message">
+          <h2>Validate and choose a status</h2>
+          <p>
+            Returns <code>202</code> for accepted input and
+            <code>422</code> when the message is empty.
+          </p>
+          <div class="request">
             <label for="message">Message</label>
-            <div class="control-row">
-              <input
-                id="message"
-                name="message"
-                value="Hello from the echo route"
-                required
-              />
-              <button type="submit">Send POST /echo</button>
-            </div>
-            <pre aria-live="polite"><code>No response yet</code></pre>
-          </form>
-        </article>
-
-        <article class="experiment">
-          <div class="experiment-copy">
-            <div>
-              <p class="route">GET /viewer</p>
-              <h3>Read verified identity</h3>
-              <p>
-                Follows a redirect to the Spacefast session endpoint and shows
-                whether you’re signed in or anonymous.
-              </p>
-            </div>
+            <input
+              id="message"
+              name="message"
+              value="Hello from the echo route"
+              autocomplete="off"
+            />
+            <button type="submit">Send POST /echo</button>
           </div>
-          <div class="viewer-demo">
-            <button id="viewer" type="button">Send GET /viewer</button>
-            <pre aria-live="polite"><code>No response yet</code></pre>
-          </div>
-        </article>
-      </section>
+        </form>
 
-      <section class="anatomy" aria-labelledby="anatomy-title">
-        <h2 id="anatomy-title">functions/hello.mjs</h2>
-        <pre><code>import { readBody } from "./_body.mjs";
+        <form class="route" data-method="GET" data-endpoint="/viewer">
+          <h2>Read verified identity</h2>
+          <p>
+            Follows a redirect to the Spacefast session endpoint and shows
+            whether you’re signed in or anonymous.
+          </p>
+          <div class="request">
+            <button id="viewer" type="submit">Send GET /viewer</button>
+          </div>
+        </form>
+
+        <section class="response" aria-label="Response" aria-live="polite">
+          <p class="sent"></p>
+          <p class="status">No response yet</p>
+          <pre tabindex="0"><code>Each button sends a request and shows the JSON response.</code></pre>
+        </section>
+      </div>
+
+      <section class="source" aria-labelledby="source-title">
+        <h2 id="source-title">functions/hello.mjs</h2>
+        <pre tabindex="0"><code>import { readBody } from "./_body.mjs";
 
 export async function POST(request) {
   const received = await readBody(request);
@@ -113,38 +94,65 @@ export async function POST(request) {
     </footer>
 
     <script type="module">
-      const render = async (output, request) => {
-        output.textContent = "Running…";
-        try {
-          const response = await request();
-          const body = await response.json();
-          output.textContent = `${response.status} ${response.statusText}\n${JSON.stringify(body, null, 2)}`;
-        } catch (error) {
-          output.textContent = `Request failed\n${error instanceof Error ? error.message : String(error)}`;
+      const consoleElement = document.querySelector(".console");
+      const routes = [...document.querySelectorAll(".route")];
+      const sent = document.querySelector(".sent");
+      const status = document.querySelector(".status");
+      const output = document.querySelector(".response code");
+
+      const show = (state, statusText, body, reason = "") => {
+        consoleElement.dataset.state = state;
+        status.textContent = statusText;
+        if (reason) {
+          const small = document.createElement("span");
+          small.textContent = ` ${reason}`;
+          status.append(small);
         }
+        output.textContent = body;
       };
 
-      for (const form of document.querySelectorAll("form[data-endpoint]")) {
-        form.addEventListener("submit", (event) => {
-          event.preventDefault();
-          const field = form.dataset.field;
-          const value = new FormData(form).get(field);
-          const output = form.querySelector("pre code");
-          render(output, () =>
-            fetch(form.dataset.endpoint, {
-              method: "POST",
-              headers: { "content-type": "application/json" },
-              body: JSON.stringify({ [field]: value }),
-            }),
+      let latest = 0;
+
+      async function send(route) {
+        const { method, endpoint, field } = route.dataset;
+        const run = ++latest;
+        for (const each of routes) each.classList.toggle("active", each === route);
+        // On a phone the response opens under the route that was sent.
+        consoleElement.style.setProperty("--after", routes.indexOf(route) * 2 + 2);
+        sent.textContent = `${method} ${endpoint}`;
+        show("running", "Running…", "");
+
+        const init = field && {
+          method,
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ [field]: new FormData(route).get(field) }),
+        };
+        try {
+          const response = await fetch(endpoint, init || {});
+          const text = await response.text();
+          if (run !== latest) return;
+          let body = "The response was not JSON.";
+          try {
+            body = JSON.stringify(JSON.parse(text), null, 2);
+          } catch {}
+          show(
+            response.ok ? "ok" : "error",
+            String(response.status),
+            body,
+            response.statusText,
           );
-        });
+        } catch (error) {
+          if (run !== latest) return;
+          show("error", "Request failed", error instanceof Error ? error.message : String(error));
+        }
       }
 
-      const viewerButton = document.querySelector("#viewer");
-      viewerButton.addEventListener("click", () => {
-        const output = viewerButton.parentElement.querySelector("pre code");
-        render(output, () => fetch("/viewer"));
-      });
+      for (const route of routes) {
+        route.addEventListener("submit", (event) => {
+          event.preventDefault();
+          send(route);
+        });
+      }
     </script>
   </body>
 </html>

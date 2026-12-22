@@ -4,6 +4,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Live Rates</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Spline+Sans:wght@400..700&family=Spline+Sans+Mono:wght@300..700&display=swap"
+    />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
@@ -17,7 +23,13 @@
       </header>
 
       <section id="rates" aria-live="polite" aria-busy="true">
-        <p class="notice">Loading rates…</p>
+        <div class="grid" aria-hidden="true">
+          <div class="tile waiting"><h2>EUR to USD</h2><p class="value">0.0000</p><i></i></div>
+          <div class="tile waiting"><h2>EUR to GBP</h2><p class="value">0.0000</p><i></i></div>
+          <div class="tile waiting"><h2>EUR to JPY</h2><p class="value">000.00</p><i></i></div>
+          <div class="tile waiting"><h2>EUR to CHF</h2><p class="value">0.0000</p><i></i></div>
+        </div>
+        <p class="loading">Loading rates…</p>
       </section>
 
       <footer id="freshness"></footer>
@@ -39,9 +51,20 @@
       });
       const time = new Intl.DateTimeFormat(undefined, { timeStyle: "short" });
 
-      function noticeHtml({ title, body = "", link = null }, className = "notice") {
+      // One rate line, drawn at the width of the wall. `gap` is a connection that
+      // still has to be made, `wait` is on its way, and `fall` is a read that failed.
+      const DRAWINGS = {
+        gap: `<path d="M0 104 90 88 170 112 260 70 330 84 402 60" /><circle cx="416" cy="57" r="14" />
+              <path d="M598 57 680 40 760 66 850 28 920 44 1000 20" /><circle cx="584" cy="59" r="14" />`,
+        wait: `<path d="M0 104 90 88 170 112 260 70 330 84 402 60" /><circle cx="416" cy="57" r="14" />
+              <path class="dashed" d="M430 57H1000" />`,
+        fall: `<path d="M0 74 90 58 170 82 260 40 330 54 420 22 470 34 520 128" /><path class="dashed" d="M520 128H1000" />`,
+      };
+
+      function noticeHtml({ title, body = "", link = null, drawing = "fall" }, className = "notice") {
         return `
-          <div class="${className}">
+          <div class="${className} ${drawing}">
+            ${className === "notice" ? `<svg viewBox="0 0 1000 140" aria-hidden="true">${DRAWINGS[drawing]}</svg>` : ""}
             <h2>${escape(title)}</h2>
             ${body ? `<p>${escape(body)}</p>` : ""}
             ${link ? `<p><a class="button" href="${escape(link.href)}">${escape(link.label)}</a></p>` : ""}
@@ -57,21 +80,21 @@
       // `what` names the data, such as "rates", for the loading and failure titles.
       function stateNotice(snapshot, what) {
         const { state, message, signInUrl, connectUrl, approvalUrl, error } = snapshot;
-        if (state === "loading") return { title: `Loading ${what}…` };
+        if (state === "loading") return { title: `Loading ${what}…`, drawing: "wait" };
         if (state === "pairing_required" || error?.code === "dev_pairing_required")
-          return { title: "Pair this browser with sf dev", body: "Open the one-time pairing link in your terminal, then return to this page." };
+          return { drawing: "gap", title: "Pair this browser with sf dev", body: "Open the one-time pairing link in your terminal, then return to this page." };
         if (state === "sign_in_required")
-          return { title: message, link: signInUrl && { href: signInUrl, label: "Sign in" } };
+          return { drawing: "gap", title: message, link: signInUrl && { href: signInUrl, label: "Sign in" } };
         if (state === "unbound")
-          return { title: message, body: "The site owner can bind the rates role to a Frankfurter connection in the Space’s Integrations settings." };
+          return { drawing: "gap", title: message, body: "The site owner can bind the rates role to a Frankfurter connection in the Space’s Integrations settings." };
         if (state === "connect_required" || state === "reconnect_required")
-          return { title: message, link: connectUrl && { href: connectUrl, label: "Connect" } };
+          return { drawing: "gap", title: message, link: connectUrl && { href: connectUrl, label: "Connect" } };
         if (state === "approval_pending")
-          return { title: message, link: approvalUrl && { href: approvalUrl, label: "Review" } };
-        if (state === "running") return { title: message };
+          return { drawing: "wait", title: message, link: approvalUrl && { href: approvalUrl, label: "Review" } };
+        if (state === "running") return { drawing: "wait", title: message };
         // `forbidden` arrives as a 403 problem, so the client reports it as an error.
         if (error?.code === "connection_forbidden")
-          return { title: message, body: "A team owner or admin turns on site serving for this connection. If anyone with the share link opens this Space, they also allow public serving for the role." };
+          return { drawing: "gap", title: message, body: "A team owner or admin turns on site serving for this connection. If anyone with the share link opens this Space, they also allow public serving for the role." };
         return { title: `Can't load ${what} right now`, body: message ?? "", link: { href: location.href, label: "Try again" } };
       }
 

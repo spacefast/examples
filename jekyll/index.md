@@ -4,23 +4,17 @@ title: Notes
 description: Short notes on software design and defaults.
 ---
 
-<section class="hero">
+<div class="intro">
   <h1>Notes on software defaults</h1>
-  <p class="lede">Short essays on static architecture and reversible design choices.</p>
-</section>
+  <p>Short essays on static architecture and reversible design choices.</p>
+</div>
 
-<section aria-labelledby="latest" class="notes">
-  <div class="section-heading">
-    <h2 id="latest">Latest notes</h2>
-    <span>{{ site.posts | size }} entries</span>
-  </div>
+<div class="notes">
   {% for post in site.posts %}
   <article>
+    <h2><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h2>
     <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%d %b %Y" }}</time>
-    <div>
-      <h3><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
-      <p>{{ post.excerpt | strip_html | truncatewords: 28 }}</p>
-    </div>
+    {{ post.content }}
   </article>
   {% endfor %}
-</section>
+</div>

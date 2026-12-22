@@ -18,6 +18,12 @@ const {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
     <meta name="description" content={description} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&display=swap"
+    />
     <title>{title === "Open Press" ? title : `${title} - Open Press`}</title>
   </head>
   <body>
@@ -25,6 +31,6 @@ const {
       <a class="brand" href="/">Open Press</a>
     </header>
     <main><slot /></main>
-    <footer><span>Open Press</span></footer>
+    <footer class="site-footer">Open Press</footer>
   </body>
 </html>

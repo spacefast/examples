@@ -50,14 +50,17 @@ npx --yes spacefast@0.19.0 dev
 ```
 
 The CLI prints two addresses. Open the `astro` one in two browsers and comment in one of
-them. Open `/moderate` on the `spacepress` one.
+them.
 
-With the app running, test the server rules from `site/`. Use the port of the
-`spacepress` address.
+Astro's dev server doesn't serve `/moderate`. To open it and test the server rules, build the
+site and serve the result:
 
 ```sh
-PORT=8881 npm test
+bun run build
+npx --yes spacefast@0.19.0 dev --dir dist --port 4173
 ```
+
+Then run `npm test` from `site/` in a second terminal.
 
 After changing a table or an action, run `npm run generate` and commit
 `src/_generated/`. It needs a full checkout of this repository.

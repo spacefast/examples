@@ -125,19 +125,26 @@ const mail = (subject: string) => `mailto:${conf.tickets}?subject=${encodeURICom
   import { dates, schedule } from '../data/conf';
   import { END, START, toMinutes } from '../lib/sky';
 
-  // The page may have been built long ago, so work the dates out again for today.
-  const when = dates();
-  document.querySelectorAll<HTMLElement>('[data-date]').forEach((node) => {
-    node.textContent = String(when[node.dataset.date as keyof typeof when]);
-  });
-  document.querySelectorAll<HTMLElement>('[data-before]').forEach((node) => (node.hidden = when.over));
-  document.querySelectorAll<HTMLElement>('[data-after]').forEach((node) => (node.hidden = !when.over));
-  document.querySelector('[data-live]')!.textContent = when.today ? 'Live today' : when.long;
+  // The page may have been built long ago, or left open overnight, so work the dates out again.
+  let drawn = '';
+  function draw(when: ReturnType<typeof dates>) {
+    const live = when.today ? 'Live today' : when.long;
+    if (drawn === `${live} ${when.over}`) return;
+    drawn = `${live} ${when.over}`;
+    document.querySelectorAll<HTMLElement>('[data-date]').forEach((node) => {
+      node.textContent = String(when[node.dataset.date as keyof typeof when]);
+    });
+    document.querySelectorAll<HTMLElement>('[data-before]').forEach((node) => (node.hidden = when.over));
+    document.querySelectorAll<HTMLElement>('[data-after]').forEach((node) => (node.hidden = !when.over));
+    document.querySelector('[data-live]')!.textContent = live;
+  }
 
   const clock = document.querySelector<HTMLElement>('[data-countdown]')!;
   const many = (count: number, unit: string) => `${count} ${unit}${count === 1 ? '' : 's'}`;
   function tick() {
-    const { today, minute, firstTalk } = dates();
+    const when = dates();
+    const { today, minute, firstTalk } = when;
+    draw(when);
     const left = Math.floor((firstTalk - Date.now()) / 60000);
     if (left > 0) {
       clock.textContent = `First talk in ${many(Math.floor(left / 1440), 'day')}, ${many(Math.floor(left / 60) % 24, 'hour')}, ${many(left % 60, 'minute')}`;

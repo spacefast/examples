@@ -77,4 +77,11 @@ const description = `${party.hostFull} is turning 30. ${party.timeRange} at ${pa
   }
   tick();
   setInterval(tick, 10000);
+
+  // Left open past the reply deadline or the party, start again unless a reply is being written.
+  const name = document.querySelector<HTMLInputElement>('#rsvp-name')!;
+  setInterval(() => {
+    const now = dates();
+    if ((now.over !== when.over || now.full !== when.full) && !name.value) location.reload();
+  }, 60000);
 </script>

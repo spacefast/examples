@@ -3,7 +3,8 @@
 A B2B savings calculator for a fictional support tool, *Beacon*, built as a no-build-step
 vanilla-JS app. The first screen is one sentence with three numbers you can change: agents,
 monthly spend and tickets. It ends in a violet field that holds the answer, along with monthly
-savings, hours reclaimed, payback and return. If the fee is higher than the saving, it says so.
+savings, hours reclaimed, payback and return. If the fee is higher than the saving, it says so,
+and the sum, chart and form show the same loss as a negative number.
 
 Below it, the whole calculation is written out as a sum with your numbers, next to two small
 charts. The form at the end saves a request together with the estimate. White page, Onest, and

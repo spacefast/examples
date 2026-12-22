@@ -157,11 +157,13 @@
           </div>
           <div class="field">
             <label for="cf-date">Event date</label>
-            <input id="cf-date" name="date" type="date" />
+            <input id="cf-date" name="date" type="date" aria-describedby="cf-date-error" />
+            <p class="field-error" id="cf-date-error" hidden>Choose today or a later date.</p>
           </div>
           <div class="field">
             <label for="cf-guests">Guests</label>
-            <input id="cf-guests" name="guests" type="number" inputmode="numeric" min="30" step="5" placeholder="30+" />
+            <input id="cf-guests" name="guests" type="number" inputmode="numeric" min="30" step="5" placeholder="30+" aria-describedby="cf-guests-error" />
+            <p class="field-error" id="cf-guests-error" hidden>Enter 30 guests or more.</p>
           </div>
           <div class="field field-wide">
             <label for="cf-msg">Event details</label>

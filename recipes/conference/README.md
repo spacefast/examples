@@ -9,8 +9,9 @@ a code of conduct and a working signup for next year. All people, companies, hot
 the venue are made up.
 
 The content lives in [`src/data/conf.ts`](site/src/data/conf.ts). Set `DATE` there to your own
-day. While it is empty, the example uses the next third Friday in October. On the day the
-page shows who is on stage, and afterwards it closes tickets and points to the signup.
+day and `ZONE` to the venue's time zone. While it is empty, the example uses the next third
+Friday in October. On the day the page shows who is on stage, and afterwards it closes tickets
+and points to the signup.
 
 ## Read the replies
 

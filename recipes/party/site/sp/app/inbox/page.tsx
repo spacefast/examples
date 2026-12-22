@@ -29,6 +29,7 @@ export default async function Inbox() {
                 {row.meal && <div><dt>Meal</dt><dd>{row.meal}</dd></div>}
                 {row.song && <div><dt>Song</dt><dd>{row.song}</dd></div>}
                 {row.message && <div><dt>Note</dt><dd>{row.message}</dd></div>}
+                <div><dt>Party</dt><dd>{row.party}</dd></div>
                 <div><dt>Received</dt><dd>{row.createdAt} UTC</dd></div>
               </dl>
             </li>

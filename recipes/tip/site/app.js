@@ -10,17 +10,24 @@ const MOST_PEOPLE = 20;
 const $ = (id) => document.getElementById(id);
 const format = new Intl.NumberFormat(LOCALE, { style: "currency", currency: CURRENCY });
 const money = (cents) => format.format(cents / 100);
-const number = (input) => Math.max(0, parseFloat(input.value.replace(/[^0-9.]/g, "")) || 0);
+// "10,50" is ten fifty and "1,050" is one thousand fifty.
+const number = (input) => {
+  const text = input.value.replace(/[^\d.,]/g, "");
+  const [, whole, cents] = text.match(/^(.*)[.,](\d{0,2})$/) ?? [];
+  return parseFloat(cents === undefined ? text.replaceAll(",", "") : `${whole.replace(/[.,]/g, "")}.${cents}`) || 0;
+};
+// 15 × 19.9 is 298.49999999999994 in a browser. Drop that error before rounding a half cent.
+const wholeCents = (n) => Math.round(Number(n.toPrecision(14)));
 const crowd = (n) => `${n} ${n === 1 ? "person" : "people"}`;
 let message;
 
 function split() {
-  const bill = Math.round(number($("bill")) * 100);
-  const tax = Math.round(number($("tax")) * 100);
-  const percent = Math.min(100, number($("tip")));
+  const bill = wholeCents(number($("bill")) * 100);
+  const tax = wholeCents(number($("tax")) * 100);
+  const percent = Math.min(100, Math.max(0, parseFloat($("tip").value.replace(",", ".")) || 0));
   const people = Math.min(MOST_PEOPLE, Math.max(1, Math.round(number($("people")))));
   const postTax = document.querySelector('[name="base"]:checked').value === "post";
-  const tip = Math.round(((postTax ? bill + tax : bill) * percent) / 100);
+  const tip = wholeCents(((postTax ? bill + tax : bill) * percent) / 100);
   const total = bill + tax + tip;
   if ($("round").checked) {
     const each = Math.ceil(total / people / 100) * 100;
@@ -77,7 +84,7 @@ $("slip").addEventListener("submit", (event) => event.preventDefault());
 
 // Tapping a number selects it, so typing replaces it.
 for (const id of ["bill", "tax", "tip", "people"]) $(id).addEventListener("focus", () => $(id).select());
-for (const id of ["bill", "tax"]) $(id).addEventListener("blur", () => ($(id).value = $(id).value && number($(id)).toFixed(2)));
+for (const id of ["bill", "tax"]) $(id).addEventListener("blur", () => ($(id).value = $(id).value && (split()[id] / 100).toFixed(2)));
 $("tip").addEventListener("blur", () => {
   $("tip").value = String(split().percent);
   render();

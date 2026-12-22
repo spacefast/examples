@@ -52,6 +52,10 @@ const when = dates();
         </select>
       </div>
       <div class="field">
+        <label for="rsvp-allergies">Allergies</label>
+        <input id="rsvp-allergies" name="allergies" type="text" maxlength="200" />
+      </div>
+      <div class="field">
         <label for="rsvp-song">Song for the playlist</label>
         <input id="rsvp-song" name="song" type="text" maxlength="200" placeholder="Artist, title" />
       </div>
@@ -76,9 +80,10 @@ const when = dates();
   import { dates } from '../data/party';
   import { saveReply } from '../lib/save-reply.js';
 
-  type Reply = Record<'name' | 'email' | 'attendance' | 'guests' | 'plusone' | 'meal' | 'song' | 'message', string>;
-  const STORE_KEY = 'mia30-rsvp-saved';
-  const { over, short } = dates();
+  type Reply = Record<'party' | 'name' | 'email' | 'attendance' | 'guests' | 'plusone' | 'meal' | 'song' | 'message', string>;
+  const { over, short, day } = dates();
+  // A saved answer belongs to one party, and an RSVP is not a note.
+  const STORE_KEY = `mia30-${over ? 'note' : 'rsvp'}-${day}`;
   const form = document.querySelector<HTMLFormElement>('[data-rsvp]')!;
   const success = document.querySelector<HTMLElement>('[data-success]')!;
   const attendanceField = form.querySelector<HTMLFieldSetElement>('[data-attendance]')!;
@@ -136,6 +141,7 @@ const when = dates();
 
     const coming = attendance === 'accept';
     const reply: Reply = {
+      party: day,
       name: text('name'),
       email: text('email'),
       attendance,
@@ -143,7 +149,7 @@ const when = dates();
       plusone: coming && text('guests') !== '1' ? text('plusone') : '',
       meal: coming ? text('meal') : '',
       song: coming ? text('song') : '',
-      message: coming ? '' : text('message'),
+      message: text(coming ? 'allergies' : 'message'),
     };
     if (!(await saveReply(form, reply))) return;
     try {

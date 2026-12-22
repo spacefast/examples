@@ -11,7 +11,7 @@ Build me a **habit tracker that draws the past year as one ribbon** as a **Vite 
 
 - **Today** first: one full-width bar per habit. A bar is pale grey with a strip of the habit's ink at its left edge. Tapping it fills it with ink from left to right and marks the day done. Beside each bar show the current streak, longest streak and 30-day rate, and a Details button. Say how many are done.
 - **Past 365 days** as **one continuous ribbon** drawn in SVG. It starts at today and winds back and forth down the page with round turns. Each habit is one strand along its whole length. Days done in a row are one unbroken run of ink and a missed day is a pale gap, so streaks can be seen. Put month names along it.
-- Pointing at the ribbon names the day and how many habits were done. Selecting a day puts it in the bars above, where I can change it. Previous, next and Today buttons do the same.
+- Pointing at the ribbon names the day and how many habits were done. Selecting a day puts it in the bars above, where I can change it. Previous, next and Today buttons do the same. If the page is still open on today after midnight, move it to the new day. Leave any other day I picked where it is.
 - **Habit details**: frequency, streaks, 30-day rate and total, that habit's own ribbon where selecting a day toggles it, a month calendar, Edit habit and Delete habit with a confirmation.
 - An **add and edit form**: name, ink, every day or a number of times per week, and an optional icon.
 - **Settings**: tracker title, week start (Monday or Sunday), light or dark theme, and reset with a confirmation.

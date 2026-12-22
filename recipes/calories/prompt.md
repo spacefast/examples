@@ -28,7 +28,8 @@ everything in `localStorage` so my diary is still there when I come back.
   slider and "Save to quick add". Typing a known food fills in its numbers. Enter adds
   the food.
 - A **date switcher** (previous, next, a date picker and the left and right arrow
-  keys). Each day keeps its own entries.
+  keys). Each day keeps its own entries. If the page is still open on today after
+  midnight, move it to the new day. Leave any other day I picked where it is.
 - A **Goals** dialog for name, plan, calorie goal and macro targets, with a live check
   that the macros add up to the calorie goal, and Clear day.
 - **This week** as seven small plates I can tap to open that day, with average

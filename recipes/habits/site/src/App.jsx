@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { loadState, saveState } from "./lib/storage.js";
 import { addDays, fromKey, longDate, toKey, todayKey } from "./lib/date.js";
+import { useToday } from "./lib/useToday.js";
 import Icon from "./components/Icon.jsx";
 import HabitRow from "./components/HabitRow.jsx";
 import Ribbon, { daySummary } from "./components/Ribbon.jsx";
@@ -13,7 +14,7 @@ const newId = () => `h_${Date.now().toString(36)}_${(idCounter++).toString(36)}`
 
 export default function App() {
   const [state, setState] = useState(loadState);
-  const [pickedDay, setPickedDay] = useState(null); // null follows today, also past midnight
+  const [pickedDay, setPickedDay] = useState(null); // null follows today
   const [openHabitId, setOpenHabitId] = useState(null);
   const [editing, setEditing] = useState(null); // habit object or "new"
   const [showSettings, setShowSettings] = useState(false);
@@ -27,7 +28,7 @@ export default function App() {
       .setAttribute("content", state.theme === "dark" ? "#17171b" : "#ffffff");
   }, [state]);
 
-  const tk = todayKey();
+  const tk = useToday();
   const oldest = toKey(addDays(fromKey(tk), -364));
 
   const update = (patch) => setState((s) => ({ ...s, ...patch }));

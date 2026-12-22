@@ -29,16 +29,16 @@ function nextDates(count = 6) {
 }
 
 export default function TourForm() {
-  const dates = nextDates();
   const [form, setForm] = useState({
     name: "",
     email: "",
     phone: "",
-    date: dates[0].value,
+    date: "",
     time: "Afternoon",
     message: "",
   });
-  const [sent, setSent] = useState(false);
+  // The request as it was saved, for the receipt.
+  const [sent, setSent] = useState(null);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const receipt = useRef(null);
@@ -46,16 +46,24 @@ export default function TourForm() {
     if (sent) receipt.current.focus();
   }, [sent]);
 
+  // The first date stands until the visitor picks one, and again if their pick has gone by.
+  const dates = nextDates();
+  const day = dates.find((d) => d.value === form.date) ?? dates[0];
+
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const submit = async (e) => {
     e.preventDefault();
     if (!e.currentTarget.reportValidity()) return;
+    if (day.value < nextDates()[0].value) {
+      return setError("That date is no longer available. Check the new date and try again.");
+    }
     setError("");
     setSending(true);
     try {
-      await postReply(form);
-      setSent(true);
+      const request = { ...form, date: day.value };
+      await postReply(request);
+      setSent({ ...request, day: day.label });
     } catch (problem) {
       setError(problem.message);
     } finally {
@@ -69,12 +77,12 @@ export default function TourForm() {
       <input required value={form[key]} onChange={set(key)} {...props} />
     </label>
   );
-  const choice = (key, label, options) => (
+  const choice = (key, label, options, value = form[key]) => (
     <label className="field">
       <span>{label}</span>
-      <select value={form[key]} onChange={set(key)}>
-        {options.map(({ value, label: text }) => (
-          <option key={value} value={value}>{text}</option>
+      <select value={value} onChange={set(key)}>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>{option.label}</option>
         ))}
       </select>
     </label>
@@ -86,13 +94,12 @@ export default function TourForm() {
         {sent ? (
           <div className="receipt" role="status">
             <h2 id="tour-title" ref={receipt} tabIndex={-1}>
-              Tour request saved, {form.name.trim().split(" ")[0]}.
+              Tour request saved, {sent.name.trim().split(" ")[0]}.
             </h2>
             <p>
-              {agent.name} has your request to view {property.address} on{" "}
-              {dates.find((d) => d.value === form.date)?.label ?? form.date} ({form.time.toLowerCase()}).
+              {agent.name} has your request to view {property.address} on {sent.day} ({sent.time.toLowerCase()}).
             </p>
-            <button type="button" className="btn btn--line" onClick={() => setSent(false)}>
+            <button type="button" className="btn btn--line" onClick={() => setSent(null)}>
               Request another time
             </button>
           </div>
@@ -104,7 +111,7 @@ export default function TourForm() {
               {field("name", "Full name", { type: "text", autoComplete: "name", maxLength: 120 })}
               {field("phone", "Phone", { type: "tel", autoComplete: "tel", maxLength: 40 })}
               {field("email", "Email", { type: "email", autoComplete: "email", maxLength: 191 })}
-              {choice("date", "Preferred date", dates)}
+              {choice("date", "Preferred date", dates, day.value)}
               {choice("time", "Time of day", TIMES.map((t) => ({ value: t, label: t })))}
               <label className="field">
                 <span>Notes (optional)</span>

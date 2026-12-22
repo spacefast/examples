@@ -39,7 +39,8 @@ conference** as an **Astro site** (static output, no SSR).
   up names that are clearly not real people or brands. Never add a real company as a
   sponsor or employer unless I named it. No stock photos of people as speakers.
 - Keep all content, the date and the session times in one `src/data/conf.ts` file. Work out
-  the year, the countdown and the "after" state from that date in the browser.
+  the year, the countdown and the "after" state from that date and the
+  venue's time zone in the browser.
 - Keep dependencies to `astro`. Label the fields, support the keyboard, keep AA contrast on
   every sky colour, and skip the sun's movement under `prefers-reduced-motion`.
 
@@ -53,7 +54,8 @@ conference** as an **Astro site** (static output, no SSR).
 - Give me an editor-only `/inbox` page and a CSV download.
 - Don't promise an email unless you have set up sending. [The private inbox
   guide](https://spacefast.com/docs/guides/request-inbox) has working code.
-- Test it with `npx --yes spacefast@0.19.0 dev`. Open `/index.html`, because this
+- Build it, then test it with `npx --yes spacefast@0.19.0 dev --dir dist`. The project's
+  own dev server doesn't serve `/inbox`. Open `/index.html`, because this
   version shows a WordPress page at `/` locally. The published Space serves the
   homepage at `/`. Submit once signed out, find the row
   in `/inbox` as an editor, and check that a signed-out visitor can't open `/inbox`.

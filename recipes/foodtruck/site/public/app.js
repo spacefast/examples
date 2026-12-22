@@ -20,7 +20,8 @@
   var route = document.getElementById("route");
   var pins = document.getElementById("pins");
   var truck = document.getElementById("truck");
-  var shown = null;
+  var picked = null; // a day the visitor opened, until then the current stop is open
+  var drawn = "";
 
   function make(tag, className, text) {
     var node = document.createElement(tag);
@@ -73,7 +74,16 @@
   function render() {
     var now = truckTime();
     var current = currentStop(now);
-    if (shown === null) shown = current;
+    if (picked === current) picked = null;
+    var shown = picked === null ? current : picked;
+    // Redraw only when something changed, and keep the keyboard focus where it was.
+    var next = [now.day, current, shown, state(now, shown)].join();
+    if (next === drawn) return;
+    drawn = next;
+    var active = document.activeElement;
+    var focus = active.dataset.days ? '[data-days="' + active.dataset.days + '"]'
+      : active.dataset.day ? '[data-day="' + active.dataset.day + '"]'
+      : route.contains(active) ? ".stop a" : "";
 
     document.getElementById("stop-title").textContent = current === now.day ? "Today's stop" : "Next stop";
     var order = WEEK.map(function (_, index) { return (now.day + index) % 7; });
@@ -118,64 +128,68 @@
     truck.style.left = WEEK[current].x + "%";
     truck.style.top = WEEK[current].y + "%";
     truck.removeAttribute("hidden");
+    if (focus) document.querySelector(focus)?.focus({ preventScroll: true });
   }
 
   route.addEventListener("click", function (event) {
     var row = event.target.closest("button[data-day]");
     if (!row) return;
-    shown = Number(row.dataset.day);
+    picked = Number(row.dataset.day);
     render();
-    route.querySelector('[data-day="' + shown + '"]').focus();
   });
   pins.addEventListener("click", function (event) {
     var pin = event.target.closest(".pin");
     if (!pin) return;
     // A second tap on a place with two days moves to its other day.
     var days = pin.dataset.days.split(",").map(Number);
-    shown = days[(days.indexOf(shown) + 1) % days.length];
+    var open = Number(route.querySelector("[aria-expanded=true]").dataset.day);
+    picked = days[(days.indexOf(open) + 1) % days.length];
     render();
-    pins.querySelector('[data-days="' + days.join(",") + '"]').focus();
   });
 
   render();
-  setInterval(function () {
-    if (!route.contains(document.activeElement) && !pins.contains(document.activeElement)) render();
-  }, 60000);
+  setInterval(render, 60000);
 
   /* Catering form */
   var form = document.getElementById("catering-form");
   var saved = document.getElementById("form-status");
+  function inRange(field) { return !field.validity.rangeUnderflow && !field.validity.badInput; }
   var checks = {
-    name: function (value) { return value.trim() !== ""; },
-    email: function (value) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()); },
+    name: function (field) { return field.value.trim() !== ""; },
+    email: function (field) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field.value.trim()); },
+    date: inRange,
+    guests: inRange,
   };
   function mark(name, wrong) {
     form.elements[name].setAttribute("aria-invalid", String(wrong));
     document.getElementById("cf-" + name + "-error").hidden = !wrong;
   }
-  form.elements.date.min = new Date().toLocaleDateString("en-CA");
+  function setFirstDate() { form.elements.date.min = truckTime().date.toLocaleDateString("en-CA"); }
+  setFirstDate();
 
   form.addEventListener("input", function (event) {
     if (event.target.getAttribute("aria-invalid") === "true") mark(event.target.name, false);
   });
   form.addEventListener("submit", function (event) {
     event.preventDefault();
+    setFirstDate();
     var wrong = Object.keys(checks).filter(function (name) {
-      var bad = !checks[name](form.elements[name].value);
+      var bad = !checks[name](form.elements[name]);
       mark(name, bad);
       return bad;
     });
     if (wrong.length) return form.elements[wrong[0]].focus();
-    saveReply(form, {
+    var answers = {
       name: form.elements.name.value,
       email: form.elements.email.value,
       date: form.elements.date.value,
       guests: form.elements.guests.value,
       message: form.elements.message.value,
-    }).then(function (result) {
+    };
+    saveReply(form, answers).then(function (result) {
       if (!result) return;
       document.getElementById("saved-detail").textContent =
-        "Catering quote request saved for " + form.elements.name.value.trim().split(" ")[0] + ". Our catering coordinator reads every request.";
+        "Catering quote request saved for " + answers.name.trim().split(" ")[0] + ". Our catering coordinator reads every request.";
       form.hidden = true;
       saved.hidden = false;
       saved.focus();

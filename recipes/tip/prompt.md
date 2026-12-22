@@ -34,7 +34,9 @@ CSS and a JS file, no build step, no framework).
   blue rim, a fork, and the slip on top. Draw them with CSS and SVG, no photos.
   Courier Prime for everything on the slip, Asap for the note.
 - On phones the slip fills the width and the plate comes below it.
-- Do the sums in cents. When they don't divide evenly, say how many people pay
+- Read a decimal comma too: "10,50" is ten fifty, and "1,050" is still one
+  thousand fifty.
+- Do the sums in cents, and round half a cent up. When they don't divide evenly, say how many people pay
   one cent more, so the shares always add up to the total.
 - Tapping a number selects it, so typing replaces it. Work everything out again on
   every change, and format money with `Intl.NumberFormat`.

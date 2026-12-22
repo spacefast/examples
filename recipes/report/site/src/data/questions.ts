@@ -21,7 +21,7 @@ export interface Question {
   nav: string;
   prompt: string;
   lede?: string;
-  /** The full counts, printed in the appendix. */
+  /** The full counts for the appendix. Without them it prints every answer's groups. */
   counts?: Count[];
   note: string;
   columns: string[];

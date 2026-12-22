@@ -38,7 +38,8 @@ small components, no SSR adapter — that builds to static files with `astro bui
 - Use realistic content based on my answers, never "lorem ipsum". Use made-up hotel names
   if I don't give you one, and never link to a shop registry I didn't name.
 - Put all the content, the date and the reply deadline in one `src/data/wedding.ts` file.
-  Work out the weekday, the days to go and the "after" state from that date in the browser.
+  Work out the weekday, the days to go and the "after" state from that date and the
+  venue's time zone in the browser.
 - Keep dependencies to `astro`. The page must read fine without JavaScript, with the card
   open. Label the fields, support the keyboard, keep pages that are folded away out of the
   tab order, keep AA contrast, and skip the opening under `prefers-reduced-motion`.
@@ -53,7 +54,8 @@ small components, no SSR adapter — that builds to static files with `astro bui
 - Give me an editor-only `/inbox` page and a CSV download.
 - Don't promise an email unless you have set up sending. [The private inbox
   guide](https://spacefast.com/docs/guides/request-inbox) has working code.
-- Test it with `npx --yes spacefast@0.19.0 dev`. Open `/index.html`, because this
+- Build it, then test it with `npx --yes spacefast@0.19.0 dev --dir dist`. The project's
+  own dev server doesn't serve `/inbox`. Open `/index.html`, because this
   version shows a WordPress page at `/` locally. The published Space serves the
   homepage at `/`. Submit once signed out, find the row
   in `/inbox` as an editor, and check that a signed-out visitor can't open `/inbox`.

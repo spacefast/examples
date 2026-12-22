@@ -34,7 +34,9 @@ forecast — as a **Vite + React app**.
 - **Churn**: ranked reasons that sum to 100%, then accounts at risk with segment,
   ARR, health score, renewal date and reason.
 - A **forecast** with base, bull and bear on one shared axis. The chosen case is
-  heavy, the others thin, with quarterly figures and assumptions below.
+  heavy, the others thin, with quarterly figures and assumptions below. Work each
+  ending ARR out from its assumptions: this year's ending ARR × net retention, plus
+  this year's new ARR × (1 + growth).
 
 **Design & content notes:**
 

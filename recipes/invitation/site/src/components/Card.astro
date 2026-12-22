@@ -44,6 +44,13 @@ const when = dates();
   document.querySelectorAll<HTMLElement>('[data-before]').forEach((node) => (node.hidden = when.over));
   document.querySelectorAll<HTMLElement>('[data-after]').forEach((node) => (node.hidden = !when.over));
 
+  // Left open overnight, start again unless a reply is being written.
+  const name = document.querySelector<HTMLInputElement>('#rsvp-name')!;
+  setInterval(() => {
+    const now = dates();
+    if ((now.over !== when.over || now.countdown !== when.countdown) && !name.value) location.reload();
+  }, 60000);
+
   const card = document.querySelector<HTMLElement>('[data-card]')!;
   const fold = document.querySelector<HTMLButtonElement>('[data-fold]')!;
   function setOpen(open: boolean) {

@@ -3,8 +3,18 @@
 // Set your own date as 'YYYY-MM-DD'. While this is empty, the example uses the next fourth
 // Saturday in July that guests still have time to reply to.
 const DATE = '';
+const ZONE = 'America/New_York'; // the venue's time zone
 const REPLY_DAYS = 14; // replies close this many days before
 const DAY = 86400000;
+
+// The clock at the venue for a given moment, kept as if it were UTC.
+const clock = (time: number) =>
+  Date.parse(`${new Date(time).toLocaleString('sv-SE', { timeZone: ZONE }).replace(' ', 'T')}Z`);
+// The moment that clock shows a given time, in summer or winter.
+const moment = (time: number) => {
+  const near = 2 * time - clock(time);
+  return near + time - clock(near);
+};
 
 function fourthSaturday(year: number) {
   const first = new Date(Date.UTC(year, 6, 1)).getUTCDay();
@@ -12,16 +22,17 @@ function fourthSaturday(year: number) {
 }
 
 export function dates(now = new Date()) {
-  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-  let night = DATE ? Date.parse(DATE) : fourthSaturday(now.getFullYear());
-  if (!DATE && night - REPLY_DAYS * DAY < today) night = fourthSaturday(now.getFullYear() + 1);
+  const today = Math.floor(clock(now.getTime()) / DAY) * DAY;
+  const year = new Date(today).getUTCFullYear();
+  let night = DATE ? Date.parse(DATE) : fourthSaturday(year);
+  if (!DATE && night - REPLY_DAYS * DAY < today) night = fourthSaturday(year + 1);
   const show = (time: number, options: Intl.DateTimeFormatOptions) =>
     new Date(time).toLocaleDateString('en-US', { ...options, timeZone: 'UTC' });
   const replyBy = night - REPLY_DAYS * DAY;
   return {
     over: today > night,
-    // Doors open at 7:00 PM in New York, which is 23:00 UTC in summer.
-    start: night + 23 * 3600000,
+    day: new Date(night).toISOString().slice(0, 10),
+    start: moment(night + 19 * 3600000), // doors open at 7:00 PM
     long: show(night, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }),
     full: show(night, { month: 'long', day: 'numeric', year: 'numeric' }),
     short: show(night, { month: 'long', day: 'numeric' }),

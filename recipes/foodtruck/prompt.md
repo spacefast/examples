@@ -21,8 +21,8 @@ Build me a **mobile-first website for my food truck whose centerpiece is a weekl
   bowls, sides and drinks. Each item has a price and a one-line description. Mark
   vegetarian items (V).
 - **Catering and private events**: price per person, minimum guests, what is included,
-  and a quote form that shows errors under the field they belong to and a clear saved
-  state, plus `mailto:` and `tel:` links.
+  and a quote form that refuses past dates and groups under the minimum, shows errors
+  under the field they belong to and has a clear saved state, plus `mailto:` and `tel:` links.
 - A footer with email and phone.
 
 **Design & content notes:**

@@ -1,12 +1,11 @@
 import React, { useState } from "react";
-import { atRisk, churnReasons, cohorts, company, kpis, quarters, scenarios, segments, tiers } from "./data.js";
+import { atRisk, churnReasons, cohorts, company, endingArr, kpis, quarters, scenarios, segments, tiers } from "./data.js";
 import { date, formatKpi, pct, short, usd } from "./format.js";
 import { Bridge } from "./Bridge.jsx";
 import { Choice } from "./Choice.jsx";
 import { Forecast } from "./Forecast.jsx";
 import { Movement } from "./Movement.jsx";
 
-const endingArr = 14_200_000;
 const atRiskTotal = atRisk.reduce((sum, r) => sum + r.arr, 0);
 
 function Section({ id, title, sub, aside, children }) {

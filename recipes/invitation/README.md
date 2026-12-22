@@ -7,9 +7,10 @@ meal and song fields. Below it are the insert cards: the day, travel and stay, o
 gifts and questions. All names, places and shops are made up.
 
 The content lives in [`src/data/wedding.ts`](site/src/data/wedding.ts). Set `DATE` there to
-your own day. While it is empty, the example uses the next third Saturday in September
-that guests can still reply to. After the day, the card says "Married" and the RSVP becomes
-a note form. The copy-paste prompt that produces the site is in [`prompt.md`](./prompt.md).
+your own day and `ZONE` to the venue's time zone. While it is empty, the example uses the
+next third Saturday in September that guests can still reply to. After the day, the card
+says "Married" and the RSVP becomes a note form. The copy-paste prompt that produces the
+site is in [`prompt.md`](./prompt.md).
 
 ## Read the replies
 

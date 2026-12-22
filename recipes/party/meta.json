@@ -17,7 +17,7 @@
   "sections": [
     "Occasion, date, venue and RSVP button",
     "Dance floor that lights one tile per guest, with the live count",
-    "RSVP form (accept/decline, guests, conditional +1, dietary, song request)",
+    "RSVP form (accept/decline, guests, conditional +1, dietary, allergies, song request)",
     "Can't-make-it path with a birthday note to the host",
     "The night, hour by hour, with dress, food, weather and gifts",
     "Directions with a drawing of the building"

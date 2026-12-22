@@ -17,7 +17,8 @@ Build me a **savings-goal calculator** as a vanilla-JS app (a single static site
 - The monthly amount in very large type, sitting at the level of the money. A
   round handle on that level can be dragged up and down, or moved with the arrow
   keys. Dragging changes the monthly amount and the date I'd reach the goal.
-  Near the goal line it snaps to the exact amount needed.
+  Near the goal line it snaps to the exact amount needed. If a new rate lifts the
+  balance past the top of the jar, stretch the ruler and keep my amount.
 - One sentence under the jar, such as "Saving $416 per month reaches $20,000 by
   December 2029.", then how far that is from my target month, the weekly amount
   and the interest. A button goes back to the needed amount after I've dragged.
@@ -28,8 +29,8 @@ Build me a **savings-goal calculator** as a vanilla-JS app (a single static site
 - **Balance over time**: an area chart (inline SVG) up to the goal line with
   interest on top of contributions, and a sentence that reads out any month I
   point at.
-- A **year-by-year table**: contributed, interest, balance and progress, with the
-  month the goal is reached marked.
+- A **year-by-year table**: contributed, interest, balance and progress, with a
+  marked row for the month the goal is reached.
 - A **"Copy plan"** button that puts a text summary on the clipboard and shows
   the text to copy by hand if the browser refuses.
 - A note that these are estimates, not financial advice, and stay in the browser.

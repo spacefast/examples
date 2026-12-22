@@ -3,6 +3,7 @@
 // Set your own date as 'YYYY-MM-DD'. While this is empty, the example uses the next third
 // Saturday in September that guests still have time to reply to.
 const DATE = '';
+const ZONE = 'America/Los_Angeles'; // the venue's time zone
 const REPLY_DAYS = 31; // replies close this many days before
 const DAY = 86400000;
 
@@ -12,9 +13,11 @@ function thirdSaturday(year: number) {
 }
 
 export function dates(now = new Date()) {
-  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-  let wedding = DATE ? Date.parse(DATE) : thirdSaturday(now.getFullYear());
-  if (!DATE && wedding - REPLY_DAYS * DAY < today) wedding = thirdSaturday(now.getFullYear() + 1);
+  // Today at the venue, wherever the guest is.
+  const today = Date.parse(now.toLocaleDateString('sv-SE', { timeZone: ZONE }));
+  const year = new Date(today).getUTCFullYear();
+  let wedding = DATE ? Date.parse(DATE) : thirdSaturday(year);
+  if (!DATE && wedding - REPLY_DAYS * DAY < today) wedding = thirdSaturday(year + 1);
   const show = (time: number, options: Intl.DateTimeFormatOptions) =>
     new Date(time).toLocaleDateString('en-US', { ...options, timeZone: 'UTC' });
   const replyBy = wedding - REPLY_DAYS * DAY;

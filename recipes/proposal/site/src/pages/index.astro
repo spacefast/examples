@@ -7,7 +7,7 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
 ---
 
 <Layout>
-  <main id="top" data-sent={sentOn} data-valid-days={validDays}>
+  <main id="top" data-no={meta.proposalNo} data-sent={sentOn} data-valid-days={validDays}>
     <header class="letterhead">
       <p><strong>{meta.preparedBy}</strong><br />{meta.preparedByTagline}</p>
       <p>Proposal {meta.proposalNo}<br /><span data-show="sent"></span><br />Valid until <span data-show="until"></span></p>
@@ -163,9 +163,9 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
     type Signed = { reference: string; tier: string; price: number };
     type Acceptance = Signed & { name: string; signature: string; date: string };
 
-    const KEY = 'proposal-acme-signed';
     const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
     const main = byId('top');
+    const KEY = `proposal-signed-${main.dataset.no}`; // a new proposal needs a new signature
     const form = byId<HTMLFormElement>('sign-form');
     const accepted = byId('accepted');
     const options = [...document.querySelectorAll<HTMLInputElement>('[name=tier]')];
@@ -180,7 +180,7 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
     const until = new Date(sent);
     until.setDate(until.getDate() + Number(main.dataset.validDays));
     until.setHours(23, 59, 59);
-    const expired = new Date() > until;
+    const expired = () => new Date() > until;
     write('sent', longDate(sent));
     write('until', longDate(until));
 
@@ -207,7 +207,16 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
     };
     const value = (id: string) => byId<HTMLInputElement>(id).value.trim();
 
+    const open = () => {
+      form.hidden = expired();
+      byId('expired').hidden = !expired();
+    };
+
     const show = (record: Acceptance) => {
+      // The circle may have moved while the reply was being saved, so go back to what was signed.
+      const option = options.find((item) => item.dataset.name === record.tier);
+      if (option) option.checked = true;
+      fill();
       byId('signed').textContent = record.signature;
       byId('stamp').querySelector('span')!.textContent = record.date;
       byId('accepted-body').textContent =
@@ -219,6 +228,7 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
+      if (expired()) return open(); // it ran out while the page was open
       const failed = [
         fail('name-input', value('name-input') ? '' : 'Enter your full name.'),
         fail('email-input', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value('email-input')) ? '' : 'Enter a valid email address.'),
@@ -252,23 +262,15 @@ const chosen = tiers.find((tier) => tier.recommended) ?? tiers[0];
       accepted.classList.remove('is-new');
       options.forEach((option) => (option.disabled = false));
       form.reset();
-      form.hidden = expired;
-      byId('expired').hidden = !expired;
+      open();
       byId('accept').scrollIntoView();
     });
 
     /* ---------- Coming back later ---------- */
     let saved: Acceptance | null = null;
     try { saved = JSON.parse(localStorage.getItem(KEY) ?? 'null'); } catch {}
-    if (saved?.reference) {
-      const option = options.find((item) => item.dataset.name === saved.tier);
-      if (option) option.checked = true;
-      fill();
-      show(saved);
-    } else if (expired) {
-      form.hidden = true;
-      byId('expired').hidden = false;
-    }
+    if (saved?.reference) show(saved);
+    else open();
 
     byId('print').addEventListener('click', () => print());
   </script>

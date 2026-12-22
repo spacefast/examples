@@ -5,8 +5,10 @@
   // Set your own Saturday as "YYYY-MM-DD". While this is empty, the example uses the next
   // third Saturday in October.
   const DATE = "";
+  const ZONE = "America/Denver"; // the venue's time zone
   const HOURS = 36; // Saturday 8:00 AM to Sunday 8:00 PM
   const KICKOFF = 2; // hours after the doors open
+  const HACKING = 3.5;
   const DEADLINE = 26;
   const DUSK = 10; // 6:00 PM
   const DAWN = 23; // 7:00 AM
@@ -16,20 +18,28 @@
   const all = (selector) => [...document.querySelectorAll(selector)];
 
   /* ---- date ---- */
-  // Aurora is on Mountain Daylight Time, UTC-6, until November. 8:00 AM there is 14:00 UTC.
+  // The clock at the venue for a given moment, kept as if it were UTC.
+  const clock = (time) => Date.parse(`${new Date(time).toLocaleString("sv-SE", { timeZone: ZONE }).replace(" ", "T")}Z`);
+  // The moment that clock shows a given time, in summer or winter.
+  const moment = (time) => {
+    const near = 2 * time - clock(time);
+    return near + time - clock(near);
+  };
+  // Doors open at 8:00 AM.
   function doors(year) {
     const first = new Date(Date.UTC(year, 9, 1)).getUTCDay();
-    return Date.UTC(year, 9, 1 + ((6 - first + 7) % 7) + 14, 14);
+    return Date.UTC(year, 9, 1 + ((6 - first + 7) % 7) + 14, 8);
   }
   const thisYear = new Date().getUTCFullYear();
   const start = DATE
-    ? Date.parse(DATE) + 14 * HOUR
-    : [doors(thisYear), doors(thisYear + 1)].find((time) => time + HOURS * HOUR > Date.now());
-  const show = (time, options) => new Date(time).toLocaleDateString("en-US", { ...options, timeZone: "America/Denver" });
+    ? Date.parse(DATE) + 8 * HOUR
+    : [doors(thisYear), doors(thisYear + 1)].find((time) => time + HOURS * HOUR > clock(Date.now()));
+  const show = (time, options) => new Date(time).toLocaleDateString("en-US", { ...options, timeZone: "UTC" });
   const saturday = show(start, { month: "long", day: "numeric" });
   const sunday = show(start + 24 * HOUR, { month: "long", day: "numeric" });
   const year = Number(show(start, { year: "numeric" }));
-  const sofar = () => (Date.now() - start) / HOUR; // hours since the doors opened
+  const sofar = () => (clock(Date.now()) - start) / HOUR; // hours since the doors opened
+  const until = (hour) => duration(moment(start + hour * HOUR) - Date.now());
   const over = sofar() >= HOURS;
 
   all("[data-sat]").forEach((node) => (node.textContent = saturday));
@@ -62,7 +72,7 @@
       <text class="${night ? "night-text" : ""}" x="${x}" y="${y}" transform="rotate(${((hour + 0.5) / HOURS) * 360} ${x} ${y})">${(hour + 7) % 12 + 1}</text>`;
   }
   dial.innerHTML = `<circle class="face" r="495"/>${marks}
-    <path class="hacking" d="${arc(3.5, DEADLINE, 400, 388)}"/>
+    <path class="hacking" d="${arc(HACKING, DEADLINE, 400, 388)}"/>
     ${buttons.map((button) => `<circle class="stop" r="8" cx="${point(at(button), 372)[0]}" cy="${point(at(button), 372)[1]}"/>`).join("")}
     <g class="hand" id="hand"><path d="M0-412l17 34h-34z"/></g>`;
   const stops = all("#dial .stop");
@@ -90,11 +100,12 @@
       return [`${at(chosen) < 24 ? "Saturday" : "Sunday"}, ${time.textContent}`, title.textContent, text.textContent];
     }
     if (over) return [`RamHacks ${year} ended ${sunday}`, "", `500 students built projects over 36 hours at Rampart State University.`];
-    if (now < KICKOFF) return [`${saturday} and ${sunday.split(" ")[1]}, Aurora, Colorado`, "", `Kickoff in ${duration(start + KICKOFF * HOUR - Date.now())}`];
+    if (now < KICKOFF) return [`${saturday} and ${sunday.split(" ")[1]}, Aurora, Colorado`, "", `Kickoff in ${until(KICKOFF)}`];
     const next = buttons.find((button) => at(button) > now);
     const upNext = next ? `Up next at ${next.children[0].textContent}: ${next.children[1].textContent}` : "";
+    if (now < HACKING) return ["", `Hacking begins in ${until(HACKING)}`, at(next) < HACKING ? upNext : ""];
     return now < DEADLINE
-      ? ["Hacking live", `Submissions close in ${duration(start + DEADLINE * HOUR - Date.now())}`, upNext]
+      ? ["Hacking live", `Submissions close in ${until(DEADLINE)}`, upNext]
       : ["Submissions are closed", "", upNext];
   }
   function draw() {
@@ -149,7 +160,11 @@
   new ResizeObserver(leaders).observe($("clock"));
   document.fonts.ready.then(leaders);
   draw();
-  setInterval(draw, 10000);
+  setInterval(() => {
+    // Left open past the end, start again unless someone is filling in the form.
+    if (!over && sofar() >= HOURS && !$("rf-name").value) location.reload();
+    else draw();
+  }, 10000);
 
   /* ---- registration ---- */
   const form = $("register-form");
@@ -165,17 +180,12 @@
     const goodEmail = check(email, /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()));
     if (!goodName) return name.focus();
     if (!goodEmail) return email.focus();
-    const saved = await saveReply(form, {
-      name: name.value,
-      email: email.value,
-      school: school.value,
-      experience: experience.value,
-    });
-    if (!saved) return;
-    const first = name.value.trim().split(/\s+/)[0];
+    const answers = { name: name.value, email: email.value, school: school.value, experience: experience.value };
+    if (!(await saveReply(form, answers))) return;
+    const first = answers.name.trim().split(/\s+/)[0];
     $("printed-name").textContent = first;
     $("printed-name").style.setProperty("--letters", Math.max(4, first.length));
-    $("printed-school").textContent = school.value.trim();
+    $("printed-school").textContent = answers.school.trim();
     $("form-status").textContent = over
       ? `Waitlist entry saved, ${first}.`
       : `Registration saved, ${first}. See you ${saturday} at the Engineering Commons.`;

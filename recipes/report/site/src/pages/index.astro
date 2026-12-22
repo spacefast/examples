@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Question from '../components/Question.astro';
-import { questions } from '../data/questions';
+import { questions, type Question as Asked } from '../data/questions';
 import { meta, methodology, takeaways } from '../data/survey';
 
 const toc = [
@@ -10,6 +10,11 @@ const toc = [
   { id: 'methodology', label: 'Methodology' },
   { id: 'appendix', label: 'Counts' },
 ];
+// One list of counts for a question, or one for each statement people rated.
+const lists = (q: Asked) =>
+  q.counts
+    ? [{ heading: '', rows: q.counts }]
+    : q.answers.map((a) => ({ heading: a.label, rows: a.groups.map((value, i) => ({ label: q.groupLabels![i], value })) }));
 const total = meta.respondents.toLocaleString('en-US');
 const share = `https://bsky.app/intent/compose?text=${encodeURIComponent(
   'The state of the indie web 2025: how 4,812 people build, host, and pay for small websites (sample data).',
@@ -70,15 +75,18 @@ const share = `https://bsky.app/intent/compose?text=${encodeURIComponent(
       <p class="lede">Raw counts behind each chart above.</p>
       <div class="counts">
         {
-          questions.filter((q) => q.counts).map((q) => (
+          questions.map((q) => (
             <table>
               <caption>{q.prompt}</caption>
-              <tbody>
-                {q.counts!.map((c) => (
-                  <tr><th scope="row">{c.label}</th><td>{c.value.toLocaleString('en-US')}</td></tr>
-                ))}
-              </tbody>
-              <tfoot><tr><th scope="row">Total</th><td>{total}</td></tr></tfoot>
+              {lists(q).map(({ heading, rows }) => (
+                <tbody>
+                  {heading && <tr class="statement"><th scope="rowgroup" colspan="2">{heading}</th></tr>}
+                  {rows.map((c) => (
+                    <tr><th scope="row">{c.label}</th><td>{c.value.toLocaleString('en-US')}</td></tr>
+                  ))}
+                  <tr class="total"><th scope="row">Total</th><td>{total}</td></tr>
+                </tbody>
+              ))}
             </table>
           ))
         }

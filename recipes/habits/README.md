@@ -15,6 +15,7 @@ sample year.
 ## Files
 
 - `site/src/App.jsx`: habits, the chosen day, and saving.
+- `site/src/lib/useToday.js`: moves an open page to the new day at midnight.
 - `site/src/lib/ribbon.js`: the shape of the ribbon.
 - `site/src/components/Ribbon.jsx`: draws it and handles pointer and keyboard.
 - `site/src/lib/stats.js`: streaks and rates.

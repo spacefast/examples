@@ -78,9 +78,14 @@ dd { font-size: 1.5rem; font-weight: 700; }
 .counts { columns: 3 280px; column-gap: clamp(32px, 5vw, 72px); margin-top: 36px; }
 table { width: 100%; border-collapse: collapse; break-inside: avoid; margin-bottom: 40px; }
 caption { text-align: left; font-weight: 700; font-size: 1.25rem; padding-bottom: 8px; }
-tfoot th, tfoot td { border-top: 2px solid var(--ink); font-weight: 700; }
 th, td { border-top: 1px solid var(--rule); padding: 7px 0; font-weight: 400; text-align: left; }
 td { text-align: right; font-weight: 600; }
+.total > * { border-top: 2px solid var(--ink); font-weight: 700; }
+.statement th { font-weight: 700; }
+tbody + tbody .statement th { padding-top: 24px; }
+/* The statements are one long table, so it may continue in the next column. */
+table:has(.statement) { break-inside: auto; }
+table:has(.statement) tbody { break-inside: avoid; }
 footer { padding-bottom: 72px; }
 footer p { margin-top: 16px; max-width: 60ch; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; }

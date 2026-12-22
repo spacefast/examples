@@ -7,10 +7,10 @@
  */
 (() => {
   const STORAGE_KEY = "milestone.plan.v1";
-  const MAX_MONTHS = 80 * 12;
+  const CHART_MONTHS = 80 * 12;
+  const DATED_MONTHS = 1000 * 12; // later than this gets no date
   const LOCALES = { USD: "en-US", EUR: "de-DE", GBP: "en-GB", CAD: "en-CA", AUD: "en-AU", INR: "en-IN" };
   const $ = (id) => document.getElementById(id);
-  const today = new Date();
 
   /* ---------------------------- finance ---------------------------- */
 
@@ -45,18 +45,23 @@
     monthly: null, // null follows the amount the goal needs
   });
 
-  const monthAt = (n) => new Date(today.getFullYear(), today.getMonth() + n, 1);
+  const monthAt = (n) => {
+    const today = new Date();
+    return new Date(today.getFullYear(), today.getMonth() + n, 1);
+  };
   const monthValue = (n) => {
     const d = monthAt(n);
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
   };
   const monthsUntil = (value) => {
+    const today = new Date();
     const [year, month] = value.split("-").map(Number);
     return (year - today.getFullYear()) * 12 + month - 1 - today.getMonth();
   };
   const longMonth = (n) => monthAt(n).toLocaleDateString("en-US", { month: "long", year: "numeric" });
   const shortMonth = (n) => monthAt(n).toLocaleDateString("en-US", { month: "short", year: "numeric" });
-  const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  const when = (n) => (n > DATED_MONTHS ? "in more than 1,000 years" : `by ${longMonth(n)}`);
+  const plural = (n, word) => `${n.toLocaleString("en-US")} ${word}${n === 1 ? "" : "s"}`;
   const span = (n) => (n < 12 ? plural(n, "month") : plural(Math.floor(n / 12), "year") + (n % 12 ? ` ${plural(n % 12, "month")}` : ""));
 
   let state = defaults();
@@ -76,12 +81,18 @@
     new Intl.NumberFormat(LOCALES[state.currency], { style: "currency", currency: state.currency, minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
   const compact = (n) =>
     new Intl.NumberFormat("en-US", { style: "currency", currency: state.currency, currencyDisplay: "narrowSymbol", notation: "compact", maximumFractionDigits: 1 }).format(n);
-  const parse = (text) => {
-    const n = parseFloat(String(text).replace(/[^0-9.]/g, ""));
-    return Number.isFinite(n) ? Math.min(n, 1e9) : 0;
+  // A mark before the last one or two digits is the decimal one, so "1500,50" and "1.500,50"
+  // work too. Before three digits it groups thousands, except a point outside the euro.
+  const parse = (entered) => {
+    const text = entered.replace(/[^\d.,]/g, "");
+    const [, whole, cents] = text.match(/^(.*)[.,](\d{0,2})$/) ?? [];
+    const grouping = state.currency === "EUR" ? /[.,]/g : /,/g;
+    return Math.min(1e9, parseFloat(cents === undefined ? text.replace(grouping, "") : `${whole.replace(/[.,]/g, "")}.${cents}`) || 0);
   };
-  const group = (n) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  const group = (n) => n.toLocaleString(LOCALES[state.currency], { maximumFractionDigits: 2 });
   const name = () => state.goalName.trim() || "your goal";
+
+  let heldTop = null; // the ruler stays still during a drag
 
   function plan() {
     const { target, start } = state;
@@ -89,14 +100,14 @@
     const asked = monthsUntil(state.targetDate);
     const n = Math.max(1, asked);
     const needed = Math.max(0, Math.ceil(requiredMonthly(target, start, rate, n) - 1e-6));
-    const alone = futureValue(start, 0, rate, n);
-    const top = (Math.max(target, alone) || 1) * 1.22;
-    const most = Math.max(needed, Math.floor(requiredMonthly(top, start, rate, n)));
-    const monthly = state.monthly === null ? needed : Math.min(state.monthly, most);
+    const monthly = state.monthly ?? needed;
     const balance = futureValue(start, monthly, rate, n);
+    // The ruler makes room for the money, never the other way round.
+    const top = heldTop ?? Math.max((futureValue(start, needed, rate, n) || 1) * 1.22, balance * 1.1);
+    const most = Math.max(monthly + 1, Math.floor(requiredMonthly(top, start, rate, n)));
     const reached = monthsToReach(target, start, monthly, rate);
     const contributed = monthly * n;
-    return { target, start, rate, asked, n, needed, alone, top, most, monthly, balance, reached, contributed, interest: Math.max(0, balance - start - contributed) };
+    return { target, start, rate, asked, n, needed, top, most, monthly, balance, reached, contributed, interest: Math.max(0, balance - start - contributed) };
   }
 
   /* ------------------------------ jar ------------------------------ */
@@ -202,7 +213,7 @@
     const share = Math.min(1, Math.max(0, (jar.bottom - (clientY - box.top)) / (jar.bottom - jar.top)));
     const wanted = share * p.top;
     const near = Math.abs(wanted - p.target) < p.top * 0.012;
-    const amount = Math.min(p.most, Math.max(0, Math.round(requiredMonthly(wanted, p.start, p.rate, p.n))));
+    const amount = Math.max(0, Math.min(Math.round(requiredMonthly(wanted, p.start, p.rate, p.n)), Math.floor(requiredMonthly(p.top, p.start, p.rate, p.n))));
     state.monthly = near ? null : amount;
     $("dragHint").hidden = true;
     render();
@@ -211,10 +222,15 @@
   $("handle").addEventListener("pointerdown", (event) => {
     event.preventDefault();
     $("handle").setPointerCapture(event.pointerId);
+    heldTop = plan().top;
     $("level").focus({ focusVisible: false });
   });
   $("handle").addEventListener("pointermove", (event) => {
     if ($("handle").hasPointerCapture(event.pointerId)) pull(event.clientY);
+  });
+  $("handle").addEventListener("lostpointercapture", () => {
+    heldTop = null;
+    render();
   });
   $("jarArt").addEventListener("click", (event) => pull(event.clientY));
   $("level").addEventListener("input", (event) => {
@@ -228,9 +244,9 @@
   function sentence(p) {
     if (p.target <= 0) return "Enter a target amount";
     if (p.start >= p.target) return "Your starting balance already meets this goal.";
-    if (p.reached > MAX_MONTHS) return `Saving ${money(p.monthly)} per month does not reach ${money(p.target)}.`;
-    if (p.monthly === 0) return `At ${state.annualRate}%, your current balance grows to ${money(p.target)} on its own by ${longMonth(p.reached)}.`;
-    return `Saving ${money(p.monthly)} per month reaches ${money(p.target)} by ${longMonth(p.reached)}.`;
+    if (p.reached === Infinity) return `Saving ${money(p.monthly)} per month does not reach ${money(p.target)}.`;
+    if (p.monthly === 0) return `At ${state.annualRate}%, your current balance grows to ${money(p.target)} on its own ${when(p.reached)}.`;
+    return `Saving ${money(p.monthly)} per month reaches ${money(p.target)} ${when(p.reached)}.`;
   }
 
   function renderWords(p) {
@@ -239,7 +255,7 @@
     const early = p.n - p.reached;
     const pace = early === 0 ? "On your target date." : early > 0 ? `${span(early)} earlier than your target.` : `${span(-early)} later than your target.`;
     const ask = p.monthly > 0 ? `About ${money(weekly, weekly < 100 ? 2 : 0)} a week.` : "";
-    const over = p.reached > MAX_MONTHS ? "Increase the monthly deposit or return rate to reach the target." : `${pace} ${ask} ${money(p.interest)} interest by ${longMonth(p.n)}.`;
+    const over = p.reached === Infinity ? "Increase the monthly deposit or return rate to reach the target." : `${pace} ${ask} ${money(p.interest)} interest by ${longMonth(p.n)}.`;
     $("detail").textContent = p.target > 0 && p.start < p.target ? over : "";
     const notice =
       p.asked <= 0 ? "That month has passed. Showing the full remainder for 1 month; choose a future month to spread it out."
@@ -256,7 +272,7 @@
   /* --------------------------- over time --------------------------- */
 
   function renderTime(p) {
-    const last = Number.isFinite(p.reached) && p.reached <= MAX_MONTHS ? Math.max(p.n, p.reached) : p.n;
+    const last = p.reached <= CHART_MONTHS ? Math.max(p.n, p.reached) : p.n;
     $("chartGoal").textContent = name();
 
     const box = $("chart");
@@ -311,15 +327,15 @@
       $("chartCap").textContent = caption(last);
     };
 
-    const rows = [];
-    for (let m = 12; m < last; m += 12) rows.push(m);
-    rows.push(last);
-    $("ledger").innerHTML = rows
+    const rows = new Set([last]);
+    for (let m = 12; m < last; m += 12) rows.add(m);
+    if (p.reached > 0 && p.reached <= DATED_MONTHS) rows.add(p.reached);
+    $("ledger").innerHTML = [...rows]
+      .sort((a, b) => a - b)
       .map((m) => {
         const total = balance(m);
         const progress = p.target > 0 ? Math.floor(Math.min(100, (total / p.target) * 100 + 1e-6)) : 0;
-        const goal = m === Math.max(p.reached, 1) || (m === last && progress >= 100);
-        return `<tr class="${goal ? "is-goal" : ""}"><td>${shortMonth(m)}</td><td>${money(saved(m))}</td><td>${money(Math.max(0, total - saved(m)))}</td><td>${money(total)}</td><td>${progress}%</td></tr>`;
+        return `<tr class="${m === p.reached ? "is-goal" : ""}"><td>${shortMonth(m)}</td><td>${money(saved(m))}</td><td>${money(Math.max(0, total - saved(m)))}</td><td>${money(total)}</td><td>${progress}%</td></tr>`;
       })
       .join("");
   }
@@ -339,14 +355,17 @@
   /* ------------------------------ form ------------------------------ */
 
   for (let i = 0; i < 12; i++) $("targetMonth").add(new Option(new Date(2000, i, 1).toLocaleDateString("en-US", { month: "long" }), String(i + 1).padStart(2, "0")));
-  for (let i = 0; i <= 50; i++) $("targetYear").add(new Option(String(today.getFullYear() + i)));
+  for (let i = 0; i <= 50; i++) $("targetYear").add(new Option(String(new Date().getFullYear() + i)));
+
+  function showAmounts() {
+    for (const id of ["target", "start"]) $(id).value = state[id] ? group(state[id]) : "";
+  }
 
   function fillForm() {
     const [year, month] = state.targetDate.split("-");
     if (![...$("targetYear").options].some((o) => o.value === year)) $("targetYear").add(new Option(year));
     $("goalName").value = state.goalName;
-    $("target").value = group(state.target);
-    $("start").value = group(state.start);
+    showAmounts();
     $("targetMonth").value = month;
     $("targetYear").value = year;
     $("currency").value = state.currency;
@@ -364,17 +383,24 @@
       if (custom) $("customRate").value = state.annualRate;
       else state.annualRate = Number(field.value);
     }
-    if (field.id === "customRate") state.annualRate = Math.min(30, parse(field.value));
+    if (field.id === "customRate") {
+      const asked = field.valueAsNumber || 0;
+      state.annualRate = Math.min(30, Math.max(0, asked));
+      if (asked !== state.annualRate) field.value = state.annualRate;
+    }
     if (field.id === "goalName") state.goalName = field.value;
     if (field.id === "target") state.target = parse(field.value);
     if (field.id === "start") state.start = parse(field.value);
-    if (field.id === "currency") state.currency = field.value;
+    if (field.id === "currency") {
+      state.currency = field.value;
+      showAmounts();
+    }
     if (field.id === "targetMonth" || field.id === "targetYear") state.targetDate = `${$("targetYear").value}-${$("targetMonth").value}`;
     // A new goal gets a new answer. A new rate keeps the amount, so the date moves.
     if (["target", "start", "targetMonth", "targetYear"].includes(field.id)) state.monthly = null;
     render();
   });
-  for (const id of ["target", "start"]) $(id).addEventListener("blur", () => ($(id).value = state[id] ? group(state[id]) : ""));
+  for (const id of ["target", "start"]) $(id).addEventListener("blur", showAmounts);
   $("goalForm").addEventListener("submit", (event) => event.preventDefault());
   $("goalForm").addEventListener("reset", (event) => {
     event.preventDefault();
@@ -396,7 +422,7 @@
       `Starting balance: ${money(p.start)}`,
       `Expected return: ${state.annualRate}% / year`,
       `Monthly deposit: ${money(p.monthly)}`,
-      p.reached <= MAX_MONTHS ? `Reaches the target: ${longMonth(p.reached)}` : "Does not reach the target",
+      p.reached === Infinity ? "Does not reach the target" : `Reaches the target ${when(p.reached)}`,
       `Estimated interest: ${money(p.interest)} by ${longMonth(p.n)}`,
     ].join("\n");
     try {
@@ -416,4 +442,10 @@
   render();
   new ResizeObserver(render).observe($("stage"));
   document.fonts.ready.then(render);
+  let month = monthValue(0);
+  document.addEventListener("visibilitychange", () => {
+    if (month === monthValue(0)) return;
+    month = monthValue(0); // a tab opened last month
+    render();
+  });
 })();

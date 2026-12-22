@@ -107,7 +107,8 @@
   }
 
   let state = load();
-  let current = todayKey();
+  let today = todayKey(); // the day it was when `current` was set
+  let current = today;
 
   const entriesOf = (key) => state.days[key]?.entries || [];
   const dayOf = (key) => (state.days[key] = state.days[key] || { entries: [] });
@@ -369,7 +370,7 @@
     const key = e.target.closest("button")?.dataset.day;
     if (!key) return;
     setDate(key);
-    $("weekChart").querySelector(`[data-day="${key}"]`).focus({ preventScroll: true });
+    $("weekChart").querySelector(`[data-day="${key}"]`)?.focus({ preventScroll: true });
   });
 
   // ---- render-all + date --------------------------------------------------
@@ -388,11 +389,25 @@
   }
 
   function setDate(key) {
+    today = todayKey();
     current = key;
     dateLabel.textContent = fmtLabel(key);
     datePicker.value = key;
     renderAll();
   }
+
+  // A page left open on today moves on with the date. Any other day stays put.
+  function followToday() {
+    if (todayKey() !== today) setDate(current === today ? todayKey() : current);
+  }
+  (function waitForMidnight() {
+    const now = new Date();
+    setTimeout(() => { followToday(); waitForMidnight(); }, new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now);
+  })();
+  // Timers stop while a computer sleeps, so look again on the way back and before every click.
+  addEventListener("focus", followToday);
+  document.addEventListener("visibilitychange", followToday);
+  addEventListener("click", followToday, true);
 
   // ---- add-food dialog ----------------------------------------------------
   const addSheet = $("addSheet");
@@ -430,27 +445,20 @@
   addForm.addEventListener("submit", () => {
     const fd = new FormData(addForm);
     const mult = parseFloat(fd.get("servings")) || 1;
-    const num = (k) => Math.max(0, (parseFloat(fd.get(k)) || 0) * mult);
+    const num = (k) => Math.max(0, parseFloat(fd.get(k)) || 0);
+    const tenth = (n) => round(n * 10) / 10;
+    const portion = (servings) => ({
+      calories: round(num("calories") * servings),
+      protein: tenth(num("protein") * servings),
+      carbs: tenth(num("carbs") * servings),
+      fat: tenth(num("fat") * servings),
+    });
     const name = String(fd.get("name")).trim() || "Food";
     const meal = fd.get("meal");
-    const entry = {
-      id: newId(), name, meal,
-      calories: round(num("calories")),
-      protein: round(num("protein") * 10) / 10,
-      carbs: round(num("carbs") * 10) / 10,
-      fat: round(num("fat") * 10) / 10,
-    };
     if (fd.get("saveFav") && !state.favorites.some((f) => f.name.toLowerCase() === name.toLowerCase())) {
-      // store the per-serving values (divide back out)
-      state.favorites.unshift({
-        id: newId(), name,
-        calories: round(num("calories") / mult),
-        protein: round(num("protein") / mult),
-        carbs: round(num("carbs") / mult),
-        fat: round(num("fat") / mult),
-      });
+      state.favorites.unshift({ id: newId(), name, ...portion(1) });
     }
-    logFood(entry); // method="dialog" closes the form
+    logFood({ id: newId(), name, meal, ...portion(mult) }); // method="dialog" closes the form
   });
 
   $("openAdd").addEventListener("click", () => openAdd());
@@ -539,6 +547,7 @@
   // keyboard: left/right arrows switch days when not typing
   document.addEventListener("keydown", (e) => {
     if (e.target.matches("input, select") || addSheet.open || goalsSheet.open) return;
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") followToday();
     if (e.key === "ArrowLeft") setDate(addDays(current, -1));
     if (e.key === "ArrowRight") setDate(addDays(current, 1));
   });

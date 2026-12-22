@@ -10,6 +10,6 @@ retention, revenue mix by plan or segment, churn reasons, accounts at risk, and 
 base, bull or bear forecast.
 
 The figures are illustrative and add up: months to quarters, quarters to the
-year. `site/src/data.js` holds them with checks that warn in development. It is a
+year. Each forecast is worked out from its net retention and new ARR growth. `site/src/data.js` holds them with checks that warn in development. It is a
 Vite and React app with no chart library: `npm install && npm run build` in
 `site/`. See `prompt.md` to build your own.

@@ -1,3 +1,5 @@
+import { pct } from "./format.js";
+
 // FY2025 Revenue Review — Lumen Analytics
 // All figures are illustrative but internally reconciled: the ARR bridge sums,
 // the MRR movement months sum to the net ARR change, and the tier/segment splits
@@ -63,6 +65,9 @@ export const quarters = [
   { id: "q3", label: "Q3 2025", ends: "Sep 30", new: 530_000, expansion: 624_000, contraction: -144_000, churned: -120_000 },
   { id: "q4", label: "Q4 2025", ends: "Dec 31", new: 520_000, expansion: 684_000, contraction: -156_000, churned: -132_000 },
 ];
+
+const newArr = sum(quarters.map((q) => q.new));
+export const endingArr = startingArr + sum(quarters.map((q) => q.new + q.expansion + q.contraction + q.churned));
 
 // ── MRR movement by month (dollars of MRR added/lost) ─────────────────────
 // Rounded to $1K. Net of all 12 months is +$266K, the year's ARR change / 12.
@@ -134,49 +139,45 @@ export const atRisk = [
 // ── FY2026 forecast scenarios (quarterly ending ARR, $) ───────────────────
 export const forecastQuarters = ["Q4 2025", "Q1 2026", "Q2 2026", "Q3 2026", "Q4 2026"];
 export const scenarios = {
-  base: {
+  base: forecast({
     label: "Base",
     blurb: "NRR holds at 112%, new ARR grows 18% YoY, CAC payback steady at 14 months.",
-    endingArr: 18_200_000,
-    growth: 0.28,
-    arr: [14_200_000, 15_100_000, 16_100_000, 17_100_000, 18_200_000],
-    assumptions: [
-      ["Net revenue retention", "112%"],
-      ["New ARR growth", "+18% YoY"],
-      ["CAC payback", "14 months"],
-    ],
-  },
-  bull: {
+    nrr: 1.12, newGrowth: 0.18, cacPayback: 14,
+  }),
+  bull: forecast({
     label: "Bull",
     blurb: "Two enterprise expansions land, NRR climbs to 118%, and the new outbound motion ramps.",
-    endingArr: 20_200_000,
-    growth: 0.42,
-    arr: [14_200_000, 15_500_000, 17_000_000, 18_500_000, 20_200_000],
-    assumptions: [
-      ["Net revenue retention", "118%"],
-      ["New ARR growth", "+35% YoY"],
-      ["CAC payback", "12 months"],
-    ],
-  },
-  bear: {
+    nrr: 1.18, newGrowth: 0.35, cacPayback: 12,
+  }),
+  bear: forecast({
     label: "Bear",
     blurb: "One large account churns, NRR slips to 104%, and new bookings stay flat into H2.",
-    endingArr: 16_300_000,
-    growth: 0.15,
-    arr: [14_200_000, 14_700_000, 15_200_000, 15_700_000, 16_300_000],
-    assumptions: [
-      ["Net revenue retention", "104%"],
-      ["New ARR growth", "Flat YoY"],
-      ["CAC payback", "17 months"],
-    ],
-  },
+    nrr: 1.04, newGrowth: 0, cacPayback: 17,
+  }),
 };
+
+// FY2025's ARR after a year of retention, plus FY2025's new ARR after a year of growth.
+// The quarters between grow at one steady rate.
+function forecast({ label, blurb, nrr, newGrowth, cacPayback }) {
+  const ending = endingArr * nrr + newArr * (1 + newGrowth);
+  return {
+    label,
+    blurb,
+    endingArr: ending,
+    growth: ending / endingArr - 1,
+    arr: forecastQuarters.map((_, i) => endingArr * (ending / endingArr) ** (i / 4)),
+    assumptions: [
+      ["Net revenue retention", pct(nrr)],
+      ["New ARR growth", newGrowth ? `+${pct(newGrowth)} YoY` : "Flat YoY"],
+      ["CAC payback", `${cacPayback} months`],
+    ],
+  };
+}
 
 // ── Self-check: fail loudly in dev if the numbers stop reconciling ────────
 if (import.meta.env?.DEV) {
   const parts = ["new", "expansion", "contraction", "churned"];
-  const bridgeEnd = quarters.reduce((a, q) => a + sum(parts.map((p) => q[p])), startingArr);
-  console.assert(bridgeEnd === 14_200_000, "ARR bridge must end at $14.2M, got", bridgeEnd);
+  console.assert(endingArr === 14_200_000, "ARR bridge must end at $14.2M, got", endingArr);
 
   for (const part of parts) {
     quarters.forEach((q, i) => {

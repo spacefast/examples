@@ -34,12 +34,14 @@ const ranked = tiles.toSorted((a, b) => a.order - b.order);
 </svg>
 
 <script>
+  import { dates } from '../data/party';
+
   const floor = document.querySelector<SVGSVGElement>('[data-floor]')!;
   const tiles = [...floor.querySelectorAll<SVGPolygonElement>('polygon')];
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   async function readFloor() {
-    const response = await fetch('/wp-json/spacepress/v1/actions/floor', { signal: AbortSignal.timeout(15000) });
+    const response = await fetch(`/wp-json/spacepress/v1/actions/floor?party=${dates().day}`, { signal: AbortSignal.timeout(15000) });
     if (!response.ok) throw new Error(String(response.status));
     const { data } = (await response.json()) as { data: { guests: number } };
     tiles.forEach((tile) => tile.classList.toggle('lit', Number(tile.dataset.rank) < data.guests));

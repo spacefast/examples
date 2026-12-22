@@ -4,6 +4,7 @@ import { HttpError } from "spacepress/server";
 // Editors read replies at /inbox. Visitors can only add one through saveReply.
 export const replies = table(
   {
+    party: f.text().max(10), // its date, so next year starts with an empty floor
     name: f.text().max(120),
     email: f.email().max(191),
     attendance: f.text().max(20),
@@ -18,11 +19,11 @@ export const replies = table(
 );
 
 // The dance floor reads this. It returns a number and nothing about who is coming.
-export const floor = query({ access: "anyone", agents: false }, async (ctx) => {
+export const floor = query({ access: "anyone", agents: false }, async (ctx, input: { party: string }) => {
   let guests = 0;
   for (let offset = 0; ; offset += 100) {
     const page = await ctx.db.system.replies.list({
-      where: { attendance: "accept" },
+      where: { party: input.party, attendance: "accept" },
       columns: { guests: true },
       orderBy: { id: "asc" },
       limit: 100,
@@ -36,8 +37,9 @@ export const floor = query({ access: "anyone", agents: false }, async (ctx) => {
 
 export const saveReply = mutation(
   { access: "anyone", rateLimit: "10/min", agents: false },
-  async (ctx, input: { name: string; email: string; attendance: string; guests: string; plusone: string; meal: string; song: string; message: string; submissionId: string }) => {
+  async (ctx, input: { party: string; name: string; email: string; attendance: string; guests: string; plusone: string; meal: string; song: string; message: string; submissionId: string }) => {
     const reply = {
+      party: input.party,
       name: input.name.trim(),
       email: input.email.trim().toLowerCase(),
       attendance: input.attendance.trim(),
@@ -47,6 +49,9 @@ export const saveReply = mutation(
       song: input.song.trim(),
       message: input.message.trim(),
     };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(reply.party)) {
+      throw new HttpError(422, "invalid_input", "Reload the page and try again.");
+    }
     if (!reply.name) throw new HttpError(422, "invalid_input", "Enter your name.", "/name");
     if (reply.name.length > 120) {
       throw new HttpError(422, "invalid_input", "Use 120 characters or fewer.", "/name");

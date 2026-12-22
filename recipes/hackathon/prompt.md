@@ -19,7 +19,8 @@ Build me an **energetic landing page for a student hackathon** as a vanilla-JS a
   place on the dial, turns the hand to it and shows the details in the middle. On a phone,
   the dial comes first and the schedule follows as a full list.
 - In the middle of the dial: a short headline, the dates and city, and the time until
-  kickoff. During the event it shows the time until submissions close and what is up next.
+  kickoff. During the event it shows the time until hacking begins, then until submissions
+  close, and what is up next.
   After it, it says the event has ended, and the form becomes a waitlist for next year.
 - **Prizes** as a table with the amounts very large. They must add up to the total I give.
 - **Sponsors** as one line of type on the bib, plus a "Sponsor us" email link.

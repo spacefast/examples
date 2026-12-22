@@ -20,8 +20,8 @@ build step).
 - A labelled slider for each input under the sentence, kept in step with it, the assumptions,
   and a "Reset to defaults" button.
 - In the same colored field: net savings a month, hours reclaimed, payback and return.
-- An honest second state: when the fee is higher than the saving, the field says so in a
-  sentence instead of showing a zero.
+- An honest second state: when the fee is higher than the saving, the field says by how much in
+  a sentence. The sum, chart, form and confirmation show the same negative number, never a zero.
 - **How the estimate works**: three short steps, beside the whole calculation written out as a
   sum, line by line, with the visitor's own numbers.
 - Two small charts with no library: monthly cost today and with the product, and the saving

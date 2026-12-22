@@ -5,7 +5,17 @@
 // Set your own date as 'YYYY-MM-DD'. While this is empty, the example uses the next third
 // Friday in October.
 const DATE = '';
+const ZONE = 'Europe/Lisbon'; // the venue's time zone
 const DAY = 86400000;
+
+// The clock at the venue for a given moment, kept as if it were UTC.
+const clock = (time: number) =>
+  Date.parse(`${new Date(time).toLocaleString('sv-SE', { timeZone: ZONE }).replace(' ', 'T')}Z`);
+// The moment that clock shows a given time, in summer or winter.
+const moment = (time: number) => {
+  const near = 2 * time - clock(time);
+  return near + time - clock(near);
+};
 
 function thirdFriday(year: number) {
   const first = new Date(Date.UTC(year, 9, 1)).getUTCDay();
@@ -13,9 +23,8 @@ function thirdFriday(year: number) {
 }
 
 export function dates(now = new Date()) {
-  // Lisbon runs on UTC+1 until the last Sunday in October.
-  const lisbon = new Date(now.getTime() + 3600000);
-  const today = Date.UTC(lisbon.getUTCFullYear(), lisbon.getUTCMonth(), lisbon.getUTCDate());
+  const lisbon = new Date(clock(now.getTime()));
+  const today = Math.floor(lisbon.getTime() / DAY) * DAY;
   let day = DATE ? Date.parse(DATE) : thirdFriday(lisbon.getUTCFullYear());
   if (!DATE && day < today) day = thirdFriday(lisbon.getUTCFullYear() + 1);
   const show = (time: number, options: Intl.DateTimeFormatOptions) =>
@@ -25,7 +34,7 @@ export function dates(now = new Date()) {
     over: today > day,
     today: today === day,
     minute: lisbon.getUTCHours() * 60 + lisbon.getUTCMinutes(),
-    firstTalk: day + (8 * 60 + 30) * 60000, // 09:30 in Lisbon
+    firstTalk: moment(day + (9 * 60 + 30) * 60000), // 09:30
     year,
     next: year + 1,
     long: show(day, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }),

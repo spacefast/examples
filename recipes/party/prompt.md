@@ -23,8 +23,9 @@ just `astro build` to a `dist/` folder).
   dinner, candles for a cake.
 - The **RSVP form** straight after: two big accept and decline buttons, then name and email.
   Accepting asks for the guest count, a +1 name only when bringing someone, a dietary
-  preference and a song. Declining offers a box for a note. After the reply is saved, show
-  one lit tile per guest with a personal confirmation, and show it again on return.
+  preference, allergies and a song. Declining offers a box for a note. After the reply is
+  saved, show one lit tile per guest with a personal confirmation, and show it again on
+  return until the date changes.
 - **The night**: every start time set large, with what happens then. Beside it, short plain
   answers on dress, drinks, food, weather and gifts.
 - **Getting there**: the venue, the address, written directions, a maps link and a simple
@@ -39,7 +40,8 @@ just `astro build` to a `dist/` folder).
   no labels above headings.
 - Use realistic content based on my answers, never "lorem ipsum".
 - Keep the content, the date and the reply deadline in one `src/data/party.ts` file. Work
-  out the weekday, the countdown and the "after" state from that date in the browser.
+  out the weekday, the countdown and the "after" state from that date and the venue's time
+  zone in the browser.
 - Label the fields, support the keyboard, keep AA contrast on every colour, and drop the
   animation under `prefers-reduced-motion`.
 
@@ -50,12 +52,14 @@ just `astro build` to a `dist/` folder).
   calls and saves one row per submission ID.
 - Post the form to `/wp-json/spacepress/v1/actions/<mutation>`. Show success only
   after a 200. On an error, keep what the visitor typed and say what went wrong.
-- Add one public query for the dance floor. It returns the number of guests coming and
+- Save the party's date with each reply.
+- Add one public query for the dance floor. It returns the number of guests coming to that party and
   nothing else: no names, emails, songs or notes.
 - Give me an editor-only `/inbox` page and a CSV download.
 - Don't promise an email unless you have set up sending. [The private inbox
   guide](https://spacefast.com/docs/guides/request-inbox) has working code.
-- Test it with `npx --yes spacefast@0.19.0 dev`. Open `/index.html`, because this
+- Build it, then test it with `npx --yes spacefast@0.19.0 dev --dir dist`. The project's
+  own dev server doesn't serve `/inbox`. Open `/index.html`, because this
   version shows a WordPress page at `/` locally. The published Space serves the
   homepage at `/`. Submit once signed out, find the row
   in `/inbox` as an editor, and check that a signed-out visitor can't open `/inbox`.

@@ -18,15 +18,15 @@
     const costPerTicket = tickets > 0 ? spend / tickets : 0;
     const gross = resolved * costPerTicket;
     const fee = team * PRICE_PER_SEAT;
-    const net = gross - fee;
+    const net = Math.round(gross - fee) || 0; // whole dollars, so every line adds up. Below zero is a loss.
     return {
       team, spend, tickets, resolved, costPerTicket, gross, fee, net,
       annual: net * 12,
       hours: (resolved * MIN_PER_TICKET) / 60,
-      newCost: spend - gross + fee,
+      newCost: spend - net,
       multiple: gross / fee,
-      // Days until the savings cover one month of Beacon.
-      payback: gross > 0 ? Math.max(1, Math.round(fee / (gross / 30))) : null,
+      // Days until the savings cover one month of Beacon. A loss never does.
+      payback: net >= 0 ? Math.max(1, Math.round(fee / (gross / 30))) : null,
     };
   }
 
@@ -120,14 +120,14 @@
     const r = compute(values);
     const saves = r.net > 0;
     const no = "At " + num.format(r.tickets) + " tickets/month and " + usd.format(r.spend) + "/month in spend, Beacon's " +
-      usd.format(r.fee) + "/month fee exceeds estimated savings.";
+      usd.format(r.fee) + "/month fee " + (r.net < 0 ? "exceeds estimated savings by " + usd.format(-r.annual) + " a year." : "equals estimated savings.");
 
     $("r-yes").hidden = !saves;
     $("r-lead").textContent = saves ? ", Beacon saves an estimated" : ".";
     $("r-no").hidden = saves;
     $("r-no").textContent = no;
     $("r-annual").style.setProperty("--chars", Math.max(8, usd.format(r.annual).length));
-    count("r-annual", Math.max(0, r.annual), usd);
+    count("r-annual", r.annual, usd);
     $("r-cost").textContent = usd.format(r.fee);
     count("r-monthly", r.net, usd);
     count("r-hours", r.hours, num);
@@ -136,8 +136,8 @@
 
     const lines = {
       resolved: [num.format(r.tickets) + " tickets × 42%", num.format(r.resolved)],
-      each: [usd.format(r.spend) + " ÷ " + num.format(r.tickets) + " tickets", cents.format(r.costPerTicket)],
-      gross: ["42% of " + usd.format(r.spend), usd.format(r.gross)],
+      each: r.tickets ? [usd.format(r.spend) + " ÷ " + num.format(r.tickets) + " tickets", cents.format(r.costPerTicket)] : ["No tickets", "N/A"],
+      gross: [r.tickets ? "42% of " + usd.format(r.spend) : "No tickets to resolve", usd.format(r.gross)],
       fee: [r.team + (r.team === 1 ? " agent" : " agents") + " × " + usd.format(PRICE_PER_SEAT), usd.format(-r.fee)],
     };
     for (const [key, [how, value]] of Object.entries(lines)) {
@@ -146,7 +146,7 @@
     }
     $("v-net").textContent = usd.format(r.net);
     $("v-year").textContent = usd.format(r.annual);
-    $("lead-summary").textContent = usd.format(Math.max(0, r.annual)) + " / year";
+    $("lead-summary").textContent = usd.format(r.annual) + " / year";
     drawCost(r);
     drawMonths(r);
 
@@ -189,12 +189,12 @@
     return { month, label };
   });
   function drawMonths(r) {
-    const net = Math.max(0, r.net);
+    $("area-chart").classList.toggle("loss", r.net < 0);
     months.forEach(({ month, label }, i) => {
-      month.style.setProperty("--size", net ? (i + 1) / 12 : 0);
-      if (label) label.textContent = usd.format(net * 12);
+      month.style.setProperty("--size", r.net ? (i + 1) / 12 : 0);
+      if (label) label.textContent = usd.format(r.annual);
     });
-    $("area-chart").setAttribute("aria-label", "Month 1: " + usd.format(net) + ". " + usd.format(net * 12) + " by month 12.");
+    $("area-chart").setAttribute("aria-label", "Month 1: " + usd.format(r.net) + ". " + usd.format(r.annual) + " by month 12.");
   }
 
   /* ---- Lead form -------------------------------------------------------- */

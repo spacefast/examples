@@ -8,7 +8,8 @@ import { shortDate } from "../lib/date.js";
 
 export default function HabitDetail({ habit, weekStart, todayKey, onClose, onToggleDay, onEdit, onDelete }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [day, setDay] = useState(todayKey);
+  const [picked, setPicked] = useState(null); // null follows today
+  const day = picked ?? todayKey;
   const describe = (key) => `${shortDate(key)}: ${habit.done[key] ? "done" : "not done"}`;
   const days = (n) => `${n} ${n === 1 ? "day" : "days"}`;
 
@@ -29,7 +30,7 @@ export default function HabitDetail({ habit, weekStart, todayKey, onClose, onTog
           habits={[habit]}
           todayKey={todayKey}
           selected={day}
-          onSelect={setDay}
+          onSelect={(key) => setPicked(key === todayKey ? null : key)}
           onPress={onToggleDay}
           describe={describe}
           label={`${habit.name}, past 365 days`}

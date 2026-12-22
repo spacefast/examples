@@ -7,9 +7,10 @@ hour. Selecting one turns the hand and shows the details. Below are the prizes, 
 the event's own code of conduct, and a registration form that prints a bib with your name.
 All sponsors are made up.
 
-Set `DATE` at the top of [`app.js`](site/public/app.js) to your own Saturday. While it is
-empty, the example uses the next third Saturday in October. During the event the dial shows
-the time until submissions close, and afterwards the form becomes a waitlist.
+Set `DATE` at the top of [`app.js`](site/public/app.js) to your own Saturday and `ZONE` to
+the venue's time zone. While it is empty, the example uses the next third Saturday in
+October. During the event the dial shows the time until hacking begins and then until
+submissions close, and afterwards the form becomes a waitlist.
 
 ## Read the replies
 

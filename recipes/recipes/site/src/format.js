@@ -52,6 +52,11 @@ export function pluralizeUnit(unit, qty) {
   if (qty <= 1) return unit;
   const map = {
     "clove": "cloves",
+    "cup": "cups",
+    "pint": "pints",
+    "bunch": "bunches",
+    "15-oz can": "15-oz cans",
+    "13.5-oz can": "13.5-oz cans",
     "whole": "whole",
     "large": "large",
     "lb": "lbs",

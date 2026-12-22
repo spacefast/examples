@@ -5,228 +5,185 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kimchi Taco Co. | Los Angeles</title>
   <meta name="description" content="Korean-Mexican taco truck in Los Angeles. Weekly stops, bulgogi tacos, kimchi fries, and private event catering." />
-  <meta name="theme-color" content="#e23a26" />
-
-  <!-- Open Graph -->
+  <meta name="theme-color" content="#a91711" />
   <meta property="og:title" content="Kimchi Taco Co. | Los Angeles" />
   <meta property="og:description" content="Weekly LA stops, bulgogi tacos, kimchi fries, and private catering." />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="https://picsum.photos/seed/kimchi-taco-truck-og/1200/630" />
-
+  <meta property="og:image" content="https://images.unsplash.com/photo-1599974579688-8dbdd335c77f?auto=format&fit=crop&w=1200&h=630&q=70" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌮</text></svg>" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&family=Bungee&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffc629'/%3E%3Cpath d='M2 8h20v5h5l3 6v5H2z' fill='%23a91711'/%3E%3Cpath d='M5 11h11v6H5z' fill='%23fff'/%3E%3Ccircle cx='9' cy='24' r='3.5'/%3E%3Ccircle cx='24' cy='24' r='3.5'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <a class="skip-link" href="#menu">Skip to menu</a>
 
-  <!-- ===== Header ===== -->
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="brand" href="#top" aria-label="Kimchi Taco Co. home">
-        <span class="brand-words">
-          <span class="brand-name">Kimchi&nbsp;Taco&nbsp;Co.</span>
-          <span class="brand-sub">Korean-Mexican, Los Angeles</span>
-        </span>
-      </a>
-      <nav class="site-nav" aria-label="Primary">
-        <a href="#schedule">This week</a>
-        <a href="#menu">Menu</a>
-        <a href="#catering">Catering</a>
-        <a class="nav-cta" href="https://instagram.com/kimchitacoco" target="_blank" rel="noopener">@kimchitacoco</a>
-      </nav>
-    </div>
+  <header class="site-header" id="top">
+    <a class="brand" href="#top">Kimchi Taco Co.</a>
+    <nav aria-label="Primary">
+      <a href="#schedule">This week</a>
+      <a href="#menu">Menu</a>
+      <a href="#catering">Catering</a>
+    </nav>
   </header>
 
-  <!-- ===== Hero ===== -->
-  <section class="hero" id="top">
-    <div class="hero-photo" role="img" aria-label="Red Kimchi Taco Co. truck parked on a Los Angeles street at lunchtime with customers in line"></div>
-    <div class="hero-overlay"></div>
-    <div class="wrap hero-content">
-      <h1>Korean-Mexican<br />tacos across<br />Los&nbsp;Angeles.</h1>
-      <p class="hero-tagline">
-        Soy-marinated short rib, house kimchi, and griddled corn tortillas
-        from six weekly stops around LA.
-      </p>
-
-      <!-- Live "where are we" banner, filled by JS -->
-      <div class="now-banner" id="now-banner" aria-live="polite">
-        <span class="now-dot" id="now-dot" aria-hidden="true"></span>
-        <span class="now-text" id="now-text">Checking today's stop...</span>
-        <a class="now-directions" id="now-directions" href="#schedule" hidden>Get directions</a>
+  <main>
+    <section class="week" id="schedule" aria-labelledby="page-title">
+      <div class="map">
+        <h1 id="page-title"><span class="keep">Korean-Mexican</span> tacos across Los&nbsp;Angeles.</h1>
+        <div class="canvas">
+        <svg class="land" viewBox="0 -100 900 740" role="img" aria-label="Weekly route across Los Angeles and Venice">
+          <g fill="none" stroke="#e3a50f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M560 6l58-44 46 36 40-36 60 46M632 42l44-32 34 26" />
+            <path d="M40 330C210 350 330 330 470 340S700 330 900 338" stroke-width="13" />
+            <path d="M560 640C552 540 566 420 600 340S700 130 900 20" stroke-width="13" />
+            <path d="M900 214C812 230 800 300 812 380S826 540 800 640" stroke-dasharray="2 15" />
+          </g>
+          <path d="M-10 356C50 372 92 410 126 462s92 96 114 190H-10z" fill="#a91711" />
+          <g fill="none" stroke="#ffc629" stroke-width="5" stroke-linecap="round">
+            <path d="M18 470q12-13 24 0t24 0" /><path d="M58 530q12-13 24 0t24 0 24 0" /><path d="M14 592q12-13 24 0t24 0 24 0" />
+          </g>
+          <path d="M742 392C770 330 744 292 690 268S560 330 540 436 676 480 742 392C640 560 330 560 156 468 300 250 620 250 800 96 850 220 820 340 742 392" fill="none" stroke="#17120e" stroke-width="16" stroke-linejoin="round" />
+          <path d="M742 392C770 330 744 292 690 268S560 330 540 436 676 480 742 392C640 560 330 560 156 468 300 250 620 250 800 96 850 220 820 340 742 392" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="13 13" />
+        </svg>
+        <div class="pins" id="pins"></div>
+        <svg class="truck" id="truck" viewBox="0 0 150 92" aria-hidden="true" hidden>
+          <g stroke="#17120e" stroke-width="4" stroke-linejoin="round">
+            <path d="M6 14h98v14h20l20 26v22H6z" fill="#a91711" />
+            <path d="M110 34h11l13 18h-24z" fill="#fff" />
+            <path d="M18 30h66v24H18z" fill="#17120e" />
+            <path d="M14 20h74l6 14H8z" fill="#fff" />
+            <path d="M22 20l-3 14h13l2-14zM46 20l-1 14h13V20zM70 20l1 14h13l-3-14z" fill="#ffc629" stroke-width="2" />
+            <path d="M12 58h78" />
+            <circle cx="34" cy="77" r="11" fill="#17120e" /><circle cx="116" cy="77" r="11" fill="#17120e" />
+          </g>
+          <circle cx="34" cy="77" r="4" fill="#fff" /><circle cx="116" cy="77" r="4" fill="#fff" />
+        </svg>
+        </div>
       </div>
 
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#schedule">This week's stops</a>
-        <a class="btn btn-ghost" href="#menu">See the menu</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== Schedule ===== -->
-  <section class="schedule section" id="schedule">
-    <div class="wrap">
-      <div class="section-head">
-        <h2>This week's route</h2>
-        <p class="section-lede">
-          Updated Sunday night for the week ahead. Today's stop is listed first.
+      <div class="days">
+        <h2 id="stop-title">This week's route</h2>
+        <ol id="route" aria-label="Weekly truck schedule"></ol>
+        <noscript><p>Tue Arts District, Wed Exposition Park, Thu and Sun Boyle Heights, Fri Abbot Kinney in Venice, Sat Highland Park. Closed Monday.</p></noscript>
+        <p class="route-note">
+          Updated Sunday night for the week ahead. Hours shift with traffic and sell-outs. Call
+          <a href="tel:+13235550147">(323)&nbsp;555-0147</a> for day-of updates.
         </p>
       </div>
+    </section>
 
-      <ol class="route" id="route" aria-label="Weekly truck schedule">
-        <!-- rows injected by app.js -->
-      </ol>
-
-      <p class="route-note">
-        Hours shift with traffic and sell-outs. Check <a href="https://instagram.com/kimchitacoco" target="_blank" rel="noopener">@kimchitacoco</a>
-        for day-of updates and dinner pop-ups.
-      </p>
-    </div>
-  </section>
-
-  <!-- ===== Menu ===== -->
-  <section class="menu section" id="menu">
-    <div class="wrap">
-      <div class="section-head">
-        <h2>Menu</h2>
-        <p class="section-lede">Cash and card. Made to order on the flat-top. Vegetarian items marked (V).</p>
+    <section class="menu" id="menu" aria-labelledby="menu-title">
+      <div class="menu-head">
+        <h2 id="menu-title">Menu</h2>
+        <p>Cash and card. Made to order on the flat-top. Vegetarian items marked (V).</p>
       </div>
 
-      <div class="menu-grid">
-        <div class="menu-card">
+      <div class="menu-tacos">
+        <img src="https://images.unsplash.com/photo-1599974579688-8dbdd335c77f?auto=format&fit=crop&w=1100&h=1100&q=74" width="1100" height="1100" loading="lazy" alt="Corn tortillas filled with braised beef, chopped onion and cilantro" />
+        <div>
           <h3>Tacos</h3>
-          <p class="menu-card-sub">Two corn tortillas, kimchi slaw, cilantro, onion, and sesame.</p>
-          <ul class="menu-list">
-            <li><span class="m-name">Bulgogi Short Rib</span><span class="m-dots"></span><span class="m-price">$4.50</span><span class="m-desc">Soy-marinated rib eye, scallion, toasted sesame.</span></li>
-            <li><span class="m-name">Gochujang Pork</span><span class="m-dots"></span><span class="m-price">$4.25</span><span class="m-desc">Spicy braised pork belly, pickled daikon.</span></li>
-            <li><span class="m-name">Kimchi Fried Chicken</span><span class="m-dots"></span><span class="m-price">$4.75</span><span class="m-desc">Double-fried thigh, gochugaru honey glaze.</span></li>
-            <li><span class="m-name">Sesame Tofu (V)</span><span class="m-dots"></span><span class="m-price">$4.00</span><span class="m-desc">Crisp tofu, ssamjang aioli, herb salad.</span></li>
-          </ul>
-        </div>
-
-        <div class="menu-card">
-          <h3>Burritos and bowls</h3>
-          <p class="menu-card-sub">Choose any taco filling. Bowls come with extra rice and no tortilla.</p>
-          <ul class="menu-list">
-            <li><span class="m-name">K-Town Burrito</span><span class="m-dots"></span><span class="m-price">$11.50</span><span class="m-desc">Kimchi fried rice, cheese, fried egg, choice of filling.</span></li>
-            <li><span class="m-name">Bibim Bowl</span><span class="m-dots"></span><span class="m-price">$12.00</span><span class="m-desc">Steamed rice, banchan, gochujang, fried egg, sesame.</span></li>
-            <li><span class="m-name">Quesadilla Coreana</span><span class="m-dots"></span><span class="m-price">$9.50</span><span class="m-desc">Oaxaca and jack cheese, bulgogi, scallion crema.</span></li>
-          </ul>
-        </div>
-
-        <div class="menu-card">
-          <h3>Sides</h3>
-          <ul class="menu-list">
-            <li><span class="m-name">Kimchi Fries</span><span class="m-dots"></span><span class="m-price">$8.50</span><span class="m-desc">Fries, melted cheese, bulgogi, kimchi, crema, sesame.</span></li>
-            <li><span class="m-name">Corn Ribs (V)</span><span class="m-dots"></span><span class="m-price">$6.00</span><span class="m-desc">Charred corn, gochujang-lime butter, cotija.</span></li>
-            <li><span class="m-name">Mandu Dumplings</span><span class="m-dots"></span><span class="m-price">$7.00</span><span class="m-desc">Six pan-fried pork and chive dumplings, soy-vinegar sauce.</span></li>
-          </ul>
-        </div>
-
-        <div class="menu-card">
-          <h3>Drinks</h3>
-          <ul class="menu-list">
-            <li><span class="m-name">Yuzu Soda (V)</span><span class="m-dots"></span><span class="m-price">$3.50</span><span class="m-desc">House-made tart yuzu soda over ice.</span></li>
-            <li><span class="m-name">Horchata Latte (V)</span><span class="m-dots"></span><span class="m-price">$4.50</span><span class="m-desc">Cinnamon rice milk with a shot of cold brew.</span></li>
-            <li><span class="m-name">Banana Milk (V)</span><span class="m-dots"></span><span class="m-price">$3.00</span><span class="m-desc">Chilled Korean banana milk.</span></li>
+          <p>Two corn tortillas, kimchi slaw, cilantro, onion, and sesame.</p>
+          <ul class="items items-big">
+            <li><h4>Bulgogi Short Rib</h4><b>$4.50</b><p>Soy-marinated rib eye, scallion, toasted sesame.</p></li>
+            <li><h4>Gochujang Pork</h4><b>$4.25</b><p>Spicy braised pork belly, pickled daikon.</p></li>
+            <li><h4>Kimchi Fried Chicken</h4><b>$4.75</b><p>Double-fried thigh, gochugaru honey glaze.</p></li>
+            <li><h4>Sesame Tofu (V)</h4><b>$4.00</b><p>Crisp tofu, ssamjang aioli, herb salad.</p></li>
           </ul>
         </div>
       </div>
-    </div>
-  </section>
 
-  <!-- ===== Catering ===== -->
-  <section class="catering section" id="catering">
-    <div class="wrap catering-grid">
+      <div class="menu-rest">
+        <div>
+          <h3>Burritos and bowls</h3>
+          <p>Choose any taco filling. Bowls come with extra rice and no tortilla.</p>
+          <ul class="items">
+            <li><h4>K-Town Burrito</h4><b>$11.50</b><p>Kimchi fried rice, cheese, fried egg, choice of filling.</p></li>
+            <li><h4>Bibim Bowl</h4><b>$12.00</b><p>Steamed rice, banchan, gochujang, fried egg, sesame.</p></li>
+            <li><h4>Quesadilla Coreana</h4><b>$9.50</b><p>Oaxaca and jack cheese, bulgogi, scallion crema.</p></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Sides</h3>
+          <ul class="items">
+            <li><h4>Kimchi Fries</h4><b>$8.50</b><p>Fries, melted cheese, bulgogi, kimchi, crema, sesame.</p></li>
+            <li><h4>Corn Ribs (V)</h4><b>$6.00</b><p>Charred corn, gochujang-lime butter, cotija.</p></li>
+            <li><h4>Mandu Dumplings</h4><b>$7.00</b><p>Six pan-fried pork and chive dumplings, soy-vinegar sauce.</p></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Drinks</h3>
+          <ul class="items">
+            <li><h4>Yuzu Soda (V)</h4><b>$3.50</b><p>House-made tart yuzu soda over ice.</p></li>
+            <li><h4>Horchata Latte (V)</h4><b>$4.50</b><p>Cinnamon rice milk with a shot of cold brew.</p></li>
+            <li><h4>Banana Milk (V)</h4><b>$3.00</b><p>Chilled Korean banana milk.</p></li>
+          </ul>
+        </div>
+        <img src="https://images.unsplash.com/photo-1583224994076-ae951d019af7?auto=format&fit=crop&w=1000&h=700&q=74" width="1000" height="700" loading="lazy" alt="Dumplings browning in a blue pan" />
+      </div>
+    </section>
+
+    <section class="catering" id="catering" aria-labelledby="catering-title">
       <div class="catering-copy">
-        <h2>Catering and private events</h2>
+        <h2 id="catering-title">Catering and private events</h2>
         <p>
           Book the truck for office lunches, weddings, film wraps, and block
           parties. Packages start at <strong>$18 per person</strong> with a
           30-guest minimum, including full vegetarian spreads.
         </p>
-        <ul class="catering-perks">
+        <ul>
           <li>Cooked to order on-site with full service and cleanup</li>
           <li>Custom menus for vegetarian, gluten-free, and halal-friendly groups</li>
           <li>Available across Los Angeles and Orange County</li>
         </ul>
-        <p class="catering-fallback">
+        <p>
           Email <a href="mailto:catering@kimchitacoco.example?subject=Catering%20inquiry">catering@kimchitacoco.example</a>
-          or call <a href="tel:+13235550147">(323) 555-0147</a>.
+          or call <a href="tel:+13235550147">(323)&nbsp;555-0147</a>.
         </p>
       </div>
 
-      <form class="catering-form" id="catering-form" novalidate>
-        <h3>Request a catering quote</h3>
-        <div class="field">
-          <label for="cf-name">Name</label>
-          <input id="cf-name" name="name" type="text" autocomplete="name" required />
-        </div>
-        <div class="field">
-          <label for="cf-email">Email</label>
-          <input id="cf-email" name="email" type="email" autocomplete="email" required />
-        </div>
-        <div class="field-row">
+      <div>
+        <form id="catering-form" novalidate>
+          <div class="field">
+            <label for="cf-name">Name</label>
+            <input id="cf-name" name="name" type="text" autocomplete="name" maxlength="120" required aria-describedby="cf-name-error" />
+            <p class="field-error" id="cf-name-error" hidden>Enter your name.</p>
+          </div>
+          <div class="field">
+            <label for="cf-email">Email</label>
+            <input id="cf-email" name="email" type="email" autocomplete="email" maxlength="191" required aria-describedby="cf-email-error" />
+            <p class="field-error" id="cf-email-error" hidden>Enter a valid email address.</p>
+          </div>
           <div class="field">
             <label for="cf-date">Event date</label>
             <input id="cf-date" name="date" type="date" />
           </div>
           <div class="field">
             <label for="cf-guests">Guests</label>
-            <input id="cf-guests" name="guests" type="number" min="30" step="5" placeholder="30+" />
+            <input id="cf-guests" name="guests" type="number" inputmode="numeric" min="30" step="5" placeholder="30+" />
           </div>
+          <div class="field field-wide">
+            <label for="cf-msg">Event details</label>
+            <textarea id="cf-msg" name="message" rows="3" maxlength="2000" placeholder="Backyard birthday in Highland Park, mostly vegetarian"></textarea>
+          </div>
+          <button class="btn" type="submit">Request a catering quote</button>
+        </form>
+        <div class="saved" id="form-status" role="status" tabindex="-1" hidden>
+          <h3>Request saved</h3>
+          <p id="saved-detail"></p>
         </div>
-        <div class="field">
-          <label for="cf-msg">Event details</label>
-          <textarea id="cf-msg" name="message" rows="3" placeholder="Backyard birthday in Highland Park, mostly vegetarian"></textarea>
-        </div>
-        <button class="btn btn-primary btn-block" type="submit">Request a catering quote</button>
-        <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
-      </form>
-    </div>
-  </section>
-
-  <!-- ===== Gallery ===== -->
-  <section class="gallery section" id="gallery" aria-label="Photos from the truck">
-    <div class="wrap">
-      <div class="section-head">
-        <h2>On the truck</h2>
-        <p class="section-lede">Tag <a href="https://instagram.com/kimchitacoco" target="_blank" rel="noopener">@kimchitacoco</a> on Instagram.</p>
       </div>
-      <div class="gallery-strip">
-        <figure><img src="https://picsum.photos/seed/kimchi-taco-truck-1/640/640" loading="lazy" width="640" height="640" alt="Bulgogi short rib tacos topped with kimchi slaw and sesame on corn tortillas" /></figure>
-        <figure><img src="https://picsum.photos/seed/kimchi-taco-truck-2/640/640" loading="lazy" width="640" height="640" alt="Tray of kimchi fries with melted cheese and crema" /></figure>
-        <figure><img src="https://picsum.photos/seed/kimchi-taco-truck-3/640/640" loading="lazy" width="640" height="640" alt="Red taco truck service window with customers ordering" /></figure>
-        <figure><img src="https://picsum.photos/seed/kimchi-taco-truck-4/640/640" loading="lazy" width="640" height="640" alt="K-Town burrito cut in half showing kimchi fried rice and egg" /></figure>
-        <figure><img src="https://picsum.photos/seed/kimchi-taco-truck-5/640/640" loading="lazy" width="640" height="640" alt="Charred corn ribs with cotija and chili lime" /></figure>
-        <figure><img src="https://picsum.photos/seed/kimchi-taco-truck-6/640/640" loading="lazy" width="640" height="640" alt="Taco truck parked at dusk under string lights" /></figure>
-      </div>
-    </div>
-  </section>
+    </section>
+  </main>
 
-  <!-- ===== Footer ===== -->
   <footer class="site-footer" id="contact">
-    <div class="wrap footer-grid">
-      <div class="footer-brand">
-        <p class="footer-name">Kimchi Taco Co.</p>
-        <p class="footer-tag">Korean-Mexican taco truck in Los Angeles.</p>
-      </div>
-      <div class="footer-col">
-        <h4>Links</h4>
-        <p><a href="#schedule">This week's route</a></p>
-        <p><a href="#menu">Menu</a></p>
-        <p><a href="#catering">Catering</a></p>
-      </div>
-      <div class="footer-col">
-        <h4>Contact</h4>
-        <p><a href="mailto:hello@kimchitacoco.example">hello@kimchitacoco.example</a></p>
-        <p><a href="tel:+13235550147">(323) 555-0147</a></p>
-        <p><a href="https://instagram.com/kimchitacoco" target="_blank" rel="noopener">Instagram</a>, <a href="https://tiktok.com/@kimchitacoco" target="_blank" rel="noopener">TikTok</a></p>
-      </div>
-    </div>
-    <p class="footer-legal">© <span id="year">2026</span> Kimchi Taco Co.</p>
+    <p class="brand">Kimchi Taco Co.</p>
+    <ul>
+      <li><a href="mailto:hello@kimchitacoco.example">hello@kimchitacoco.example</a></li>
+      <li><a href="tel:+13235550147">(323)&nbsp;555-0147</a></li>
+    </ul>
+    <p>© <span id="year">2026</span> Kimchi Taco Co.</p>
   </footer>
 
   <script src="save-reply.js"></script>

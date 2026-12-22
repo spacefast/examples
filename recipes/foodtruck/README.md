@@ -1,13 +1,12 @@
 # Kimchi Taco Co.
 
-A bright, mobile-first site for a roaming Korean-Mexican taco truck whose whole job
-is answering one question — *where are you right now?* The hero carries a live
-"We're parked at … today" banner and the "This week's route" section reorders itself
-so today comes first and today's stop is highlighted, with one-tap Google Maps
-directions, an open-now / opens-at status computed from the current time, and day-off
-rows shown as closed. Rounded out with a grouped menu, a catering quote form that
-validates and shows a success state, a photo strip, and contact links — all
-self-contained vanilla HTML/CSS/JS with no build step. Built as a Spacefast example.
+A site for a Korean-Mexican taco truck that answers one question first: where is it
+today? The first screen is a painted SVG map of the week across Los Angeles, with the
+truck parked at the current stop. The list beside it opens today's hours, address and
+directions, and any pin or day opens another stop. When today's stop closes, the truck
+moves on to the next one. Below are the menu and a catering quote form. Plain HTML, CSS
+and JavaScript with no build step. The schedule is a short list at the top of
+[`site/public/app.js`](site/public/app.js).
 
 ## Read the replies
 

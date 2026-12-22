@@ -2,14 +2,10 @@
 // Quantities with a numeric `qty` scale with the serving-size slider.
 // Use { text } for lines that shouldn't scale (e.g. "Salt to taste").
 
-const img = (id) => `https://images.unsplash.com/photo-${id}?w=1200&q=80&auto=format&fit=crop`;
-const thumb = (id) => `https://images.unsplash.com/photo-${id}?w=640&q=70&auto=format&fit=crop`;
-
 export const cook = {
   name: "Nora Whitfield",
   blog: "The Copper Skillet",
   tagline: "Mediterranean weeknight recipes from a small Brooklyn kitchen.",
-  avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=240&q=70&auto=format&fit=crop",
 };
 
 export const categories = ["Dinner", "Pasta", "Soup", "Salad", "Breakfast", "Dessert"];
@@ -27,8 +23,8 @@ export const recipes = [
     servings: 4,
     prep: 10,
     cook: 20,
-    hero: img("1551183053-bf91a1d81141"),
-    card: thumb("1551183053-bf91a1d81141"),
+    dish: "skillet",
+    dishAlt: "Copper skillet of burst cherry tomatoes and white beans with basil, seen from above",
     blurb:
       "Cherry tomatoes cooked down into a quick sauce with cannellini beans, garlic, and torn basil. One skillet and 20 minutes on the stove.",
     intro:
@@ -62,8 +58,8 @@ export const recipes = [
     servings: 4,
     prep: 10,
     cook: 18,
-    hero: img("1473093295043-cdd812d0e601"),
-    card: thumb("1473093295043-cdd812d0e601"),
+    dish: "orzoBroccolini",
+    dishAlt: "Bowl of orzo topped with charred broccolini and lemon, seen from above",
     blurb:
       "Toasted orzo simmered like risotto until creamy, finished with lemon zest, parmesan, and charred broccolini.",
     intro:
@@ -97,8 +93,8 @@ export const recipes = [
     servings: 4,
     prep: 15,
     cook: 35,
-    hero: img("1455619452474-d2be8b1e70cd"),
-    card: thumb("1455619452474-d2be8b1e70cd"),
+    dish: "sheetPan",
+    dishAlt: "Sheet pan of harissa chicken thighs, chickpeas and red onion, seen from above",
     blurb:
       "Bone-in chicken thighs roasted over harissa-spiced chickpeas and red onion on one sheet pan.",
     intro:
@@ -132,8 +128,8 @@ export const recipes = [
     servings: 6,
     prep: 10,
     cook: 30,
-    hero: img("1467003909585-2f8a72700288"),
-    card: thumb("1467003909585-2f8a72700288"),
+    dish: "lentilSoup",
+    dishAlt: "Bowl of golden lentil soup with a coconut swirl and cilantro, seen from above",
     blurb:
       "Red lentils simmered with turmeric, ginger, and coconut milk, finished with fresh lime juice.",
     intro:
@@ -169,8 +165,8 @@ export const recipes = [
     servings: 4,
     prep: 15,
     cook: 0,
-    hero: img("1540189549336-e6e99c3679fe"),
-    card: thumb("1540189549336-e6e99c3679fe"),
+    dish: "cucumberSalad",
+    dishAlt: "Bowl of smashed cucumber, feta, walnuts and dill, seen from above",
     blurb:
       "Smashed Persian cucumbers salted to stay crisp, tossed with feta, fresh dill, walnuts, and a garlicky red-wine vinaigrette.",
     intro:
@@ -204,8 +200,8 @@ export const recipes = [
     servings: 4,
     prep: 12,
     cook: 18,
-    hero: img("1476224203421-9ac39bcb3327"),
-    card: thumb("1476224203421-9ac39bcb3327"),
+    dish: "shrimpOrzo",
+    dishAlt: "Copper skillet of shrimp, orzo and cherry tomatoes, seen from above",
     blurb:
       "Seared garlic-butter shrimp over orzo simmered in the same skillet with cherry tomatoes and dry white wine.",
     intro:
@@ -240,8 +236,8 @@ export const recipes = [
     servings: 10,
     prep: 20,
     cook: 45,
-    hero: img("1488477181946-6428a0291777"),
-    card: thumb("1488477181946-6428a0291777"),
+    dish: "polentaCake",
+    dishAlt: "Round polenta cake topped with orange slices, one slice taken, seen from above",
     blurb:
       "Almond-and-polenta olive oil cake soaked in warm orange syrup. Naturally gluten-free and keeps well overnight.",
     intro:
@@ -275,8 +271,8 @@ export const recipes = [
     servings: 2,
     prep: 10,
     cook: 5,
-    hero: img("1504754524776-8f4f37790ca0"),
-    card: thumb("1504754524776-8f4f37790ca0"),
+    dish: "ricottaToast",
+    dishAlt: "Two slices of ricotta toast with honey and thyme on a board, seen from above",
     blurb:
       "Whipped whole-milk ricotta on toasted sourdough with lemon zest, honey, fresh thyme, and black pepper.",
     intro:

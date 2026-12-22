@@ -10,35 +10,39 @@ build step, no framework — just `index.html`, `styles.css`, and a little `scri
 
 **Then build a complete, polished, responsive one-pager with:**
 
-- A full-bleed hero with a shop-interior photo, the name big, a short tagline, and a
-  prominent "Book a chair" button.
-- A "Services & prices" section as a clean grid (cut, skin fade, beard trim,
-  hot-towel straight-razor shave, full service, buzz, kids', senior), each with a
-  price and a one-line description. Highlight one as the house favorite.
-- A "Meet the barbers" section with a photo, name, chair number, specialty chips, and
-  a short bio for each barber.
-- A gallery of cuts and shop atmosphere (a tidy masonry-style grid).
-- A "Hours & location" block: the week's hours with **today highlighted** and a live
-  "Open now / Closed" status computed in JS, a walk-in policy note, address, phone,
-  and transit directions.
-- A booking form (name, phone, service, barber, preferred time) that validates and
-  saves the request, then shows a personalized "We've got your request" state.
-- A footer with phone, directions, booking link, and socials.
+- A **painted price board** as the first screen: every service on its own row with its
+  name, a one-line description, the time it takes, and the price at sign size. The
+  whole list fits a laptop screen. Beside it: one line on what the shop does, the
+  address, a "Book a chair" button, and what you accept as payment.
+- One **barber pole** the height of the board. It turns while the shop is open and
+  stands still when it is closed. Next to it, write the status in words, such as
+  "Open until 7 PM" or "Closed, opens tomorrow at 9 AM". Compute it in the shop's
+  own time zone, not the visitor's.
+- A booking form (service, barber, name, phone, preferred time). Tapping a price fills
+  in that service and repeats its price at poster size beside the form. "Book Marcus"
+  fills in the barber. Show errors under the field they belong to, then a
+  personalized "Chair request saved" state.
+- The barbers: name, chair number, specialty and a short bio, each beside a close-up of
+  the kind of work they do.
+- Three shop photos, edge to edge.
+- Hours as a table with **today highlighted**, the address, phone, a text link, transit
+  directions and the walk-in policy.
 
 **Design & content notes:**
 
-- Masculine, classic-meets-modern barbershop mood: near-black charcoal background,
-  warm cream paper, one brass/amber accent. Condensed uppercase display type
-  (Oswald) for headings, clean sans (Inter) for body. Subtle hover lifts, no slop.
-- Use realistic content based on my answers — never "lorem ipsum". Invent believable
-  barber names, bios, prices, and a couple of real-sounding reviews.
-- Use real images. Pull free photos that fit, e.g. grayscale shots from
-  `https://picsum.photos/seed/ironclad-barbershop-1/1200/800?grayscale` (vary the
-  seed per image) or fitting Unsplash photos of a barbershop interior, a fade
-  in progress, a hot-towel shave, and a classic barber pole — all with descriptive
-  `alt` text.
-- Keep it accessible (semantic HTML, labelled form fields, good contrast, keyboard
-  support, a skip link) and mobile-first with a working hamburger menu.
+- It should look like the shop's own signwriting. Oxblood board (`#5b1418`), bone wall
+  (`#ece7dc`), and mirror blue (`#bdd3da`) behind the booking form. Use the red, blue
+  and bone stripe once, on the pole.
+- Alfa Slab One for names and prices, with a hard offset shade on the prices only.
+  Libre Franklin for everything else. Square corners, no card boxes and no labels
+  above headings.
+- Use realistic content based on my answers, never "lorem ipsum". Don't invent reviews
+  or ratings.
+- Use real photos of barbershops, clippers, razors and haircuts, for example from
+  Unsplash. Open each one before you use it and write `alt` text for what it shows.
+  Don't present a stock portrait as one of my barbers.
+- Keep it accessible: semantic HTML, labelled fields, visible focus, 44 px targets, a
+  skip link, and a still pole for people who prefer reduced motion.
 
 **Save every booking request for real**
 
@@ -50,7 +54,9 @@ build step, no framework — just `index.html`, `styles.css`, and a little `scri
 - Give me an editor-only `/inbox` page and a CSV download.
 - Don't promise an email unless you have set up sending. [The private inbox
   guide](https://spacefast.com/docs/guides/request-inbox) has working code.
-- Test it with `npx --yes spacefast@0.19.0 dev`: submit once signed out, find the row
+- Test it with `npx --yes spacefast@0.19.0 dev`. Open `/index.html`, because this
+  version shows a WordPress page at `/` locally. The published Space serves the
+  homepage at `/`. Submit once signed out, find the row
   in `/inbox` as an editor, and check that a signed-out visitor can't open `/inbox`.
 
 **Add this exact line right before `</body>` so the site carries its badge:**

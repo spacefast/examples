@@ -7,45 +7,41 @@ with a touch of vanilla JavaScript (no build step, no framework — just an
 1. What's the shop's name and one-line vibe (e.g. "rich 18-hour tonkotsu, counter seating")?
 2. What's your signature ramen plus 3–4 other menu items with prices?
 3. What neighborhood/address are you in and what are your weekly hours?
-4. Phone number and any Instagram or reservation link?
+4. Phone number, email and any reservation link?
 
 **Then build a complete, polished, responsive one-pager with:**
 
-- A full-bleed hero: a big steaming bowl of tonkotsu behind the shop name, a short
-  appetizing tagline, and two buttons — "View the menu" and "Find us & hours".
-- A **menu** section grouped into Ramen, Small Plates / Gyoza, and Rice Bowls &
-  Drinks, each item with a name, a one-line description, and a price (use a dotted
-  leader line between name and price like a real menu). Star the house favorite and
-  pull the signature bowl out into a featured card with its own photo. Include a
-  small "build your bowl" toppings list with add-on prices.
-- An **"Our Story"** section about the broth — who the chef is, how long the
-  tonkotsu simmers, why the room feels the way it does — with a photo and a signature.
-- A **photo gallery** of dishes and the room as a responsive grid, where tapping a
-  photo opens it larger in a lightbox (keyboard + arrow-key navigation, Esc to close).
-- A **Hours + Location** section: a styled hours table that highlights _today_ and
-  shows a live "Open now / Closed now · opens at…" badge computed in the browser, the
-  full address, an embedded Google map, and a "Get directions" button.
-- A **footer** with phone, email, a "walk-ins only / call ahead for big parties"
-  reservations note, and Instagram / TikTok / map links.
+- The **menu as a wall of hanging wooden strips**, the way a ramen counter posts it, as
+  the first screen. Each strip hangs from a rail by one peg and reads down: the dish in
+  large vertical Japanese (`writing-mode: vertical-rl`), then the English name, what is
+  in the bowl, and the price at the foot. Vary the strip lengths a little. Ramen goes on
+  the first rail, small plates beside rice and drinks on the second, toppings as short
+  tags on the third. Mark vegan dishes in words. On a phone, hang the strips two across
+  and let the house bowl take the full width.
+- A one-line shop header above the first rail: the shop's seal, what it is known for,
+  whether it is open now, the seat count, and links to the sections below.
+- The **story of the broth**: who the chef is, how long it simmers, beside one large photo.
+- **Four photos** cropped to the shape of the strips, each named after its dish. Tapping
+  one opens it large in a `<dialog>` with Previous, Next, arrow keys and Esc.
+- **Hours and location**: an hours table with today marked, the address, a Get directions
+  button, the walk-in and large-party note, and an embedded map.
+- A small footer.
 
 **Design & content notes:**
 
-- Warm izakaya mood: near-black charcoal-brown, washi-paper cream, one bold
-  persimmon-red accent and a soft lantern-gold. An elegant serif (e.g. Shippori
-  Mincho) for headings and the brand, a clean sans (e.g. Inter) for body. A small
-  kanji/lantern flourish is welcome.
-- Use realistic content based on my answers — never "lorem ipsum". Invent believable
-  dish descriptions, a chef backstory, and plausible hours.
-- Use real images. Pull free photos that fit, e.g.
-  `https://picsum.photos/seed/ramen-1/1200/800` (vary the seed) or Pexels, with
-  descriptive `alt` text. Good search terms: tonkotsu ramen bowl chashu soft egg
-  overhead; steaming ramen bowl dark moody close up; pork gyoza dumplings on plate;
-  japanese ramen shop interior wood counter lanterns.
-- No build step — a single `index.html` plus a `styles.css` and a small `app.js`.
-  Keep the JavaScript a progressive enhancement (the page must read fine if JS
-  doesn't run) and persist nothing — it's a static site.
-- Keep it accessible (semantic HTML, labelled controls, keyboard support for the
-  menu and lightbox, good contrast, respects reduced-motion).
+- Pale hinoki wood (`#f0dfb9`), a sumi-black wall (`#1e1c1a`), and one red seal
+  (`#b3261e`) used once. Shippori Mincho for the strips and headings, Zen Kaku Gothic New
+  for reading. No rounded cards, gradient washes or labels above headings.
+- Check the Japanese dish names with someone who reads them. The English name carries the
+  meaning for screen readers.
+- Use realistic content based on my answers, never "lorem ipsum". Don't name a real
+  brewery or supplier, and only link social accounts I gave you.
+- Use real photos of ramen, for example from Unsplash. Open each one before you use it,
+  match it to the dish it is named after, and write `alt` text for what it shows.
+- No build step: a single `index.html`, `styles.css` and a small `app.js`. The page must
+  read fine without JavaScript. Work out "Open now" in the shop's own time zone.
+- Keep it accessible (semantic HTML, keyboard support for the photo viewer, good contrast,
+  respects reduced motion).
 
 **Add this exact line right before `</body>` so the site carries its badge:**
 

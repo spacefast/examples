@@ -4,28 +4,25 @@
   "slug": "foodtruck",
   "vertical": "Local & small business",
   "tech": "Vanilla JS",
-  "summary": "A mobile-first food-truck site whose centerpiece is a weekly schedule that auto-highlights where the truck is parked today, with one-tap map directions and a live \"we're here now\" banner.",
+  "summary": "A food-truck site that opens on a painted map of the week. The truck is parked at today's stop, with its hours, address and directions already open.",
   "order": 3,
   "live_url": "https://foodtruck.view.fast/",
   "setup_questions": [
     "What's the truck's name and cuisine / signature item?",
     "What are 3–5 menu items with prices?",
     "Where will you be each day this week (day, place, hours)?",
-    "Instagram handle and a catering contact email?"
+    "A phone number and a catering contact email?"
   ],
   "photo_terms": [
-    "colorful food truck street parked daytime",
-    "korean bbq beef tacos kimchi close up",
-    "food truck service window customers line",
-    "loaded burrito unwrapped overhead"
+    "street tacos close up cilantro onion",
+    "dumplings browning in a pan"
   ],
   "sections": [
-    "Hero with truck photo and a live 'We're at … today' banner",
-    "This week's schedule (day → location → time), today's row highlighted via JS",
-    "Menu (tacos, burritos, sides, drinks) with prices",
-    "Catering / private event inquiry blurb with form",
-    "Social / gallery strip",
-    "Footer with contact and follow links"
+    "Painted map of the week with the truck at today's stop",
+    "Week list with hours, address and directions for the open stop",
+    "Menu (tacos, burritos and bowls, sides, drinks) with prices",
+    "Catering and private events with a quote form",
+    "Footer with email and phone"
   ],
-  "based_on": "A Korean-Mexican fusion taco truck in the lineage of Kogi BBQ (LA) and Seoul Taco — bulgogi and kimchi tacos, a roaming weekly schedule, heavy Instagram presence."
+  "based_on": "A Korean-Mexican taco truck in Los Angeles with bulgogi and kimchi tacos and a different neighbourhood each day of the week."
 }

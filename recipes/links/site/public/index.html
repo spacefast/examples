@@ -1,556 +1,229 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jess Park | Recipes and links</title>
-  <meta name="description" content="Weeknight Korean-inspired plant-forward recipes, newsletter, cookbook pre-order, and kitchen tools from Jess Park in Brooklyn." />
-
-  <!-- Open Graph -->
-  <meta property="og:type" content="profile" />
-  <meta property="og:title" content="Jess Park | Recipes and links" />
-  <meta property="og:description" content="30-minute plant-forward Korean home cooking from Jess Park in Brooklyn." />
-  <meta property="og:image" content="https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=1200&q=70" />
-  <meta name="theme-color" content="#fbf6ee" />
-
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Jess Park | Links</title>
+  <meta name="description" content="Links from recipe developer Jess Park: this week's recipe, the 5-dinner meal-prep guide, the Weeknight Seoul cookbook, and The Tuesday Plate newsletter." />
+  <meta name="theme-color" content="#fbfbf6" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Jess Park | Links" />
+  <meta property="og:description" content="30-minute plant-forward Korean home cooking from Brooklyn." />
+  <meta property="og:image" content="https://images.unsplash.com/photo-1590301157890-4810ed352733?auto=format&fit=crop&w=1200&h=630&q=70" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
+  <link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 6h11v4h15v8H3z' fill='%23b9d98a'/%3E%3Cpath d='M2 14h28v15H2z' fill='%23bd2616'/%3E%3C/svg%3E" />
   <style>
     :root {
-      --cream: #fbf6ee;
-      --cream-2: #f3ead9;
-      --ink: #2c241c;
-      --ink-soft: #6b5d4d;
-      --line: #e7dcc8;
-      --terracotta: #d9622b;
-      --terracotta-dark: #b94e1d;
-      --sage: #5c7052;
-      --card: #ffffff;
-      --shadow: 0 1px 2px rgba(44, 36, 28, .04), 0 8px 24px rgba(44, 36, 28, .06);
-      --shadow-lift: 0 4px 8px rgba(44, 36, 28, .06), 0 18px 40px rgba(44, 36, 28, .12);
-      --radius: 18px;
+      --red: #bd2616;
+      --red-dark: #8f1a0d;
+      --rice: #fbfbf6;
+      --scallion: #b9d98a;
+      --leaf: #2c5a22;
+      --ink: #20150f;
+      --hand: Caprasimo, "Cooper Black", Georgia, serif;
     }
-
     * { box-sizing: border-box; }
-
-    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
-
-    body {
-      margin: 0;
-      font-family: "Inter", system-ui, -apple-system, sans-serif;
-      color: var(--ink);
-      background:
-        radial-gradient(120% 60% at 50% -10%, #fff7ec 0%, var(--cream) 45%, var(--cream-2) 100%) fixed;
-      line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
-      text-rendering: optimizeLegibility;
-    }
-
-    a { color: inherit; }
-
-    .wrap {
-      max-width: 540px;
-      margin: 0 auto;
-      padding: 40px 20px 64px;
-    }
-
-    /* ---------- Profile header ---------- */
-    .profile { text-align: center; }
-
-    .avatar-ring {
-      width: 116px; height: 116px;
-      margin: 0 auto 18px;
-      border-radius: 50%;
-      padding: 4px;
-      background: conic-gradient(from 200deg, var(--terracotta), #e9a23b, var(--sage), var(--terracotta));
-      box-shadow: var(--shadow);
-    }
-    .avatar-ring img {
-      width: 100%; height: 100%;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 4px solid var(--cream);
-      display: block;
-    }
-
-    .name {
-      font-family: "Fraunces", Georgia, serif;
-      font-size: 1.9rem;
-      font-weight: 600;
-      letter-spacing: -.01em;
-      margin: 0 0 2px;
-    }
-    .verified {
-      display: inline-flex;
-      vertical-align: middle;
-      margin-left: 5px;
-      color: var(--terracotta);
-    }
-    .handle {
-      font-size: .95rem;
-      color: var(--ink-soft);
-      margin: 0 0 14px;
-      font-weight: 500;
-    }
-    .bio {
-      font-size: 1.02rem;
-      color: var(--ink);
-      max-width: 24em;
-      margin: 0 auto 16px;
-    }
-    .tags {
-      display: flex; flex-wrap: wrap; gap: 7px; justify-content: center;
-      margin-bottom: 6px;
-    }
-    .tag {
-      font-size: .8rem; font-weight: 600;
-      color: var(--sage);
-      background: rgba(92, 112, 82, .1);
-      border: 1px solid rgba(92, 112, 82, .18);
-      padding: 4px 11px; border-radius: 999px;
-    }
-
-    /* ---------- Primary CTA ---------- */
-    .cta {
-      display: block;
-      margin: 28px 0 8px;
-      text-decoration: none;
-      background: linear-gradient(135deg, var(--terracotta), #e0742f);
-      color: #fff;
-      border-radius: var(--radius);
-      padding: 18px 20px;
-      box-shadow: 0 8px 22px rgba(217, 98, 43, .32);
-      position: relative;
-      overflow: hidden;
-      transition: transform .18s ease, box-shadow .18s ease;
-    }
-    .cta::after {
-      content: "";
-      position: absolute; inset: 0;
-      background: radial-gradient(120% 140% at 100% 0%, rgba(255,255,255,.22), transparent 55%);
-      pointer-events: none;
-    }
-    .cta:hover, .cta:focus-visible { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(217, 98, 43, .42); }
-    .cta-kicker { font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .9; }
-    .cta-title { font-family: "Fraunces", serif; font-size: 1.32rem; font-weight: 600; line-height: 1.2; margin: 4px 0 3px; }
-    .cta-sub { font-size: .88rem; opacity: .92; }
-    .cta-arrow {
-      position: absolute; right: 20px; top: 50%; transform: translateY(-50%);
-      transition: transform .18s ease;
-    }
-    .cta:hover .cta-arrow { transform: translateY(-50%) translateX(4px); }
-
-    /* ---------- Link buttons ---------- */
-    .links { list-style: none; padding: 0; margin: 8px 0 0; }
-    .links li { margin: 12px 0; }
-
-    .link {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      text-decoration: none;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 14px 16px;
-      box-shadow: var(--shadow);
-      transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
-    }
-    .link:hover, .link:focus-visible {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-lift);
-      border-color: #dcc9a6;
-    }
-    .link-thumb {
-      width: 48px; height: 48px; flex: 0 0 48px;
-      border-radius: 12px; object-fit: cover;
-      background: var(--cream-2);
-    }
-    .link-icon {
-      width: 48px; height: 48px; flex: 0 0 48px;
-      border-radius: 12px;
-      display: grid; place-items: center;
-      background: var(--cream-2);
-      color: var(--terracotta);
-    }
-    .link-body { flex: 1; min-width: 0; }
-    .link-title { font-weight: 600; font-size: 1rem; line-height: 1.25; }
-    .link-meta { font-size: .82rem; color: var(--ink-soft); margin-top: 1px; }
-    .link-chev { color: #c9b896; flex: 0 0 auto; transition: transform .16s ease, color .16s ease; }
-    .link:hover .link-chev { transform: translateX(3px); color: var(--terracotta); }
-
-    .pill {
-      display: inline-block;
-      font-size: .68rem; font-weight: 700; letter-spacing: .04em;
-      text-transform: uppercase;
-      color: var(--terracotta-dark);
-      background: rgba(217, 98, 43, .12);
-      padding: 2px 8px; border-radius: 999px;
-      margin-left: 8px; vertical-align: 1px;
-    }
-    .pill.new { color: #fff; background: var(--sage); }
-
-    /* ---------- Section label ---------- */
-    .section-label {
-      display: flex; align-items: center; gap: 12px;
-      margin: 34px 4px 14px;
-      font-size: .76rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
-      color: var(--ink-soft);
-    }
-    .section-label::before, .section-label::after {
-      content: ""; height: 1px; flex: 1; background: var(--line);
-    }
-
-    /* ---------- Featured video ---------- */
-    .video {
-      display: block; text-decoration: none;
-      border-radius: var(--radius);
-      overflow: hidden;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--line);
-      background: var(--card);
-      transition: transform .16s ease, box-shadow .16s ease;
-    }
-    .video:hover, .video:focus-visible { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
-    .video-media { position: relative; aspect-ratio: 16 / 9; }
-    .video-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .video-media::after {
-      content: ""; position: absolute; inset: 0;
-      background: linear-gradient(180deg, transparent 40%, rgba(20,14,8,.55));
-    }
-    .play {
-      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-      width: 62px; height: 62px; border-radius: 50%;
-      background: rgba(255,255,255,.92);
-      display: grid; place-items: center;
-      box-shadow: 0 6px 20px rgba(0,0,0,.3);
-      z-index: 2;
-      transition: transform .18s ease;
-    }
-    .video:hover .play { transform: translate(-50%, -50%) scale(1.08); }
-    .play svg { margin-left: 3px; color: var(--terracotta); }
-    .video-cap { position: absolute; left: 16px; right: 16px; bottom: 13px; z-index: 2; color: #fff; }
-    .video-cap .v-kicker { font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
-    .video-cap .v-title { font-family: "Fraunces", serif; font-size: 1.18rem; font-weight: 600; line-height: 1.25; }
-    .video-foot {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 11px 16px; font-size: .84rem; color: var(--ink-soft);
-    }
-    .video-foot strong { color: var(--ink); font-weight: 600; }
-
-    /* ---------- Socials ---------- */
-    .socials {
-      display: flex; justify-content: center; gap: 14px;
-      margin: 30px 0 8px;
-    }
-    .social {
-      width: 48px; height: 48px; border-radius: 14px;
-      display: grid; place-items: center;
-      background: var(--card);
-      border: 1px solid var(--line);
-      color: var(--ink);
-      box-shadow: var(--shadow);
-      transition: transform .16s ease, color .16s ease, box-shadow .16s ease, background .16s ease;
-    }
-    .social:hover, .social:focus-visible {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow-lift);
-      color: var(--terracotta);
-    }
-
-    /* ---------- Footer ---------- */
-    footer { text-align: center; margin-top: 36px; }
-    .contact {
-      display: inline-flex; align-items: center; gap: 8px;
-      text-decoration: none;
-      font-weight: 600; font-size: .92rem;
-      color: var(--ink);
-      border-bottom: 1.5px solid transparent;
-      padding-bottom: 1px;
-      transition: border-color .16s ease, color .16s ease;
-    }
-    .contact:hover, .contact:focus-visible { color: var(--terracotta); border-color: var(--terracotta); }
-    .copyright { font-size: .78rem; color: var(--ink-soft); margin-top: 16px; }
-    .copyright a { color: var(--ink-soft); }
-
-    /* ---------- A11y / motion ---------- */
-    a:focus-visible { outline: 3px solid rgba(217,98,43,.45); outline-offset: 3px; border-radius: 8px; }
-    .visually-hidden {
-      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      * { animation: none !important; transition: none !important; scroll-behavior: auto; }
-    }
-
-    /* Entrance animation */
-    @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-    .reveal { animation: rise .5s cubic-bezier(.2,.7,.3,1) both; }
-    .reveal:nth-child(2) { animation-delay: .04s; }
-
-    @media (max-width: 380px) {
-      .wrap { padding: 28px 16px 48px; }
-      .name { font-size: 1.7rem; }
-    }
     [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--rice); color: var(--ink); font: 400 1.0625rem/1.45 "DM Sans", "Helvetica Neue", Arial, sans-serif; }
+    h1, h2, h3, p, ul { margin: 0; }
+    ul { padding: 0; list-style: none; }
+    a { color: inherit; }
+    h1, h2, h3 { font-family: var(--hand); font-weight: 400; line-height: 1.05; }
+    :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+    main { max-width: 34rem; margin: 0 auto; padding: 1.75rem 0.75rem 0; }
+    .jess { padding: 0 0.5rem 1.5rem; }
+    h1 { font-size: clamp(3.25rem, 17vw, 5rem); color: var(--red); }
+    .jess p { max-width: 24rem; margin-top: 0.6rem; font-size: 1.1875rem; }
+
+    /* Cards stand behind one another. Each keeps its tab and first lines in view. */
+    .cards { padding: 0 0.6rem; }
+    .card { position: relative; padding-top: 2.6rem; }
+    .card + .card { margin-top: -2.9rem; }
+    .card a { display: block; text-decoration: none; }
+    .tab {
+      position: absolute; top: 0; left: calc((100% - 7.6rem) * var(--at, 0)); display: grid; place-items: center; width: 7.6rem; height: 2.7rem;
+      background: var(--scallion); border: 2px solid var(--ink); border-bottom: 0; border-radius: 0.6rem 0.6rem 0 0; font-weight: 700;
+    }
+    .sheet {
+      display: block; padding: 0.85rem 1rem 3.7rem; border: 2px solid var(--ink); border-radius: 0.35rem 0.35rem 0 0;
+      background: linear-gradient(var(--red), var(--red)) 0 3.05rem / 100% 2px no-repeat, repeating-linear-gradient(transparent 0 1.8rem, #bcd3b0 1.8rem calc(1.8rem + 1px)) 0 3.1rem / 100% 100% no-repeat, #fff;
+    }
+    .sheet strong { display: block; overflow: hidden; font: 400 clamp(0.9rem, 4.9vw, 1.4375rem)/1.85rem var(--hand); white-space: nowrap; }
+    .sheet > span { display: block; margin-top: 0.65rem; line-height: 1.8rem; }
+    .sheet img { display: block; width: 100%; height: auto; margin-top: 1rem; border: 2px solid var(--ink); object-fit: cover; }
+    .card a, .card .tab, .card .sheet { transition: transform 0.18s ease-out; }
+    .card a:hover, .card a:focus-visible { transform: translateY(-0.55rem); }
+    .card a:hover .tab, .card a:focus-visible .tab { background: var(--leaf); color: #fff; }
+    .card a:focus-visible { outline: 0; }
+    .card a:focus-visible .sheet { outline: 3px solid var(--leaf); outline-offset: -7px; }
+    .card a:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.15em; }
+    .pulled .sheet { padding-bottom: 4rem; }
+    .card:last-child .sheet { padding-bottom: 2.4rem; }
+
+    /* Front of the box */
+    .box {
+      position: relative; margin-top: -1.35rem; padding: 1.6rem 1.35rem 1.75rem; background: var(--red); color: #fff;
+      border: 2px solid var(--ink); border-radius: 0.35rem 0.35rem 0.9rem 0.9rem; box-shadow: inset 0 0.55rem 0 var(--red-dark), 0 0.55rem 0 var(--ink);
+    }
+    .box h2 { font-size: 2.125rem; }
+    .box > p { margin: 0.5rem 0 1.1rem; }
+    .box :focus-visible { outline-color: #fff; }
+    label { display: block; margin-bottom: 0.3rem; font-weight: 700; }
+    .row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+    input { flex: 1 1 13rem; min-width: 0; min-height: 3.25rem; padding: 0.6rem 0.9rem; border: 2px solid var(--ink); border-radius: 0.35rem; background: #fff; color: var(--ink); font: inherit; }
+    input::placeholder { color: #6b5d54; opacity: 1; }
+    .box button { flex: 1 0 auto; min-height: 3.25rem; padding: 0.5rem 1.3rem; border: 2px solid var(--ink); border-radius: 0.35rem; background: var(--scallion); color: var(--ink); font: 400 1.1875rem/1 var(--hand); cursor: pointer; }
+    .box button:hover { background: #fff; }
+    .box button:disabled { opacity: 0.75; cursor: progress; }
+    #form-error, [data-save-error]:not(:empty) { margin: 0.75rem 0 0; padding: 0.65rem 0.9rem; background: #fff; color: var(--red-dark); font-weight: 700; }
+    #form-success { display: grid; gap: 0.25rem; padding: 0.9rem 1.1rem; background: #fff; border: 2px solid var(--ink); color: var(--ink); }
+    #form-success strong { font: 400 1.5rem/1.2 var(--hand); }
+
+    footer { max-width: 34rem; margin: 0 auto; padding: 2.5rem 1.25rem 5rem; }
+    .socials { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+    footer a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-underline-offset: 0.2em; }
+    footer a:hover { color: var(--red); }
+
+    @media (min-width: 62rem) {
+      .page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 36rem); grid-template-rows: auto 1fr; column-gap: 4rem; max-width: 74rem; margin: 0 auto; padding: 3rem 2.5rem; }
+      main { display: contents; }
+      .jess { padding: 2rem 0 0; }
+      h1 { font-size: 7.5rem; line-height: 0.92; }
+      .jess p { margin-top: 1.5rem; font-size: 1.5rem; line-height: 1.35; }
+      .stack { grid-column: 2; grid-row: 1 / span 2; }
+      footer { align-self: end; margin: 0; padding: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .card a { transition: none; } }
   </style>
 </head>
 <body>
-  <main class="wrap">
-
-    <!-- Profile -->
-    <header class="profile reveal">
-      <div class="avatar-ring">
-        <img
-          src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=240&h=240&q=80"
-          alt="Portrait of Jess Park"
-          width="240" height="240" loading="eager" />
-      </div>
-      <h1 class="name">Jess Park</h1>
-      <p class="handle">@jesscooks, recipe developer</p>
-      <p class="bio">30-minute plant-forward Korean home cooking from Brooklyn.</p>
+  <div class="page">
+  <main>
+    <header class="jess">
+      <h1>Jess Park</h1>
+      <p>30-minute plant-forward Korean home cooking from Brooklyn.</p>
     </header>
 
-    <!-- Primary CTA -->
-    <a class="cta reveal" href="#newsletter" id="primary-cta">
-      <span class="cta-title">5-dinner meal-prep guide</span>
-      <span class="cta-sub">Five weeknight dinners and one grocery list under $40</span>
-      <span class="cta-arrow" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-      </span>
-    </a>
+    <div class="stack">
+      <nav aria-label="Jess Park's links">
+        <ul class="cards">
+          <li class="card pulled" style="--at: 0">
+            <a href="https://example.com/jess-park/meal-prep-guide">
+              <span class="tab">Meal prep</span>
+              <span class="sheet">
+                <strong>5-dinner meal-prep guide</strong>
+                <span>Five weeknight dinners and one grocery list under $40</span>
+                <img src="https://images.unsplash.com/photo-1590301157890-4810ed352733?auto=format&fit=crop&w=1000&h=560&q=75" width="1000" height="560" alt="Rice bowls topped with kimchi, spinach, carrot, bean sprouts and a fried egg" />
+              </span>
+            </a>
+          </li>
+          <li class="card" style="--at: 0.5">
+            <a href="https://example.com/jess-park/recipes/gochujang-tofu-bowls">
+              <span class="tab">Recipes</span>
+              <span class="sheet"><strong>Gochujang-Glazed Tofu Bowls</strong><span>This week's recipe, 25 min</span></span>
+            </a>
+          </li>
+          <li class="card" style="--at: 1">
+            <a href="https://example.com/jess-park/weeknight-seoul">
+              <span class="tab">Cookbook</span>
+              <span class="sheet"><strong>Weeknight Seoul</strong><span>90 weeknight recipes, pre-order for fall</span></span>
+            </a>
+          </li>
+          <li class="card" style="--at: 0">
+            <a href="https://example.com/jess-park/videos/kimchi-fried-rice">
+              <span class="tab">Video</span>
+              <span class="sheet"><strong>15-Minute Kimchi Fried Rice</strong><span>One pan, watch in 2:14</span></span>
+            </a>
+          </li>
+          <li class="card" style="--at: 0.5">
+            <a href="https://example.com/jess-park/kitchen">
+              <span class="tab">Kitchen</span>
+              <span class="sheet"><strong>Shop my kitchen</strong><span>Knives, pans, and pantry staples</span></span>
+            </a>
+          </li>
+          <li class="card" style="--at: 1">
+            <a href="https://example.com/jess-park/coaching">
+              <span class="tab">Coaching</span>
+              <span class="sheet"><strong>1:1 recipe coaching</strong><span>Build a four-week dinner plan</span></span>
+            </a>
+          </li>
+        </ul>
+      </nav>
 
-    <!-- Links -->
-    <nav aria-label="Jess Park's links">
-      <ul class="links">
-        <li class="reveal">
-          <a class="link" href="https://jesspark.kitchen/recipes/gochujang-tofu-bowls" target="_blank" rel="noopener">
-            <img class="link-thumb"
-              src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=96&h=96&q=80"
-              alt="Gochujang-glazed tofu rice bowl with greens" width="48" height="48" loading="lazy" />
-            <span class="link-body">
-              <span class="link-title">This week's recipe</span>
-              <span class="link-meta">Gochujang-Glazed Tofu Bowls, 25 min</span>
-            </span>
-            <span class="link-chev" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
-            </span>
-          </a>
-        </li>
-
-        <li class="reveal">
-          <a class="link" href="#newsletter">
-            <span class="link-icon" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>
-            </span>
-            <span class="link-body">
-              <span class="link-title">The Tuesday Plate</span>
-              <span class="link-meta">Weekly recipe newsletter</span>
-            </span>
-            <span class="link-chev" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
-            </span>
-          </a>
-        </li>
-
-        <li class="reveal">
-          <a class="link" href="https://jesspark.kitchen/cookbook" target="_blank" rel="noopener">
-            <span class="link-icon" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5z"/></svg>
-            </span>
-            <span class="link-body">
-              <span class="link-title">Cookbook: <em>Weeknight Seoul</em></span>
-              <span class="link-meta">90 weeknight recipes, pre-order for fall</span>
-            </span>
-            <span class="link-chev" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
-            </span>
-          </a>
-        </li>
-
-        <li class="reveal">
-          <a class="link" href="https://shopmy.us/jesspark" target="_blank" rel="noopener">
-            <img class="link-thumb"
-              src="https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=96&h=96&q=80"
-              alt="Cutting board with fresh herbs and a chef's knife" width="48" height="48" loading="lazy" />
-            <span class="link-body">
-              <span class="link-title">Shop my kitchen</span>
-              <span class="link-meta">Knives, pans, and pantry staples</span>
-            </span>
-            <span class="link-chev" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
-            </span>
-          </a>
-        </li>
-
-        <li class="reveal">
-          <a class="link" href="mailto:collabs@jesspark.kitchen?subject=Brand%20collab%20inquiry">
-            <span class="link-icon" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 5.4 5.9.5-4.5 3.9 1.4 5.8L12 20l-5.2 2.6 1.4-5.8-4.5-3.9 5.9-.5z"/></svg>
-            </span>
-            <span class="link-body">
-              <span class="link-title">Brand collaborations and press</span>
-              <span class="link-meta">Rate card and inquiries</span>
-            </span>
-            <span class="link-chev" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
-            </span>
-          </a>
-        </li>
-
-        <li class="reveal">
-          <a class="link" href="https://jesspark.kitchen/coaching" target="_blank" rel="noopener">
-            <span class="link-icon" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-7-7 18-2.5-7.5z"/></svg>
-            </span>
-            <span class="link-body">
-              <span class="link-title">1:1 recipe coaching</span>
-              <span class="link-meta">Build a four-week dinner plan</span>
-            </span>
-            <span class="link-chev" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
-            </span>
-          </a>
-        </li>
-      </ul>
-    </nav>
-
-    <!-- Featured video -->
-    <div class="section-label">Latest video</div>
-    <a class="video" href="https://youtube.com/@jesscooks" target="_blank" rel="noopener">
-      <span class="video-media">
-        <img
-          src="https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=1000&h=563&q=80"
-          alt="Fried rice with vegetables and herbs served in a bowl" width="1000" height="563" loading="lazy" />
-        <span class="play" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-        </span>
-        <span class="video-cap">
-          <span class="v-title">15-Minute Kimchi Fried Rice</span>
-        </span>
-      </span>
-      <span class="video-foot">
-        <span><strong>2:14</strong>, one-pan weeknight fried rice</span>
-        <span aria-hidden="true">Watch</span>
-      </span>
-    </a>
-
-    <!-- Socials -->
-    <div class="section-label">Social</div>
-    <div class="socials">
-      <a class="social" href="https://instagram.com/jesscooks" target="_blank" rel="noopener" aria-label="Instagram">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>
-      </a>
-      <a class="social" href="https://tiktok.com/@jesscooks" target="_blank" rel="noopener" aria-label="TikTok">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 3c.3 2.1 1.6 3.6 3.7 3.9v2.7c-1.4.1-2.7-.3-3.9-1v5.7a5.6 5.6 0 1 1-5.6-5.6c.3 0 .6 0 .9.1v2.8a2.9 2.9 0 1 0 2 2.7V3z"/></svg>
-      </a>
-      <a class="social" href="https://youtube.com/@jesscooks" target="_blank" rel="noopener" aria-label="YouTube">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M22 8.2a3 3 0 0 0-2.1-2.1C18 5.6 12 5.6 12 5.6s-6 0-7.9.5A3 3 0 0 0 2 8.2 31 31 0 0 0 1.7 12 31 31 0 0 0 2 15.8a3 3 0 0 0 2.1 2.1c1.9.5 7.9.5 7.9.5s6 0 7.9-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 22.3 12 31 31 0 0 0 22 8.2zM10 15V9l5.2 3z"/></svg>
-      </a>
-      <a class="social" href="https://pinterest.com/jesscooks" target="_blank" rel="noopener" aria-label="Pinterest">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.6 19.3c-.1-.8-.2-2 .04-2.9l1.2-5s-.3-.6-.3-1.5c0-1.4.8-2.5 1.9-2.5.9 0 1.3.7 1.3 1.5 0 .9-.6 2.2-.9 3.5-.2 1 .5 1.9 1.6 1.9 1.9 0 3.2-2.4 3.2-5.3 0-2.2-1.5-3.8-4.1-3.8a4.7 4.7 0 0 0-4.9 4.7c0 .9.3 1.5.7 2 .2.2.2.3.1.6l-.2.9c-.1.3-.3.4-.6.2-1.2-.5-1.7-1.9-1.7-3.5 0-2.6 2.2-5.7 6.6-5.7 3.5 0 5.8 2.5 5.8 5.3 0 3.6-2 6.3-5 6.3-1 0-1.9-.5-2.3-1.1l-.6 2.5c-.2.8-.7 1.7-1 2.3A10 10 0 1 0 12 2z"/></svg>
-      </a>
+      <section class="box" id="newsletter" aria-labelledby="newsletter-title">
+        <h2 id="newsletter-title">The Tuesday Plate</h2>
+        <p>Weekly weeknight dinner notes, smart swaps, and grocery lists from Jess.</p>
+        <form id="signup" novalidate>
+          <label for="email">Email address</label>
+          <div class="row">
+            <input id="email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="191" placeholder="you@example.com" required aria-describedby="form-error" />
+            <button type="submit">Join the list</button>
+          </div>
+          <p id="form-error" role="alert" hidden></p>
+        </form>
+        <div id="form-success" role="status" tabindex="-1" hidden>
+          <strong>You're on the list</strong>
+          <span>Your email is saved for The Tuesday Plate.</span>
+        </div>
+      </section>
     </div>
-
-    <!-- Newsletter signup -->
-    <div class="section-label" id="newsletter">The Tuesday Plate</div>
-    <form id="signup" novalidate
-      style="background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 20px;box-shadow:var(--shadow);">
-      <p style="margin:0 0 12px;font-size:.92rem;color:var(--ink-soft);">
-        Weekly weeknight dinner notes, smart swaps, and grocery lists from Jess.
-      </p>
-      <label for="email" class="visually-hidden">Email address</label>
-      <div id="form-row" style="display:flex;gap:8px;flex-wrap:wrap;">
-        <input id="email" name="email" type="email" inputmode="email" autocomplete="email"
-          placeholder="you@email.com" required
-          style="flex:1;min-width:0;font:inherit;font-size:1rem;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--cream);color:var(--ink);" />
-        <button type="submit"
-          style="font:inherit;font-weight:700;font-size:1rem;color:#fff;background:var(--terracotta);border:none;border-radius:12px;padding:13px 20px;cursor:pointer;box-shadow:0 6px 16px rgba(217,98,43,.3);transition:transform .15s ease,background .15s ease;">
-          Join the list
-        </button>
-      </div>
-      <p id="form-error" role="alert" style="display:none;margin:9px 2px 0;color:var(--terracotta-dark);font-size:.85rem;font-weight:600;"></p>
-      <div id="form-success" role="status" hidden
-        style="display:flex;gap:12px;align-items:center;padding:4px 2px;">
-        <span style="width:42px;height:42px;flex:0 0 42px;border-radius:50%;background:rgba(92,112,82,.14);color:var(--sage);display:grid;place-items:center;">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-        </span>
-        <span>
-          <strong style="font-family:'Fraunces',serif;font-size:1.1rem;">You're on the list</strong><br/>
-          <span style="font-size:.88rem;color:var(--ink-soft);">Your email is saved for The Tuesday Plate.</span>
-        </span>
-      </div>
-    </form>
-
-    <!-- Footer -->
-    <footer>
-      <a class="contact" href="mailto:hello@jesspark.kitchen">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>
-        hello@jesspark.kitchen
-      </a>
-      <p class="copyright">
-        © <span id="year">2026</span> Jess Park, Brooklyn
-      </p>
-    </footer>
-
   </main>
+
+  <footer>
+    <p>Brand collaborations and press: <a href="mailto:collabs@example.com?subject=Brand%20collab%20inquiry">collabs@example.com</a></p>
+    <div class="socials">
+      <a href="https://example.com/jess-park/instagram">Instagram</a>
+      <a href="https://example.com/jess-park/tiktok">TikTok</a>
+      <a href="https://example.com/jess-park/youtube">YouTube</a>
+      <a href="https://example.com/jess-park/pinterest">Pinterest</a>
+    </div>
+    <p>© <span id="year">2026</span> Jess Park, Brooklyn</p>
+  </footer>
+  </div>
 
   <script src="save-reply.js"></script>
   <script>
-    document.getElementById('year').textContent = new Date().getFullYear();
+    document.getElementById("year").textContent = new Date().getFullYear();
 
-    // Newsletter signup — saved by sp/replies.ts.
+    // Newsletter signup, saved by sp/replies.ts and remembered in this browser.
     (function () {
-      var form = document.getElementById('signup');
-      var email = document.getElementById('email');
-      var err = document.getElementById('form-error');
-      var row = document.getElementById('form-row');
-      var success = document.getElementById('form-success');
-      var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      var form = document.getElementById("signup");
+      var email = document.getElementById("email");
+      var error = document.getElementById("form-error");
+      var success = document.getElementById("form-success");
 
-      function showError(msg) {
-        err.textContent = msg;
-        err.style.display = 'block';
-        email.setAttribute('aria-invalid', 'true');
+      function showError(message) {
+        error.textContent = message;
+        error.hidden = !message;
+        if (!message) return email.removeAttribute("aria-invalid");
+        email.setAttribute("aria-invalid", "true");
         email.focus();
       }
+      function showSaved() {
+        form.hidden = true;
+        success.hidden = false;
+      }
 
-      email.addEventListener('input', function () {
-        err.style.display = 'none';
-        email.removeAttribute('aria-invalid');
-      });
-
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
+      email.addEventListener("input", function () { showError(""); });
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
         var value = email.value.trim();
-        if (!value) { showError('Enter your email address to join the list.'); return; }
-        if (!EMAIL_RE.test(value)) { showError('Enter a valid email address.'); return; }
-
+        if (!value) return showError("Enter your email address to join the list.");
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return showError("Enter a valid email address.");
         saveReply(form, { email: value }).then(function (saved) {
           if (!saved) return;
-          // Success state
-          row.style.display = 'none';
-          err.style.display = 'none';
-          success.hidden = false;
-          success.style.display = 'flex';
-          try { localStorage.setItem('jp_saved', value); } catch (e) {}
+          showSaved();
+          success.focus();
+          try { localStorage.setItem("jp_saved", "1"); } catch (_) {}
         });
       });
-
-      // If they already subscribed in this browser, remember it.
-      try {
-        if (localStorage.getItem('jp_saved')) {
-          row.style.display = 'none';
-          success.hidden = false;
-          success.style.display = 'flex';
-        }
-      } catch (e) {}
+      try { if (localStorage.getItem("jp_saved")) showSaved(); } catch (_) {}
     })();
   </script>
-
   <script src="https://spacefast.com/badge.js" data-example="links"></script>
 </body>
 </html>

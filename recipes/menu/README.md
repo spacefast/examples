@@ -1,11 +1,8 @@
 # Kaze Ramen House
 
-A single-page site for **Kaze Ramen House**, a fictional counter-seat tonkotsu
-ramen-ya in Williamsburg, Brooklyn. It opens on a full-bleed steaming bowl, then
-walks through a real, priced menu (ramen, gyoza and small plates, rice bowls and
-drinks), the chef's 18-hour-broth story, a tap-to-enlarge photo gallery, and a
-hours-and-location block with a live "open now / closed now" badge and an embedded
-map. Built as plain HTML & CSS with a small vanilla-JS enhancement (sticky header,
-mobile nav, scroll reveals, lightbox, opening-hours logic) — no build step, fully
-responsive and accessible. It's both a polished example and the output of the
-copy-paste prompt in `prompt.md`.
+A one-page site for a 22-seat ramen counter in Brooklyn. The menu is the first screen: a
+wall of wooden strips hanging from rails, each with the dish name reading down in
+Japanese, then the English name, what is in the bowl and the price. Below are the broth
+story, four dish photos that open full size, and hours with today marked, an open-now
+line worked out in Brooklyn time, and a map. Plain HTML and CSS with a small `app.js` and
+no build step. The page reads fine without JavaScript. Built from `prompt.md`.

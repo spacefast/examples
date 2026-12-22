@@ -4,7 +4,7 @@
   "slug": "recipes",
   "vertical": "Personal & creative",
   "tech": "Vite + React",
-  "summary": "A weeknight recipe blog with a searchable, filterable index and recipe pages that scale servings and print a clean card.",
+  "summary": "A weeknight recipe blog whose ingredients stay beside the method, scale with the servings and count what you've prepped. Every dish is drawn from its own ingredients.",
   "order": 5,
   "live_url": "https://recipes.view.fast/",
   "setup_questions": [
@@ -13,18 +13,13 @@
     "Give me 3–5 starter recipes, including one signature dish, with ingredients and steps.",
     "Which dietary tags should the filters support (e.g. vegetarian, gluten-free, 30-minute)?"
   ],
-  "photo_terms": [
-    "overhead flatlay pasta dish rustic",
-    "kitchen ingredients on wooden cutting board",
-    "homemade dessert close up macro",
-    "cook plating food in home kitchen"
-  ],
+  "photo_terms": [],
   "sections": [
-    "Home — featured recipe plus latest grid",
-    "Recipe index with category, cuisine, and dietary filters and a search box",
-    "Recipe page — hero photo, ingredients, numbered method, serving-size scaler, print card, prep/cook times",
+    "Home with this week's recipe, its working ingredient list and the latest recipes",
+    "Recipe index with search and course, cuisine and dietary filters",
+    "Recipe page with sticky scaling ingredients, large numbered method, tip and print view",
     "About the cook",
-    "Newsletter / save-this-recipe signup"
+    "Newsletter signup"
   ],
-  "based_on": "A home-cook recipe blog in the RecipeTin Eats / Pinch of Yum tradition — categorized recipe index, printable cards, and a personable about page."
+  "based_on": "A home cook's recipe blog with an index, printable recipes and a personal about page."
 }

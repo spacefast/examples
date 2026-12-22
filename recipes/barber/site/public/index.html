@@ -5,380 +5,213 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Ironclad Barber Co. | Brooklyn</title>
   <meta name="description" content="Haircuts, skin fades, beard trims, and hot-towel straight-razor shaves at 214 Forge Street in Brooklyn. Walk in or book a chair." />
-  <meta name="theme-color" content="#15130f" />
-
-  <!-- Open Graph -->
+  <meta name="theme-color" content="#5b1418" />
   <meta property="og:type" content="business.business" />
   <meta property="og:title" content="Ironclad Barber Co. | Brooklyn" />
   <meta property="og:description" content="Haircuts, skin fades, beard trims, and hot-towel shaves on Forge Street in Brooklyn. Walk-ins welcome." />
-  <meta property="og:image" content="https://picsum.photos/seed/ironclad-barbershop-hero/1200/630?grayscale" />
-
+  <meta property="og:image" content="https://images.unsplash.com/photo-1536520002442-39764a41e987?auto=format&fit=crop&w=1200&h=630&q=70" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Libre+Franklin:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
-
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2315130f'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='20' font-weight='700' fill='%23c79233' text-anchor='middle'%3EI%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%235b1418'/%3E%3Cg transform='translate(10 4)'%3E%3Crect width='12' height='24' fill='%23ece7dc'/%3E%3Cpath d='M0 8 12 0v5L0 13zM0 20l12-8v5L0 25z' fill='%23a8313a'/%3E%3C/g%3E%3C/svg%3E" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <!-- ===== Header ===== -->
   <header class="site-header" id="top">
-    <div class="container header-inner">
-      <a class="brand" href="#top" aria-label="Ironclad Barber Co. home">
-        <span class="brand-mark" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2v20M5 5l14 14M19 5L5 19" />
-          </svg>
-        </span>
-        <span class="brand-text">
-          <strong>Ironclad</strong>
-          <em>Barber Co.</em>
-        </span>
-      </a>
-
-      <nav class="nav" aria-label="Primary">
-        <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu">
-          <span></span><span></span><span></span>
-        </button>
-        <ul class="nav-menu" id="nav-menu">
-          <li><a href="#services">Services</a></li>
-          <li><a href="#barbers">Barbers</a></li>
-          <li><a href="#gallery">Gallery</a></li>
-          <li><a href="#visit">Visit</a></li>
-          <li><a class="btn btn-accent nav-cta" href="#book">Book a chair</a></li>
-        </ul>
-      </nav>
-    </div>
+    <a class="brand" href="#top">Ironclad Barber Co.</a>
+    <nav aria-label="Primary">
+      <a href="#services">Prices</a>
+      <a href="#barbers">Barbers</a>
+      <a href="#visit">Hours</a>
+      <a class="nav-book" href="#book">Book a chair</a>
+    </nav>
   </header>
 
   <main id="main">
-    <!-- ===== Hero ===== -->
-    <section class="hero" aria-labelledby="hero-title">
-      <img class="hero-bg" src="https://picsum.photos/seed/ironclad-barbershop-hero/1600/1100?grayscale" alt="The interior of Ironclad Barber Co. with vintage leather chairs and warm light" loading="eager" />
-      <div class="hero-overlay"></div>
-      <div class="container hero-inner">
-        <h1 id="hero-title">Haircuts, fades, and<br />straight-razor shaves.</h1>
-        <p class="hero-sub">214 Forge Street, Brooklyn. Walk in or book a chair with one of four barbers.</p>
-        <div class="hero-actions">
-          <a class="btn btn-accent btn-lg" href="#book">Book a chair</a>
-          <a class="btn btn-ghost btn-lg" href="#services">Services and prices</a>
-        </div>
-        <ul class="hero-facts">
-          <li><strong>4</strong> barbers</li>
-          <li><strong>Walk-ins</strong> welcome daily</li>
+    <section class="board">
+      <div class="pole" id="pole" aria-hidden="true"><span></span></div>
+
+      <div class="shop">
+        <h1>Haircuts, fades, and straight-razor shaves.</h1>
+        <p class="status" id="open-status">Tuesday to Sunday</p>
+        <p>Walk-ins welcome, 214&nbsp;Forge Street, Brooklyn.</p>
+        <a class="btn btn-bone" href="#book">Book a chair</a>
+        <p class="board-note">Every cut finishes with a hot-towel neck shave and bay rum. Cash, card, and tap to pay accepted. 10% off for first responders and service members.</p>
+      </div>
+
+      <div class="prices" id="services">
+        <h2 class="sr-only">Price list</h2>
+        <ul>
+          <li><a href="#book" data-service="The Ironclad Cut">
+            <span class="what"><strong>The Ironclad Cut</strong><span>Consultation, wash, scissor-and-clipper cut, and hot-towel finish.</span></span>
+            <span class="time">45 min</span><span class="price">$38</span></a></li>
+          <li><a href="#book" data-service="Skin fade">
+            <span class="what"><strong>Skin fade</strong><span>Low, mid, or high skin fade blended with clippers and a straight razor.</span></span>
+            <span class="time">50 min</span><span class="price">$42</span></a></li>
+          <li><a href="#book" data-service="Beard trim and line-up">
+            <span class="what"><strong>Beard trim and line-up</strong><span>Shape, length trim, hot towel, beard oil, and a straight-razor cheek and neck line.</span></span>
+            <span class="time">30 min</span><span class="price">$25</span></a></li>
+          <li><a href="#book" data-service="Hot-towel straight-razor shave">
+            <span class="what"><strong>Hot-towel shave</strong><span>Hot towels, pre-shave oil, hand-lathered cream, and a straight-razor shave.</span></span>
+            <span class="time">40 min</span><span class="price">$45</span></a></li>
+          <li><a href="#book" data-service="The Full Service">
+            <span class="what"><strong>The Full Service</strong><span>Full haircut and hot-towel straight-razor shave.</span></span>
+            <span class="time">75 min</span><span class="price">$75</span></a></li>
+          <li><a href="#book" data-service="Buzz and clean-up">
+            <span class="what"><strong>Buzz and clean-up</strong><span>One guard all over, tapered neckline, and razor clean-up around the ears.</span></span>
+            <span class="time">20 min</span><span class="price">$22</span></a></li>
+          <li><a href="#book" data-service="Kids' cut">
+            <span class="what"><strong>Kids' cut</strong><span>Unhurried cut for kids 12 and under. Lollipop included.</span></span>
+            <span class="time">30 min</span><span class="price">$28</span></a></li>
+          <li><a href="#book" data-service="Senior cut">
+            <span class="what"><strong>Senior cut</strong><span>65 and over. Wash, classic cut, and hot-towel neck shave.</span></span>
+            <span class="time">40 min</span><span class="price">$28</span></a></li>
         </ul>
       </div>
     </section>
 
-    <!-- ===== Services ===== -->
-    <section class="section" id="services" aria-labelledby="services-title">
-      <div class="container">
-        <header class="section-head">
-          <h2 id="services-title">Services and prices</h2>
-          <p class="section-lead">Every cut finishes with a hot-towel neck shave and bay rum.</p>
-        </header>
-
-        <div class="services-grid">
-          <article class="service">
-            <div class="service-top">
-              <h3>The Ironclad Cut</h3>
-              <span class="price">$38</span>
-            </div>
-            <p>Consultation, wash, scissor-and-clipper cut, and hot-towel finish.</p>
-            <span class="service-meta">45 min</span>
-          </article>
-
-          <article class="service">
-            <div class="service-top">
-              <h3>Skin fade</h3>
-              <span class="price">$42</span>
-            </div>
-            <p>Low, mid, or high skin fade blended with clippers and a straight razor.</p>
-            <span class="service-meta">50 min</span>
-          </article>
-
-          <article class="service">
-            <div class="service-top">
-              <h3>Beard trim and line-up</h3>
-              <span class="price">$25</span>
-            </div>
-            <p>Shape, length trim, hot towel, beard oil, and straight-razor cheek and neck line.</p>
-            <span class="service-meta">30 min</span>
-          </article>
-
-          <article class="service service-feature">
-            <div class="service-top">
-              <h3>Hot-towel straight-razor shave</h3>
-              <span class="price">$45</span>
-            </div>
-            <p>Hot towels, pre-shave oil, hand-lathered cream, and a straight-razor shave.</p>
-            <span class="service-meta">40 min</span>
-          </article>
-
-          <article class="service">
-            <div class="service-top">
-              <h3>The Full Service</h3>
-              <span class="price">$75</span>
-            </div>
-            <p>Full haircut and hot-towel straight-razor shave.</p>
-            <span class="service-meta">75 min</span>
-          </article>
-
-          <article class="service">
-            <div class="service-top">
-              <h3>Buzz and clean-up</h3>
-              <span class="price">$22</span>
-            </div>
-            <p>One guard all over, tapered neckline, and razor clean-up around the ears.</p>
-            <span class="service-meta">20 min</span>
-          </article>
-
-          <article class="service">
-            <div class="service-top">
-              <h3>Kids' cut <span class="muted">(12 and under)</span></h3>
-              <span class="price">$28</span>
-            </div>
-            <p>Unhurried cut for kids 12 and under. Lollipop included.</p>
-            <span class="service-meta">30 min</span>
-          </article>
-
-          <article class="service">
-            <div class="service-top">
-              <h3>Senior cut <span class="muted">(65+)</span></h3>
-              <span class="price">$28</span>
-            </div>
-            <p>Wash, classic cut, and hot-towel neck shave.</p>
-            <span class="service-meta">40 min</span>
-          </article>
+    <section class="book" id="book" aria-labelledby="book-title">
+      <div class="book-inner">
+        <div class="picked">
+          <h2 id="book-title">Book a chair</h2>
+          <p>Pick your service and preferred time. We check requests at the front desk.</p>
+          <p class="picked-sign" id="picked" aria-live="polite" hidden><span id="picked-name"></span><strong id="picked-price"></strong><span id="picked-time"></span></p>
+          <p class="wait">For same-day wait times, call <a href="tel:+17185550142">(718)&nbsp;555-0142</a>.</p>
         </div>
 
-        <p class="services-note">Cash, card, and tap to pay accepted. 10% off for first responders and service members.</p>
-      </div>
-    </section>
-
-    <!-- ===== Barbers ===== -->
-    <section class="section section-dark" id="barbers" aria-labelledby="barbers-title">
-      <div class="container">
-        <header class="section-head">
-          <h2 id="barbers-title">The barbers</h2>
-          <p class="section-lead">Request a barber when you book, or take the next open chair.</p>
-        </header>
-
-        <div class="barbers-grid">
-          <article class="barber">
-            <img src="https://picsum.photos/seed/ironclad-barbershop-marcus/640/720?grayscale" alt="Marcus Rivera, owner and master barber" loading="lazy" />
-            <div class="barber-body">
-              <h3>Marcus "Blade" Rivera</h3>
-              <p class="barber-role">Owner, Chair 1</p>
-              <p>Opened the shop in 2014 and still takes the first walk-in each morning. Specializes in skin fades and straight-razor work.</p>
-              <ul class="chips">
-                <li>Skin fades</li><li>Razor work</li><li>15 yrs</li>
-              </ul>
+        <div class="book-side">
+          <form id="book-form" novalidate>
+            <div class="field">
+              <label for="service">Service</label>
+              <select id="service" name="service" required aria-describedby="service-error">
+                <option value="" disabled selected>Choose a service</option>
+                <option value="The Ironclad Cut">The Ironclad Cut ($38)</option>
+                <option value="Skin fade">Skin fade ($42)</option>
+                <option value="Beard trim and line-up">Beard trim and line-up ($25)</option>
+                <option value="Hot-towel straight-razor shave">Hot-towel straight-razor shave ($45)</option>
+                <option value="The Full Service">The Full Service ($75)</option>
+                <option value="Buzz and clean-up">Buzz and clean-up ($22)</option>
+                <option value="Kids' cut">Kids' cut ($28)</option>
+                <option value="Senior cut">Senior cut ($28)</option>
+              </select>
+              <p class="field-error" id="service-error" hidden>Choose a service.</p>
             </div>
-          </article>
-
-          <article class="barber">
-            <img src="https://picsum.photos/seed/ironclad-barbershop-theo/640/720?grayscale" alt="Theo Okafor, master barber" loading="lazy" />
-            <div class="barber-body">
-              <h3>Theo Okafor</h3>
-              <p class="barber-role">Master barber, Chair 2</p>
-              <p>Scissor-over-comb cuts, textured crops, and beard shaping.</p>
-              <ul class="chips">
-                <li>Scissor work</li><li>Beard shaping</li><li>Textured crops</li>
-              </ul>
+            <div class="field">
+              <label for="barber">Barber</label>
+              <select id="barber" name="barber">
+                <option selected>No preference</option>
+                <option>Marcus "Blade" Rivera</option>
+                <option>Theo Okafor</option>
+                <option>Sal DiMarco</option>
+                <option>Jonah Park</option>
+              </select>
             </div>
-          </article>
-
-          <article class="barber">
-            <img src="https://picsum.photos/seed/ironclad-barbershop-sal/640/720?grayscale" alt="Sal DiMarco, master barber" loading="lazy" />
-            <div class="barber-body">
-              <h3>Sal DiMarco</h3>
-              <p class="barber-role">Master barber, Chair 3</p>
-              <p>30 years behind the chair. Learned hot-towel shaves from his grandfather in Bensonhurst.</p>
-              <ul class="chips">
-                <li>Hot-towel shaves</li><li>Classic cuts</li><li>30 yrs</li>
-              </ul>
+            <div class="field">
+              <label for="name">Name</label>
+              <input id="name" name="name" type="text" autocomplete="name" required maxlength="120" placeholder="James Okonkwo" aria-describedby="name-error" />
+              <p class="field-error" id="name-error" hidden>Enter your name.</p>
             </div>
-          </article>
-
-          <article class="barber">
-            <img src="https://picsum.photos/seed/ironclad-barbershop-jonah/640/720?grayscale" alt="Jonah Park, barber" loading="lazy" />
-            <div class="barber-body">
-              <h3>Jonah Park</h3>
-              <p class="barber-role">Barber, Chair 4</p>
-              <p>Modern textured crops, fringe cuts, and kids' cuts.</p>
-              <ul class="chips">
-                <li>Modern styles</li><li>Kids' cuts</li><li>Fringe and texture</li>
-              </ul>
+            <div class="field">
+              <label for="phone">Phone</label>
+              <input id="phone" name="phone" type="tel" autocomplete="tel" required maxlength="40" placeholder="(718) 555-0199" aria-describedby="phone-error" />
+              <p class="field-error" id="phone-error" hidden>Enter a phone number.</p>
             </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== Gallery ===== -->
-    <section class="section" id="gallery" aria-labelledby="gallery-title">
-      <div class="container">
-        <header class="section-head">
-          <h2 id="gallery-title">Shop and cuts</h2>
-          <p class="section-lead">Recent work from the four chairs.</p>
-        </header>
-
-        <div class="gallery">
-          <figure class="gallery-item gallery-tall">
-            <img src="https://picsum.photos/seed/ironclad-barbershop-g1/700/900?grayscale" alt="A skin fade finished with a straight razor" loading="lazy" />
-          </figure>
-          <figure class="gallery-item">
-            <img src="https://picsum.photos/seed/ironclad-barbershop-g2/700/520?grayscale" alt="Hot towel resting on a client before a straight-razor shave" loading="lazy" />
-          </figure>
-          <figure class="gallery-item">
-            <img src="https://picsum.photos/seed/ironclad-barbershop-g3/700/520?grayscale" alt="Leather barber chair and chrome details" loading="lazy" />
-          </figure>
-          <figure class="gallery-item">
-            <img src="https://picsum.photos/seed/ironclad-barbershop-g4/700/520?grayscale" alt="Beard line-up in progress" loading="lazy" />
-          </figure>
-          <figure class="gallery-item gallery-tall">
-            <img src="https://picsum.photos/seed/ironclad-barbershop-g5/700/900?grayscale" alt="Barbershop storefront with a spinning pole" loading="lazy" />
-          </figure>
-          <figure class="gallery-item">
-            <img src="https://picsum.photos/seed/ironclad-barbershop-g6/700/520?grayscale" alt="Textured crop styled with matte paste" loading="lazy" />
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== Visit / Hours / Book ===== -->
-    <section class="section section-dark" id="visit" aria-labelledby="visit-title">
-      <div class="container visit-grid">
-        <div class="visit-info">
-          <header class="section-head section-head-left">
-            <h2 id="visit-title">Hours and location</h2>
-          </header>
-
-          <dl class="hours" id="book">
-            <div class="hours-row"><dt>Monday</dt><dd>Closed</dd></div>
-            <div class="hours-row"><dt>Tuesday</dt><dd>9:00 AM – 7:00 PM</dd></div>
-            <div class="hours-row"><dt>Wednesday</dt><dd>9:00 AM – 7:00 PM</dd></div>
-            <div class="hours-row"><dt>Thursday</dt><dd>9:00 AM – 7:00 PM</dd></div>
-            <div class="hours-row"><dt>Friday</dt><dd>9:00 AM – 8:00 PM</dd></div>
-            <div class="hours-row"><dt>Saturday</dt><dd>8:00 AM – 5:00 PM</dd></div>
-            <div class="hours-row"><dt>Sunday</dt><dd>10:00 AM – 3:00 PM</dd></div>
-          </dl>
-
-          <p class="status" id="open-status" hidden></p>
-
-          <div class="walkin-card">
-            <h3>Walk-ins</h3>
-            <p>We keep chairs open for walk-ins every day. Book ahead if you want a set time or a specific barber.</p>
-          </div>
-
-          <ul class="contact-list">
-            <li>
-              <span class="contact-label">Address</span>
-              <a href="https://maps.google.com/?q=214+Forge+Street+Brooklyn+NY+11201" target="_blank" rel="noopener">214 Forge Street, Brooklyn, NY 11201</a>
-            </li>
-            <li>
-              <span class="contact-label">Phone</span>
-              <a href="tel:+17185550142">(718) 555-0142</a>
-            </li>
-            <li>
-              <span class="contact-label">Subway</span>
-              <span>2 or 3 to Clark St, A or C to High St</span>
-            </li>
-          </ul>
-        </div>
-
-        <div class="visit-book">
-          <div class="book-card">
-            <h3>Book a chair</h3>
-            <p class="book-sub">Pick your service and preferred time. We check requests at the front desk.</p>
-            <form id="book-form" novalidate>
-              <div class="field">
-                <label for="name">Name</label>
-                <input id="name" name="name" type="text" autocomplete="name" required placeholder="James Okonkwo" />
-              </div>
-              <div class="field">
-                <label for="phone">Phone</label>
-                <input id="phone" name="phone" type="tel" autocomplete="tel" required placeholder="(718) 555-0199" />
-              </div>
-              <div class="field-row">
-                <div class="field">
-                  <label for="service">Service</label>
-                  <select id="service" name="service" required>
-                    <option value="" disabled selected>Choose a service</option>
-                    <option value="The Ironclad Cut">The Ironclad Cut ($38)</option>
-                    <option value="Skin fade">Skin fade ($42)</option>
-                    <option value="Beard trim and line-up">Beard trim and line-up ($25)</option>
-                    <option value="Hot-towel straight-razor shave">Hot-towel straight-razor shave ($45)</option>
-                    <option value="The Full Service">The Full Service ($75)</option>
-                    <option value="Buzz and clean-up">Buzz and clean-up ($22)</option>
-                    <option value="Kids' cut">Kids' cut ($28)</option>
-                    <option value="Senior cut">Senior cut ($28)</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="barber">Barber</label>
-                  <select id="barber" name="barber">
-                    <option selected>No preference</option>
-                    <option>Marcus "Blade" Rivera</option>
-                    <option>Theo Okafor</option>
-                    <option>Sal DiMarco</option>
-                    <option>Jonah Park</option>
-                  </select>
-                </div>
-              </div>
-              <div class="field">
-                <label for="when">Preferred day and time</label>
-                <input id="when" name="when" type="text" placeholder="Saturday morning" />
-              </div>
-              <button class="btn btn-accent btn-block" type="submit">Book a chair</button>
-              <p class="form-fineprint">For same-day wait times, call <a href="tel:+17185550142">(718) 555-0142</a>.</p>
-            </form>
-
-            <div class="book-success" id="book-success" hidden role="status" aria-live="polite">
-              <span class="check" aria-hidden="true">✓</span>
-              <h3>Chair request saved</h3>
-              <p id="success-detail">Your chair request is saved. We check requests at the shop.</p>
-              <button class="btn btn-ghost btn-sm" type="button" id="book-again">Book another chair</button>
+            <div class="field field-wide">
+              <label for="when">Preferred day and time</label>
+              <input id="when" name="when" type="text" maxlength="200" placeholder="Saturday morning" />
             </div>
+            <button class="btn btn-ox" type="submit">Book a chair</button>
+          </form>
+
+          <div class="book-success" id="book-success" hidden role="status" tabindex="-1">
+            <h3>Chair request saved</h3>
+            <p id="success-detail">Your chair request is saved. We check requests at the shop.</p>
+            <button class="btn btn-bone" type="button" id="book-again">Book another chair</button>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="barbers" id="barbers" aria-labelledby="barbers-title">
+      <div class="wall-head">
+        <h2 id="barbers-title">The barbers</h2>
+        <p>Request a barber when you book, or take the next open chair.</p>
+      </div>
+      <ol>
+        <li>
+          <img src="https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&w=760&h=760&q=72" width="760" height="760" alt="Tattooed hands lining up a skin fade with a black straight razor" loading="lazy" />
+          <div>
+            <h3>Marcus "Blade" Rivera</h3>
+            <p class="role">Owner, chair 1, 15 years</p>
+            <p>Opened the shop in 2014 and still takes the first walk-in each morning. Specializes in skin fades and straight-razor work.</p>
+            <a href="#book" data-barber='Marcus "Blade" Rivera'>Book Marcus</a>
+          </div>
+        </li>
+        <li>
+          <img src="https://images.unsplash.com/photo-1520338661084-680395057c93?auto=format&fit=crop&w=760&h=760&q=72" width="760" height="760" alt="Scissors cutting over a comb at the back of a client's head" loading="lazy" />
+          <div>
+            <h3>Theo Okafor</h3>
+            <p class="role">Master barber, chair 2</p>
+            <p>Scissor-over-comb cuts, textured crops, and beard shaping.</p>
+            <a href="#book" data-barber="Theo Okafor">Book Theo</a>
+          </div>
+        </li>
+        <li>
+          <img src="https://images.unsplash.com/photo-1532710093739-9470acff878f?auto=format&fit=crop&w=760&h=760&q=72" width="760" height="760" alt="Brush painting lather under a client's beard before a shave" loading="lazy" />
+          <div>
+            <h3>Sal DiMarco</h3>
+            <p class="role">Master barber, chair 3, 30 years</p>
+            <p>Learned hot-towel shaves from his grandfather in Bensonhurst. Classic cuts too.</p>
+            <a href="#book" data-barber="Sal DiMarco">Book Sal</a>
+          </div>
+        </li>
+        <li>
+          <img src="https://images.unsplash.com/photo-1622286342621-4bd786c2447c?auto=format&fit=crop&w=760&h=760&q=72" width="760" height="760" alt="Textured crop with faded sides being combed, seen from behind" loading="lazy" />
+          <div>
+            <h3>Jonah Park</h3>
+            <p class="role">Barber, chair 4</p>
+            <p>Modern textured crops, fringe cuts, and kids' cuts.</p>
+            <a href="#book" data-barber="Jonah Park">Book Jonah</a>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="shots" aria-label="Shop and cuts">
+      <img class="shot-wide" src="https://images.unsplash.com/photo-1536520002442-39764a41e987?auto=format&fit=crop&w=1800&h=1000&q=72" width="1800" height="1000" alt="Row of black leather barber chairs facing a long mirror under hanging lamps" loading="lazy" />
+      <img src="https://images.unsplash.com/photo-1512690459411-b9245aed614b?auto=format&fit=crop&w=900&h=900&q=72" width="900" height="900" alt="Buttoned brown leather barber chair with chrome arms" loading="lazy" />
+      <img src="https://images.unsplash.com/photo-1493256338651-d82f7acb2b38?auto=format&fit=crop&w=900&h=900&q=72" width="900" height="900" alt="Clippers tidying a neckline" loading="lazy" />
+    </section>
+
+    <section class="visit" id="visit" aria-labelledby="visit-title">
+      <h2 id="visit-title">Hours and location</h2>
+      <table class="hours">
+        <caption class="sr-only">Opening hours</caption>
+        <tbody>
+          <tr data-day="1"><th scope="row">Monday</th><td>Closed</td></tr>
+          <tr data-day="2"><th scope="row">Tuesday</th><td>9 AM to 7 PM</td></tr>
+          <tr data-day="3"><th scope="row">Wednesday</th><td>9 AM to 7 PM</td></tr>
+          <tr data-day="4"><th scope="row">Thursday</th><td>9 AM to 7 PM</td></tr>
+          <tr data-day="5"><th scope="row">Friday</th><td>9 AM to 8 PM</td></tr>
+          <tr data-day="6"><th scope="row">Saturday</th><td>8 AM to 5 PM</td></tr>
+          <tr data-day="0"><th scope="row">Sunday</th><td>10 AM to 3 PM</td></tr>
+        </tbody>
+      </table>
+      <div class="where">
+        <p class="address"><a href="https://maps.google.com/?q=214+Forge+Street+Brooklyn+NY+11201" target="_blank" rel="noopener">214 Forge Street, Brooklyn, NY&nbsp;11201</a></p>
+        <p>2 or 3 to Clark St, A or C to High St</p>
+        <p class="phone"><a href="tel:+17185550142">(718)&nbsp;555-0142</a> <a href="sms:+17185550142">Text the shop</a></p>
+        <h3>Walk-ins</h3>
+        <p>We keep chairs open for walk-ins every day we're open. Book ahead if you want a set time or a specific barber.</p>
       </div>
     </section>
   </main>
 
-  <!-- ===== Footer ===== -->
-  <footer class="site-footer" id="footer">
-    <div class="container footer-inner">
-      <div class="footer-brand">
-        <span class="brand-mark" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2v20M5 5l14 14M19 5L5 19" />
-          </svg>
-        </span>
-        <p><strong>Ironclad Barber Co.</strong><br />214 Forge Street, Brooklyn, NY 11201</p>
-      </div>
-
-      <div class="footer-col">
-        <h4>Visit</h4>
-        <a href="tel:+17185550142">(718) 555-0142</a>
-        <a href="https://maps.google.com/?q=214+Forge+Street+Brooklyn+NY+11201" target="_blank" rel="noopener">Directions</a>
-        <a href="#book">Book a chair</a>
-      </div>
-
-      <div class="footer-col">
-        <h4>Contact</h4>
-        <a href="sms:+17185550142">Text the shop</a>
-        <a href="https://maps.google.com/?q=214+Forge+Street+Brooklyn+NY+11201" target="_blank" rel="noopener">Google Maps</a>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <div class="container">
-        <p>© <span id="year">2026</span> Ironclad Barber Co., Brooklyn, NY</p>
-      </div>
-    </div>
+  <footer class="site-footer">
+    <p>© <span id="year">2026</span> Ironclad Barber Co., Brooklyn, NY</p>
+    <a href="#top">Back to prices</a>
   </footer>
 
   <script src="save-reply.js" defer></script>

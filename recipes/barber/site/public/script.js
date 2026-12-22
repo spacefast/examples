@@ -1,156 +1,136 @@
-/* ===== Ironclad Barber Co. — interactions ===== */
+// Ironclad Barber Co.: opening hours, price board and booking form.
 (function () {
   "use strict";
 
-  /* ---- Footer year ---- */
-  var yearEl = document.getElementById("year");
-  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+  document.getElementById("year").textContent = String(new Date().getFullYear());
 
-  /* ---- Mobile nav ---- */
-  var toggle = document.querySelector(".nav-toggle");
-  var menu = document.getElementById("nav-menu");
-  if (toggle && menu) {
-    var setOpen = function (open) {
-      menu.classList.toggle("open", open);
-      toggle.setAttribute("aria-expanded", String(open));
-      toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-    };
-    toggle.addEventListener("click", function () {
-      setOpen(toggle.getAttribute("aria-expanded") !== "true");
-    });
-    menu.addEventListener("click", function (e) {
-      if (e.target.closest("a")) setOpen(false);
-    });
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") setOpen(false);
-    });
+  /* ---- Open or closed, on Brooklyn time ---- */
+  // Index 0 is Sunday. Hours are [open, close] on a 24-hour clock, null when closed.
+  var schedule = [[10, 15], null, [9, 19], [9, 19], [9, 19], [9, 20], [8, 17]];
+  var names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+  function shopClock() {
+    var parts = {};
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/New_York", weekday: "long", hour: "numeric", minute: "numeric", hourCycle: "h23",
+    }).formatToParts(new Date()).forEach(function (part) { parts[part.type] = part.value; });
+    return { day: names.indexOf(parts.weekday), hour: Number(parts.hour) + Number(parts.minute) / 60 };
   }
-
-  /* ---- Hours: highlight today + open/closed status ---- */
-  // Index 0 = Sunday … 6 = Saturday. [openMinutes, closeMinutes] or null when closed.
-  var schedule = [
-    [600, 900],   // Sun 10:00–15:00
-    null,         // Mon closed
-    [540, 1140],  // Tue 9:00–19:00
-    [540, 1140],  // Wed
-    [540, 1140],  // Thu
-    [540, 1200],  // Fri 9:00–20:00
-    [480, 1020]   // Sat 8:00–17:00
-  ];
-
-  var rows = document.querySelectorAll(".hours-row");
-  var now = new Date();
-  var day = now.getDay();
-  // Rows are listed Monday → Sunday; map weekday index to row index.
-  var rowOrder = [6, 0, 1, 2, 3, 4, 5]; // Mon..Sun row -> JS day
-  rows.forEach(function (row, i) {
-    if (rowOrder[i] === day) row.classList.add("is-today");
-  });
-
-  var statusEl = document.getElementById("open-status");
-  if (statusEl) {
-    var mins = now.getHours() * 60 + now.getMinutes();
-    var today = schedule[day];
-    var open = !!today && mins >= today[0] && mins < today[1];
-    statusEl.hidden = false;
-    statusEl.classList.add(open ? "is-open" : "is-closed");
-    if (open) {
-      var closeM = today[1];
-      var h = Math.floor(closeM / 60);
-      var ampm = h >= 12 ? "PM" : "AM";
-      var h12 = ((h + 11) % 12) + 1;
-      statusEl.textContent = "Open now until " + h12 + ":00 " + ampm;
-    } else {
-      // Find next opening day.
-      var label = "Closed now";
-      for (var k = 1; k <= 7; k++) {
-        var d = (day + k) % 7;
-        if (schedule[d]) {
-          var names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-          var oh = Math.floor(schedule[d][0] / 60);
-          var oampm = oh >= 12 ? "PM" : "AM";
-          var oh12 = ((oh + 11) % 12) + 1;
-          var when = k === 1 ? "tomorrow" : names[d];
-          label = "Closed now, opens " + when + " at " + oh12 + ":00 " + oampm;
-          break;
-        }
-      }
-      statusEl.textContent = label;
+  function hourLabel(hour) {
+    return ((hour + 11) % 12) + 1 + (hour >= 12 ? " PM" : " AM");
+  }
+  function showStatus() {
+    var now = shopClock();
+    var today = schedule[now.day];
+    var open = Boolean(today) && now.hour >= today[0] && now.hour < today[1];
+    var text = open ? "Open until " + hourLabel(today[1]) : "";
+    for (var ahead = 0; !text; ahead += 1) {
+      var day = (now.day + ahead) % 7;
+      var next = schedule[day];
+      if (!next || (ahead === 0 && now.hour >= next[0])) continue;
+      text = "Closed, opens " + (ahead === 0 ? "today" : ahead === 1 ? "tomorrow" : names[day]) + " at " + hourLabel(next[0]);
     }
+    document.getElementById("open-status").textContent = text;
+    document.getElementById("pole").classList.toggle("is-open", open);
+    document.querySelectorAll(".hours tr").forEach(function (row) {
+      var isToday = Number(row.dataset.day) === now.day;
+      row.classList.toggle("is-today", isToday);
+      if (isToday) row.setAttribute("aria-current", "date");
+      else row.removeAttribute("aria-current");
+    });
   }
+  showStatus();
+  setInterval(showStatus, 60000);
 
-  /* ---- Booking form ---- */
+  /* ---- Price board: a row or a barber loads into the form ---- */
   var form = document.getElementById("book-form");
   var success = document.getElementById("book-success");
-  var detail = document.getElementById("success-detail");
-  var again = document.getElementById("book-again");
+  var picked = document.getElementById("picked");
 
-  var validators = {
-    name: function (v) { return v.trim().length >= 2; },
-    phone: function (v) { return v.replace(/[^\d]/g, "").length >= 7; },
-    service: function (v) { return v.trim() !== ""; }
-  };
-
-  if (form) {
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var ok = true;
-      Object.keys(validators).forEach(function (id) {
-        var field = form.elements[id];
-        if (!field) return;
-        var valid = validators[id](field.value);
-        field.setAttribute("aria-invalid", String(!valid));
-        if (!valid && ok) { field.focus(); ok = false; }
-      });
-      if (!ok) return;
-
-      var name = form.elements.name.value.trim().split(" ")[0];
-      var service = form.elements.service.value.split("—")[0].trim();
-      var barber = form.elements.barber.value;
-      var when = form.elements.when.value.trim();
-
-      saveReply(form, {
-        name: form.elements.name.value,
-        phone: form.elements.phone.value,
-        service: service,
-        barber: barber,
-        when: when,
-      }).then(function (saved) {
-        if (!saved) return;
-        if (detail) {
-          var who = barber && barber !== "No preference" ? " with " + barber : "";
-          var time = when ? " for " + when : "";
-          detail.textContent =
-            "Chair request saved for " + name + ": " + service + who + time +
-            ". We check requests at the front desk.";
-        }
-
-        // Remember the visitor's name for a warmer return visit.
-        try { localStorage.setItem("ironclad_lastName", name); } catch (err) {}
-
-        form.hidden = true;
-        if (success) {
-          success.hidden = false;
-          success.focus && success.focus();
-          success.scrollIntoView({ behavior: "smooth", block: "center" });
-        }
-      });
+  function showPicked() {
+    var service = form.elements.service.value;
+    var match = null;
+    document.querySelectorAll("[data-service]").forEach(function (row) {
+      var same = row.dataset.service === service;
+      row.classList.toggle("is-picked", same);
+      if (same) match = row;
     });
-
-    form.addEventListener("input", function (e) {
-      var t = e.target;
-      if (t && t.getAttribute("aria-invalid") === "true") {
-        t.setAttribute("aria-invalid", "false");
+    picked.hidden = !match;
+    if (!match) return;
+    document.getElementById("picked-name").textContent = service;
+    document.getElementById("picked-price").textContent = match.querySelector(".price").textContent;
+    document.getElementById("picked-time").textContent = match.querySelector(".time").textContent;
+  }
+  function openForm() {
+    success.hidden = true;
+    form.hidden = false;
+  }
+  document.querySelectorAll("[data-service], [data-barber]").forEach(function (link) {
+    link.addEventListener("click", function () {
+      openForm();
+      if (link.dataset.service) {
+        form.elements.service.value = link.dataset.service;
+        setError("service", false);
+        showPicked();
+      } else {
+        form.elements.barber.value = link.dataset.barber;
       }
     });
+  });
+  form.elements.service.addEventListener("change", showPicked);
+
+  /* ---- Booking form ---- */
+  var validators = {
+    service: function (value) { return value !== ""; },
+    name: function (value) { return value.trim().length >= 2; },
+    phone: function (value) { return value.replace(/\D/g, "").length >= 7; },
+  };
+  function setError(id, wrong) {
+    form.elements[id].setAttribute("aria-invalid", String(wrong));
+    document.getElementById(id + "-error").hidden = !wrong;
   }
 
-  if (again && form && success) {
-    again.addEventListener("click", function () {
-      success.hidden = true;
-      form.hidden = false;
-      form.reset();
-      form.elements.name.focus();
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var wrong = Object.keys(validators).filter(function (id) {
+      var bad = !validators[id](form.elements[id].value);
+      setError(id, bad);
+      return bad;
     });
-  }
+    if (wrong.length) {
+      form.elements[wrong[0]].focus();
+      return;
+    }
+
+    var answers = {
+      name: form.elements.name.value,
+      phone: form.elements.phone.value,
+      service: form.elements.service.value,
+      barber: form.elements.barber.value,
+      when: form.elements.when.value,
+    };
+    saveReply(form, answers).then(function (saved) {
+      if (!saved) return;
+      var barber = answers.barber === "No preference" ? "" : " with " + answers.barber;
+      var when = answers.when.trim() ? " for " + answers.when.trim() : "";
+      document.getElementById("success-detail").textContent =
+        "Chair request saved for " + answers.name.trim().split(" ")[0] + ": " + answers.service + barber + when +
+        ". We check requests at the front desk.";
+      form.hidden = true;
+      success.hidden = false;
+      success.focus({ preventScroll: true });
+      success.scrollIntoView({ block: "center" });
+    });
+  });
+
+  form.addEventListener("input", function (event) {
+    if (event.target.getAttribute("aria-invalid") === "true") setError(event.target.id, false);
+  });
+
+  document.getElementById("book-again").addEventListener("click", function () {
+    openForm();
+    form.reset();
+    showPicked();
+    form.elements.service.focus();
+  });
 })();

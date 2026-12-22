@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Kaze Ramen House | Williamsburg, Brooklyn</title>
   <meta name="description" content="Counter-seat ramen shop at 348 Bedford Ave in Williamsburg, Brooklyn. 18-hour tonkotsu, spicy miso tantanmen, pork gyoza. Walk-ins only." />
-  <meta name="theme-color" content="#15110d" />
+  <meta name="theme-color" content="#1e1c1a" />
 
   <!-- Open Graph -->
   <meta property="og:type" content="restaurant" />
@@ -15,8 +15,10 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Shippori+Mincho:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23b3261e'/%3E%3Ctext x='16' y='24' font-family='serif' font-size='23' font-weight='700' fill='%23fff' text-anchor='middle'%3E%E9%A2%A8%3C/text%3E%3C/svg%3E" />
 
   <!-- Structured data -->
   <script type="application/ld+json">
@@ -40,410 +42,195 @@
   </script>
 </head>
 <body>
+  <a class="skip-link" href="#menu">Skip to menu</a>
 
-  <header class="site-header" id="header">
-    <div class="wrap">
-      <a class="brand" href="#top" aria-label="Kaze Ramen House home">
-        <span class="mark" aria-hidden="true">風</span>
-        <span>
-          <span class="brand-name">Kaze Ramen</span>
-          <span class="brand-sub">Williamsburg, Brooklyn</span>
-        </span>
-      </a>
-
-      <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="primaryNav">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-      </button>
-
-      <nav class="nav" id="primaryNav" aria-label="Primary">
-        <a href="#menu">Menu</a>
-        <a href="#story">Story</a>
-        <a href="#gallery">Photos</a>
-        <a href="#visit">Visit</a>
-        <a class="btn" href="tel:+17185550147">Call (718) 555-0147</a>
-      </nav>
-    </div>
-  </header>
-  <div class="nav-backdrop" id="navBackdrop"></div>
-
-  <!-- ===================== HERO ===================== -->
   <main id="top">
-  <section class="hero" aria-label="Welcome">
-    <img class="hero__img"
-         src="https://images.unsplash.com/photo-1557872943-16a5ac26437e?w=1900&q=80&auto=format&fit=crop"
-         alt="Tonkotsu ramen with chashu pork, soft egg, and nori in a blue-and-white bowl" />
-    <div class="wrap">
-      <h1>18-hour tonkotsu on Bedford Ave.</h1>
-      <p class="lede">Counter-seat ramen shop in Williamsburg. Pork-bone broth simmered overnight, house-made noodles, braised chashu, and marinated egg.</p>
-      <div class="hero__cta">
-        <a class="btn" href="#menu">See the menu</a>
-        <a class="btn btn--ghost" href="#visit">Hours and location</a>
-      </div>
-      <div class="hero__meta">
-        <span><strong>Walk-ins only</strong>, 22 counter seats</span>
-        <span><strong>Tue–Sun</strong>, lunch through late</span>
-        <span><strong>348 Bedford Ave</strong>, Brooklyn</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================== MENU ===================== -->
-  <section class="section menu" id="menu" aria-labelledby="menu-title">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <h2 id="menu-title">Menu</h2>
-        <p>Five bowls, four small plates, rice bowls, and beer. Made in-house daily; when the broth runs out, we close.</p>
-      </div>
-
-      <div class="menu__grid">
-        <!-- left: the lists -->
-        <div class="menu__col reveal">
-
-          <div class="menu-group">
-            <h3>Ramen <span class="jp">らーめん</span></h3>
-            <p class="note">Served with house-made noodles. Extra noodles (kaedama) $3.</p>
-
-            <div class="menu-item">
-              <div class="menu-item__top">
-                <span class="menu-item__name">Kaze Tonkotsu</span>
-                <span class="menu-item__leader" aria-hidden="true"></span>
-                <span class="menu-item__price">$17</span>
-              </div>
-              <p class="menu-item__desc">18-hour pork-bone broth, rolled chashu, ajitama egg, wood-ear mushroom, scallion, black garlic oil.</p>
-            </div>
-
-            <div class="menu-item">
-              <div class="menu-item__top">
-                <span class="menu-item__name">Spicy Miso Tantanmen</span>
-                <span class="menu-item__leader" aria-hidden="true"></span>
-                <span class="menu-item__price">$18</span>
-              </div>
-              <p class="menu-item__desc">Sesame-chili tonkotsu, seasoned ground pork, sweet corn, bean sprouts, chili threads. Spice level 1 to 3.</p>
-            </div>
-
-            <div class="menu-item">
-              <div class="menu-item__top">
-                <span class="menu-item__name">Shoyu Chicken</span>
-                <span class="menu-item__leader" aria-hidden="true"></span>
-                <span class="menu-item__price">$16</span>
-              </div>
-              <p class="menu-item__desc">Clear double-chicken and dashi broth, soy tare, poached chicken chashu, menma, nori.</p>
-            </div>
-
-            <div class="menu-item">
-              <div class="menu-item__top">
-                <span class="menu-item__name">Mayu Black Garlic</span>
-                <span class="menu-item__leader" aria-hidden="true"></span>
-                <span class="menu-item__price">$18</span>
-              </div>
-              <p class="menu-item__desc">Tonkotsu finished with house burnt-garlic oil, thick-cut chashu, extra scallion.</p>
-            </div>
-
-            <div class="menu-item">
-              <div class="menu-item__top">
-                <span class="menu-item__name">Yasai Shio <span class="v">VEG</span></span>
-                <span class="menu-item__leader" aria-hidden="true"></span>
-                <span class="menu-item__price">$15</span>
-              </div>
-              <p class="menu-item__desc">Kombu-shiitake broth, miso-roasted vegetables, corn, bok choy, silken tofu. Vegan.</p>
-            </div>
-          </div>
-
-          <div class="menu-group">
-            <h3>Small plates <span class="jp">おつまみ</span></h3>
-
-            <div class="menu-item">
-              <div class="menu-item__top">
-                <span class="menu-item__name">Pork Gyoza <span style="color:#8a7c6b;font-weight:500">(6)</span></span>
-                <span class="menu-item__leader" aria-hidden="true"></span>
-                <span class="menu-item__price">$9</span>
-              </div>
-              <p class="menu-item__desc">Pan-fried thin-skin dumplings with crisp skirt and house ponzu.</p>
-            </div>
-
-            <div class="menu-item">
-              <div class="menu-item__top">
-                <span class="menu-item__name">Chicken Karaage</span>
-                <span class="menu-item__leader" aria-hidden="true"></span>
-                <span class="menu-item__price">$10</span>
-              </div>
-              <p class="menu-item__desc">Soy-ginger marinated thigh, double-fried, yuzu-kosho mayo, lemon.</p>
-            </div>
-
-            <div class="menu-item">
-              <div class="menu-item__top">
-                <span class="menu-item__name">Pork Belly Buns <span style="color:#8a7c6b;font-weight:500">(2)</span></span>
-                <span class="menu-item__leader" aria-hidden="true"></span>
-                <span class="menu-item__price">$11</span>
-              </div>
-              <p class="menu-item__desc">Steamed bao, torched chashu, quick cucumber, hoisin.</p>
-            </div>
-
-            <div class="menu-item">
-              <div class="menu-item__top">
-                <span class="menu-item__name">Edamame <span class="v">VEG</span></span>
-                <span class="menu-item__leader" aria-hidden="true"></span>
-                <span class="menu-item__price">$6</span>
-              </div>
-              <p class="menu-item__desc">Steamed with sea salt. Garlic-butter $1 extra.</p>
-            </div>
-          </div>
-
-          <div class="menu-group">
-            <h3>Rice bowls and drinks <span class="jp">ごはん・のみもの</span></h3>
-
-            <div class="menu-item">
-              <div class="menu-item__top">
-                <span class="menu-item__name">Chashu Don</span>
-                <span class="menu-item__leader" aria-hidden="true"></span>
-                <span class="menu-item__price">$12</span>
-              </div>
-              <p class="menu-item__desc">Torched pork belly over rice, ajitama egg, scallion, sweet tare.</p>
-            </div>
-
-            <div class="menu-item">
-              <div class="menu-item__top">
-                <span class="menu-item__name">Spicy Tuna Don</span>
-                <span class="menu-item__leader" aria-hidden="true"></span>
-                <span class="menu-item__price">$13</span>
-              </div>
-              <p class="menu-item__desc">Marinated tuna, avocado, sushi rice, furikake, chili crisp.</p>
-            </div>
-
-            <div class="menu-item">
-              <div class="menu-item__top">
-                <span class="menu-item__name">Sapporo or Asahi draft</span>
-                <span class="menu-item__leader" aria-hidden="true"></span>
-                <span class="menu-item__price">$7</span>
-              </div>
-              <p class="menu-item__desc">Cold Japanese lager on draft. Hot or cold sake $9. Ramune or genmaicha $4.</p>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- right: signature feature + toppings -->
+    <section class="wall" id="menu" aria-labelledby="page-title">
+      <header class="shop">
+        <span class="seal" lang="ja" aria-hidden="true">風</span>
         <div>
-          <article class="menu-feature reveal">
-            <img src="https://images.unsplash.com/photo-1614563637806-1d0e645e0940?w=900&q=80&auto=format&fit=crop"
-                 alt="Kaze Tonkotsu ramen with halved soft-boiled egg, chashu pork, greens, and nori in a dark bowl" loading="lazy" />
-            <div class="menu-feature__body">
-              <h3>Kaze Tonkotsu</h3>
-              <p>Pork bones boiled for eighteen hours until the broth turns creamy and white, finished at the counter with black garlic oil.</p>
-              <div class="price-row">
-                <span>Add extra chashu, egg, or corn</span>
-                <span class="price">$17</span>
-              </div>
-            </div>
-          </article>
-
-          <div class="toppings reveal" style="margin-top:1.6rem">
-            <h4>Toppings</h4>
-            <ul>
-              <li>Extra chashu <b>+$4</b></li>
-              <li>Ajitama egg <b>+$2.50</b></li>
-              <li>Kaedama noodles <b>+$3</b></li>
-              <li>Sweet corn <b>+$2</b></li>
-              <li>Menma <b>+$2</b></li>
-              <li>Extra nori <b>+$1.50</b></li>
-              <li>Black garlic oil <b>+$1</b></li>
-              <li>Chili threads <b>+$1</b></li>
-            </ul>
-          </div>
+          <p class="name">Kaze Ramen House</p>
+          <h1 id="page-title">18-hour tonkotsu on Bedford Ave.</h1>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================== STORY ===================== -->
-  <section class="section story" id="story" aria-labelledby="story-title">
-    <div class="wrap">
-      <div class="story__grid">
-        <div class="story__media reveal">
-          <img src="https://images.unsplash.com/photo-1526318896980-cf78c088247c?w=1000&q=80&auto=format&fit=crop"
-               alt="Chopsticks lifting ramen noodles from a dark bowl with corn, egg, and chashu" loading="lazy" />
-          <div class="badge" aria-hidden="true">
-            <span class="big">18</span>
-            <span class="small">hours of broth</span>
-          </div>
+        <div class="now">
+          <p class="open-now" id="openNow">Tuesday to Sunday</p>
+          <p>Walk-ins only, 22 counter seats</p>
         </div>
-        <div class="reveal">
-          <h2 id="story-title">Simmered overnight, served the next day</h2>
-          <p>Chef <span class="sig">Haruki Maeda</span> spent six years behind a ramen counter in Fukuoka before opening Kaze in 2019 with twenty-two stools.</p>
-          <p>Each batch starts the night before. Pork bones stay at a hard boil for eighteen hours until the broth turns thick and pale. Noodles are cut fresh each morning, chashu is braised low and slow, and eggs are marinated overnight until the yolk sets soft.</p>
-          <p>"Kaze" means <em>wind</em> in Japanese. Sit at the counter and watch your bowl come together.</p>
-          <p class="story__signature">Haruki Maeda
-            <small>Chef and owner, est. 2019</small>
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
+        <nav aria-label="Primary">
+          <a href="#story">Story</a>
+          <a href="#gallery">Photos</a>
+          <a href="#visit">Hours and location</a>
+        </nav>
+      </header>
 
-  <!-- ===================== GALLERY ===================== -->
-  <section class="section gallery" id="gallery" aria-labelledby="gallery-title">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <h2 id="gallery-title">Inside Kaze</h2>
-        <p>Tap any photo to open it full size.</p>
+      <div class="rail">
+        <h2>Ramen</h2>
+        <ul class="strips strips-ramen">
+          <li class="strip">
+            <span class="jp" style="--c:5" lang="ja" aria-hidden="true">風とんこつ</span>
+            <h3>Kaze Tonkotsu</h3>
+            <p>18-hour pork-bone broth, rolled chashu, ajitama egg, wood-ear mushroom, scallion, black garlic oil.</p>
+            <p class="price">$17</p>
+          </li>
+          <li class="strip">
+            <span class="jp" style="--c:6" lang="ja" aria-hidden="true">辛味噌担々麺</span>
+            <h3>Spicy Miso Tantanmen</h3>
+            <p>Sesame-chili tonkotsu, seasoned ground pork, sweet corn, bean sprouts, chili threads. Spice level 1 to 3.</p>
+            <p class="price">$18</p>
+          </li>
+          <li class="strip">
+            <span class="jp" style="--c:3" lang="ja" aria-hidden="true">鶏醤油</span>
+            <h3>Shoyu Chicken</h3>
+            <p>Clear double-chicken and dashi broth, soy tare, poached chicken chashu, menma, nori.</p>
+            <p class="price">$16</p>
+          </li>
+          <li class="strip">
+            <span class="jp" style="--c:4" lang="ja" aria-hidden="true">黒マー油</span>
+            <h3>Mayu Black Garlic</h3>
+            <p>Tonkotsu finished with house burnt-garlic oil, thick-cut chashu, extra scallion.</p>
+            <p class="price">$18</p>
+          </li>
+          <li class="strip">
+            <span class="jp" style="--c:3" lang="ja" aria-hidden="true">野菜塩</span>
+            <h3>Yasai Shio</h3>
+            <p>Kombu-shiitake broth, miso-roasted vegetables, corn, bok choy, silken tofu.</p>
+            <p class="tag">Vegan</p>
+            <p class="price">$15</p>
+          </li>
+        </ul>
       </div>
+      <p class="aside">Served with house-made noodles. Extra noodles (kaedama) $3. When the broth runs out, we close.</p>
 
-      <div class="gallery__grid reveal" id="gallery-grid">
-        <button class="gallery__item gallery__item--wide gallery__item--tall" type="button"
-          data-full="https://images.unsplash.com/photo-1557872943-16a5ac26437e?w=1600&q=85&auto=format&fit=crop"
-          data-cap="Kaze Tonkotsu with chashu, ajitama egg, and nori">
-          <img src="https://images.unsplash.com/photo-1557872943-16a5ac26437e?w=800&q=80&auto=format&fit=crop" alt="Tonkotsu ramen with chashu, soft egg, and nori in a blue bowl" loading="lazy" />
-        </button>
-        <button class="gallery__item" type="button"
-          data-full="https://images.unsplash.com/photo-1496116218417-1a781b1c416c?w=1400&q=85&auto=format&fit=crop"
-          data-cap="Pork gyoza with house ponzu">
-          <img src="https://images.unsplash.com/photo-1496116218417-1a781b1c416c?w=600&q=80&auto=format&fit=crop" alt="Pan-fried pork gyoza dumplings on a wooden plate with chopsticks" loading="lazy" />
-        </button>
-        <button class="gallery__item" type="button"
-          data-full="https://images.unsplash.com/photo-1591814468924-caf88d1232e1?w=1400&q=85&auto=format&fit=crop"
-          data-cap="Spicy Miso Tantanmen">
-          <img src="https://images.unsplash.com/photo-1591814468924-caf88d1232e1?w=600&q=80&auto=format&fit=crop" alt="Spicy miso tantanmen ramen with ground pork, corn, and egg from above" loading="lazy" />
-        </button>
-        <button class="gallery__item gallery__item--tall" type="button"
-          data-full="https://images.unsplash.com/photo-1590846406792-0adc7f938f1d?w=1400&q=85&auto=format&fit=crop"
-          data-cap="Dining room and pendant lights">
-          <img src="https://images.unsplash.com/photo-1590846406792-0adc7f938f1d?w=700&q=80&auto=format&fit=crop" alt="Dining room with wooden chairs and pendant lights" loading="lazy" />
-        </button>
-        <button class="gallery__item" type="button"
-          data-full="https://images.unsplash.com/photo-1632709810780-b5a4343cebec?w=1400&q=85&auto=format&fit=crop"
-          data-cap="Shoyu Chicken">
-          <img src="https://images.unsplash.com/photo-1632709810780-b5a4343cebec?w=600&q=80&auto=format&fit=crop" alt="Shoyu chicken ramen with sliced chashu, menma, and egg in a white bowl" loading="lazy" />
-        </button>
-        <button class="gallery__item" type="button"
-          data-full="https://images.unsplash.com/photo-1563245372-f21724e3856d?w=1400&q=85&auto=format&fit=crop"
-          data-cap="Steamed dumplings in a bamboo basket">
-          <img src="https://images.unsplash.com/photo-1563245372-f21724e3856d?w=600&q=80&auto=format&fit=crop" alt="Steamed dumplings in a black dish inside a bamboo steamer basket" loading="lazy" />
-        </button>
-        <button class="gallery__item gallery__item--wide" type="button"
-          data-full="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=1600&q=85&auto=format&fit=crop"
-          data-cap="Ramen bowl with soft egg and snow peas">
-          <img src="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=800&q=80&auto=format&fit=crop" alt="Overhead view of a ramen bowl with soft egg, snow peas, and chopsticks" loading="lazy" />
-        </button>
-        <button class="gallery__item" type="button"
-          data-full="https://images.unsplash.com/photo-1535007813616-79dc02ba4021?w=1400&q=85&auto=format&fit=crop"
-          data-cap="Counter bowl at dinner">
-          <img src="https://images.unsplash.com/photo-1535007813616-79dc02ba4021?w=600&q=80&auto=format&fit=crop" alt="Ramen bowl with chashu, soft egg, and enoki mushrooms" loading="lazy" />
-        </button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================== VISIT ===================== -->
-  <section class="section visit" id="visit" aria-labelledby="visit-title">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <h2 id="visit-title">Hours and location</h2>
-        <p>One block from the Bedford Ave L station. Walk-ins only.</p>
-      </div>
-
-      <div class="visit__grid">
-        <div class="hours-card reveal">
-          <h2>Hours</h2>
-          <span class="open-now" id="openNow" hidden></span>
-          <ul class="hours-list" id="hoursList">
-            <li data-day="1" class="closed"><span class="day">Monday</span><span class="leader" aria-hidden="true"></span><span class="time">Closed</span></li>
-            <li data-day="2"><span class="day">Tuesday</span><span class="leader" aria-hidden="true"></span><span class="time">11:30 – 22:00</span></li>
-            <li data-day="3"><span class="day">Wednesday</span><span class="leader" aria-hidden="true"></span><span class="time">11:30 – 22:00</span></li>
-            <li data-day="4"><span class="day">Thursday</span><span class="leader" aria-hidden="true"></span><span class="time">11:30 – 22:00</span></li>
-            <li data-day="5"><span class="day">Friday</span><span class="leader" aria-hidden="true"></span><span class="time">11:30 – 23:00</span></li>
-            <li data-day="6"><span class="day">Saturday</span><span class="leader" aria-hidden="true"></span><span class="time">12:00 – 23:00</span></li>
-            <li data-day="0"><span class="day">Sunday</span><span class="leader" aria-hidden="true"></span><span class="time">12:00 – 21:00</span></li>
+      <div class="rails">
+        <div class="rail rail-small">
+          <h2>Small plates</h2>
+          <ul class="strips">
+          <li class="strip">
+            <span class="jp" style="--c:4" lang="ja" aria-hidden="true">焼き餃子</span>
+            <h3>Pork Gyoza (6)</h3>
+            <p>Pan-fried thin-skin dumplings with crisp skirt and house ponzu.</p>
+            <p class="price">$9</p>
+          </li>
+          <li class="strip">
+            <span class="jp" style="--c:3" lang="ja" aria-hidden="true">唐揚げ</span>
+            <h3>Chicken Karaage</h3>
+            <p>Soy-ginger marinated thigh, double-fried, yuzu-kosho mayo, lemon.</p>
+            <p class="price">$10</p>
+          </li>
+          <li class="strip">
+            <span class="jp" style="--c:4" lang="ja" aria-hidden="true">角煮まん</span>
+            <h3>Pork Belly Buns (2)</h3>
+            <p>Steamed bao, torched chashu, quick cucumber, hoisin.</p>
+            <p class="price">$11</p>
+          </li>
+          <li class="strip">
+            <span class="jp" style="--c:2" lang="ja" aria-hidden="true">枝豆</span>
+            <h3>Edamame</h3>
+            <p>Steamed with sea salt. Garlic-butter $1 extra.</p>
+            <p class="tag">Vegan</p>
+            <p class="price">$6</p>
+          </li>
           </ul>
-
-          <div class="address-block">
-            <p class="street">Kaze Ramen House</p>
-            <p>348 Bedford Avenue</p>
-            <p>Williamsburg, Brooklyn, NY 11249</p>
-            <div class="contact">
-              <a href="tel:+17185550147">(718) 555-0147</a>
-              <a href="mailto:hi@kazeramen.house">hi@kazeramen.house</a>
-              <a href="https://instagram.com/kazeramen" target="_blank" rel="noopener">@kazeramen</a>
-            </div>
-          </div>
         </div>
-
-        <div class="map-card reveal">
-          <iframe
-            title="Map showing Kaze Ramen House at 348 Bedford Avenue, Brooklyn"
-            loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade"
-            src="https://maps.google.com/maps?q=348%20Bedford%20Ave%2C%20Brooklyn%2C%20NY%2011249&t=&z=15&ie=UTF8&iwloc=&output=embed"></iframe>
-          <div class="map-card__bar">
-            <span>Bedford Ave and N 4th, one minute from the L train</span>
-            <a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=348+Bedford+Ave+Brooklyn+NY+11249" target="_blank" rel="noopener">Get directions</a>
-          </div>
+        <div class="rail rail-rice">
+          <h2>Rice and drinks</h2>
+          <ul class="strips">
+          <li class="strip">
+            <span class="jp" style="--c:7" lang="ja" aria-hidden="true">チャーシュー丼</span>
+            <h3>Chashu Don</h3>
+            <p>Torched pork belly over rice, ajitama egg, scallion, sweet tare.</p>
+            <p class="price">$12</p>
+          </li>
+          <li class="strip">
+            <span class="jp" style="--c:4" lang="ja" aria-hidden="true">まぐろ丼</span>
+            <h3>Spicy Tuna Don</h3>
+            <p>Marinated tuna, avocado, sushi rice, furikake, chili crisp.</p>
+            <p class="price">$13</p>
+          </li>
+          <li class="strip">
+            <span class="jp" style="--c:4" lang="ja" aria-hidden="true">生ビール</span>
+            <h3>Draft beer</h3>
+            <p>Cold Japanese lager. Hot or cold sake $9. Ramune or genmaicha $4.</p>
+            <p class="price">$7</p>
+          </li>
+          </ul>
         </div>
-
-        <p class="reserve-note reveal">
-          <b>Walk-ins only.</b> Counter and a few tables, first come, first served.
-          For parties of six or more, call <a href="tel:+17185550147">(718) 555-0147</a> ahead so we can seat you together.
-        </p>
       </div>
-    </div>
-  </section>
+
+      <div class="rail">
+        <h2>Toppings</h2>
+        <ul class="tags"><li>Extra chashu<b>+$4</b></li><li>Ajitama egg<b>+$2.50</b></li><li>Kaedama noodles<b>+$3</b></li><li>Sweet corn<b>+$2</b></li><li>Menma<b>+$2</b></li><li>Extra nori<b>+$1.50</b></li><li>Black garlic oil<b>+$1</b></li><li>Chili threads<b>+$1</b></li></ul>
+      </div>
+    </section>
+
+    <section class="story" id="story" aria-labelledby="story-title">
+      <img src="https://images.unsplash.com/photo-1526318896980-cf78c088247c?auto=format&fit=crop&w=1100&h=1300&q=75" width="1100" height="1300" alt="Chopsticks lifting noodles from a dark bowl with corn, egg, and sliced pork" loading="lazy" />
+      <div>
+        <h2 id="story-title">Simmered overnight, served the next day</h2>
+        <p>Chef Haruki Maeda spent six years behind a ramen counter in Fukuoka before opening Kaze in 2019 with twenty-two stools.</p>
+        <p>Each batch starts the night before. Pork bones stay at a hard boil for eighteen hours until the broth turns thick and pale. Noodles are cut fresh each morning, chashu is braised low and slow, and eggs are marinated overnight until the yolk sets soft.</p>
+        <p>"Kaze" means wind in Japanese. Sit at the counter and watch your bowl come together.</p>
+      </div>
+    </section>
+
+    <section class="gallery" id="gallery" aria-labelledby="gallery-title">
+      <h2 id="gallery-title">From the counter</h2>
+      <ul>
+        <li><button type="button" data-full="https://images.unsplash.com/photo-1557872943-16a5ac26437e?auto=format&fit=max&w=1600&q=80">
+          <img src="https://images.unsplash.com/photo-1557872943-16a5ac26437e?auto=format&fit=crop&w=520&h=1040&q=72" width="520" height="1040" alt="Ramen with sliced pork, a soft egg, and a sheet of nori standing in a blue-and-white bowl" loading="lazy" />
+          <span>Kaze Tonkotsu</span></button></li>
+        <li><button type="button" data-full="https://images.unsplash.com/photo-1591814468924-caf88d1232e1?auto=format&fit=max&w=1600&q=80">
+          <img src="https://images.unsplash.com/photo-1591814468924-caf88d1232e1?auto=format&fit=crop&w=520&h=1040&q=72" width="520" height="1040" alt="Noodles with ground pork, bok choy, scallion, and a halved egg, seen from above" loading="lazy" />
+          <span>Spicy Miso Tantanmen</span></button></li>
+        <li><button type="button" data-full="https://images.unsplash.com/photo-1632709810780-b5a4343cebec?auto=format&fit=max&w=1600&q=80">
+          <img src="https://images.unsplash.com/photo-1632709810780-b5a4343cebec?auto=format&fit=crop&w=520&h=1040&q=72" width="520" height="1040" alt="Clear golden broth with sliced meat, menma, scallion, and an egg in a white bowl" loading="lazy" />
+          <span>Shoyu Chicken</span></button></li>
+        <li><button type="button" data-full="https://images.unsplash.com/photo-1623341214825-9f4f963727da?auto=format&fit=max&w=1600&q=80">
+          <img src="https://images.unsplash.com/photo-1623341214825-9f4f963727da?auto=format&fit=crop&w=520&h=1040&q=72" width="520" height="1040" alt="Pale broth with pork, scallion, and a marinated egg in a black bowl, a glass of beer behind it" loading="lazy" />
+          <span>Mayu Black Garlic</span></button></li>
+      </ul>
+    </section>
+
+    <section class="visit" id="visit" aria-labelledby="visit-title">
+      <h2 id="visit-title">Hours and location</h2>
+      <table id="hoursList">
+        <caption class="sr-only">Opening hours</caption>
+        <tbody>
+          <tr data-day="1"><th scope="row">Monday</th><td>Closed</td></tr>
+          <tr data-day="2"><th scope="row">Tuesday</th><td>11:30 AM to 10 PM</td></tr>
+          <tr data-day="3"><th scope="row">Wednesday</th><td>11:30 AM to 10 PM</td></tr>
+          <tr data-day="4"><th scope="row">Thursday</th><td>11:30 AM to 10 PM</td></tr>
+          <tr data-day="5"><th scope="row">Friday</th><td>11:30 AM to 11 PM</td></tr>
+          <tr data-day="6"><th scope="row">Saturday</th><td>12 PM to 11 PM</td></tr>
+          <tr data-day="0"><th scope="row">Sunday</th><td>12 PM to 9 PM</td></tr>
+        </tbody>
+      </table>
+      <div class="where">
+        <address>348 Bedford Avenue<br />Williamsburg, Brooklyn, NY&nbsp;11249</address>
+        <p>Bedford Ave and N 4th, one minute from the L train.</p>
+        <a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=348+Bedford+Ave+Brooklyn+NY+11249" target="_blank" rel="noopener">Get directions</a>
+        <p>Counter and a few tables, first come, first served. For parties of six or more, call <a href="tel:+17185550147">(718)&nbsp;555-0147</a> ahead so we can seat you together.</p>
+        <p><a href="mailto:hi@kazeramen.example">hi@kazeramen.example</a></p>
+      </div>
+      <iframe title="Map showing Kaze Ramen House at 348 Bedford Avenue, Brooklyn" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+        src="https://maps.google.com/maps?q=348%20Bedford%20Ave%2C%20Brooklyn%2C%20NY%2011249&t=&z=15&ie=UTF8&iwloc=&output=embed"></iframe>
+    </section>
   </main>
 
-  <!-- ===================== FOOTER ===================== -->
-  <footer class="site-footer">
-    <div class="wrap">
-      <div class="footer__grid">
-        <div class="footer__brand">
-          <a class="brand" href="#top" aria-label="Kaze Ramen House home">
-            <span class="mark" aria-hidden="true">風</span>
-            <span>
-              <span class="brand-name">Kaze Ramen</span>
-              <span class="brand-sub">Williamsburg, Brooklyn</span>
-            </span>
-          </a>
-          <p>18-hour tonkotsu and house-made noodles at 348 Bedford Ave.</p>
-        </div>
-
-        <div class="footer-col">
-          <h4>Visit</h4>
-          <p>348 Bedford Avenue<br/>Brooklyn, NY 11249</p>
-          <a href="tel:+17185550147">(718) 555-0147</a>
-          <a href="mailto:hi@kazeramen.house">hi@kazeramen.house</a>
-        </div>
-
-        <div class="footer-col">
-          <h4>Hours</h4>
-          <p>Tue–Thu, 11:30–22:00</p>
-          <p>Fri, 11:30–23:00</p>
-          <p>Sat, 12:00–23:00</p>
-          <p>Sun, 12:00–21:00 (Mon closed)</p>
-          <div class="socials" aria-label="Social links">
-            <a href="https://instagram.com/kazeramen" target="_blank" rel="noopener" aria-label="Instagram">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
-            </a>
-            <a href="https://tiktok.com/@kazeramen" target="_blank" rel="noopener" aria-label="TikTok">
-              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 3c.3 2 1.6 3.6 3.6 3.9v2.6c-1.3.1-2.6-.3-3.6-1v5.9c0 3-2.4 5.4-5.4 5.4S5.2 17.4 5.2 14.4 7.6 9 10.6 9c.3 0 .6 0 .9.1v2.7c-.3-.1-.6-.2-.9-.2-1.5 0-2.7 1.2-2.7 2.7s1.2 2.7 2.7 2.7 2.7-1.2 2.7-2.7V3H16z"/></svg>
-            </a>
-            <a href="https://maps.google.com/?q=348+Bedford+Ave+Brooklyn+NY+11249" target="_blank" rel="noopener" aria-label="Map">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.3-7-11a7 7 0 0 1 14 0c0 5.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <div class="footer__bottom">
-        <span>© <span id="year">2026</span> Kaze Ramen House, Williamsburg, Brooklyn</span>
-      </div>
-    </div>
+  <footer>
+    <p>© <span id="year">2026</span> Kaze Ramen House, Williamsburg, Brooklyn</p>
+    <a href="#top">Back to the menu</a>
   </footer>
 
-  <!-- lightbox -->
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
-    <button class="lb-close" id="lbClose" aria-label="Close">✕</button>
-    <button class="lb-prev" id="lbPrev" aria-label="Previous photo">‹</button>
-    <img id="lbImg" src="" alt="" />
-    <button class="lb-next" id="lbNext" aria-label="Next photo">›</button>
-    <p class="lightbox__cap" id="lbCap"></p>
-  </div>
+  <dialog id="lightbox" aria-label="Photo viewer">
+    <img id="lbImg" alt="" />
+    <div class="lb-bar">
+      <p id="lbCap" aria-live="polite"></p>
+      <button type="button" id="lbPrev">Previous</button>
+      <button type="button" id="lbNext">Next</button>
+      <button type="button" id="lbClose">Close</button>
+    </div>
+  </dialog>
 
   <script src="app.js"></script>
   <script src="https://spacefast.com/badge.js" data-example="menu"></script>

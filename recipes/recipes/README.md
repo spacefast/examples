@@ -1,6 +1,14 @@
 # The Copper Skillet
 
-A polished example site for Spacefast's gallery: a Mediterranean-leaning weeknight recipe blog by an invented home cook, Nora Whitfield. Built with Vite + React, it pairs an editorial cream-and-copper look with genuinely interactive cooking tools — a recipe index with live ingredient search and chip filters for course, cuisine, and dietary tags; recipe pages with a serving-size scaler that recomputes every quantity into clean kitchen fractions; checkable ingredient lists; a print stylesheet that produces a tidy single-page card; and a validating newsletter signup with a friendly success state. The full eight recipes are real, specific copy (no lorem ipsum), images come from Unsplash, and the prompt that generated it lives in `prompt.md` so anyone can rebuild a personalized version and publish it to Spacefast in seconds.
+A weeknight recipe blog by an invented home cook, Nora Whitfield, built with Vite and
+React. The ingredients stay in view while you cook: a sticky column on a wide screen, a
+pinned drawer on a phone. They scale with the servings into kitchen fractions and count
+what you've prepped. The site also has a searchable, filterable index of eight recipes,
+a one-page print view, an about page and a newsletter signup.
+
+The pictures are drawn, not photographed. [`site/src/Dish.jsx`](site/src/Dish.jsx) draws
+each dish from above out of its own ingredients. Recipes live in
+[`site/src/data.js`](site/src/data.js), and `prompt.md` builds a version for any cook.
 
 ## Read the replies
 

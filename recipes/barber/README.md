@@ -1,12 +1,11 @@
 # Ironclad Barber Co.
 
-A polished single-page site for a classic-meets-modern Brooklyn barbershop, built as
-plain HTML, CSS, and a touch of vanilla JavaScript — no build step. It pairs a
-full-bleed hero and "Book a chair" CTA with a services-and-prices grid, four named
-barber profiles, a cuts gallery, and a hours-and-location block that highlights the
-current day and shows a live open/closed status. The booking form validates and
-returns a friendly, personalized success state after the reply is saved. Built from
-`prompt.md` and published to Spacefast — see `meta.json` for the live link.
+A one-page site for a Brooklyn barbershop. The first screen is the shop's painted
+price board: eight services with their prices at sign size. Tapping a price loads that
+service into the booking form. A barber pole beside the board turns while the shop is
+open, worked out in Brooklyn time. Below are the four barbers, shop photos, and hours
+with today highlighted. Plain HTML, CSS and a little JavaScript with no build step.
+Built from `prompt.md` and published to Spacefast. See `meta.json` for the live link.
 
 ## Read the replies
 

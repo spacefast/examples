@@ -1,28 +1,46 @@
-Build me a **mobile-first website for my food truck whose centerpiece is a weekly schedule that auto-highlights where the truck is parked today** as a vanilla-JS app (single `index.html` plus `styles.css` and `app.js` — no build step, no framework).
+Build me a **mobile-first website for my food truck whose centerpiece is a weekly schedule on a painted map, with today's stop open** as a vanilla-JS app (single `index.html` plus `styles.css` and `app.js` — no build step, no framework).
 
 **Before you build, ask me these questions in one message and wait for my answers. If I skip anything, choose a sensible default and tell me what you chose:**
 
 1. What's the truck's name and cuisine / signature item?
 2. What are 3–5 menu items with prices?
 3. Where will you be each day this week (day, place, hours)?
-4. Instagram handle and a catering contact email?
+4. A phone number and a catering contact email?
 
 **Then build a complete, polished, responsive site with:**
 
-- A full-bleed hero with a truck photo, the name big, a tagline, and a **live "We're at … today" banner** that JavaScript fills in from the schedule (and shows "Open now / Opens at … / next stop on …" depending on the current day and time).
-- A **"This week's route"** section: a list of day → location → hours, ordered so today comes first and today's row is visually highlighted. Each open day has a one-tap **Directions** link that opens Google Maps to that address. Day-off rows read as closed.
-- A **Menu** grouped into tacos, burritos/bowls, sides, and drinks, each item with a price and a one-line description; mark veg options.
-- A **Catering / private events** blurb with perks and a **quote-request form** that validates name + email and shows a friendly success state on submit (plus a `mailto:` and `tel:` fallback).
-- A **gallery strip** of food/truck photos.
-- A footer with contact info and Instagram / TikTok links.
+- A **painted map of the week** as the first screen: a hand-drawn SVG of my city with the
+  route as a road, a pin for each stop, and the truck parked at today's stop. No map
+  service or API key.
+- The **week as a list beside the map**, today first. The stop that is on now, or the
+  next one, is open: its hours in words ("Open now until 3 PM", "Later today, 11 AM to
+  3 PM"), the address and a **Get directions** button. Tapping a pin or a day opens that
+  stop. Days off read as closed. Once today's stop has closed, move the truck and the
+  heading to the next stop.
+- A **Menu** as one side of the truck: tacos biggest with their photo, then burritos and
+  bowls, sides and drinks. Each item has a price and a one-line description. Mark
+  vegetarian items (V).
+- **Catering and private events**: price per person, minimum guests, what is included,
+  and a quote form that shows errors under the field they belong to and a clear saved
+  state, plus `mailto:` and `tel:` links.
+- A footer with email and phone.
 
 **Design & content notes:**
 
-- Bright, appetizing food-truck mood: warm cream paper background, a bold chili-red primary with gochujang-orange and sesame-gold accents, near-black warm ink for text. Big condensed display type (e.g. Anton) for headings, clean Inter for body.
-- Use realistic content based on my answers — never "lorem ipsum". Invent believable LA-style stops, menu copy, and prices if I'm vague.
-- Use real images. Pull free photos that fit, e.g. `https://picsum.photos/seed/kimchi-taco-truck-1/1200/800` (vary the seed per image), with descriptive `alt` text.
-- Put the schedule as data in `app.js` (days indexed Sun=0…Sat=6, open/close as minutes from midnight) and compute "today" + "open now" client-side. Build the Google Maps links with `https://www.google.com/maps/dir/?api=1&destination=`.
-- Keep it accessible (semantic HTML, labelled form fields, keyboard support, good contrast) and mobile-first.
+- It should look like the truck itself: painted sign lettering on two flat colours. Truck
+  red (`#a91711`) and masa yellow (`#ffc629`) with thick black outlines. Bungee for signs,
+  Archivo for reading. Square corners, no gradients, no emoji.
+- Use realistic content based on my answers, never "lorem ipsum". Invent believable
+  stops, menu copy and prices if I'm vague. Name public places, not real markets or
+  events the truck has no deal with, and only link social accounts I gave you.
+- Use one or two real food photos, for example from Unsplash. Open each one before you
+  use it and write `alt` text for what it shows. Draw the truck and the map.
+- Put the schedule as data in `app.js` (days indexed Sun=0 to Sat=6, open and close as
+  minutes from midnight, and the pin position) and work out the time in the truck's own
+  time zone. Build directions links with
+  `https://www.google.com/maps/dir/?api=1&destination=`.
+- Keep it accessible (semantic HTML, labelled fields, buttons for pins, visible focus,
+  reduced motion) and mobile-first.
 
 **Save every catering request for real**
 
@@ -34,7 +52,9 @@ Build me a **mobile-first website for my food truck whose centerpiece is a weekl
 - Give me an editor-only `/inbox` page and a CSV download.
 - Don't promise an email unless you have set up sending. [The private inbox
   guide](https://spacefast.com/docs/guides/request-inbox) has working code.
-- Test it with `npx --yes spacefast@0.19.0 dev`: submit once signed out, find the row
+- Test it with `npx --yes spacefast@0.19.0 dev`. Open `/index.html`, because this
+  version shows a WordPress page at `/` locally. The published Space serves the
+  homepage at `/`. Submit once signed out, find the row
   in `/inbox` as an editor, and check that a signed-out visitor can't open `/inbox`.
 
 **Add this exact line right before `</body>` so the site carries its badge:**

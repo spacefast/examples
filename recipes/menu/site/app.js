@@ -1,169 +1,67 @@
-/* Kaze Ramen House — interactions
-   - sticky header state
-   - mobile nav
-   - scroll reveal
-   - "open now" logic + today highlight
-   - accessible gallery lightbox
-*/
+// Kaze Ramen House: opening hours and the photo viewer. The page reads fine without it.
 (function () {
   "use strict";
 
-  /* ---- mark JS active so reveal-on-scroll is a progressive enhancement ---- */
-  document.documentElement.classList.add("js");
+  document.getElementById("year").textContent = new Date().getFullYear();
 
-  /* ---- year ---- */
-  var yearEl = document.getElementById("year");
-  if (yearEl) yearEl.textContent = new Date().getFullYear();
+  // Minutes from midnight in Brooklyn, Sunday first. null means closed.
+  var HOURS = [[720, 1260], null, [690, 1320], [690, 1320], [690, 1320], [690, 1380], [720, 1380]];
+  var NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-  /* ---- header scroll state ---- */
-  var header = document.getElementById("header");
-  function onScroll() {
-    if (window.scrollY > 30) header.classList.add("scrolled");
-    else header.classList.remove("scrolled");
+  function clock(minutes) {
+    var hour = Math.floor(minutes / 60);
+    var rest = minutes % 60;
+    return ((hour + 11) % 12) + 1 + (rest ? ":" + String(rest).padStart(2, "0") : "") + (hour >= 12 ? " PM" : " AM");
   }
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
-
-  /* ---- mobile nav ---- */
-  var toggle = document.getElementById("navToggle");
-  var nav = document.getElementById("primaryNav");
-  var backdrop = document.getElementById("navBackdrop");
-
-  function setNav(open) {
-    nav.classList.toggle("open", open);
-    backdrop.classList.toggle("show", open);
-    document.body.classList.toggle("no-scroll", open);
-    toggle.setAttribute("aria-expanded", String(open));
-    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-  }
-  toggle.addEventListener("click", function () {
-    setNav(!nav.classList.contains("open"));
-  });
-  backdrop.addEventListener("click", function () { setNav(false); });
-  nav.addEventListener("click", function (e) {
-    if (e.target.tagName === "A") setNav(false);
-  });
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && nav.classList.contains("open")) setNav(false);
-  });
-
-  /* ---- scroll reveal ---- */
-  var revealEls = document.querySelectorAll(".reveal");
-  if ("IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting) {
-          en.target.classList.add("in");
-          io.unobserve(en.target);
-        }
-      });
-    }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
-    revealEls.forEach(function (el) { io.observe(el); });
-  } else {
-    revealEls.forEach(function (el) { el.classList.add("in"); });
-  }
-
-  /* ---- open now + today highlight ---- */
-  // hours as [openMinutes, closeMinutes] in local time; null = closed. Index = getDay() (0 = Sun)
-  var HOURS = {
-    0: [12 * 60, 21 * 60],       // Sun
-    1: null,                     // Mon
-    2: [11 * 60 + 30, 22 * 60],  // Tue
-    3: [11 * 60 + 30, 22 * 60],  // Wed
-    4: [11 * 60 + 30, 22 * 60],  // Thu
-    5: [11 * 60 + 30, 23 * 60],  // Fri
-    6: [12 * 60, 23 * 60]        // Sat
-  };
-  var now = new Date();
-  var day = now.getDay();
-  var mins = now.getHours() * 60 + now.getMinutes();
-  var todayHours = HOURS[day];
-  var isOpen = !!todayHours && mins >= todayHours[0] && mins < todayHours[1];
-
-  // highlight today's row
-  var rows = document.querySelectorAll("#hoursList li");
-  rows.forEach(function (li) {
-    if (parseInt(li.getAttribute("data-day"), 10) === day) li.classList.add("today");
-  });
-
-  // open-now badge
-  var badge = document.getElementById("openNow");
-  if (badge) {
-    badge.hidden = false;
-    var fmt = function (m) {
-      var h = Math.floor(m / 60), mm = m % 60;
-      var ap = h >= 12 ? "PM" : "AM";
-      var hh = h % 12; if (hh === 0) hh = 12;
-      return hh + (mm ? ":" + (mm < 10 ? "0" + mm : mm) : "") + " " + ap;
-    };
-    if (isOpen) {
-      badge.classList.remove("shut");
-      badge.innerHTML = '<span class="pulse"></span> Open now until ' + fmt(todayHours[1]);
-    } else {
-      badge.classList.add("shut");
-      // find next opening day
-      var nextLabel = "";
-      for (var i = 1; i <= 7; i++) {
-        var d = (day + i) % 7;
-        if (HOURS[d]) {
-          var names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-          var when = (i === 1) ? "tomorrow" : names[d];
-          // opening later today?
-          if (i === 0) when = "today";
-          nextLabel = "opens " + when + " at " + fmt(HOURS[d][0]);
-          break;
-        }
-      }
-      // opening later today (closed before open time)
-      if (todayHours && mins < todayHours[0]) {
-        nextLabel = "opens today at " + fmt(todayHours[0]);
-      }
-      badge.innerHTML = '<span class="pulse"></span> Closed now, ' + nextLabel;
+  function showHours() {
+    var parts = {};
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/New_York", weekday: "long", hour: "numeric", minute: "numeric", hourCycle: "h23",
+    }).formatToParts(new Date()).forEach(function (part) { parts[part.type] = part.value; });
+    var day = NAMES.indexOf(parts.weekday);
+    var minutes = Number(parts.hour) * 60 + Number(parts.minute);
+    var today = HOURS[day];
+    var text = today && minutes >= today[0] && minutes < today[1] ? "Open now until " + clock(today[1]) : "";
+    for (var ahead = 0; !text; ahead += 1) {
+      var next = HOURS[(day + ahead) % 7];
+      if (!next || (ahead === 0 && minutes >= next[0])) continue;
+      var when = ahead === 0 ? "today" : ahead === 1 ? "tomorrow" : NAMES[(day + ahead) % 7];
+      text = "Closed now, opens " + when + " at " + clock(next[0]);
     }
+    document.getElementById("openNow").textContent = text;
+    document.querySelectorAll("#hoursList tr").forEach(function (row) {
+      var isToday = Number(row.dataset.day) === day;
+      row.classList.toggle("today", isToday);
+      if (isToday) row.setAttribute("aria-current", "date");
+      else row.removeAttribute("aria-current");
+    });
   }
+  showHours();
+  setInterval(showHours, 60000);
 
-  /* ---- gallery lightbox ---- */
-  var items = Array.prototype.slice.call(document.querySelectorAll(".gallery__item"));
-  var lb = document.getElementById("lightbox");
-  var lbImg = document.getElementById("lbImg");
-  var lbCap = document.getElementById("lbCap");
-  var lbClose = document.getElementById("lbClose");
-  var lbPrev = document.getElementById("lbPrev");
-  var lbNext = document.getElementById("lbNext");
+  // Photo viewer. <dialog> handles Escape, the focus trap and returning focus.
+  var photos = Array.from(document.querySelectorAll("#gallery button"));
+  var viewer = document.getElementById("lightbox");
+  var image = document.getElementById("lbImg");
   var current = 0;
-  var lastFocus = null;
 
-  function show(i) {
-    current = (i + items.length) % items.length;
-    var btn = items[current];
-    lbImg.src = btn.getAttribute("data-full");
-    lbImg.alt = btn.querySelector("img").alt;
-    lbCap.textContent = btn.getAttribute("data-cap") || "";
+  function show(index) {
+    current = (index + photos.length) % photos.length;
+    image.src = photos[current].dataset.full;
+    image.alt = photos[current].querySelector("img").alt;
+    document.getElementById("lbCap").textContent = photos[current].querySelector("span").textContent;
   }
-  function openLb(i) {
-    lastFocus = document.activeElement;
-    show(i);
-    lb.classList.add("open");
-    document.body.classList.add("no-scroll");
-    lbClose.focus();
-  }
-  function closeLb() {
-    lb.classList.remove("open");
-    document.body.classList.remove("no-scroll");
-    lbImg.src = "";
-    if (lastFocus) lastFocus.focus();
-  }
-  items.forEach(function (btn, i) {
-    btn.addEventListener("click", function () { openLb(i); });
+  photos.forEach(function (photo, index) {
+    photo.addEventListener("click", function () {
+      show(index);
+      viewer.showModal();
+    });
   });
-  lbClose.addEventListener("click", closeLb);
-  lbNext.addEventListener("click", function () { show(current + 1); });
-  lbPrev.addEventListener("click", function () { show(current - 1); });
-  lb.addEventListener("click", function (e) { if (e.target === lb) closeLb(); });
-  document.addEventListener("keydown", function (e) {
-    if (!lb.classList.contains("open")) return;
-    if (e.key === "Escape") closeLb();
-    else if (e.key === "ArrowRight") show(current + 1);
-    else if (e.key === "ArrowLeft") show(current - 1);
+  document.getElementById("lbClose").addEventListener("click", function () { viewer.close(); });
+  document.getElementById("lbPrev").addEventListener("click", function () { show(current - 1); });
+  document.getElementById("lbNext").addEventListener("click", function () { show(current + 1); });
+  viewer.addEventListener("keydown", function (event) {
+    if (event.key === "ArrowRight") show(current + 1);
+    if (event.key === "ArrowLeft") show(current - 1);
   });
 })();

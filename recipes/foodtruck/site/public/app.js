@@ -1,229 +1,186 @@
-/* ===== Kimchi Taco Co. — where are we today? ===== */
+// Kimchi Taco Co.: the week on a map, today's stop, and the catering form.
 (function () {
   "use strict";
 
-  // Days indexed Sun=0 … Sat=6 to match Date.getDay().
-  // open/close are minutes from midnight (e.g. 11:00 = 660). closed = no stop.
+  // Days run Sunday 0 to Saturday 6. Hours are minutes from midnight in Los Angeles.
+  // x and y place the pin on the map, in percent. A day with no hours is a day off.
   var WEEK = [
-    { day: 0, dow: "Sun", loc: "Smorgasburg LA",        addr: "785 Bay St, Los Angeles",          open: 600,  close: 960  }, // 10–4
-    { day: 1, dow: "Mon", loc: "Closed",                addr: "Prep and maintenance day",       open: null, close: null },
-    { day: 2, dow: "Tue", loc: "Arts District",         addr: "800 Traction Ave, Los Angeles",    open: 660,  close: 900  }, // 11–3
-    { day: 3, dow: "Wed", loc: "Exposition Park / USC", addr: "700 Exposition Park Dr, Los Angeles", open: 690, close: 870 }, // 11:30–2:30
-    { day: 4, dow: "Thu", loc: "Smorgasburg Dinner Pop-up", addr: "785 Bay St, Los Angeles",      open: 1020, close: 1260 }, // 5–9
-    { day: 5, dow: "Fri", loc: "Abbot Kinney, Venice",  addr: "1010 Abbot Kinney Blvd, Venice",   open: 690,  close: 900  }, // 11:30–3
-    { day: 6, dow: "Sat", loc: "Highland Park",         addr: "5651 N Figueroa St, Los Angeles",  open: 720,  close: 1200 }  // 12–8
+    { dow: "Sun", loc: "Boyle Heights", addr: "1st St and Boyle Ave, Los Angeles", open: 600, close: 960, x: 82, y: 66 },
+    { dow: "Mon", loc: "Closed", addr: "Prep and maintenance day" },
+    { dow: "Tue", loc: "Arts District", addr: "800 Traction Ave, Los Angeles", open: 660, close: 900, x: 74, y: 49 },
+    { dow: "Wed", loc: "Exposition Park", addr: "700 Exposition Park Dr, Los Angeles", open: 690, close: 870, x: 58, y: 73 },
+    { dow: "Thu", loc: "Boyle Heights", addr: "1st St and Boyle Ave, Los Angeles", open: 1020, close: 1260, x: 82, y: 66 },
+    { dow: "Fri", loc: "Abbot Kinney, Venice", addr: "1010 Abbot Kinney Blvd, Venice", open: 690, close: 900, x: 20, y: 77 },
+    { dow: "Sat", loc: "Highland Park", addr: "5651 N Figueroa St, Los Angeles", open: 720, close: 1200, x: 86, y: 28 },
   ];
+  var PLACES = { "82,66": "Boyle Heights", "74,49": "Arts District", "58,73": "Expo Park", "20,77": "Venice", "86,28": "Highland Park" };
+  var LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  var SHORT = LONG.map(function (name) { return name.slice(0, 3); });
 
-  var DOW_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  var route = document.getElementById("route");
+  var pins = document.getElementById("pins");
+  var truck = document.getElementById("truck");
+  var shown = null;
 
-  function pad(n) { return n < 10 ? "0" + n : "" + n; }
-
-  function fmtTime(mins) {
-    var h = Math.floor(mins / 60), m = mins % 60;
-    var ampm = h >= 12 ? "PM" : "AM";
-    var h12 = h % 12; if (h12 === 0) h12 = 12;
-    return m === 0 ? h12 + " " + ampm : h12 + ":" + pad(m) + " " + ampm;
+  function make(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+  function clock(minutes) {
+    var hour = Math.floor(minutes / 60);
+    var rest = minutes % 60;
+    return ((hour + 11) % 12) + 1 + (rest ? ":" + String(rest).padStart(2, "0") : "") + (hour >= 12 ? " PM" : " AM");
+  }
+  function truckTime() {
+    var parts = {};
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Los_Angeles", weekday: "short", year: "numeric", month: "numeric", day: "numeric",
+      hour: "numeric", minute: "numeric", hourCycle: "h23",
+    }).formatToParts(new Date()).forEach(function (part) { parts[part.type] = part.value; });
+    return {
+      day: SHORT.indexOf(parts.weekday),
+      minutes: Number(parts.hour) * 60 + Number(parts.minute),
+      date: new Date(Number(parts.year), Number(parts.month) - 1, Number(parts.day)),
+    };
+  }
+  function dateLabel(now, day) {
+    var date = new Date(now.date);
+    date.setDate(date.getDate() + ((day - now.day + 7) % 7));
+    return date.toLocaleDateString("en-US", { month: "long", day: "numeric" });
   }
 
-  function fmtHours(stop) {
-    if (stop.open === null) return "Closed today";
-    return fmtTime(stop.open) + " – " + fmtTime(stop.close);
+  // Today's stop until it closes, then the next one.
+  function currentStop(now) {
+    for (var ahead = 0; ahead < 8; ahead += 1) {
+      var day = (now.day + ahead) % 7;
+      var stop = WEEK[day];
+      if (stop.open === undefined || (ahead === 0 && now.minutes >= stop.close)) continue;
+      return day;
+    }
+    return now.day;
+  }
+  function state(now, day) {
+    var stop = WEEK[day];
+    var hours = clock(stop.open) + " to " + clock(stop.close);
+    if (day !== now.day) return LONG[day] + ", " + dateLabel(now, day) + ", " + hours;
+    if (now.minutes >= stop.close) return "Closed for today";
+    if (now.minutes >= stop.open) return "Open now until " + clock(stop.close);
+    return "Later today, " + hours;
   }
 
-  function mapsHref(stop) {
-    return "https://www.google.com/maps/dir/?api=1&destination=" +
-      encodeURIComponent(stop.loc + ", " + stop.addr);
-  }
+  function render() {
+    var now = truckTime();
+    var current = currentStop(now);
+    if (shown === null) shown = current;
 
-  // Date label for the next occurrence of a weekday this week (relative to today).
-  function dateForDay(targetDay, today) {
-    var base = new Date(today);
-    var delta = (targetDay - today.getDay() + 7) % 7;
-    base.setDate(base.getDate() + delta);
-    return base;
-  }
+    document.getElementById("stop-title").textContent = current === now.day ? "Today's stop" : "Next stop";
+    var order = WEEK.map(function (_, index) { return (now.day + index) % 7; });
 
-  function ordinal(d) {
-    if (d > 3 && d < 21) return d + "th";
-    switch (d % 10) { case 1: return d + "st"; case 2: return d + "nd"; case 3: return d + "rd"; default: return d + "th"; }
-  }
-
-  function buildRow(stop, opts) {
-    var li = document.createElement("li");
-    li.className = "route-row";
-    var closed = stop.open === null;
-    if (closed) li.classList.add("is-closed");
-    if (opts.isToday) li.classList.add("is-today");
-
-    var dateObj = dateForDay(stop.day, opts.today);
-    var dateLabel = dateObj.toLocaleDateString("en-US", { month: "short" }) + " " + ordinal(dateObj.getDate());
-
-    // Day column
-    var dayCol = document.createElement("div");
-    dayCol.className = "route-day";
-    dayCol.innerHTML = '<span class="dow">' + stop.dow + '</span><span class="date">' + dateLabel + '</span>';
-
-    // Where column
-    var whereCol = document.createElement("div");
-    whereCol.className = "route-where";
-    var todayFlag = opts.isToday ? '<span class="today-flag">Today</span><br>' : "";
-    whereCol.innerHTML =
-      todayFlag +
-      '<span class="loc">' + stop.loc + '</span><br>' +
-      '<span class="addr">' + stop.addr + '</span>' +
-      (closed ? "" : '<br><span class="hours">' + fmtHours(stop) + '</span>');
-
-    // Action column
-    var actionCol = document.createElement("div");
-    actionCol.className = "route-action";
-    if (!closed) {
-      var a = document.createElement("a");
-      a.className = "route-link";
-      a.href = mapsHref(stop);
-      a.target = "_blank";
-      a.rel = "noopener";
-      a.textContent = "Directions";
-      actionCol.appendChild(a);
-      if (opts.isToday) {
-        var status = document.createElement("span");
-        var isOpen = opts.nowMins >= stop.open && opts.nowMins < stop.close;
-        status.className = "open-now " + (isOpen ? "open" : "closed");
-        status.textContent = isOpen ? "Open now" : (opts.nowMins < stop.open ? "Opens " + fmtTime(stop.open) : "Closed for today");
-        actionCol.appendChild(status);
+    route.replaceChildren.apply(route, order.map(function (day) {
+      var stop = WEEK[day];
+      var closed = stop.open === undefined;
+      var item = make("li", day === shown ? "is-shown" : "");
+      var row = make(closed ? "div" : "button", "day-row");
+      row.append(make("b", "", stop.dow), make("span", "", stop.loc));
+      if (day !== shown) row.append(make("span", "hours", closed ? "Day off" : clock(stop.open) + " to " + clock(stop.close)));
+      item.append(row);
+      if (closed) return item;
+      row.type = "button";
+      row.dataset.day = day;
+      row.setAttribute("aria-expanded", String(day === shown));
+      if (day === shown) {
+        var body = make("div", "stop");
+        var link = make("a", "btn", "Get directions");
+        link.href = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(stop.loc + ", " + stop.addr);
+        link.target = "_blank";
+        link.rel = "noopener";
+        body.append(make("p", "state", state(now, day)), make("p", "", stop.addr), link);
+        item.append(body);
       }
-    } else {
-      var off = document.createElement("span");
-      off.className = "open-now closed";
-      off.textContent = "Day off";
-      actionCol.appendChild(off);
-    }
+      return item;
+    }));
 
-    li.appendChild(dayCol);
-    li.appendChild(whereCol);
-    li.appendChild(actionCol);
-    return li;
+    pins.replaceChildren.apply(pins, Object.keys(PLACES).map(function (key) {
+      var days = [2, 3, 4, 5, 6, 0].filter(function (day) { return WEEK[day].x + "," + WEEK[day].y === key; });
+      var pin = make("button", "pin", days.map(function (day) { return WEEK[day].dow; }).join(" "));
+      pin.type = "button";
+      pin.append(make("span", "", PLACES[key]));
+      pin.setAttribute("aria-label", PLACES[key] + ", " + days.map(function (day) { return LONG[day]; }).join(" and "));
+      pin.setAttribute("aria-pressed", String(days.includes(shown)));
+      pin.style.left = WEEK[days[0]].x + "%";
+      pin.style.top = WEEK[days[0]].y + "%";
+      pin.dataset.days = days.join(",");
+      return pin;
+    }));
+
+    truck.style.left = WEEK[current].x + "%";
+    truck.style.top = WEEK[current].y + "%";
+    truck.removeAttribute("hidden");
   }
 
-  function nextOpenStop(today) {
-    for (var i = 1; i <= 7; i++) {
-      var idx = (today.getDay() + i) % 7;
-      var s = WEEK[idx];
-      if (s.open !== null) return s;
-    }
-    return null;
+  route.addEventListener("click", function (event) {
+    var row = event.target.closest("button[data-day]");
+    if (!row) return;
+    shown = Number(row.dataset.day);
+    render();
+    route.querySelector('[data-day="' + shown + '"]').focus();
+  });
+  pins.addEventListener("click", function (event) {
+    var pin = event.target.closest(".pin");
+    if (!pin) return;
+    // A second tap on a place with two days moves to its other day.
+    var days = pin.dataset.days.split(",").map(Number);
+    shown = days[(days.indexOf(shown) + 1) % days.length];
+    render();
+    pins.querySelector('[data-days="' + days.join(",") + '"]').focus();
+  });
+
+  render();
+  setInterval(function () {
+    if (!route.contains(document.activeElement) && !pins.contains(document.activeElement)) render();
+  }, 60000);
+
+  /* Catering form */
+  var form = document.getElementById("catering-form");
+  var saved = document.getElementById("form-status");
+  var checks = {
+    name: function (value) { return value.trim() !== ""; },
+    email: function (value) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()); },
+  };
+  function mark(name, wrong) {
+    form.elements[name].setAttribute("aria-invalid", String(wrong));
+    document.getElementById("cf-" + name + "-error").hidden = !wrong;
   }
+  form.elements.date.min = new Date().toLocaleDateString("en-CA");
 
-  function renderBanner(today, nowMins) {
-    var banner = document.getElementById("now-banner");
-    var dot = document.getElementById("now-dot");
-    var text = document.getElementById("now-text");
-    var dir = document.getElementById("now-directions");
-    if (!banner) return;
-
-    var todayStop = WEEK[today.getDay()];
-    var openToday = todayStop.open !== null;
-    var liveNow = openToday && nowMins >= todayStop.open && nowMins < todayStop.close;
-    var laterToday = openToday && nowMins < todayStop.open;
-
-    if (liveNow) {
-      banner.classList.add("is-open");
-      text.innerHTML = "Parked at <strong>" + todayStop.loc + "</strong> now, open until " + fmtTime(todayStop.close) + ".";
-      dir.href = mapsHref(todayStop); dir.hidden = false;
-    } else if (laterToday) {
-      banner.classList.add("is-closed");
-      text.innerHTML = "Today's stop: <strong>" + todayStop.loc + "</strong>, open at " + fmtTime(todayStop.open) + ".";
-      dir.href = mapsHref(todayStop); dir.hidden = false;
-    } else {
-      // Closed for the day (day off, or after close) — point to next stop.
-      var next = nextOpenStop(today);
-      banner.classList.add("is-closed");
-      if (next) {
-        text.innerHTML = "Closed now. Next stop: <strong>" + next.loc + "</strong> on " + DOW_LONG[next.day] + " at " + fmtTime(next.open) + ".";
-        dir.href = mapsHref(next); dir.hidden = false;
-      } else {
-        text.textContent = "See this week's route below for the next stop.";
-      }
-    }
-    if (dir && !dir.hidden) dir.textContent = "Get directions";
-  }
-
-  function renderSchedule() {
-    var now = new Date();
-    var nowMins = now.getHours() * 60 + now.getMinutes();
-    var todayIdx = now.getDay();
-
-    // Order: today first, then the rest of the week in order.
-    var ordered = [];
-    for (var i = 0; i < 7; i++) ordered.push(WEEK[(todayIdx + i) % 7]);
-
-    var route = document.getElementById("route");
-    if (route) {
-      route.innerHTML = "";
-      ordered.forEach(function (stop) {
-        route.appendChild(buildRow(stop, {
-          isToday: stop.day === todayIdx,
-          today: now,
-          nowMins: nowMins
-        }));
-      });
-    }
-    renderBanner(now, nowMins);
-  }
-
-  /* ===== Catering form ===== */
-  function initForm() {
-    var form = document.getElementById("catering-form");
-    if (!form) return;
-    var status = document.getElementById("form-status");
-
-    function setInvalid(el, bad) { el.setAttribute("aria-invalid", bad ? "true" : "false"); }
-    function emailOk(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
-
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var name = form.elements["name"];
-      var email = form.elements["email"];
-      var ok = true;
-
-      if (!name.value.trim()) { setInvalid(name, true); ok = false; } else setInvalid(name, false);
-      if (!emailOk(email.value.trim())) { setInvalid(email, true); ok = false; } else setInvalid(email, false);
-
-      if (!ok) {
-        status.textContent = "Enter your name and a valid email address to request a catering quote.";
-        status.className = "form-status err";
-        (name.getAttribute("aria-invalid") === "true" ? name : email).focus();
-        return;
-      }
-
-      status.textContent = "";
-      saveReply(form, {
-        name: name.value,
-        email: email.value,
-        date: form.elements["date"].value,
-        guests: form.elements["guests"].value,
-        message: form.elements["message"].value,
-      }).then(function (saved) {
-        if (!saved) return;
-        var first = name.value.trim().split(" ")[0];
-        form.querySelectorAll(".field, .field-row, button[type=submit]").forEach(function (n) { n.style.display = "none"; });
-        status.textContent = "Catering quote request saved for " + first + ". Our catering coordinator reads every request.";
-        status.className = "form-status ok";
-        status.style.fontSize = "1.05rem";
-        status.focus && status.focus();
-      });
+  form.addEventListener("input", function (event) {
+    if (event.target.getAttribute("aria-invalid") === "true") mark(event.target.name, false);
+  });
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var wrong = Object.keys(checks).filter(function (name) {
+      var bad = !checks[name](form.elements[name].value);
+      mark(name, bad);
+      return bad;
     });
-  }
+    if (wrong.length) return form.elements[wrong[0]].focus();
+    saveReply(form, {
+      name: form.elements.name.value,
+      email: form.elements.email.value,
+      date: form.elements.date.value,
+      guests: form.elements.guests.value,
+      message: form.elements.message.value,
+    }).then(function (result) {
+      if (!result) return;
+      document.getElementById("saved-detail").textContent =
+        "Catering quote request saved for " + form.elements.name.value.trim().split(" ")[0] + ". Our catering coordinator reads every request.";
+      form.hidden = true;
+      saved.hidden = false;
+      saved.focus();
+    });
+  });
 
-  function init() {
-    renderSchedule();
-    initForm();
-    var yr = document.getElementById("year");
-    if (yr) yr.textContent = new Date().getFullYear();
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
+  document.getElementById("year").textContent = new Date().getFullYear();
 })();

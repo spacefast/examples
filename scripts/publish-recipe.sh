@@ -35,18 +35,19 @@ if [ "$(jq -r '.runtime // "static"' <<<"$meta")" = zero ]; then
   options+=(--skip-build)
 fi
 publish() { (cd "$root/recipes/$slug" && $sf publish "$built" "${options[@]}" "$@"); }
-share() { "$root/scripts/share-source.sh" "recipes/$slug/site"; }
+share() { "$root/scripts/share-source.sh" "recipes/$slug/site" "$1"; }
 
 found=0
 id=$(find_space "$space") || found=$?
 if [ "$found" = 0 ]; then
   # Source first: if it can't be shared, the site people see now stays up.
-  share
+  share "$id"
   publish --space "$id"
 elif [ "$found" = 4 ]; then
   # A new recipe has no Space to hold its source until it's published.
-  publish --slug "$space"
-  share
+  receipt=$(publish --slug "$space")
+  printf '%s\n' "$receipt"
+  share "$(jq -er .data.space.id <<<"$receipt")"
 else
   echo "Nothing was published." >&2
   exit 1

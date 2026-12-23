@@ -117,25 +117,34 @@ describe("example READMEs", () => {
 
 describe("saving an example's source", () => {
   // Stands in for the CLI and for the Space's git remote, so nothing leaves this machine.
-  function fixture({ remote, availability, checkout = root, identity = true, lookup, renamed, enabled, history, publish = 0 } = {}) {
+  function fixture({ remote, availability, checkout = root, identity = true, lookup, renamed, moved, enabled, enableExit = 0, history, ref = "refs/heads/main", drafts, publish = 0 } = {}) {
     const base = mkdtempSync(path.join(tmpdir(), "share-source-"));
     const [bare, temp, log, sf] = ["space.git", "temp", "calls", "sf"].map((name) => path.join(base, name));
     mkdirSync(temp);
     writeFileSync(log, "");
     Bun.spawnSync(["git", "init", "--quiet", "--bare", "--initial-branch=main", bare]);
-    if (history) {
-      const commits = history.map((subject) => `commit refs/heads/main\ncommitter t <t@example.com> 0 +0000\ndata ${subject.length}\n${subject}\n`);
-      Bun.spawnSync(["git", "-C", bare, "fast-import", "--quiet"], { stdin: Buffer.from(commits.join("\n")) });
+    const bareGit = (args) =>
+      Bun.spawnSync(["git", "-C", bare, "-c", "user.name=t", "-c", "user.email=t@example.com", ...args], { stdin: "ignore" }).stdout.toString().trim();
+    // Each saved commit is a message and, for a true copy, the files it copied.
+    let saved;
+    for (const { message, files } of history ?? []) {
+      const tree = files ? (bareGit(["fetch", "--quiet", root, "HEAD"]), bareGit(["rev-parse", files])) : bareGit(["mktree"]);
+      saved = bareGit(["commit-tree", tree, ...(saved ? ["-p", saved] : []), "-m", message]);
     }
+    if (saved) bareGit(["update-ref", ref, saved]);
     writeFileSync(sf, `#!/usr/bin/env bash
 echo "$*" >> "${log}"
 case "$*" in
-  "spaces inspect"*)
+  "api GET /v1/spaces/resolve"*)
     if [ -n '${lookup ?? ""}' ] && ! grep -q '^publish ' "${log}"; then echo '${lookup ?? ""}' >&2; exit 20; fi
-    echo '{"data":{"space":{"id":"spc_'"$4"'","slug":"'"${renamed ?? "$4"}"'","teamSlug":"spacefast-examples"}}}' ;;
-  "publish "*) exit ${publish} ;;
+    slug=\${3#*ref=}; slug=\${slug%%&*}; id=spc_$slug
+    if [ -n '${moved ?? ""}' ] && [ "$(grep -c '/resolve' "${log}")" = 2 ]; then id='${moved ?? ""}'; fi
+    echo '{"data":{"id":"'"$id"'","slug":"${renamed ?? `'"$slug"'`}","teamSlug":"spacefast-examples"}}' ;;
+  "api GET "*"/source/branches"*) echo '{"data":{"branches":${drafts === "branch" ? '[{"name":"idea"}]' : "[]"}}}' ;;
+  "api GET "*"/source/workspaces"*) echo '{"data":{"workspaces":${drafts === "workspace" ? '[{"id":"wks_1"}]' : "[]"}}}' ;;
+  "publish "*) echo '{"data":{"space":{"id":"spc_arcade"}}}'; exit ${publish} ;;
   "git origin"*) git remote add origin "${remote ?? bare}" ;;
-  *--enable*) echo '${enabled ?? '{"data":{"enabled":true,"remixButton":true}}'}' ;;
+  *--enable*) echo '${enabled ?? '{"data":{"enabled":true,"remixButton":true}}'}'; exit ${enableExit} ;;
   "source availability"*) echo '${availability ?? '{"data":{"enabled":false,"remixButton":false}}'}' ;;
 esac
 `);
@@ -159,6 +168,11 @@ esac
       run: (directory) => script("share-source.sh", directory),
       publish: (slug, built) => script("publish-recipe.sh", slug, built),
       calls: () => readFileSync(log, "utf8"),
+      answer: (from, to) => {
+        const text = readFileSync(sf, "utf8");
+        expect(text).toContain(from);
+        writeFileSync(sf, text.replace(from, to));
+      },
       leftovers: () => readdirSync(temp),
       files: () => git(bare, "ls-tree", "-r", "main"),
       commits: () => git(bare, "rev-list", "--count", "main"),
@@ -213,10 +227,14 @@ esac
   test("changes nothing when the name now belongs to a renamed Space", () => {
     const space = fixture({ renamed: "someone-else" });
     expect(space.run("coffee-flight")).not.toBe(0);
-    expect(space.calls().trim().split("\n")).toEqual([expect.stringMatching(/^spaces inspect /)]);
+    expect(space.calls().trim().split("\n")).toEqual([expect.stringMatching(/\/resolve\?ref=coffee-flight&teamRef=spacefast-examples /)]);
     const recipe = fixture({ renamed: "someone-else" });
     expect(recipe.publish("arcade", "site")).not.toBe(0);
-    expect(recipe.calls().trim().split("\n")).toEqual([expect.stringMatching(/^spaces inspect /)]);
+    expect(recipe.calls().trim().split("\n")).toEqual([expect.stringMatching(/\/resolve\?ref=arcade&teamRef=spacefast-examples /)]);
+    // The name moved to another Space after the recipe looked it up.
+    const moving = fixture({ moved: "spc_other" });
+    expect(moving.publish("arcade", "site")).not.toBe(0);
+    expect(moving.calls().trim().split("\n")).toHaveLength(2);
   });
 
   test("fails when Spacefast saves the setting but Remix still isn't available", () => {
@@ -226,28 +244,53 @@ esac
       expect(space.calls(), enabled).toContain("--enable --remix-button");
       expect(space.calls(), enabled).not.toContain("publish ");
     }
+    const refused = fixture({ enableExit: 1 });
+    expect(refused.publish("arcade", "site")).not.toBe(0);
+    expect(refused.calls()).not.toContain("publish ");
     const on = '{"data":{"enabled":true,"remixButton":true}}';
     const already = fixture({ availability: on, enabled: "{}" });
     expect(already.run("coffee-flight")).toBe(0);
     expect(already.calls()).not.toContain("--enable");
   });
 
-  test("won't open history it didn't write, but picks up its own unfinished copy", () => {
-    const copy = "Copy coffee-flight from spacefast/examples@0123abc";
-    // One old commit under many copies, and more commits than a pipe holds.
-    for (const history of [["Add the client's draft", copy], Array(5000).fill("Add the client's draft")]) {
-      const other = fixture({ history });
-      expect(other.run("coffee-flight")).not.toBe(0);
-      expect(other.commits()).toBe(String(history.length));
-      expect(other.calls()).not.toContain("--enable");
+  test("won't open source that isn't already public here", () => {
+    const head = Bun.spawnSync(["git", "-C", root, "rev-parse", "--short=7", "HEAD"]).stdout.toString().trim();
+    const copy = { message: `Copy coffee-flight from spacefast/examples@${head}`, files: `${head}:coffee-flight` };
+    const refused = {
+      "another commit under a copy": { history: [{ message: "Add the client's draft" }, copy] },
+      "other files under a copy's message": { history: [{ message: copy.message }] },
+      "another example's files": { history: [{ ...copy, files: `${head}:recipes/arcade/site` }] },
+      "a revision that doesn't exist": { history: [{ ...copy, message: "Copy coffee-flight from spacefast/examples@0000000" }] },
+      "more in the message": { history: [{ ...copy, message: `${copy.message}\n\nPrivate note` }] },
+      "only a branch": { history: [copy], ref: "refs/heads/idea" },
+      "only a tag": { history: [copy], ref: "refs/tags/v1" },
+      "a short-lived branch": { drafts: "branch" },
+      "a source workspace": { drafts: "workspace" },
+    };
+    // The same setup shares a true copy, so each refusal below is for its own reason.
+    expect(fixture({ history: [copy, copy] }).run("coffee-flight")).toBe(0);
+    for (const [name, options] of Object.entries(refused)) {
+      const space = fixture(options);
+      expect(space.run("coffee-flight"), name).not.toBe(0);
+      expect(space.calls(), name).not.toContain("--enable");
+      expect(space.calls(), name).not.toContain("git update");
+      expect(space.leftovers(), name).toEqual([]);
     }
+  });
 
-    const unfinished = fixture({ history: [copy] });
-    expect(unfinished.run("coffee-flight")).toBe(0);
-    expect(unfinished.commits()).toBe("2");
+  test("finishes sharing after the first try saved the source but couldn't share it", () => {
+    const space = fixture({ enabled: '{"data":{"enabled":true,"remixButton":false}}' });
+    expect(space.run("coffee-flight")).not.toBe(0);
+    expect(space.commits()).toBe("1");
+    space.answer('"remixButton":false}}\'; exit 0', '"remixButton":true}}\'; exit 0');
+    expect(space.run("coffee-flight")).toBe(0);
+    expect(space.commits()).toBe("1");
+  });
 
-    const shared = fixture({ history: ["Edited in the dashboard"], availability: '{"data":{"enabled":true,"remixButton":true}}' });
-    expect(shared.run("coffee-flight")).toBe(0);
+  test("keeps history people added once the source is shared", () => {
+    const space = fixture({ history: [{ message: "Edited in the dashboard" }], availability: '{"data":{"enabled":true,"remixButton":true}}' });
+    expect(space.run("coffee-flight")).toBe(0);
+    expect(space.commits()).toBe("2");
   });
 
   test("takes the Space from the commit it copies, not from local edits", () => {
@@ -276,16 +319,17 @@ esac
   });
 
   const order = (space) =>
-    space.calls().trim().split("\n").map((call) => call.split(" ").slice(0, 2).join(" "));
-  const sharing = ["spaces inspect", "source availability", "git origin", "git update", "source availability"];
+    space.calls().trim().split("\n").map((call) => (call.includes("/resolve") ? "look up" : call.split(" ").slice(0, 2).join(" ")));
+  const checks = ["api GET", "api GET", "api GET"];
+  const sharing = ["look up", "source availability", "git origin", ...checks, "git update", "source availability"];
 
   test("shares a recipe's source before publishing it to the same Space", () => {
     const space = fixture();
     expect(space.publish("dashboard", "site")).toBe(0);
-    expect(order(space)).toEqual(["spaces inspect", ...sharing, "publish site"]);
+    expect(order(space)).toEqual(["look up", ...sharing, "publish site"]);
     expect(space.files()).toBe(space.expected("recipes/dashboard/site"));
     for (const call of space.calls().trim().split("\n")) {
-      expect(call).toMatch(/--space (spc_)?brightside-growth-dashboard( |$)/);
+      expect(call).toContain("brightside-growth-dashboard");
     }
     expect(space.calls()).toContain("--git-repository spacefast/examples --git-branch master --git-commit abc123");
   });
@@ -301,7 +345,7 @@ esac
   test("publishes a new recipe first, because it has no Space to hold its source", () => {
     const space = fixture({ lookup: '{"error":{"code":"not_found","status":404}}' });
     expect(space.publish("arcade", "site")).toBe(0);
-    expect(order(space)).toEqual(["spaces inspect", "publish site", ...sharing]);
+    expect(order(space)).toEqual(["look up", "publish site", ...sharing]);
     expect(space.calls()).toContain("--slug arcade");
   });
 
@@ -310,7 +354,7 @@ esac
     for (const lookup of lookups) {
       const space = fixture({ lookup });
       expect(space.publish("arcade", "site"), lookup).not.toBe(0);
-      expect(order(space), lookup).toEqual(["spaces inspect"]);
+      expect(order(space), lookup).toEqual(["look up"]);
     }
     for (const [slug, built] of [["", "site"], ["../arcade", "site"], ["nope", "site"], ["arcade", ""], ["arcade", "nope"]]) {
       const space = fixture();

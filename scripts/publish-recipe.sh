@@ -11,6 +11,7 @@ built=${2:-}
 team=spacefast-examples
 root=$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)
 sf=${SF_BIN:-sf}
+source "$root/scripts/find-space.sh"
 
 if ! [[ $slug =~ ^[a-z0-9-]+$ ]] || [ -z "$built" ] || [ ! -d "$root/recipes/$slug/$built" ]; then
   echo "Usage: scripts/publish-recipe.sh <recipe slug> <built folder in that recipe>" >&2
@@ -36,16 +37,17 @@ fi
 publish() { (cd "$root/recipes/$slug" && $sf publish "$built" "${options[@]}" "$@"); }
 share() { "$root/scripts/share-source.sh" "recipes/$slug/site"; }
 
-if failure=$($sf spaces inspect --space "$space" --team "$team" --json 2>&1 >/dev/null); then
+found=0
+id=$(find_space "$space") || found=$?
+if [ "$found" = 0 ]; then
   # Source first: if it can't be shared, the site people see now stays up.
   share
-  publish --space "$space"
-elif jq -e '.error.code == "not_found"' <<<"$failure" >/dev/null 2>&1; then
+  publish --space "$id"
+elif [ "$found" = 4 ]; then
   # A new recipe has no Space to hold its source until it's published.
   publish --slug "$space"
   share
 else
-  printf '%s\n' "$failure" >&2
-  echo "Couldn't look up $space, so nothing was published." >&2
+  echo "Nothing was published." >&2
   exit 1
 fi

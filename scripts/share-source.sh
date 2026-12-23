@@ -9,6 +9,7 @@ directory=${1:-}
 team=spacefast-examples
 root=$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)
 sf=${SF_BIN:-sf}
+source "$root/scripts/find-space.sh"
 
 revision=$(git -C "$root" rev-parse HEAD)
 committed() { git -C "$root" show "$revision:$1"; }
@@ -27,7 +28,7 @@ if [ "$(git -C "$root" cat-file -t "$revision:$directory" 2>/dev/null)" != tree 
 fi
 
 # The remote's URL holds a token, so this folder never outlives the script.
-work=$(mktemp -d "$(realpath "${TMPDIR:-/tmp}")/share-source.XXXXXX")
+work=$(mktemp -d "$TMPDIR/share-source.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' HUP TERM
@@ -37,6 +38,17 @@ cd "$work"
 git var GIT_AUTHOR_IDENT >/dev/null
 git var GIT_COMMITTER_IDENT >/dev/null
 masked() { "$@" 2>&1 | sed -E 's#://[^@ ]*@#://***@#g'; }
+
+space=$(find_space "$space") || { echo "Nothing was shared." >&2; exit 1; }
+
+# Prints whether people can copy the source and see the button. Any other reply is a failure.
+sharing() {
+  $sf source availability --space "$space" --team "$team" "$@" --json |
+    jq -rs 'if length == 1 and (.[0].data | [.enabled, .remixButton] | map(type)) == ["boolean", "boolean"]
+      then .[0].data | if .enabled and .remixButton then "on" elif .enabled then "no button" else "off" end
+      else error("Unexpected source availability") end'
+}
+shared=$(sharing)
 
 $sf git origin --set-origin --space "$space" --team "$team" --json >/dev/null
 # This only saves source. The publish step owns what is live.
@@ -48,6 +60,13 @@ found=0
 masked git ls-remote --exit-code --heads origin main >/dev/null || found=$?
 if [ "$found" = 0 ]; then
   masked git fetch --quiet origin main
+  # Sharing opens a source's whole history, so the first time it may hold only this script's copies.
+  others=$(git log --format=%s FETCH_HEAD |
+    awk '!/^Copy .+ from spacefast\/examples@[0-9a-f]+$/ { others++ } END { print others + 0 }')
+  if [ "$shared" = off ] && [ "$others" != 0 ]; then
+    echo "$directory's Space already has other source history. Check it, then share it yourself." >&2
+    exit 1
+  fi
   git reset --quiet --soft FETCH_HEAD
 elif [ "$found" != 2 ]; then
   echo "Couldn't read the source of $space." >&2
@@ -61,9 +80,7 @@ if ! git diff --cached --quiet; then
 fi
 
 # Sharing is set once, by someone who may change access. After that this only reads it.
-shared=$($sf source availability --space "$space" --team "$team" --json)
-shown=$(jq -rs 'if length == 1 and (.[0].data | [.enabled, .remixButton] | map(type)) == ["boolean", "boolean"]
-  then .[0].data | .enabled and .remixButton else error("Unexpected source availability") end' <<<"$shared")
-if [ "$shown" != true ]; then
-  $sf source availability --space "$space" --team "$team" --enable --remix-button --json
+if [ "$shared" != on ] && [ "$(sharing --enable --remix-button)" != on ]; then
+  echo "The source is saved, but Remix isn't available for $directory." >&2
+  exit 1
 fi

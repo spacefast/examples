@@ -213,14 +213,15 @@ jobs:
           fi
 
           # Moves and deletions count too: they change the source that Remix copies.
-          slugs=$(git diff --name-only --no-renames "$BEFORE" "$GITHUB_SHA" \
+          slugs=$(git diff -z --name-only --no-renames "$BEFORE" "$GITHUB_SHA" | tr '\0' '\n' \
             | sed -n 's#^recipes/\([^/]*\)/site/.*#\1#p' | sort -u \
             | while read -r slug; do if [ -d "recipes/$slug/site" ]; then echo "$slug"; fi; done \
             | jq -R -s -c 'split("\n") | map(select(length > 0))')
           echo "slugs=$slugs" >> "$GITHUB_OUTPUT"
 
   publish-recipes:
-    needs: discover-recipes
+    # The catalog tests refuse two examples that name the same Space.
+    needs: [discover-recipes, manifest]
     if: needs.discover-recipes.outputs.slugs != '[]'
     runs-on: ubuntu-latest
     strategy:

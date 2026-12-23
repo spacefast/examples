@@ -26,8 +26,10 @@ clear of fixed controls and of anything at the very end of the page.
 
 Remix copies the source saved in the Space. The publishing workflow saves a
 recipe's committed `site/` folder before it publishes, so the two stay in step.
-If saving fails, the job fails and the site people see now stays up. This makes
-the folder public to copy, so check it for private files before you merge.
+If saving fails, the job fails and the site people see now stays up. A new
+recipe is published first, because it has no Space yet, so its site can be live
+without the button until the job passes. Saving makes the folder public to copy,
+so check it for private files before you merge.
 
 Examples outside `recipes/` aren't published by the workflow. After one
 changes, commit it and save its source yourself. The script commits a copy, so

@@ -117,19 +117,25 @@ describe("example READMEs", () => {
 
 describe("saving an example's source", () => {
   // Stands in for the CLI and for the Space's git remote, so nothing leaves this machine.
-  function fixture({ remote, availability, checkout = root, identity = true, lookup, publish = 0 } = {}) {
+  function fixture({ remote, availability, checkout = root, identity = true, lookup, renamed, enabled, history, publish = 0 } = {}) {
     const base = mkdtempSync(path.join(tmpdir(), "share-source-"));
     const [bare, temp, log, sf] = ["space.git", "temp", "calls", "sf"].map((name) => path.join(base, name));
     mkdirSync(temp);
     writeFileSync(log, "");
     Bun.spawnSync(["git", "init", "--quiet", "--bare", "--initial-branch=main", bare]);
+    if (history) {
+      const commits = history.map((subject) => `commit refs/heads/main\ncommitter t <t@example.com> 0 +0000\ndata ${subject.length}\n${subject}\n`);
+      Bun.spawnSync(["git", "-C", bare, "fast-import", "--quiet"], { stdin: Buffer.from(commits.join("\n")) });
+    }
     writeFileSync(sf, `#!/usr/bin/env bash
 echo "$*" >> "${log}"
 case "$*" in
-  "spaces inspect"*) if [ -n '${lookup ?? ""}' ]; then echo '${lookup ?? ""}' >&2; exit 20; fi ;;
+  "spaces inspect"*)
+    if [ -n '${lookup ?? ""}' ] && ! grep -q '^publish ' "${log}"; then echo '${lookup ?? ""}' >&2; exit 20; fi
+    echo '{"data":{"space":{"id":"spc_'"$4"'","slug":"'"${renamed ?? "$4"}"'","teamSlug":"spacefast-examples"}}}' ;;
   "publish "*) exit ${publish} ;;
   "git origin"*) git remote add origin "${remote ?? bare}" ;;
-  *--enable*) echo '{"data":{"enabled":true,"remixButton":true}}' ;;
+  *--enable*) echo '${enabled ?? '{"data":{"enabled":true,"remixButton":true}}'}' ;;
   "source availability"*) echo '${availability ?? '{"data":{"enabled":false,"remixButton":false}}'}' ;;
 esac
 `);
@@ -166,7 +172,7 @@ esac
     expect(space.run("recipes/dashboard/site")).toBe(0);
     expect(space.files()).toBe(space.expected("recipes/dashboard/site"));
     expect(space.commits()).toBe("1");
-    expect(space.calls()).toContain("--space brightside-growth-dashboard ");
+    expect(space.calls()).toContain("git origin --set-origin --space spc_brightside-growth-dashboard ");
     expect(space.calls()).toContain("--enable --remix-button");
     expect(space.leftovers()).toEqual([]);
   });
@@ -184,7 +190,7 @@ esac
     expect(existsSync(missing)).toBe(false);
     const unreachable = fixture({ remote: missing });
     expect(unreachable.run("coffee-flight")).not.toBe(0);
-    expect(unreachable.calls()).not.toContain("source availability");
+    expect(unreachable.calls()).not.toContain("--enable");
     expect(unreachable.leftovers()).toEqual([]);
 
     const off = '{"data":{"enabled":false,"remixButton":false}}';
@@ -204,6 +210,46 @@ esac
     expect(space.leftovers()).toEqual([]);
   });
 
+  test("changes nothing when the name now belongs to a renamed Space", () => {
+    const space = fixture({ renamed: "someone-else" });
+    expect(space.run("coffee-flight")).not.toBe(0);
+    expect(space.calls().trim().split("\n")).toEqual([expect.stringMatching(/^spaces inspect /)]);
+    const recipe = fixture({ renamed: "someone-else" });
+    expect(recipe.publish("arcade", "site")).not.toBe(0);
+    expect(recipe.calls().trim().split("\n")).toEqual([expect.stringMatching(/^spaces inspect /)]);
+  });
+
+  test("fails when Spacefast saves the setting but Remix still isn't available", () => {
+    for (const enabled of ['{"data":{"enabled":true,"remixButton":false}}', '{"data":{"enabled":true}}', " "]) {
+      const space = fixture({ enabled });
+      expect(space.publish("arcade", "site"), enabled).not.toBe(0);
+      expect(space.calls(), enabled).toContain("--enable --remix-button");
+      expect(space.calls(), enabled).not.toContain("publish ");
+    }
+    const on = '{"data":{"enabled":true,"remixButton":true}}';
+    const already = fixture({ availability: on, enabled: "{}" });
+    expect(already.run("coffee-flight")).toBe(0);
+    expect(already.calls()).not.toContain("--enable");
+  });
+
+  test("won't open history it didn't write, but picks up its own unfinished copy", () => {
+    const copy = "Copy coffee-flight from spacefast/examples@0123abc";
+    // One old commit under many copies, and more commits than a pipe holds.
+    for (const history of [["Add the client's draft", copy], Array(5000).fill("Add the client's draft")]) {
+      const other = fixture({ history });
+      expect(other.run("coffee-flight")).not.toBe(0);
+      expect(other.commits()).toBe(String(history.length));
+      expect(other.calls()).not.toContain("--enable");
+    }
+
+    const unfinished = fixture({ history: [copy] });
+    expect(unfinished.run("coffee-flight")).toBe(0);
+    expect(unfinished.commits()).toBe("2");
+
+    const shared = fixture({ history: ["Edited in the dashboard"], availability: '{"data":{"enabled":true,"remixButton":true}}' });
+    expect(shared.run("coffee-flight")).toBe(0);
+  });
+
   test("takes the Space from the commit it copies, not from local edits", () => {
     const checkout = mkdtempSync(path.join(tmpdir(), "share-checkout-"));
     const write = (file, text) => {
@@ -211,6 +257,7 @@ esac
       writeFileSync(path.join(checkout, file), text);
     };
     write("scripts/share-source.sh", readFileSync(path.join(root, "scripts/share-source.sh"), "utf8"));
+    write("scripts/find-space.sh", readFileSync(path.join(root, "scripts/find-space.sh"), "utf8"));
     write("recipes/one/meta.json", '{"slug":"one"}');
     write("recipes/one/site/index.html", "one");
     write("spaces.json", '{"":"everything"}');
@@ -220,8 +267,8 @@ esac
 
     const space = fixture({ checkout });
     expect(space.run("recipes/one/site")).toBe(0);
-    expect(space.calls()).toContain("--space one ");
-    expect(space.calls()).not.toContain("--space two ");
+    expect(space.calls()).toContain("--space spc_one ");
+    expect(space.calls()).not.toContain("two");
 
     const everything = fixture({ checkout });
     expect(everything.run("")).not.toBe(0);
@@ -230,7 +277,7 @@ esac
 
   const order = (space) =>
     space.calls().trim().split("\n").map((call) => call.split(" ").slice(0, 2).join(" "));
-  const sharing = ["git origin", "git update", "source availability", "source availability"];
+  const sharing = ["spaces inspect", "source availability", "git origin", "git update", "source availability"];
 
   test("shares a recipe's source before publishing it to the same Space", () => {
     const space = fixture();
@@ -238,7 +285,7 @@ esac
     expect(order(space)).toEqual(["spaces inspect", ...sharing, "publish site"]);
     expect(space.files()).toBe(space.expected("recipes/dashboard/site"));
     for (const call of space.calls().trim().split("\n")) {
-      expect(call).toContain("--space brightside-growth-dashboard");
+      expect(call).toMatch(/--space (spc_)?brightside-growth-dashboard( |$)/);
     }
     expect(space.calls()).toContain("--git-repository spacefast/examples --git-branch master --git-commit abc123");
   });
@@ -275,6 +322,15 @@ esac
   test("fails when publishing fails", () => {
     expect(fixture({ publish: 1 }).publish("arcade", "site")).not.toBe(0);
   });
+});
+
+test("every example has a Space of its own", async () => {
+  const spaces = Object.values(await Bun.file(path.join(root, "spaces.json")).json());
+  for (const slug of readdirSync(path.join(root, "recipes"))) {
+    const meta = Bun.file(path.join(root, "recipes", slug, "meta.json"));
+    if (await meta.exists()) spaces.push((await meta.json()).publish_slug ?? slug);
+  }
+  expect(spaces.toSorted()).toEqual([...new Set(spaces)].toSorted());
 });
 
 describe("publishing workflow", () => {
@@ -318,6 +374,7 @@ describe("publishing workflow", () => {
     expect(released(({ write }) => write("recipes/one/site/index.html", "new"))).toEqual({ slugs: ["one"], feed: false });
     expect(released(({ git }) => git("mv", "recipes/one/site/index.html", "recipes/one/site/home.html")).slugs).toEqual(["one"]);
     expect(released(({ git }) => git("rm", "-r", "--quiet", "recipes/one")).slugs).toEqual([]);
+    expect(released(({ write }) => write("recipes/two/site/café menu.png", "new")).slugs).toEqual(["two"]);
     expect(released(({ write }) => write("README.md", "new")).slugs).toEqual([]);
   });
 

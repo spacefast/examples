@@ -117,7 +117,7 @@ describe("example READMEs", () => {
 
 describe("saving an example's source", () => {
   // Stands in for the CLI and for the Space's git remote, so nothing leaves this machine.
-  function fixture({ remote, availability, checkout = root, identity = true, lookup, renamed, moved, enabled, enableExit = 0, history, ref = "refs/heads/main", drafts, publish = 0 } = {}) {
+  function fixture({ remote, availability, checkout = root, identity = true, lookup, renamed, moved, enabled, enableExit = 0, history, ref = "refs/heads/main", drafts, meanwhile = ":", broken, receipt, publish = 0 } = {}) {
     const base = mkdtempSync(path.join(tmpdir(), "share-source-"));
     const [bare, temp, log, sf] = ["space.git", "temp", "calls", "sf"].map((name) => path.join(base, name));
     mkdirSync(temp);
@@ -142,13 +142,22 @@ case "$*" in
     echo '{"data":{"id":"'"$id"'","slug":"${renamed ?? `'"$slug"'`}","teamSlug":"spacefast-examples"}}' ;;
   "api GET "*"/source/branches"*) echo '{"data":{"branches":${drafts === "branch" ? '[{"name":"idea"}]' : "[]"}}}' ;;
   "api GET "*"/source/workspaces"*) echo '{"data":{"workspaces":${drafts === "workspace" ? '[{"id":"wks_1"}]' : "[]"}}}' ;;
-  "publish "*) echo '{"data":{"space":{"id":"spc_arcade"}}}'; exit ${publish} ;;
+  "git update"*) ${meanwhile.replaceAll("SPACE", bare)} ;;
+  "publish "*) echo '${receipt ?? '{"data":{"space":{"id":"spc_arcade"}}}'}'; exit ${publish} ;;
   "git origin"*) git remote add origin "${remote ?? bare}" ;;
   *--enable*) echo '${enabled ?? '{"data":{"enabled":true,"remixButton":true}}'}'; exit ${enableExit} ;;
   "source availability"*) echo '${availability ?? '{"data":{"enabled":false,"remixButton":false}}'}' ;;
 esac
 `);
     chmodSync(sf, 0o755);
+    // A Git that works until it's asked for `broken`.
+    const bin = path.join(base, "bin");
+    mkdirSync(bin);
+    writeFileSync(path.join(bin, "git"), `#!/usr/bin/env bash
+if [ -n '${broken ?? ""}' ] && [[ "$*" == *'${broken ?? ""}'* ]]; then exit 1; fi
+exec "${Bun.which("git")}" "$@"
+`);
+    chmodSync(path.join(bin, "git"), 0o755);
     const person = { GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@example.com", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@example.com" };
     const git = (cwd, ...args) => Bun.spawnSync(["git", "-C", cwd, ...args]).stdout.toString().trim();
     const script = (name, ...args) =>
@@ -161,11 +170,12 @@ esac
             GITHUB_SHA: "abc123",
             ...(identity ? person : { ...Object.fromEntries(Object.keys(person).map((key) => [key, undefined])), GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: "user.useConfigOnly", GIT_CONFIG_VALUE_0: "true" }),
             SF_BIN: sf,
+            PATH: `${bin}:${process.env.PATH}`,
             TMPDIR: "temp",
           },
         }).exitCode;
     return {
-      run: (directory) => script("share-source.sh", directory),
+      run: (...args) => script("share-source.sh", ...args),
       publish: (slug, built) => script("publish-recipe.sh", slug, built),
       calls: () => readFileSync(log, "utf8"),
       answer: (from, to) => {
@@ -266,6 +276,10 @@ esac
       "only a tag": { history: [copy], ref: "refs/tags/v1" },
       "a short-lived branch": { drafts: "branch" },
       "a source workspace": { drafts: "workspace" },
+      "history Git can't list": { history: [copy], broken: "rev-list" },
+      "a message Git can't read": { history: [copy], broken: "log -1" },
+      "files Git can't read": { history: [copy], broken: "^{tree}" },
+      "a public copy Git can't read": { history: [copy], broken: ":coffee-flight" },
     };
     // The same setup shares a true copy, so each refusal below is for its own reason.
     expect(fixture({ history: [copy, copy] }).run("coffee-flight")).toBe(0);
@@ -276,6 +290,28 @@ esac
       expect(space.calls(), name).not.toContain("git update");
       expect(space.leftovers(), name).toEqual([]);
     }
+  });
+
+  test("won't share what someone adds while it runs", () => {
+    const git = "git -C SPACE -c user.name=t -c user.email=t@example.com";
+    const add = `$(${git} commit-tree $(${git} mktree </dev/null) -m Draft)`;
+    for (const ref of ["refs/heads/main", "refs/heads/idea", "refs/tags/v1"]) {
+      const space = fixture({ meanwhile: `${git} update-ref ${ref} ${add}` });
+      expect(space.run("coffee-flight"), ref).not.toBe(0);
+      expect(space.calls(), ref).toContain("git update");
+      expect(space.calls(), ref).not.toContain("--enable");
+    }
+  });
+
+  test("stops when a new Space's receipt doesn't name it", () => {
+    for (const receipt of ["", "not JSON", "{}", '{"data":{"space":{"id":""}}}', '{"data":{"space":{"id":"spc_other"}}}']) {
+      const space = fixture({ receipt, lookup: '{"error":{"code":"not_found","status":404}}' });
+      expect(space.publish("arcade", "site"), receipt).not.toBe(0);
+      expect(space.calls(), receipt).not.toContain("git origin");
+    }
+    const space = fixture();
+    expect(space.run("coffee-flight", "")).not.toBe(0);
+    expect(space.calls()).not.toContain("git origin");
   });
 
   test("finishes sharing after the first try saved the source but couldn't share it", () => {
@@ -321,7 +357,7 @@ esac
   const order = (space) =>
     space.calls().trim().split("\n").map((call) => (call.includes("/resolve") ? "look up" : call.split(" ").slice(0, 2).join(" ")));
   const checks = ["api GET", "api GET", "api GET"];
-  const sharing = ["look up", "source availability", "git origin", ...checks, "git update", "source availability"];
+  const sharing = ["look up", "source availability", "git origin", ...checks, "git update", ...checks, "source availability"];
 
   test("shares a recipe's source before publishing it to the same Space", () => {
     const space = fixture();

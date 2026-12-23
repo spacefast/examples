@@ -80,6 +80,25 @@ items.sort((left, right) => left.order - right.order || left.slug.localeCompare(
 await rm(outputRoot, { recursive: true, force: true });
 await mkdir(outputRoot, { recursive: true });
 await Bun.write(path.join(outputRoot, "manifest.json"), `${JSON.stringify(items)}\n`);
+
+// What spacefast.com/remix/<space> can copy. The page leaves out any whose source isn't shared.
+const { entries } = await Bun.file(path.join(root, "catalog.json")).json();
+const about = new Map(entries.map((entry) => [entry.directory, entry]));
+const spaces = await Bun.file(path.join(root, "spaces.json")).json();
+const remixes = [
+  ...Object.entries(spaces).map(([directory, space]) => {
+    const { title, summary } = about.get(directory);
+    return { space, title, summary, liveUrl: `https://${space}.space.fast/`, repoUrl: `${repoUrl}/tree/master/${directory}` };
+  }),
+  ...items.map(({ publishSlug, title, slug, liveUrl, repoUrl }) => ({
+    space: publishSlug,
+    title,
+    summary: about.get(`recipes/${slug}/site`).summary,
+    liveUrl,
+    repoUrl,
+  })),
+].toSorted((left, right) => left.space.localeCompare(right.space));
+await Bun.write(path.join(outputRoot, "remix.json"), `${JSON.stringify(remixes)}\n`);
 await Bun.write(
   path.join(outputRoot, "index.html"),
   '<!doctype html><meta charset="utf-8"><title>Spacefast recipes data</title><a href="./manifest.json">manifest.json</a>\n',

@@ -238,6 +238,24 @@ describe("canonical recipe catalog", () => {
     }
   });
 
+  test("lists every example and recipe once by its Space, for the remix pages", async () => {
+    expect(manifestBuild.exitCode).toBe(0);
+    const remixes = await Bun.file(path.join(root, "dist/remix.json")).json();
+    const spaces = await Bun.file(path.join(root, "spaces.json")).json();
+    const recipes = await Bun.file(path.join(root, "dist/manifest.json")).json();
+    expect(remixes.map(({ space }) => space).toSorted()).toEqual(
+      [...Object.values(spaces), ...recipes.map(({ publishSlug }) => publishSlug)].toSorted(),
+    );
+    expect(new Set(remixes.map(({ space }) => space)).size).toBe(remixes.length);
+    expect(remixes).toContainEqual({
+      space: "signal-desk",
+      title: expect.any(String),
+      summary: expect.any(String),
+      liveUrl: "https://signal-desk.space.fast/",
+      repoUrl: "https://github.com/spacefast/examples/tree/master/nextjs",
+    });
+  });
+
   test("marks a recipe that needs a server runtime", async () => {
     expect(manifestBuild.exitCode).toBe(0);
     const manifest = await Bun.file(path.join(root, "dist/manifest.json")).json();

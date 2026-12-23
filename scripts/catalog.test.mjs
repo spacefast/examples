@@ -117,7 +117,7 @@ describe("example READMEs", () => {
 
 describe("saving an example's source", () => {
   // Stands in for the CLI and for the Space's git remote, so nothing leaves this machine.
-  function fixture({ remote, availability, checkout = root, identity = true, lookup, renamed, moved, enabled, enableExit = 0, history, ref = "refs/heads/main", drafts, meanwhile = ":", broken, receipt, publish = 0 } = {}) {
+  function fixture({ remote, availability, checkout = root, identity = true, lookup, renamed, moved, enabled, enableExit = 0, history, ref = "refs/heads/main", drafts, meanwhile = ":", beforeFetch, broken, receipt, publish = 0 } = {}) {
     const base = mkdtempSync(path.join(tmpdir(), "share-source-"));
     const [bare, temp, log, sf] = ["space.git", "temp", "calls", "sf"].map((name) => path.join(base, name));
     mkdirSync(temp);
@@ -125,6 +125,10 @@ describe("saving an example's source", () => {
     Bun.spawnSync(["git", "init", "--quiet", "--bare", "--initial-branch=main", bare]);
     const bareGit = (args) =>
       Bun.spawnSync(["git", "-C", bare, "-c", "user.name=t", "-c", "user.email=t@example.com", ...args], { stdin: "ignore" }).stdout.toString().trim();
+    // Adds a commit with no files to `ref`, on top of main when there is one.
+    const inBare = `${Bun.which("git")} -C ${bare} -c user.name=t -c user.email=t@example.com`;
+    const draft = (to) =>
+      `${inBare} update-ref ${to} $(${inBare} commit-tree $(${inBare} mktree </dev/null) $(${inBare} rev-parse -q --verify refs/heads/main | sed 's/^/-p /') -m Draft)`;
     // Each saved commit is a message and, for a true copy, the files it copied.
     let saved;
     for (const { message, files } of history ?? []) {
@@ -141,8 +145,8 @@ case "$*" in
     if [ -n '${moved ?? ""}' ] && [ "$(grep -c '/resolve' "${log}")" = 2 ]; then id='${moved ?? ""}'; fi
     echo '{"data":{"id":"'"$id"'","slug":"${renamed ?? `'"$slug"'`}","teamSlug":"spacefast-examples"}}' ;;
   "api GET "*"/source/branches"*) echo '{"data":{"branches":${drafts === "branch" ? '[{"name":"idea"}]' : "[]"}}}' ;;
-  "api GET "*"/source/workspaces"*) echo '{"data":{"workspaces":${drafts === "workspace" ? '[{"id":"wks_1"}]' : "[]"}}}' ;;
-  "git update"*) ${meanwhile.replaceAll("SPACE", bare)} ;;
+  "api GET "*"/source/workspaces"*) echo '{"data":{"workspaces":${drafts === "workspace" ? '[{"id":"wks_1"}]' : "[]"}}}'${drafts === "two replies" ? "'{}{\"data\":{\"workspaces\":[]}}'" : ""} ;;
+  "git update"*) ${meanwhile.startsWith("refs/") ? draft(meanwhile) : meanwhile} ;;
   "publish "*) echo '${receipt ?? '{"data":{"space":{"id":"spc_arcade"}}}'}'; exit ${publish} ;;
   "git origin"*) git remote add origin "${remote ?? bare}" ;;
   *--enable*) echo '${enabled ?? '{"data":{"enabled":true,"remixButton":true}}'}'; exit ${enableExit} ;;
@@ -154,6 +158,10 @@ esac
     const bin = path.join(base, "bin");
     mkdirSync(bin);
     writeFileSync(path.join(bin, "git"), `#!/usr/bin/env bash
+if [[ "$1" == fetch ]]; then
+  echo fetch >> "${log}.fetches"
+  if [ "$(wc -l < "${log}.fetches")" = '${beforeFetch ?? ""}' ]; then ${draft("refs/heads/main")}; fi
+fi
 if [ -n '${broken ?? ""}' ] && [[ "$*" == *'${broken ?? ""}'* ]]; then exit 1; fi
 exec "${Bun.which("git")}" "$@"
 `);
@@ -276,6 +284,7 @@ exec "${Bun.which("git")}" "$@"
       "only a tag": { history: [copy], ref: "refs/tags/v1" },
       "a short-lived branch": { drafts: "branch" },
       "a source workspace": { drafts: "workspace" },
+      "two replies in one": { drafts: "two replies" },
       "history Git can't list": { history: [copy], broken: "rev-list" },
       "a message Git can't read": { history: [copy], broken: "log -1" },
       "files Git can't read": { history: [copy], broken: "^{tree}" },
@@ -293,14 +302,31 @@ exec "${Bun.which("git")}" "$@"
   });
 
   test("won't share what someone adds while it runs", () => {
-    const git = "git -C SPACE -c user.name=t -c user.email=t@example.com";
-    const add = `$(${git} commit-tree $(${git} mktree </dev/null) -m Draft)`;
     for (const ref of ["refs/heads/main", "refs/heads/idea", "refs/tags/v1"]) {
-      const space = fixture({ meanwhile: `${git} update-ref ${ref} ${add}` });
+      const space = fixture({ meanwhile: ref });
       expect(space.run("coffee-flight"), ref).not.toBe(0);
       expect(space.calls(), ref).toContain("git update");
       expect(space.calls(), ref).not.toContain("--enable");
     }
+  });
+
+  test("checks the commit it fetched, not one listed before someone else's push", () => {
+    const head = Bun.spawnSync(["git", "-C", root, "rev-parse", "--short=7", "HEAD"]).stdout.toString().trim();
+    const history = [{ message: `Copy coffee-flight from spacefast/examples@${head}`, files: `${head}:coffee-flight` }];
+    for (const beforeFetch of [1, 2]) {
+      const space = fixture({ history, beforeFetch });
+      expect(space.run("coffee-flight"), `fetch ${beforeFetch}`).not.toBe(0);
+      expect(space.commits(), `fetch ${beforeFetch}`).toBe("2");
+      expect(space.calls(), `fetch ${beforeFetch}`).not.toContain("--enable");
+    }
+
+    // Once shared, a push that slips in is replaced by a new copy, or the run fails.
+    const on = '{"data":{"enabled":true,"remixButton":true}}';
+    const replaced = fixture({ history, availability: on, beforeFetch: 1 });
+    expect(replaced.run("coffee-flight")).toBe(0);
+    expect(replaced.files()).toBe(replaced.expected("coffee-flight"));
+    const late = fixture({ history, availability: on, meanwhile: "refs/heads/main" });
+    expect(late.run("coffee-flight")).not.toBe(0);
   });
 
   test("stops when a new Space's receipt doesn't name it", () => {

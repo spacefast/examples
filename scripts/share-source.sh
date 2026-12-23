@@ -60,16 +60,19 @@ shared=$(sharing)
 # hold only copies this script made of files that are already public here. Prints the last one.
 # Every step returns by itself, because errexit is off where this is called.
 only_copies() {
-  local list reply refs head commits commit message public saved
+  local list reply refs head fetched commits commit message public saved
   for list in "branches?connectionType=hosted&ephemeral=true" "workspaces?status=open" "workspaces?status=closed"; do
     reply=$($sf api GET "/v1/spaces/$space/source/$list" --json) || return 1
-    jq -e '(.data.branches // .data.workspaces) == []' <<<"$reply" >/dev/null || return 1
+    jq -es 'length == 1 and (.[0].data | .branches // .workspaces) == []' <<<"$reply" >/dev/null || return 1
   done
   refs=$(git ls-remote --refs origin 2>/dev/null) || return 1
   [ -n "$refs" ] || return 0
   [ "$(cut -f 2 <<<"$refs")" = refs/heads/main ] || return 1
   head=$(cut -f 1 <<<"$refs") || return 1
   masked git fetch --quiet origin main >&2 || return 1
+  # Someone may have pushed since the list above. Then this isn't the commit to check.
+  fetched=$(git rev-parse --verify --quiet FETCH_HEAD) || return 1
+  [ "$fetched" = "$head" ] || return 1
   commits=$(git rev-list "$head") || return 1
   [ -n "$commits" ] || return 1
   for commit in $commits; do
@@ -81,6 +84,15 @@ only_copies() {
   done
   echo "$head"
 }
+# Prints the commit main is on now, or nothing when there is no main.
+saved_main() {
+  local refs
+  refs=$(git ls-remote origin refs/heads/main 2>/dev/null) || {
+    echo "Couldn't read the source of $space." >&2
+    return 1
+  }
+  cut -f 1 <<<"$refs"
+}
 refuse() {
   echo "$directory's Space may hold source that isn't public yet. Check it, then share it yourself." >&2
   exit 1
@@ -90,12 +102,11 @@ $sf git origin --set-origin --space "$space" --team "$team" --json >/dev/null
 if [ "$shared" = off ]; then
   head=$(only_copies) || refuse
 else
-  refs=$(git ls-remote --heads origin refs/heads/main 2>/dev/null) || {
-    echo "Couldn't read the source of $space." >&2
-    exit 1
-  }
-  head=$(cut -f 1 <<<"$refs")
-  if [ -n "$head" ]; then masked git fetch --quiet origin main; fi
+  head=$(saved_main)
+  if [ -n "$head" ]; then
+    masked git fetch --quiet origin main
+    head=$(git rev-parse --verify FETCH_HEAD)
+  fi
 fi
 # This only saves source. The publish step owns what is live.
 $sf git update --space "$space" --team "$team" --connection-type hosted \
@@ -115,6 +126,12 @@ fi
 if [ "$shared" = off ]; then
   checked=$(only_copies) || refuse
   [ "$checked" = "$head" ] || refuse
+else
+  checked=$(saved_main)
+  if [ "$checked" != "$head" ]; then
+    echo "The source of $directory changed while it was being saved. Run this again." >&2
+    exit 1
+  fi
 fi
 # Sharing is set once, by someone who may change access. After that this only reads it.
 if [ "$shared" != on ]; then

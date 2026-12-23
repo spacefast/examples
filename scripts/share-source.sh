@@ -39,7 +39,13 @@ git var GIT_AUTHOR_IDENT >/dev/null
 git var GIT_COMMITTER_IDENT >/dev/null
 masked() { "$@" 2>&1 | sed -E 's#://[^@ ]*@#://***@#g'; }
 
-space=$(find_space "$space") || { echo "Nothing was shared." >&2; exit 1; }
+id=$(find_space "$space") || { echo "Nothing was shared." >&2; exit 1; }
+# The publishing script passes the Space it's publishing, so both change the same one.
+if [ "$id" != "${2:-$id}" ]; then
+  echo "$space is no longer the Space being published. Nothing was shared." >&2
+  exit 1
+fi
+space=$id
 
 # Prints whether people can copy the source and see the button. Any other reply is a failure.
 sharing() {
@@ -50,7 +56,30 @@ sharing() {
 }
 shared=$(sharing)
 
+# Sharing opens everything in a source, drafts and tags included. Until it's shared, it may
+# hold only copies this script made of files that are already public here.
+only_copies() {
+  local list reply refs commit
+  for list in "branches?connectionType=hosted&ephemeral=true" "workspaces?status=open" "workspaces?status=closed"; do
+    reply=$($sf api GET "/v1/spaces/$space/source/$list" --json) || return 1
+    jq -e '(.data.branches // .data.workspaces) == []' <<<"$reply" >/dev/null || return 1
+  done
+  refs=$(git ls-remote --refs origin 2>/dev/null) || return 1
+  [ -n "$refs" ] || return 0
+  [ "$(cut -f 2 <<<"$refs")" = refs/heads/main ] || return 1
+  masked git fetch --quiet origin main || return 1
+  for commit in $(git rev-list FETCH_HEAD); do
+    [[ $(git log -1 --format=%B "$commit") =~ ^"Copy $directory from spacefast/examples@"([0-9a-f]{7,40})$ ]] || return 1
+    [ "$(git -C "$root" rev-parse --verify --quiet "${BASH_REMATCH[1]}:$directory")" = \
+      "$(git rev-parse "$commit^{tree}")" ] || return 1
+  done
+}
+
 $sf git origin --set-origin --space "$space" --team "$team" --json >/dev/null
+if [ "$shared" = off ] && ! only_copies; then
+  echo "$directory's Space may hold source that isn't public yet. Check it, then share it yourself." >&2
+  exit 1
+fi
 # This only saves source. The publish step owns what is live.
 $sf git update --space "$space" --team "$team" --connection-type hosted \
   --no-auto-deploy-production --no-auto-deploy-previews --json >/dev/null
@@ -60,13 +89,6 @@ found=0
 masked git ls-remote --exit-code --heads origin main >/dev/null || found=$?
 if [ "$found" = 0 ]; then
   masked git fetch --quiet origin main
-  # Sharing opens a source's whole history, so the first time it may hold only this script's copies.
-  others=$(git log --format=%s FETCH_HEAD |
-    awk '!/^Copy .+ from spacefast\/examples@[0-9a-f]+$/ { others++ } END { print others + 0 }')
-  if [ "$shared" = off ] && [ "$others" != 0 ]; then
-    echo "$directory's Space already has other source history. Check it, then share it yourself." >&2
-    exit 1
-  fi
   git reset --quiet --soft FETCH_HEAD
 elif [ "$found" != 2 ]; then
   echo "Couldn't read the source of $space." >&2
@@ -80,7 +102,10 @@ if ! git diff --cached --quiet; then
 fi
 
 # Sharing is set once, by someone who may change access. After that this only reads it.
-if [ "$shared" != on ] && [ "$(sharing --enable --remix-button)" != on ]; then
+if [ "$shared" != on ]; then
+  shared=$(sharing --enable --remix-button)
+fi
+if [ "$shared" != on ]; then
   echo "The source is saved, but Remix isn't available for $directory." >&2
   exit 1
 fi

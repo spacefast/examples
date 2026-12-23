@@ -9,10 +9,10 @@ export TMPDIR
 find_space() {
   local errors reply status=0
   errors=$(mktemp)
-  reply=$($sf spaces inspect --space "$1" --team "$team" --json 2>"$errors") || status=$?
+  reply=$($sf api GET "/v1/spaces/resolve?ref=$1&teamRef=$team" --json 2>"$errors") || status=$?
   if [ "$status" = 0 ]; then
     jq -er --arg slug "$1" --arg team "$team" \
-      '.data.space | select(.slug == $slug and .teamSlug == $team) | .id' <<<"$reply" || {
+      '.data | select(.slug == $slug and .teamSlug == $team) | .id' <<<"$reply" || {
       echo "$1 isn't the current name of a Space in $team." >&2
       status=1
     }

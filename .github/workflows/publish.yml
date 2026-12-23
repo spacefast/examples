@@ -129,7 +129,15 @@ jobs:
           npm ci
           npm test
 
+  catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun test scripts/catalog.test.mjs
+
   manifest:
+    needs: catalog
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -137,7 +145,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
-      - run: bun test scripts/catalog.test.mjs
+      - run: bun scripts/build-manifest.mjs
       - uses: actions/configure-pages@v5
         if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v3
@@ -221,7 +229,7 @@ jobs:
 
   publish-recipes:
     # The catalog tests refuse two examples that name the same Space.
-    needs: [discover-recipes, manifest]
+    needs: [discover-recipes, catalog]
     if: needs.discover-recipes.outputs.slugs != '[]'
     runs-on: ubuntu-latest
     strategy:
@@ -231,6 +239,9 @@ jobs:
         slug: ${{ fromJson(needs.discover-recipes.outputs.slugs) }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Sharing compares a saved source with the commit it was copied from.
+          fetch-depth: 0
       - uses: oven-sh/setup-bun@v2
       - uses: actions/setup-node@v4
         with:

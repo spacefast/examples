@@ -24,15 +24,19 @@ Every example shows the Space's own **Remix** button, so pages don't draw one.
 The button floats over the bottom left corner. Keep 172 by 64 pixels there
 clear of fixed controls and of anything at the very end of the page.
 
-Remix copies the source saved in the Space, and publishing doesn't save it.
-After an example changes, commit it and save its source again. The script commits a copy, so Git needs a name and email.
+Remix copies the source saved in the Space. The publishing workflow saves a
+recipe's committed `site/` folder before it publishes, so the two stay in step.
+If saving fails, the job fails and the site people see now stays up. This makes
+the folder public to copy, so check it for private files before you merge.
+
+Examples outside `recipes/` aren't published by the workflow. After one
+changes, commit it and save its source yourself. The script commits a copy, so
+Git needs a name and email.
 
 ```sh
-scripts/share-source.sh recipes/arcade/site
 scripts/share-source.sh coffee-flight
 ```
 
-The first run makes that folder public to copy, so check it for private files.
 [`spaces.json`](../spaces.json) lists the Space for each example outside `recipes/`.
 The sync command below writes the links at the top of every README.
 
@@ -74,8 +78,8 @@ npx --prefix volunteer-roster/test playwright install chromium
 node scripts/check-recipe-forms.mjs garden
 ```
 
-On `master`, changes to prompts, metadata or the feed generator publish the
-manifest. Changes under a recipe’s `site/` publish that site. A push that
+On `master`, changes to prompts, metadata, `catalog.json`, `spaces.json` or the
+feed generator publish the manifest. Changes under a recipe’s `site/` publish that site. A push that
 also changes the publishing workflow skips both releases. Use a manual run
 after reviewing the changes. A manual run publishes the feed and either
 the selected site or every site if the slug is empty.

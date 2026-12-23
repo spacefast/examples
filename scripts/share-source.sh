@@ -41,7 +41,7 @@ masked() { "$@" 2>&1 | sed -E 's#://[^@ ]*@#://***@#g'; }
 
 id=$(find_space "$space") || { echo "Nothing was shared." >&2; exit 1; }
 # The publishing script passes the Space it's publishing, so both change the same one.
-if [ "$id" != "${2:-$id}" ]; then
+if [ $# -gt 1 ] && [ "$id" != "$2" ]; then
   echo "$space is no longer the Space being published. Nothing was shared." >&2
   exit 1
 fi
@@ -57,9 +57,10 @@ sharing() {
 shared=$(sharing)
 
 # Sharing opens everything in a source, drafts and tags included. Until it's shared, it may
-# hold only copies this script made of files that are already public here.
+# hold only copies this script made of files that are already public here. Prints the last one.
+# Every step returns by itself, because errexit is off where this is called.
 only_copies() {
-  local list reply refs commit
+  local list reply refs head commits commit message public saved
   for list in "branches?connectionType=hosted&ephemeral=true" "workspaces?status=open" "workspaces?status=closed"; do
     reply=$($sf api GET "/v1/spaces/$space/source/$list" --json) || return 1
     jq -e '(.data.branches // .data.workspaces) == []' <<<"$reply" >/dev/null || return 1
@@ -67,40 +68,54 @@ only_copies() {
   refs=$(git ls-remote --refs origin 2>/dev/null) || return 1
   [ -n "$refs" ] || return 0
   [ "$(cut -f 2 <<<"$refs")" = refs/heads/main ] || return 1
-  masked git fetch --quiet origin main || return 1
-  for commit in $(git rev-list FETCH_HEAD); do
-    [[ $(git log -1 --format=%B "$commit") =~ ^"Copy $directory from spacefast/examples@"([0-9a-f]{7,40})$ ]] || return 1
-    [ "$(git -C "$root" rev-parse --verify --quiet "${BASH_REMATCH[1]}:$directory")" = \
-      "$(git rev-parse "$commit^{tree}")" ] || return 1
+  head=$(cut -f 1 <<<"$refs") || return 1
+  masked git fetch --quiet origin main >&2 || return 1
+  commits=$(git rev-list "$head") || return 1
+  [ -n "$commits" ] || return 1
+  for commit in $commits; do
+    message=$(git log -1 --format=%B "$commit") || return 1
+    [[ $message =~ ^"Copy $directory from spacefast/examples@"([0-9a-f]{7,40})$ ]] || return 1
+    public=$(git -C "$root" rev-parse --verify --quiet "${BASH_REMATCH[1]}:$directory") || return 1
+    saved=$(git rev-parse --verify --quiet "$commit^{tree}") || return 1
+    [ -n "$saved" ] && [ "$saved" = "$public" ] || return 1
   done
+  echo "$head"
+}
+refuse() {
+  echo "$directory's Space may hold source that isn't public yet. Check it, then share it yourself." >&2
+  exit 1
 }
 
 $sf git origin --set-origin --space "$space" --team "$team" --json >/dev/null
-if [ "$shared" = off ] && ! only_copies; then
-  echo "$directory's Space may hold source that isn't public yet. Check it, then share it yourself." >&2
-  exit 1
+if [ "$shared" = off ]; then
+  head=$(only_copies) || refuse
+else
+  refs=$(git ls-remote --heads origin refs/heads/main 2>/dev/null) || {
+    echo "Couldn't read the source of $space." >&2
+    exit 1
+  }
+  head=$(cut -f 1 <<<"$refs")
+  if [ -n "$head" ]; then masked git fetch --quiet origin main; fi
 fi
 # This only saves source. The publish step owns what is live.
 $sf git update --space "$space" --team "$team" --connection-type hosted \
   --no-auto-deploy-production --no-auto-deploy-previews --json >/dev/null
 
-# ls-remote exits with 2 when the Space has no source yet. Anything else is a real failure.
-found=0
-masked git ls-remote --exit-code --heads origin main >/dev/null || found=$?
-if [ "$found" = 0 ]; then
-  masked git fetch --quiet origin main
-  git reset --quiet --soft FETCH_HEAD
-elif [ "$found" != 2 ]; then
-  echo "Couldn't read the source of $space." >&2
-  exit "$found"
-fi
+# Builds on the commit checked above. If main has moved since, the push is refused.
+if [ -n "$head" ]; then git reset --quiet --soft "$head"; fi
 git -C "$root" archive "$revision:$directory" | tar -x
 git add --all --force
 if ! git diff --cached --quiet; then
   git commit --quiet -m "Copy $directory from spacefast/examples@${revision:0:7}"
   masked git push --quiet origin main
+  head=$(git rev-parse HEAD)
 fi
 
+# Checked again, because someone may have added to the source in the meantime.
+if [ "$shared" = off ]; then
+  checked=$(only_copies) || refuse
+  [ "$checked" = "$head" ] || refuse
+fi
 # Sharing is set once, by someone who may change access. After that this only reads it.
 if [ "$shared" != on ]; then
   shared=$(sharing --enable --remix-button)

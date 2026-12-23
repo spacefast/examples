@@ -47,7 +47,8 @@ elif [ "$found" = 4 ]; then
   # A new recipe has no Space to hold its source until it's published.
   receipt=$(publish --slug "$space")
   printf '%s\n' "$receipt"
-  share "$(jq -er .data.space.id <<<"$receipt")"
+  id=$(jq -ers 'if length == 1 then .[0].data.space.id | strings | select(. != "") else empty end' <<<"$receipt")
+  share "$id"
 else
   echo "Nothing was published." >&2
   exit 1

@@ -117,7 +117,7 @@ describe("example READMEs", () => {
 
 describe("saving an example's source", () => {
   // Stands in for the CLI and for the Space's git remote, so nothing leaves this machine.
-  function fixture({ remote, availability, checkout = root, identity = true } = {}) {
+  function fixture({ remote, availability, checkout = root, identity = true, lookup, publish = 0 } = {}) {
     const base = mkdtempSync(path.join(tmpdir(), "share-source-"));
     const [bare, temp, log, sf] = ["space.git", "temp", "calls", "sf"].map((name) => path.join(base, name));
     mkdirSync(temp);
@@ -126,6 +126,8 @@ describe("saving an example's source", () => {
     writeFileSync(sf, `#!/usr/bin/env bash
 echo "$*" >> "${log}"
 case "$*" in
+  "spaces inspect"*) if [ -n '${lookup ?? ""}' ]; then echo '${lookup ?? ""}' >&2; exit 20; fi ;;
+  "publish "*) exit ${publish} ;;
   "git origin"*) git remote add origin "${remote ?? bare}" ;;
   *--enable*) echo '{"data":{"enabled":true,"remixButton":true}}' ;;
   "source availability"*) echo '${availability ?? '{"data":{"enabled":false,"remixButton":false}}'}' ;;
@@ -134,17 +136,22 @@ esac
     chmodSync(sf, 0o755);
     const person = { GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@example.com", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@example.com" };
     const git = (cwd, ...args) => Bun.spawnSync(["git", "-C", cwd, ...args]).stdout.toString().trim();
-    return {
-      run: (directory) =>
-        Bun.spawnSync(["bash", path.join(checkout, "scripts/share-source.sh"), directory], {
+    const script = (name, ...args) =>
+        Bun.spawnSync(["bash", path.join(checkout, "scripts", name), ...args], {
           cwd: base,
           env: {
             ...process.env,
+            GITHUB_REPOSITORY: "spacefast/examples",
+            GITHUB_REF_NAME: "master",
+            GITHUB_SHA: "abc123",
             ...(identity ? person : { ...Object.fromEntries(Object.keys(person).map((key) => [key, undefined])), GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: "user.useConfigOnly", GIT_CONFIG_VALUE_0: "true" }),
             SF_BIN: sf,
             TMPDIR: "temp",
           },
-        }).exitCode,
+        }).exitCode;
+    return {
+      run: (directory) => script("share-source.sh", directory),
+      publish: (slug, built) => script("publish-recipe.sh", slug, built),
       calls: () => readFileSync(log, "utf8"),
       leftovers: () => readdirSync(temp),
       files: () => git(bare, "ls-tree", "-r", "main"),
@@ -219,6 +226,113 @@ esac
     const everything = fixture({ checkout });
     expect(everything.run("")).not.toBe(0);
     expect(everything.calls()).toBe("");
+  });
+
+  const order = (space) =>
+    space.calls().trim().split("\n").map((call) => call.split(" ").slice(0, 2).join(" "));
+  const sharing = ["git origin", "git update", "source availability", "source availability"];
+
+  test("shares a recipe's source before publishing it to the same Space", () => {
+    const space = fixture();
+    expect(space.publish("dashboard", "site")).toBe(0);
+    expect(order(space)).toEqual(["spaces inspect", ...sharing, "publish site"]);
+    expect(space.files()).toBe(space.expected("recipes/dashboard/site"));
+    for (const call of space.calls().trim().split("\n")) {
+      expect(call).toContain("--space brightside-growth-dashboard");
+    }
+    expect(space.calls()).toContain("--git-repository spacefast/examples --git-branch master --git-commit abc123");
+  });
+
+  test("leaves the live site alone when its source can't be shared", () => {
+    for (const broken of [{ remote: path.join(tmpdir(), "no-such-space.git") }, { availability: "{}" }, { identity: false }]) {
+      const space = fixture(broken);
+      expect(space.publish("arcade", "site")).not.toBe(0);
+      expect(space.calls()).not.toContain("publish ");
+    }
+  });
+
+  test("publishes a new recipe first, because it has no Space to hold its source", () => {
+    const space = fixture({ lookup: '{"error":{"code":"not_found","status":404}}' });
+    expect(space.publish("arcade", "site")).toBe(0);
+    expect(order(space)).toEqual(["spaces inspect", "publish site", ...sharing]);
+    expect(space.calls()).toContain("--slug arcade");
+  });
+
+  test("fails without changing anything when the Space can't be looked up", () => {
+    const lookups = ['{"error":{"code":"forbidden","status":403}}', "connection refused"];
+    for (const lookup of lookups) {
+      const space = fixture({ lookup });
+      expect(space.publish("arcade", "site"), lookup).not.toBe(0);
+      expect(order(space), lookup).toEqual(["spaces inspect"]);
+    }
+    for (const [slug, built] of [["", "site"], ["../arcade", "site"], ["nope", "site"], ["arcade", ""], ["arcade", "nope"]]) {
+      const space = fixture();
+      expect(space.publish(slug, built), `${slug} ${built}`).not.toBe(0);
+      expect(space.calls()).toBe("");
+    }
+  });
+
+  test("fails when publishing fails", () => {
+    expect(fixture({ publish: 1 }).publish("arcade", "site")).not.toBe(0);
+  });
+});
+
+describe("publishing workflow", () => {
+  const workflow = Bun.YAML.parse(readFileSync(path.join(root, ".github/workflows/publish.yml"), "utf8"));
+
+  /** Runs the step that decides what a push releases, on a repository that makes `change`. */
+  function released(change) {
+    const checkout = mkdtempSync(path.join(tmpdir(), "publish-workflow-"));
+    const output = path.join(mkdtempSync(path.join(tmpdir(), "publish-output-")), "output");
+    writeFileSync(output, "");
+    const git = (...args) =>
+      Bun.spawnSync(["git", "-C", checkout, "-c", "user.name=t", "-c", "user.email=t@example.com", ...args]).stdout.toString().trim();
+    const write = (file, text) => {
+      mkdirSync(path.dirname(path.join(checkout, file)), { recursive: true });
+      writeFileSync(path.join(checkout, file), text);
+    };
+    const commit = () => {
+      git("add", "--all");
+      git("commit", "--quiet", "--message", "change");
+      return git("rev-parse", "HEAD");
+    };
+    git("init", "--quiet");
+    for (const slug of ["one", "two"]) write(`recipes/${slug}/site/index.html`, slug);
+    for (const file of ["catalog.json", "spaces.json", ".github/workflows/publish.yml"]) write(file, "{}");
+    const before = commit();
+    change({ write, git });
+    const { run } = workflow.jobs["discover-recipes"].steps.find((step) => step.id === "list");
+    const { exitCode } = Bun.spawnSync(["bash", "-eo", "pipefail", "-c", run], {
+      cwd: checkout,
+      env: { ...process.env, ONLY: "", BEFORE: before, GITHUB_SHA: commit(), GITHUB_EVENT_NAME: "push", GITHUB_OUTPUT: output },
+    });
+    expect(exitCode).toBe(0);
+    const lines = readFileSync(output, "utf8").trim().split("\n");
+    return {
+      slugs: JSON.parse(lines.find((line) => line.startsWith("slugs=")).slice("slugs=".length)),
+      feed: lines.includes("feed_changed=true"),
+    };
+  }
+
+  test("releases a recipe when its files change, move or go, but not one that's gone", () => {
+    expect(released(({ write }) => write("recipes/one/site/index.html", "new"))).toEqual({ slugs: ["one"], feed: false });
+    expect(released(({ git }) => git("mv", "recipes/one/site/index.html", "recipes/one/site/home.html")).slugs).toEqual(["one"]);
+    expect(released(({ git }) => git("rm", "-r", "--quiet", "recipes/one")).slugs).toEqual([]);
+    expect(released(({ write }) => write("README.md", "new")).slugs).toEqual([]);
+  });
+
+  test("republishes the feed when the names or summaries it lists change", () => {
+    for (const file of ["catalog.json", "spaces.json"]) {
+      expect(released(({ write }) => write(file, "[]")), file).toEqual({ slugs: [], feed: true });
+    }
+  });
+
+  test("releases nothing by itself when the workflow changes", () => {
+    const both = ({ write }) => {
+      write(".github/workflows/publish.yml", "[]");
+      write("recipes/one/site/index.html", "new");
+    };
+    expect(released(both)).toEqual({ slugs: [], feed: false });
   });
 });
 

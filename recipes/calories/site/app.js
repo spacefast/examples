@@ -309,8 +309,8 @@
   // ---- favorites ----------------------------------------------------------
   function renderFavorites() {
     favListEl.innerHTML = state.favorites.map((f, i) => `<li>
-      <button class="fav" type="button" data-i="${i}" aria-label="Quick add ${escapeHtml(f.name)} to ${guessMeal()}, ${f.calories} calories">
-        <span><b>${escapeHtml(f.name)}</b>${f.calories} cal, ${f.protein} g protein</span>${PLUS}
+      <button class="fav" type="button" data-i="${i}">
+        <span><b>${escapeHtml(f.name)}</b> ${f.calories} cal, ${f.protein} g protein<span class="sr-only">. Quick add to ${guessMeal()}</span></span>${PLUS}
       </button></li>`).join("");
     $("favOptions").innerHTML = state.favorites.map((f) => `<option value="${escapeHtml(f.name)}"></option>`).join("");
   }
@@ -356,7 +356,7 @@
       const food = cal > 0 ? `<path d="${wedge(22, 0, Math.min(cal / goal, 1) * TAU, 32)}" fill="${cal > goal * 1.1 ? "#cc3324" : cal >= goal * 0.9 ? "#2d7a35" : "#f1b52e"}"/>` : "";
       const [y, m, d] = key.split("-").map(Number);
       const day = new Date(y, m - 1, d);
-      return `<li><button type="button" data-day="${key}"${key === current ? ' aria-current="date"' : ""} aria-label="${day.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}: ${cal.toLocaleString()} cal">
+      return `<li><button type="button" data-day="${key}"${key === current ? ' aria-current="date"' : ""} aria-label="${day.toLocaleDateString(undefined, { weekday: "short" })} ${cal.toLocaleString()} cal, ${day.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}">
         <b>${day.toLocaleDateString(undefined, { weekday: "short" })}</b>
         <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29.500" fill="#fff" stroke="#255f8a" stroke-width="2.500"/>${food}</svg>
         <span>${cal ? cal.toLocaleString() : "0"}</span></button></li>`;

@@ -9,6 +9,10 @@ export const projects = {
       "Astro app",
       "Build an Astro frontend with a notes collection in the Spacefast runtime.",
     ],
+    game: [
+      "Browser game",
+      "Start a 2D or 3D game with sound, effects, guest scores and saves, join codes, phone gamepads and tools for free art and Blender models.",
+    ],
     kanban: [
       "Shared Kanban board",
       "Track tasks on a live board with drag and drop, editor permissions, browser tools for agents and a browser test.",

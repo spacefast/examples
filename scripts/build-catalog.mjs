@@ -63,7 +63,7 @@ export function validFilePath(name) {
   return (
     name.length <= 200 &&
     name.split("/").every((part) => !part.startsWith(".") && /^[A-Za-z0-9_.\[\]-]+$/.test(part)) &&
-    /\.(?:tsx?|md|css|astro|mjs|json)$/.test(name)
+    /\.(?:tsx?|md|css|html|astro|mjs|py|json)$/.test(name)
   );
 }
 

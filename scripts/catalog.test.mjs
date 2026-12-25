@@ -82,7 +82,9 @@ describe("CLI catalog", () => {
   });
 
   test("allows dynamic routes and rejects unsafe or unsupported file names", () => {
-    expect(validFilePath("sp/app/shop/[...path]/page.tsx")).toBe(true);
+    for (const name of ["sp/app/shop/[...path]/page.tsx", "index.html", "tools/blender.py"]) {
+      expect(validFilePath(name), name).toBe(true);
+    }
     for (const name of [
       "/app.ts", "../app.ts", "sp/./a.ts", "app//logo.ts", "sp/.config.json",
       "sp\\app.ts", "C:/app.ts", "bad\nname.ts", "file.exe", "x".repeat(198) + ".ts",

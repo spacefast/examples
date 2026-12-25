@@ -8,8 +8,8 @@ Hosted shops are in private beta.
 ## Start from a folder
 
 Try a [notes app](./starters/app/), [shared board](./starters/kanban/),
-[Next.js app](./starters/next/), [Astro app](./starters/astro/) or
-[local shop](./starters/shop/). Each folder has its own `spacefast.config.ts`.
+[browser game](./starters/game/), [Next.js app](./starters/next/),
+[Astro app](./starters/astro/) or [local shop](./starters/shop/). Each folder has its own `spacefast.config.ts`.
 
 ```sh
 git clone --depth 1 --filter=blob:none --sparse https://github.com/spacefast/examples.git
@@ -22,7 +22,7 @@ sf dev
 
 Open the board in a second browser. Sign in as an editor in the first,
 add a card and move it. Both browsers should show the same column.
-For Next.js and Astro, run `npm install` in the starter directory before `sf dev`.
+For Next.js, Astro and the game, run `npm install` in the starter directory before `sf dev`.
 
 Use `sf add form`, `sf add auth`, `sf add shop` or `sf add ai-route` inside
 an existing project. Run the command with `--dry-run` to see which files it

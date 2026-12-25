@@ -55,12 +55,6 @@ Build me a **savings-goal calculator** as a vanilla-JS app (a single static site
 - Keep it accessible: a real range input behind the handle that reads out the plan,
   labelled fields, visible focus, AA contrast and mobile-first layout.
 
-**Add this exact line right before `</body>` so the site carries its badge:**
-
-```html
-<script src="https://spacefast.com/badge.js" data-example="savings"></script>
-```
-
 **Publish the finished site to Spacefast**
 
 Put the finished public files in `./dist` with `index.html` at the root.

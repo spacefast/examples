@@ -1,5 +1,7 @@
 # Help Fund the Maple Street Mural
 
+[Open the live site](https://fundraiser.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Ffundraiser) or [start from the prompt](./prompt.md).
+
 A one-page campaign for a fictional neighborhood cause: raising $24,000 to paint a
 90-foot mural. The wall is the progress bar. It is drawn as 480 blocks at $50 each, with
 the artist's sketch on every block and the finished paint on the pledged ones. Selecting

@@ -27,12 +27,6 @@ Build me a **habit tracker that draws the past year as one ribbon** as a **Vite 
 - Start with a believable year of history so the ribbon is full, using my habit names. Save everything in `localStorage`.
 - Keep it accessible: real buttons and labels, `<dialog>`, visible focus, AA contrast, 44 px targets, `prefers-reduced-motion`. Only React and Vite as dependencies.
 
-**Add this exact line right before `</body>` so the site carries its badge:**
-
-```html
-<script src="https://spacefast.com/badge.js" data-example="habits"></script>
-```
-
 **Publish the finished site to Spacefast**
 
 Put the finished public files in `./dist` with `index.html` at the root.

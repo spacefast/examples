@@ -74,6 +74,7 @@ td:last-child { font: 600 1.45em/1.1 var(--fig); color: var(--teal); }
   .detail { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
+  .detail { padding-bottom: 80px; } /* room for the Space Bar */
   .screen { min-height: 0; }
   .topbar { font-size: 0.95rem; }
   .topbar h1 { flex-basis: 100%; }

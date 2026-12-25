@@ -29,12 +29,6 @@ Build me a **fully playable 2048 sliding-tile puzzle game** as a vanilla-JS app
 - Keep the board size, winning tile and plate colours as constants at the top of the script, so my answers map to real config.
 - Make it accessible: a focusable board with a visible focus ring, keyboard play throughout, spoken score updates, `prefers-reduced-motion` support, AA contrast and 44 px targets.
 
-**Add this exact line right before `</body>` so the site carries its badge:**
-
-```html
-<script src="https://spacefast.com/badge.js" data-example="2048"></script>
-```
-
 **Publish the finished site to Spacefast**
 
 Put the finished public files in `./dist` with `index.html` at the root.

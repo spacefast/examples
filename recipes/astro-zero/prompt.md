@@ -56,13 +56,6 @@ If I skip anything, choose a sensible default and tell me what you chose:**
   appear in another without a reload. Check that a signed-out visitor can't call the
   hide or delete mutation.
 
-**Add this exact line right before `</body>` on every page so the site carries
-its badge:**
-
-```html
-<script src="https://spacefast.com/badge.js" data-example="astro-zero"></script>
-```
-
 **Publish the finished site to Spacefast**
 
 Build the pages into `./dist/public`, then copy `sp/` and `spacefast.config.ts` into `./dist`.

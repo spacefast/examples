@@ -12,7 +12,7 @@ const pageDesc = description ?? SITE.about;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-example="notes">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -51,6 +51,5 @@ const pageDesc = description ?? SITE.about;
       {SITE.title}, notes by {SITE.author}.{SITE.access === 'shared' ? ' Shared privately.' : ''}
     </footer>
 
-    <script src="https://spacefast.com/badge.js" data-example="notes"></script>
   </body>
 </html>

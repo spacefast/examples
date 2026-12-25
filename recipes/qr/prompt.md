@@ -47,12 +47,6 @@ JavaScript (a single `index.html` plus a CSS and JS file, no build step).
 - Keep it accessible (semantic HTML, labelled controls, visible focus, keyboard support,
   strong contrast, targets at least 44px tall).
 
-**Add this exact line right before `</body>` so the site carries its badge:**
-
-```html
-<script src="https://spacefast.com/badge.js" data-example="qr"></script>
-```
-
 **Publish the finished site to Spacefast**
 
 Put the finished public files in `./dist` with `index.html` at the root.

@@ -1,5 +1,7 @@
 # Signal Desk · Server-rendered Next.js
 
+[Open the live site](https://signal-desk.space.fast/) or [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fsignal-desk).
+
 Use Node.js 24. The commands below run the
 [Spacefast CLI](https://spacefast.com/docs/cli/) with `npx`.
 From this directory, install the locked packages and start Next.js.

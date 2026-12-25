@@ -37,12 +37,6 @@ Build me a **link preview inspector** as a **Next.js app that runs on a server**
 - **No `export const runtime = "edge"`** anywhere. The adapter uses the Node.js runtime.
 - **Don't install an adapter and don't write `open-next.config.ts`.** Spacefast builds the app with a pinned OpenNext Cloudflare adapter at publish time. Keep the project a plain Next.js app.
 
-**Add this exact line right before `</body>` in the root layout so the app carries its badge:**
-
-```html
-<script src="https://spacefast.com/badge.js" data-example="unfurl"></script>
-```
-
 **Check the app and publish it with the Spacefast CLI**
 
 From the project root, run `npx --yes spacefast@0.19.0 build`. Confirm that

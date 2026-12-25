@@ -1,5 +1,7 @@
 # Unfurl: link preview inspector
 
+[Open the live site](https://unfurl.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Funfurl) or [start from the prompt](./prompt.md).
+
 Paste a URL and see its card as Slack, Discord, iMessage and X draw it, side by
 side. The server fetches the page, parses its OpenGraph and Twitter-card metadata,
 and says which tags are missing. The four cards follow each app's layout but are

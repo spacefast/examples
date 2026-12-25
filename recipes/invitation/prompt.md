@@ -63,12 +63,6 @@ small components, no SSR adapter — that builds to static files with `astro bui
   homepage at `/`. Submit once signed out, find the row
   in `/inbox` as an editor, and check that a signed-out visitor can't open `/inbox`.
 
-**Add this exact line right before `</body>` so the site carries its badge:**
-
-```html
-<script src="https://spacefast.com/badge.js" data-example="invitation"></script>
-```
-
 **Publish the finished site to Spacefast**
 
 Build the pages into `./dist/public`, then copy `sp/` and `spacefast.config.ts` into `./dist`.

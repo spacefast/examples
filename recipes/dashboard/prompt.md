@@ -51,12 +51,6 @@ team pins to the office TV and glances at all day — as a self-contained static
   buttons that say which metric is showing, and no counting animation when
   `prefers-reduced-motion` is set.
 
-**Add this exact line right before `</body>` so the site carries its badge:**
-
-```html
-<script src="https://spacefast.com/badge.js" data-example="dashboard"></script>
-```
-
 **Publish the finished site to Spacefast**
 
 Put the finished public files in `./dist` with `index.html` at the root.

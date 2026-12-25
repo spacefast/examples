@@ -185,7 +185,7 @@ button { cursor: pointer; }
   .plan-edge--front::after { content: "Maple Street"; }
   .plan-edge--front > span:not(.plan-gate) { display: none; }
   .plan-gate { left: auto; right: -16px; top: 446px; transform: none; min-width: 0; padding: 0 4px 0 0; border: 0; border-right: 5px solid #1f62ad; background: var(--pea-pale); line-height: 20px; font-size: 0.875rem; }
-  .plan-news:has(.btn) { position: sticky; bottom: 0; margin: 0 -16px -24px; padding: 12px 16px 16px; background: #fff; border-top: 3px solid var(--beet); }
+  .plan-news:has(.btn) { position: sticky; bottom: 0; margin: 0 -16px -24px; padding: 12px 16px 64px; background: #fff; border-top: 3px solid var(--beet); }
   .plan-news .btn { width: 100%; margin-top: 10px; }
   .legend { gap: 4px 18px; }
   .form-sub { min-height: 0; }

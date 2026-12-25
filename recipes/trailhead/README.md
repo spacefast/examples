@@ -1,11 +1,11 @@
 # Trailhead: Next.js static export on Spacefast
 
+[Open the live site](https://trailhead.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Ftrailhead) or [start from the prompt](./prompt.md).
+
 A guide to six real trails whose index is their elevation profiles, drawn to one
 height scale, and a generated page for each trail. It is also the example for a
 **Next.js static export**: `output: "export"`, `generateStaticParams`, Site
 Accelerator images, and `_redirects` / `_headers` shipped as files.
-
-**Live:** <https://trailhead.view.fast/>
 
 ## Build and publish
 
@@ -68,9 +68,7 @@ re-exports the package loader.
   and Cabin Condensed load from Google Fonts in the browser, so the build fetches
   nothing.
 - **No client JavaScript of our own.** Every page is server-rendered at build
-  time; the only script in the HTML is the shared Spacefast badge, rendered as a
-  plain `<script>` in the root layout. `next/script` would have injected it at
-  runtime and left it out of the export.
+  time.
 - **Photos live on the trail pages.** The index is drawings only. Each photo has a
   fixed `aspect-ratio`, so nothing shifts as it loads.
 - **Photo credits name Unsplash, not photographers.** Unsplash doesn't require

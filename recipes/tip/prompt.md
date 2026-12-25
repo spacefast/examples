@@ -45,12 +45,6 @@ CSS and a JS file, no build step, no framework).
 - Keep it accessible: real labels, radio buttons for the tip base, keyboard use,
   results as text and not only on the tabs, visible focus and AA contrast.
 
-**Add this exact line right before `</body>` so the site carries its badge:**
-
-```html
-<script src="https://spacefast.com/badge.js" data-example="tip"></script>
-```
-
 **Publish the finished site to Spacefast**
 
 Put the finished public files in `./dist` with `index.html` at the root.

@@ -24,7 +24,7 @@ export const viewport: Viewport = { themeColor: "#e6e8ec" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" data-example="unfurl">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
@@ -47,8 +47,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <a href="/api/unfurl?url=https://spacefast.com">Try the JSON API</a>
           </p>
         </footer>
-        {/* Shared Spacefast badge. Must stay the last thing in the body. */}
-        <script src="https://spacefast.com/badge.js" data-example="unfurl"></script>
       </body>
     </html>
   );

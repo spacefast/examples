@@ -25,12 +25,6 @@ Build me a **headless WordPress blog** on **Spacefast**. Use `@spacefast/wordpre
 - Use Astro's static output (`astro build` → `dist/`). No SSR adapter, no runtime fetch.
 - Keep it accessible: semantic HTML, a skip link, alt text on images, labelled landmarks, visible focus states, and good contrast.
 
-**Add this exact line right before `</body>` so the site carries its badge:**
-
-```html
-<script src="https://spacefast.com/badge.js" data-example="wp-astro"></script>
-```
-
 **Publish the finished site to Spacefast**
 
 Put the finished public files in `./dist` with `index.html` at the root.

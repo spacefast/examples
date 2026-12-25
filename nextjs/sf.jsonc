@@ -1,0 +1,5 @@
+{
+  "name": "Signal Desk",
+  // The homepage is rendered per request, so no HTML file should stand in for it.
+  "index": false
+}

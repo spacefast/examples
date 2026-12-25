@@ -12,7 +12,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-example="astro-zero">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -54,6 +54,5 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
       <a href="/wp-json/spacepress/v1/actions/thread?post=emoji-are-punctuation-now">Read a thread as JSON</a>
     </footer>
 
-    <script src="https://spacefast.com/badge.js" data-example="astro-zero"></script>
   </body>
 </html>

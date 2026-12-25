@@ -1,5 +1,7 @@
 # Tideline
 
+[Open the live site](https://saas.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fsaas) or [start from the prompt](./prompt.md).
+
 A landing page for *Tideline*, a fictional issue tracker for product and engineering teams.
 The main picture is the product itself: a **working issue list** you can drive with `J`, `K`,
 `S`, `P` and `/`, or with a mouse or finger. Finished issues sit below a tide line that rises

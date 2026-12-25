@@ -173,7 +173,7 @@ h1 { font-size: 1.25rem; font-weight: 800; line-height: 1; }
   :root { --board: min(100dvh - 144px, 100vw - 228px - clamp(28px, 5vw, 88px)); }
   .table {
     align-content: center;
-    padding: 24px 24px 64px; /* room for the Spacefast badge */
+    padding: 24px;
     gap: 20px clamp(28px, 5vw, 88px);
     grid-template-columns: minmax(180px, 230px) var(--board);
     grid-template-rows: auto auto 1fr;
@@ -182,7 +182,7 @@ h1 { font-size: 1.25rem; font-weight: 800; line-height: 1; }
   .ledger { grid-area: ledger; gap: 20px; }
   .play { grid-area: play; margin-top: 32px; }
   .controls { grid-area: controls; }
-  .notes { grid-area: notes; align-self: end; }
+  .notes { grid-area: notes; align-self: end; padding-bottom: 52px; } /* room for the Space Bar */
   h1 { font-size: 1.75rem; }
   .scores { grid-template-columns: 1fr; gap: 0; }
   .row { flex-direction: row; justify-content: space-between; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--line); }

@@ -1,5 +1,7 @@
 # Even Split: tip and bill splitter
 
+[Open the live site](https://tip.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Ftip) or [start from the prompt](./prompt.md).
+
 A restaurant slip you calculate on. Tap a number in blue pen to change the
 subtotal, tax, tip percentage or number of people, and the printed numbers follow.
 The bottom of the slip is cut into one tear-off tab per person with their share.

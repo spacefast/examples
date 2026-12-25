@@ -1,5 +1,7 @@
 # OFFCUTS No. 01, Night Bloom
 
+[Open the live site](https://zine.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fzine) or [start from the prompt](./prompt.md).
+
 A scrollable, art-directed web zine built as a single self-contained `site/public/index.html`
 with no build step. It's a fictional risograph art-and-writing issue about the city after
 dark, laid out as seven full-viewport magazine spreads: a display-type cover, an editor's

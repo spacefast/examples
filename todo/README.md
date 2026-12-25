@@ -1,5 +1,7 @@
 # Todo workspace
 
+[Open the live site](https://todo-workspace.space.fast/) or [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Ftodo-workspace).
+
 Plan a day in a list, move work across a board and give each task its own link. Use this example when some tasks are private and others belong to everyone signed in to the app. For a smaller board where all visitors see the same cards, try [Kanban](../starters/kanban/).
 
 ## Run it locally

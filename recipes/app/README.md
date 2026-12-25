@@ -1,5 +1,7 @@
 # Tasklane
 
+[Open the live site](https://app.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fapp) or [start from the prompt](./prompt.md).
+
 A sprint board built with Vite and React. The board is the page: one bar at the
 top, then five lanes edge to edge (Backlog, To do, In progress, In review, Done).
 There is no backend and no account. Everything is saved in `localStorage`.

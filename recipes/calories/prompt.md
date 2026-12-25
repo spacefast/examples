@@ -49,12 +49,6 @@ everything in `localStorage` so my diary is still there when I come back.
   plate that says how much is logged, AA contrast, 44 px targets and
   `prefers-reduced-motion`.
 
-**Add this exact line right before `</body>` so the site carries its badge:**
-
-```html
-<script src="https://spacefast.com/badge.js" data-example="calories"></script>
-```
-
 **Publish the finished site to Spacefast**
 
 Put the finished public files in `./dist` with `index.html` at the root.

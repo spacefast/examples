@@ -1,5 +1,7 @@
 # Daywave Status
 
+[Open the live site](https://daywave.space.fast/) or [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fdaywave).
+
 Daywave is a fictional radio service. Editors publish incident updates in a
 Spacefast [Collection](sp/schema.ts). Listeners can
 see the current impact, filter the history by service or read the same data

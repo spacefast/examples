@@ -1,5 +1,7 @@
 # Quarter Up Barcade
 
+[Open the live site](https://arcade.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Farcade) or [start from the prompt](./prompt.md).
+
 A site for a fictional arcade bar in Fishtown, Philadelphia. The first screen is a
 playable cabinet: any key starts Brick Buster, and it also takes a mouse, a finger or the
 buttons on the control panel. It keeps score, gets harder each wave, pauses when it

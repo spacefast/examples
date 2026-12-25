@@ -217,7 +217,7 @@ ul { list-style: none; padding: 0; }
 .comments time { margin-left: 4px; }
 .drawer__delete { justify-self: start; }
 
-.toast-slot { position: fixed; left: 16px; bottom: 16px; z-index: 5; }
+.toast-slot { position: fixed; left: 16px; bottom: 68px; z-index: 5; }
 .toast { display: flex; align-items: center; gap: 6px; padding-left: 16px; background: var(--ink); color: var(--card); border-radius: 4px; font-weight: 600; }
 .toast button { min-height: 48px; padding: 0 16px; text-decoration: underline; text-underline-offset: 3px; }
 

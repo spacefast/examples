@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-example="zine">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -85,7 +85,7 @@
   .folio{
     position:absolute;bottom:24px;left:0;right:0;z-index:3;
     width:100%;max-width:calc(var(--maxw) + 2*var(--gutter));margin:0 auto;padding:0 var(--gutter);
-    font-family:"Space Mono",monospace;font-size:14px;
+    font-family:"Space Mono",monospace;font-size:14px;text-align:right; /* the Space Bar is on the left */
   }
 
   /* riso duotone photo: grayscale base + colored multiply, slight misregistration */
@@ -468,6 +468,5 @@
     });
   </script>
 
-  <script src="https://spacefast.com/badge.js" data-example="zine"></script>
 </body>
 </html>

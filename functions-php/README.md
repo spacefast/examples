@@ -1,5 +1,7 @@
 # Move PHP Functions to JavaScript Workers
 
+[Open the live site](https://functions-lab.space.fast/) or [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Ffunctions-lab).
+
 Use this example when a static site already calls PHP endpoints and you want
 to keep its URLs. Spacefast retired native PHP Functions. The original PHP
 files remain beside their replacements so you can compare them. Only the

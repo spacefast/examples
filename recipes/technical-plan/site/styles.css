@@ -121,7 +121,7 @@ tbody th { font-weight: 600; width: 23%; }
 @media (max-width: 960px) {
   .document { display: block; }
   /* the decision becomes a bar that stays at the bottom of the screen */
-  .decision { position: sticky; top: auto; bottom: 0; z-index: 3; margin: 0 calc(var(--pad) * -1); background: #fff; border-width: 3px 0 0; padding: 10px var(--pad) 64px; /* room for the Spacefast badge */ display: grid; grid-template-columns: 1fr auto; column-gap: 16px; align-items: center; }
+  .decision { position: sticky; top: auto; bottom: 0; z-index: 3; margin: 0 calc(var(--pad) * -1); background: #fff; border-width: 3px 0 0; padding: 10px var(--pad) 64px; /* room for the Space Bar */ display: grid; grid-template-columns: 1fr auto; column-gap: 16px; align-items: center; }
   .decision dl { display: none; }
   .status { font-size: 0.9375rem; line-height: 1.3; }
   .ask { grid-column: 1; font-size: 1.0625rem; margin: 0; }

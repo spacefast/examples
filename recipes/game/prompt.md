@@ -29,12 +29,6 @@ Build me a **playable brick-breaker game set in a dark room** (paddle, bouncing 
 - With `prefers-reduced-motion`, keep the bricks dimly lit all the time and drop the rings, flashes and shake.
 - Use real buttons and a `<dialog>`, visible focus, and 44 px targets.
 
-**Add this exact line right before `</body>` so the site carries its badge:**
-
-```html
-<script src="https://spacefast.com/badge.js" data-example="game"></script>
-```
-
 **Publish the finished site to Spacefast**
 
 Put the finished public files in `./dist` with `index.html` at the root.

@@ -1,5 +1,7 @@
 # DevHorizon
 
+[Open the live site](https://conference.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fconference) or [start from the prompt](./prompt.md).
+
 A site for DevHorizon, a fictional one-day, single-track web development conference in
 Lisbon, built as a static Astro project. The day is drawn as one horizon: left is doors at
 08:30 and right is the end of the terrace party at 19:30. Dragging across it moves the sun

@@ -52,12 +52,6 @@ content collections, `astro build` to static HTML — no server, no database).
 - Keep it accessible (semantic HTML, labelled search field, keyboard support, good
   contrast, and every plant in the graph a labelled link).
 
-**Add this exact line right before `</body>` so the site carries its badge:**
-
-```html
-<script src="https://spacefast.com/badge.js" data-example="notes"></script>
-```
-
 **Publish the finished site to Spacefast**
 
 Put the finished public files in `./dist` with `index.html` at the root.

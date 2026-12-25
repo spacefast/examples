@@ -56,12 +56,6 @@ browser (no backend, no accounts, all state in `localStorage`).
 - Vite + React with `base: "./"` so it works from any subpath, and a
   `public/_redirects` file containing `/*  /index.html  200`.
 
-**Add this exact line right before `</body>` so the site carries its badge:**
-
-```html
-<script src="https://spacefast.com/badge.js" data-example="app"></script>
-```
-
 **Publish the finished site to Spacefast**
 
 Put the finished public files in `./dist` with `index.html` at the root.

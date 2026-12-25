@@ -24,12 +24,11 @@ html.print-pdf, html.print-pdf body { height: auto; }
 .flying { position: fixed; z-index: 20; left: 0; top: 0; background: var(--yellow); transform-origin: 0 0; pointer-events: none; }
 
 :focus-visible { outline: 4px solid #fff; outline-offset: 4px; }
-/* The Spacefast badge sits bottom right. */
-.reveal .controls { color: #fff; font-size: 12.5px; bottom: 64px; }
+.reveal .controls { color: #fff; font-size: 12.5px; bottom: 12px; }
 .reveal .progress { color: #fff; background: var(--deep); height: 6px; }
-.reveal .slide-number { background: none; font: 600 16px/1 var(--face); left: 74px; right: auto; bottom: 25px; padding: 0; }
+.reveal .slide-number { background: none; font: 600 16px/1 var(--face); left: 240px; right: auto; bottom: 25px; padding: 0; }
 .reveal .slide-number a { color: #fff; text-decoration: none; }
-#helpButton { position: fixed; z-index: 11; left: 18px; bottom: 12px; width: 44px; height: 44px; border: 2px solid #fff; border-radius: 50%; background: var(--cobalt); font-size: 20px; font-weight: 700; cursor: pointer; }
+#helpButton { position: fixed; z-index: 11; left: 184px; /* right of the Space Bar */ bottom: 12px; width: 44px; height: 44px; border: 2px solid #fff; border-radius: 50%; background: var(--cobalt); font-size: 20px; font-weight: 700; cursor: pointer; }
 #helpButton:hover { background: #fff; color: var(--cobalt); }
 
 dialog { background: #fff; color: #071c6b; border: 0; padding: 28px 32px 30px; width: min(520px, calc(100vw - 32px)); max-height: calc(100vh - 32px); }
@@ -49,13 +48,6 @@ dialog :focus-visible { outline-color: #071c6b; }
   .small { margin-top: 1.6cqh; }
   .contact { font-size: min(6cqw, 4cqh); margin-top: 2cqh; }
   .frame > svg { max-height: none; min-height: 0; }
-}
-
-/* On a phone the badge spans the bottom edge, so everything moves up. */
-@media (max-width: 480px) {
-  #helpButton { bottom: 74px; }
-  .reveal .slide-number { bottom: 87px; }
-  .reveal .controls { bottom: 80px; }
 }
 
 html.print-pdf #helpButton, html.print-pdf .controls, html.print-pdf .slide-number { display: none !important; }

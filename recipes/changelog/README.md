@@ -1,5 +1,7 @@
 # Plank changelog
 
+[Open the live site](https://changelog.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fchangelog) or [start from the prompt](./prompt.md).
+
 A product changelog for **Plank**, a fictional local-first markdown notes app, built as a static
 site with no build step. A **ruler** from March to June 2026 stays at the top of the page with one
 mark per release at its true date. The marks are links, their height follows the version number,

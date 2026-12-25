@@ -1,5 +1,7 @@
 # Beacon ROI calculator
 
+[Open the live site](https://roi.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Froi) or [start from the prompt](./prompt.md).
+
 A B2B savings calculator for a fictional support tool, *Beacon*, built as a no-build-step
 vanilla-JS app. The first screen is one sentence with three numbers you can change: agents,
 monthly spend and tickets. It ends in a violet field that holds the answer, along with monthly

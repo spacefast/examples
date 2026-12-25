@@ -6,7 +6,7 @@ const title = `${meta.title} ${meta.year}`;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-example="report">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -25,6 +25,5 @@ const title = `${meta.title} ${meta.year}`;
     <a class="skip" href="#hours">Skip to the first question</a>
     <slot />
     <script src="../scripts/crowd.ts"></script>
-    <script src="https://spacefast.com/badge.js" data-example="report"></script>
   </body>
 </html>

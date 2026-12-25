@@ -1,5 +1,7 @@
 # Tally
 
+[Open the live site](https://habits.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fhabits) or [start from the prompt](./prompt.md).
+
 A habit tracker that draws the past year as one winding ribbon. Each habit is a
 strand of ink along it: days in a row make one unbroken run, and a missed day is a
 gap. Today's habits sit above it as full-width bars that fill with ink when done.

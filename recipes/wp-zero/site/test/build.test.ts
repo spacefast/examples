@@ -92,7 +92,6 @@ test("messy fields become safe text, URLs and file names", () => {
   for (const html of [renderArticle(article, source), renderIndex([article, article], source)]) {
     expect(html).toContain("Q&amp;A: &lt;script&gt;");
     expect(html).not.toMatch(/onload="|<b>|<img src=x|javascript:/);
-    expect(html).toContain('<script src="https://spacefast.com/badge.js" data-example="wp-zero"></script>');
   }
 });
 

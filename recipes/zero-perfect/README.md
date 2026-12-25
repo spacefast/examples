@@ -1,5 +1,7 @@
 # Pitch In
 
+[Open the live site](https://zero-perfect.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fzero-perfect) or [start from the prompt](./prompt.md).
+
 A to-do list shared by everyone who can open the Space, drawn as a sheet of paper on
 a fridge door. The list is the first thing on the home page. It is a small full-stack
 example with a database, sign-in, live updates and an HTTP endpoint. There is no
@@ -39,5 +41,3 @@ The add form carries a submission ID. If the response is lost and someone sends
 the form again, the server returns the first result instead of adding a second item.
 
 Publish `site/` with `npx --yes spacefast@0.19.0 publish . --wait`.
-
-Live: <https://zero-perfect.view.fast/>

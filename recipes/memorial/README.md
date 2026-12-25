@@ -1,5 +1,7 @@
 # Remembering Eleanor
 
+[Open the live site](https://memorial.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fmemorial) or [start from the prompt](./prompt.md).
+
 A quiet memorial page for a fictional Eleanor Margaret Hayes (1942–2026), built as a
 single static page with its CSS and script inside ([`index.html`](site/public/index.html)).
 It opens with a cut-paper portrait and a line she used to say. Below it are her life in

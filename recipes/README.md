@@ -14,7 +14,33 @@ recipes/<slug>/
 
 Start with [`TEMPLATE.md`](./TEMPLATE.md) and
 [`meta.example.json`](./meta.example.json). The directory name, metadata slug,
-badge attribute, and default Spacefast space slug must agree.
+default Spacefast space slug and the `data-example` attribute on each page's
+`<html>` element must agree. spacefast.com links to a live example only when
+its page carries that attribute.
+
+## Remix
+
+Every example shows the Space's own **Remix** button, so pages don't draw one.
+The button floats over the bottom left corner. Keep 172 by 64 pixels there
+clear of fixed controls and of anything at the very end of the page.
+
+Remix copies the source saved in the Space. The publishing workflow saves a
+recipe's committed `site/` folder before it publishes, so the two stay in step.
+If saving fails, the job fails and the site people see now stays up. A new
+recipe is published first, because it has no Space yet, so its site can be live
+without the button until the job passes. Saving makes the folder public to copy,
+so check it for private files before you merge.
+
+Examples outside `recipes/` aren't published by the workflow. After one
+changes, commit it and save its source yourself. The script commits a copy, so
+Git needs a name and email.
+
+```sh
+scripts/share-source.sh coffee-flight
+```
+
+[`spaces.json`](../spaces.json) lists the Space for each example outside `recipes/`.
+The sync command below writes the links at the top of every README.
 
 After changing a recipe title, summary or slug, rebuild the
 [CLI catalog](../catalog.json) and commit it with the recipe. Run the
@@ -54,8 +80,8 @@ npx --prefix volunteer-roster/test playwright install chromium
 node scripts/check-recipe-forms.mjs garden
 ```
 
-On `master`, changes to prompts, metadata or the feed generator publish the
-manifest. Changes under a recipe’s `site/` publish that site. A push that
+On `master`, changes to prompts, metadata, `catalog.json`, `spaces.json` or the
+feed generator publish the manifest. Changes under a recipe’s `site/` publish that site. A push that
 also changes the publishing workflow skips both releases. Use a manual run
 after reviewing the changes. A manual run publishes the feed and either
 the selected site or every site if the slug is empty.

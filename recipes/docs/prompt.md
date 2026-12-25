@@ -61,13 +61,6 @@ Build me a **multi-page documentation site for an open-source software library**
   `aria-current` on the active nav link, full keyboard support in the search modal
   and version menu, visible focus rings, and good contrast.
 
-**Add this exact line right before `</body>` so the site carries its badge** (put it
-in the shared root layout so every page includes it):
-
-```html
-<script src="https://spacefast.com/badge.js" data-example="docs"></script>
-```
-
 **Publish the finished site to Spacefast**
 
 Put the finished public files in `./dist` with `index.html` at the root.

@@ -56,14 +56,6 @@ Build me a **hiking trail guide** as a **Next.js static export** — an index of
 3. **Routing rules as files.** Put `_redirects` and `_headers` in `public/` so they land at the root of `out/`. Give me at least one real 301 (an index path or a legacy URL shape that should not 404) and a sensible security-header block — `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, plus a long immutable `Cache-Control` on the hashed `/_next/static/*` assets.
 4. Optionally add a small `spacefast.config.ts` with the space `name` and `meta` (title, description, image) so link previews look right.
 
-**Add this exact line right before `</body>` so the site carries its badge:**
-
-```html
-<script src="https://spacefast.com/badge.js" data-example="trailhead"></script>
-```
-
-Put it in the root layout so every generated page gets it, and confirm it's in the built HTML — not injected by a client-side script tag helper, which would leave it out of the export.
-
 **Publish the finished site to Spacefast**
 
 Run the commands from the project root so Spacefast includes

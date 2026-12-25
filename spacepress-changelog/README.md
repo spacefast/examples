@@ -1,5 +1,7 @@
 # A changelog with tag archives and RSS
 
+[Open the live site](https://workshop-updates.space.fast/) or [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fworkshop-updates).
+
 Subscribe to all workshop updates or just the fixes. Each archive and
 its RSS feed use the same published records.
 

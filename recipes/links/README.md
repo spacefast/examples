@@ -1,5 +1,7 @@
 # Jess Park, link in bio
 
+[Open the live site](https://links.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Flinks) or [start from the prompt](./prompt.md).
+
 A mobile-first link page for a recipe developer, drawn as her recipe card box. Each link
 is an index card with a tab sticking out: the meal-prep guide, this week's recipe, the
 cookbook, a video, her kitchen shop and coaching. The front of the box holds the

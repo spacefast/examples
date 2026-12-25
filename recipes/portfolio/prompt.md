@@ -43,12 +43,6 @@ framework, no image files; draw every sprite procedurally on a `<canvas>`).
 - Keep it accessible: a descriptive `aria-label` on the canvas, real `<button>`s, visible
   focus, Escape to close, good contrast, and `prefers-reduced-motion` respected.
 
-**Add this exact line right before `</body>` so the site carries its badge:**
-
-```html
-<script src="https://spacefast.com/badge.js" data-example="portfolio"></script>
-```
-
 **Publish the finished site to Spacefast**
 
 Put the finished public files in `./dist` with `index.html` at the root.

@@ -1,5 +1,7 @@
 # RamHacks
 
+[Open the live site](https://hackathon.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fhackathon) or [start from the prompt](./prompt.md).
+
 A site for a free 36-hour student hackathon at the fictional Rampart State University,
 built as plain HTML, CSS and JavaScript with no build step. The first screen is a race bib
 with a 36-hour dial on it. The schedule stands around the dial, each item joined to its

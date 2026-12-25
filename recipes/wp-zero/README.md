@@ -1,5 +1,7 @@
 # Broadsheet
 
+[Open the live site](https://wp-zero.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fwp-zero) or [start from the prompt](./prompt.md).
+
 A magazine whose articles come from WordPress when the site is built. Every page is a
 flat HTML file you can read without JavaScript. The lead story is a cover in a color taken
 from its own photo. Two things are live: emoji reactions, which are stamped on the cover

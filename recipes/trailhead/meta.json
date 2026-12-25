@@ -27,7 +27,7 @@
     "The route in legs, each with its stretch of the profile filled in",
     "Know before you go, and permits and access",
     "Custom 404 page that points back to the trail index",
-    "Footer with photo credits and the Spacefast badge"
+    "Footer with photo credits"
   ],
   "based_on": "The elevation profiles printed on topographic hiking maps, turned into the index of a small trail guide with a detail page per trail, built as a fully static Next.js export.",
   "why_good": "The canonical 'Next.js on Spacefast' example: it proves an agent can ship `output: \"export\"` with `generateStaticParams`, wire the `@spacefast/image` loader so every photo is transformed through the Site Accelerator, and use `_redirects` and `_headers` from `public/` without a server anywhere in the request path.",

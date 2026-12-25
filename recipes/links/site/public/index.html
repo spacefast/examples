@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-example="links">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -95,7 +95,7 @@
       h1 { font-size: 7.5rem; line-height: 0.92; }
       .jess p { margin-top: 1.5rem; font-size: 1.5rem; line-height: 1.35; }
       .stack { grid-column: 2; grid-row: 1 / span 2; }
-      footer { align-self: end; margin: 0; padding: 0; }
+      footer { align-self: end; margin: 0; padding: 0 0 4rem; } /* room for the Space Bar */
     }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .card a { transition: none; } }
   </style>
@@ -225,6 +225,5 @@
       try { if (localStorage.getItem("jp_saved")) showSaved(); } catch (_) {}
     })();
   </script>
-  <script src="https://spacefast.com/badge.js" data-example="links"></script>
 </body>
 </html>

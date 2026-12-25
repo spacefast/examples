@@ -26,18 +26,20 @@ await walk(root);
 if (!files.some((file) => path.relative(root, file) === "index.html")) {
   throw new Error(`${slug}: publish directory has no root index.html`);
 }
-if (files.some((file) => path.basename(file) === "sf-badge.js")) {
-  throw new Error(`${slug}: local sf-badge.js is forbidden; use the shared badge`);
-}
 
 const htmlFiles = files.filter((file) => file.endsWith(".html"));
 for (const file of htmlFiles) {
   const html = await Bun.file(file).text();
-  if (
-    !html.includes("https://spacefast.com/badge.js") ||
-    (!html.includes(`data-recipe="${slug}"`) && !html.includes(`data-example="${slug}"`))
-  ) {
-    throw new Error(`${slug}: ${path.relative(root, file)} does not load the shared badge`);
+  const name = path.relative(root, file);
+  let marked;
+  new HTMLRewriter().on("html", { element: (page) => void (marked ??= page.getAttribute("data-example") ?? "") }).transform(html);
+  // spacefast.com links to a live example only when its page has this exact text.
+  if (marked !== slug || !html.includes(`data-example="${slug}"`)) {
+    throw new Error(`${slug}: ${name} needs data-example="${slug}" on its <html> element`);
+  }
+  // The Space Bar already offers Remix, so a page must not draw a second one.
+  if (/(spacefast\.com\/|sf-)badge\.js/.test(html)) {
+    throw new Error(`${slug}: ${name} loads a badge; the Space's Remix button replaces it`);
   }
 }
 

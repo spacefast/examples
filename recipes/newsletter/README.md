@@ -1,5 +1,7 @@
 # Offcuts
 
+[Open the live site](https://newsletter.view.fast/), [remix it](https://my.spacefast.com/new?git=https%3A%2F%2Fgit.spacefast.com%2Fspacefast-examples%2Fnewsletter) or [start from the prompt](./prompt.md).
+
 A weekly newsletter site built as plain HTML and CSS with a little vanilla
 JavaScript and no build step. "Offcuts" is written by Mara Ellison, a designer in
 Bristol. The home page is the latest issue in full, and the subscribe form is one

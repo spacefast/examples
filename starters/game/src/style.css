@@ -1,0 +1,106 @@
+/* The game's look: change these first. */
+:root {
+  --ink: #0d1020;
+  --paper: #ffffff;
+  --accent: #ffd23f;
+  --font: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); color: var(--paper); font-family: var(--font); }
+/* No scrolling, selecting, zooming or pull-to-refresh while playing on a phone. */
+body { position: fixed; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+canvas#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+
+.kit-flash { position: fixed; inset: 0; pointer-events: none; }
+.kit-float { position: fixed; pointer-events: none; font-weight: 900; font-size: clamp(18px, 3.4vmin, 32px); text-shadow: 0 2px 0 rgb(0 0 0 / 0.45); translate: -50% -50%; animation: kit-float 0.8s cubic-bezier(0.2, 0.9, 0.3, 1) forwards; }
+@keyframes kit-float { 0% { transform: scale(0.4); } 25% { transform: translateY(-14px) scale(1.25); } 100% { transform: translateY(-64px) scale(1); opacity: 0; } }
+
+#hud { position: fixed; inset: 0; padding: max(16px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left)); display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; font-weight: 800; }
+#hud > div { display: grid; line-height: 1; text-shadow: 0 2px 10px rgb(0 0 0 / 0.5); font-variant-numeric: tabular-nums; }
+#hud small { font-size: 13px; letter-spacing: 0.04em; opacity: 0.85; margin-bottom: 5px; }
+#hud b { font-size: clamp(26px, 5vmin, 46px); display: inline-block; }
+#hud b.bump { animation: hud-bump 0.28s cubic-bezier(0.2, 1.6, 0.4, 1); }
+@keyframes hud-bump { 0% { transform: scale(1.35); color: var(--accent); } 100% { transform: scale(1); } }
+
+#ui:empty { display: none; }
+#ui { position: fixed; inset: 0; display: grid; place-items: center; padding: 20px; overflow: auto; touch-action: pan-y; background: radial-gradient(circle at 50% 40%, rgb(13 16 32 / 0.35), rgb(13 16 32 / 0.82)); animation: ui-in 0.25s ease-out; }
+@keyframes ui-in { from { opacity: 0; } }
+.card { width: min(100%, 460px); display: grid; gap: 14px; text-align: center; animation: card-in 0.42s cubic-bezier(0.2, 1.4, 0.4, 1); }
+.card.wide { width: min(100%, 860px); }
+@keyframes card-in { from { transform: translateY(26px) scale(0.94); } }
+.card h1 { margin: 0; font-size: clamp(36px, 9vmin, 72px); line-height: 0.98; font-weight: 900; letter-spacing: -0.02em; text-wrap: balance; }
+.card h2 { margin: 0; font-size: 20px; font-weight: 800; }
+.card p { margin: 0; font-size: 17px; line-height: 1.45; opacity: 0.85; text-wrap: balance; }
+.card .big { font-size: clamp(64px, 18vmin, 128px); font-weight: 900; line-height: 0.95; color: var(--accent); font-variant-numeric: tabular-nums; }
+.row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+button, .button { font: inherit; font-weight: 800; font-size: 18px; min-height: 52px; padding: 12px 24px; border: 0; border-radius: 16px; color: var(--paper); background: rgb(255 255 255 / 0.14); cursor: pointer; transition: transform 0.12s cubic-bezier(0.2, 1.6, 0.4, 1), background 0.15s; }
+button:hover { background: rgb(255 255 255 / 0.22); }
+button:active { transform: scale(0.94); }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+button.main { background: var(--accent); color: var(--ink); font-size: 21px; min-height: 60px; }
+button.main:hover { background: #ffde6b; }
+button.quiet { background: none; min-height: 44px; font-size: 16px; opacity: 0.85; }
+
+.games { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.games button { display: grid; gap: 5px; align-content: end; justify-items: start; text-align: left; min-height: 132px; padding: 18px; border-radius: 22px; font-size: 23px; }
+.games button small { font-size: 14.5px; font-weight: 600; line-height: 1.35; opacity: 0.92; }
+.games button:hover { transform: translateY(-3px); }
+
+input.text { font: inherit; font-size: 20px; font-weight: 800; text-align: center; color: var(--paper); background: rgb(255 255 255 / 0.1); border: 0; border-radius: 16px; min-height: 56px; padding: 0 16px; width: 100%; user-select: text; -webkit-user-select: text; }
+input.code { font-size: 38px; letter-spacing: 0.24em; text-transform: uppercase; min-height: 76px; padding-left: calc(16px + 0.24em); }
+.code-big { font-size: clamp(56px, 15vmin, 104px); font-weight: 900; letter-spacing: 0.14em; margin-right: -0.14em; line-height: 1; color: var(--accent); }
+.qr { width: 168px; height: 168px; justify-self: center; border-radius: 16px; overflow: hidden; background: #ffffff; padding: 10px; }
+.qr svg { display: block; width: 100%; height: 100%; }
+.players { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; min-height: 40px; }
+.players span { padding: 9px 15px; border-radius: 99px; font-weight: 800; color: var(--ink); animation: card-in 0.4s cubic-bezier(0.2, 1.6, 0.4, 1); }
+
+ol.scores { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 17px; font-weight: 700; }
+ol.scores li { display: grid; grid-template-columns: 30px 1fr auto; padding: 7px 14px; border-radius: 12px; text-align: left; font-variant-numeric: tabular-nums; }
+ol.scores li.me { background: var(--accent); color: var(--ink); }
+
+.kit-toast { position: fixed; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); translate: -50% 0; padding: 13px 22px; border-radius: 99px; background: var(--paper); color: var(--ink); font-weight: 800; animation: card-in 0.35s cubic-bezier(0.2, 1.6, 0.4, 1); z-index: 30; max-width: calc(100vw - 32px); }
+
+/* Touch controls and the phone gamepad. */
+.kit-touch { position: fixed; inset: 0; pointer-events: none; }
+.kit-stick { position: absolute; left: 0; bottom: 0; width: 50%; height: 72%; pointer-events: auto; touch-action: none; }
+.kit-stick b { position: absolute; left: 96px; top: calc(100% - 118px); width: 124px; height: 124px; margin: -62px 0 0 -62px; border-radius: 50%; background: rgb(255 255 255 / 0.12); box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.25); opacity: 0.6; }
+.kit-stick.is-down b { opacity: 1; }
+.kit-stick i { position: absolute; inset: 34px; border-radius: 50%; background: rgb(255 255 255 / 0.75); }
+.kit-buttons { position: absolute; right: max(22px, env(safe-area-inset-right)); bottom: max(30px, env(safe-area-inset-bottom)); display: flex; flex-direction: row-reverse; align-items: flex-end; gap: 14px; }
+.kit-buttons button { pointer-events: auto; touch-action: none; width: 78px; height: 78px; border-radius: 50%; padding: 0; font-size: 15px; background: rgb(255 255 255 / 0.2); box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.35); }
+.kit-buttons button:first-child { width: 98px; height: 98px; font-size: 17px; }
+.kit-buttons button.is-down { background: var(--accent); color: var(--ink); transform: scale(0.92); }
+.pad-name { position: fixed; top: max(18px, env(safe-area-inset-top)); left: 0; right: 0; text-align: center; font-weight: 800; pointer-events: none; }
+
+@media (max-height: 520px) { .card { gap: 9px; } .qr { width: 118px; height: 118px; } .games button { min-height: 92px; } }
+@media (prefers-reduced-motion: reduce) { .card, #ui, .kit-toast, .players span { animation: none; } }
+
+.pause {
+  position: fixed;
+  top: calc(84px + env(safe-area-inset-top));
+  right: calc(16px + env(safe-area-inset-right));
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.28);
+}
+
+.pause::before {
+  content: "";
+  display: block;
+  width: 12px;
+  height: 14px;
+  margin: auto;
+  border: solid #fff;
+  border-width: 0 4px;
+}
+
+/* A menu takes every touch: hide the stick and the pause button under it. */
+body:has(#ui > *) :is(.kit-touch, .pause) { display: none; }
+
+/* Thumbs cover the bottom of a phone, so hints go to the top during play. */
+body:has(.kit-touch) .kit-toast { bottom: auto; top: calc(150px + env(safe-area-inset-top)); }

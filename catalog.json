@@ -65,6 +65,139 @@
     },
     {
       "kind": "starter",
+      "slug": "game",
+      "title": "Browser game",
+      "summary": "Start a 2D or 3D game with sound, effects, guest scores and saves, join codes, phone gamepads and tools for free art and Blender models.",
+      "directory": "starters/game",
+      "files": [
+        {
+          "path": "README.md",
+          "sha256": "da239ebcbe26bf392716334e2f78e3fa544b48a762dc34816206ede52093afc9"
+        },
+        {
+          "path": "index.html",
+          "sha256": "8f642c5c12a52189f8bec725614515170bf6c5707847347aa00755538afbeb2c"
+        },
+        {
+          "path": "package.json",
+          "sha256": "6e41feb2f26ea149ed80a2d9a12122f1a9bdd0724a704ede9aaa624ed9226faa"
+        },
+        {
+          "path": "sp/app/s/[id]/opengraph-image.tsx",
+          "sha256": "fdfa6fd09bac08a126db0fcd9c8a6a3fad250c84c2a84eb0471da5707b9672f7"
+        },
+        {
+          "path": "sp/app/s/[id]/page.tsx",
+          "sha256": "a8931c2c39f8c15c2c1c0b46258a7cde5c8504fee8e7f6dd25b541ac53bbca79"
+        },
+        {
+          "path": "sp/game.ts",
+          "sha256": "31bef87a3bb26855fd99851d12034a45559bb55657818d22fe73cc12dfe9d034"
+        },
+        {
+          "path": "sp/rooms.ts",
+          "sha256": "431b98d8829d58d3521651fd36601fd76e3d21b8bb3f84dce69d69d52a33a4b7"
+        },
+        {
+          "path": "sp/schema.ts",
+          "sha256": "c11a3d1c02c369f17ad5d0e1fd5e72404e47c1064bba116878b976fc609fdd8f"
+        },
+        {
+          "path": "spacefast.config.ts",
+          "sha256": "57cfd37bdaa0b976d47e15141ae20f8afc6bef1711c95b6861270cb45f8e197c"
+        },
+        {
+          "path": "src/games/arena.ts",
+          "sha256": "6911ca4f59886999ef9238000053ad0dd2fe36f3e380566147f68cd38827b98a"
+        },
+        {
+          "path": "src/games/levels.ts",
+          "sha256": "9bf3eab9815258cb55489d22b1844ca6b87b6becca75d49ef726b8e5739cf8d7"
+        },
+        {
+          "path": "src/games/match.ts",
+          "sha256": "20d7b27e9d04e5ff52e418848b0a3001977477c2f7164251c3ef65fe50e04fb3"
+        },
+        {
+          "path": "src/games/platformer.ts",
+          "sha256": "e4d085c821793c1db1d11418e716f23f97a2912709394b09d1a9eeb231ca2c9f"
+        },
+        {
+          "path": "src/games/puzzle.ts",
+          "sha256": "8bfb848b8a4a9a4b6806f75198bf9ca7b629dacce37fa2b6fa92b8228b5cce9c"
+        },
+        {
+          "path": "src/kit/arcade.ts",
+          "sha256": "d027af20f929c195714cbfce94be9dfd0c6af10096d12934fc4143ca16770725"
+        },
+        {
+          "path": "src/kit/art.ts",
+          "sha256": "8ca3e6a293f4f588c1884dc59307dcd8113f992daec882e7b291f3a30baa5efe"
+        },
+        {
+          "path": "src/kit/input.ts",
+          "sha256": "57a033f6a9dfd041231f58fa8e1996c11e34dd4674b4ea864bb3b377046ab7a6"
+        },
+        {
+          "path": "src/kit/look.ts",
+          "sha256": "ae7365507ea77a71d9f539522b50f4593105d1bf818574a412856ad972c9727b"
+        },
+        {
+          "path": "src/kit/net.ts",
+          "sha256": "ee7c4eb326eb74a0295cd39a2951a4efdd3e954001925063fd7105fc173b5fda"
+        },
+        {
+          "path": "src/kit/online.ts",
+          "sha256": "246491b2fb2fa55e9e1f0aa69b1f473d88156dfc6533929c936aeef41df73606"
+        },
+        {
+          "path": "src/kit/sound.ts",
+          "sha256": "abb43919b6fe2fa3436ff442f528e88ff17cb66d1c928934cd7eaad4a2f7c909"
+        },
+        {
+          "path": "src/kit/stage.ts",
+          "sha256": "efadaa9dd6ac7c167939665a6748624ad7c662b946d5d4c5d748036d64598186"
+        },
+        {
+          "path": "src/kit/ui.ts",
+          "sha256": "5d1c21d20cc0f85a0bab2f9467e417ea346a2565dd0f57cbfd482d337f899a77"
+        },
+        {
+          "path": "src/main.ts",
+          "sha256": "88e8ec1f494077604689889a3a4df60bf39a100ca7d007641394fbefa764cd31"
+        },
+        {
+          "path": "src/style.css",
+          "sha256": "a57bd97046c263afbcc12b80db53a33d6dc00f1db16dd788bfeec19046cff0a6"
+        },
+        {
+          "path": "static/assets/CREDITS.md",
+          "sha256": "cf5b67f638086f911751a35c43288c4275ca783207d79e6a3311193d33ee93d6"
+        },
+        {
+          "path": "tests/kit.test.ts",
+          "sha256": "9e28a5628dbd57aeab5e4d2f1bbc359773a07cdb6347a2e33cb6f46b38763010"
+        },
+        {
+          "path": "tools/assets.mjs",
+          "sha256": "f42162b49b414fb1dc25c756daed420ea08d0b5174c99ea085e49ad90127d443"
+        },
+        {
+          "path": "tools/blender.py",
+          "sha256": "35be605a53f0d9340fa24a18d1e415eaa5f8acfdfb8282e98912a1c7a2e7a3ff"
+        },
+        {
+          "path": "tsconfig.json",
+          "sha256": "c86e21f9e3128d9ff90fc5144dd2e585207e8f7269a0d91686b2f6e95baa3d0d"
+        },
+        {
+          "path": "vite.config.ts",
+          "sha256": "2055693997e2536edafc2e7be5cd4b20d41ab2fd179c85d3c31c551092b12599"
+        }
+      ]
+    },
+    {
+      "kind": "starter",
       "slug": "kanban",
       "title": "Shared Kanban board",
       "summary": "Track tasks on a live board with drag and drop, editor permissions, browser tools for agents and a browser test.",

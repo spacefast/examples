@@ -21,7 +21,7 @@ Open the local app as a WordPress administrator or editor. **Create sample proje
 ## Review a real delivery
 
 1. Give the client a separate subscriber account in the same Space. Ask them to sign in and choose **Request access**. Verify the account number with the client through a trusted channel. Display names alone can be ambiguous.
-2. As an editor, choose **New project** from Projects. Incoming registration requests appear in the open form through SpacePress Live. Select the verified account, name the project and choose **Share proof**. Upload one PNG, JPEG, WebP or PDF up to 8 MiB. Images have an inline preview. Download PDFs for review.
+2. As an editor, choose **New project** from Projects. Incoming registration requests appear in the open form through SpacePress Live. Name the project, select the verified account and choose **Create project**. When the project opens, choose **Share proof**. Add a title, select one PNG, JPEG, WebP or PDF up to 8 MiB and choose **Share file**. Images have an inline preview. Download PDFs for review.
 3. Share the project page URL, which contains only project and proof IDs. No email is sent. The client can leave messages, approve the file or explain a change request. Use the refresh button to check for replies.
 4. Share a new proof for a revision. Each file accepts one client decision. Archive a finished project to prevent further client access and comments. Restoring it gives the same client access again.
 

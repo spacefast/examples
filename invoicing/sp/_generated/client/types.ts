@@ -33,7 +33,7 @@ export interface EntryFilter { id?: number | null | { eq?: number | null; ne?: n
 export type EntryOrder = Partial<Record<"id" | "invoiceId" | "revision" | "event" | "date" | "cents" | "reference" | "userId" | "author" | "createdAt" | "updatedAt" | "deletedAt" | "deletedBy", "asc" | "desc">> | string;
 
 export interface LedgerInput { beforeBill?: number; beforeClient?: number }
-export type LedgerOutput = { bills: Invoice[]; contacts: ClientRow[] };
+export type LedgerOutput = { bills: Invoice[]; contacts: ClientRow[]; entryId: number };
 
 export interface ActivityInput { invoiceId: number; through: number }
 export type ActivityOutput = Entry[];

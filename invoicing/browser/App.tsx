@@ -180,10 +180,9 @@ function Workspace() {
   const [saved, setSaved] = useState(false);
 
   // Every invoice change appends one activity row. Watch just the newest entry.
-  // Refresh only for an unseen revision, and never replace a form under its editor.
+  // An entry newer than the start of the read stays pending through all pages and open forms.
   const latest = useLive(client.entries.list({ orderBy: { id: "desc" }, limit: 1 })).data?.[0];
-  const changed = latest && ledger && latest.revision >
-    (ledger.bills.find((bill) => bill.id === latest.invoiceId)?.revision ?? 0);
+  const changed = latest && ledger && latest.id > ledger.entryId;
   useEffect(() => {
     if (changed && !busy && !error && !dialog) setReload((value) => value + 1);
   }, [changed, busy, error, dialog]);

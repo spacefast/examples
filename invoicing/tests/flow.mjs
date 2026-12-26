@@ -209,4 +209,34 @@ export async function flow({ page, guest, member, shot }) {
   await send("Archive invoice", "archive-invoice");
   await page.getByText("Invoice archived.").waitFor();
   await checkReceivables(expected.filter((row) => row.id !== sample.bills[0].id));
+
+  // Put Pine & Co. on page two. Pause between pages while both balances change.
+  await page.goto("/");
+  await ready("INV-2201");
+  for (let n = 1; n <= 94; n++) {
+    const bill = { ...draft, number: "BATCH-" + n, draft: n !== 94, items: [line] };
+    assert.equal(await asUser(page, "actions/saveInvoice", bill), 200);
+  }
+  // Leave the subscribed tab before intercepting the next ledger load.
+  await page.goto("about:blank");
+  const boundary = Promise.withResolvers();
+  await page.route("**" + ability("ledger") + "?*", (route) => boundary.resolve(route), { times: 1 });
+  await page.goto("/");
+  const route = await boundary.promise;
+  const response = await route.fetch();
+  const { bills } = await response.json();
+  assert.equal(bills.length, 100);
+  const newest = bills[0];
+  assert.equal(newest.number, "BATCH-94");
+  const pine = sample.bills.find((bill) => bill.number === "INV-1042");
+  assert.ok(pine.id < bills.at(-1).id);
+  for (const { id, revision } of [newest, pine]) {
+    assert.equal(await asUser(page, "actions/recordPayment", { ...payment, id, revision, cents: 25 }), 200);
+  }
+  await route.fulfill({ response });
+  // The newer event belongs to Pine. The earlier page must also be re-read.
+  await ready("BATCH-94");
+  await paper.getByText("$0.75", { exact: true }).waitFor({ timeout: 45_000 });
+  await field("Search invoices").fill("INV-1042");
+  await ready("$2,399.75");
 }

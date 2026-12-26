@@ -66,8 +66,19 @@ export async function flow({ page, guest, member, other, shot }) {
   const incoming = page.getByRole("button", { name: new RegExp(subject) });
   await incoming.waitFor({ timeout: 45_000 });
   assert.equal(await page.getByLabel("Your reply").inputValue(), draft);
+  // Live keeps cached rows visible during refresh. Wait for a new preview that
+  // only the refreshed inbox can show before checking the selection and draft.
+  const update = "The front brake squeaks when I stop.";
+  await page.route("**/spacepress/v1/_live", async route => {
+    const saved = await api(member, "actions/addMessage", "POST", {
+      ticketId, internal: false, requestId: crypto.randomUUID(), body: update,
+    });
+    assert.equal(saved.status, 200);
+    await route.continue();
+  }, { times: 1 });
   await button(page, "Refresh inbox").click();
-  assert.equal(await first.isVisible(), true, "Refresh changed the active conversation");
+  await incoming.getByText(update, { exact: true }).waitFor();
+  await first.waitFor();
   assert.equal(await page.getByLabel("Your reply").inputValue(), draft);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: /Mira Ortiz/ }).click();
@@ -107,7 +118,7 @@ export async function flow({ page, guest, member, other, shot }) {
   // Check authorization at the row boundary, without any UI or query filters.
   const own = await api(member, "messages?orderBy=-id");
   assert.equal(own.status, 200);
-  assert.deepEqual(own.result.data.map(row => row.body), ["resolved this request", reply, message]);
+  assert.deepEqual(own.result.data.map(row => row.body), ["resolved this request", reply, update, message]);
   assert.equal((await api(other, "tickets/" + ticketId)).status, 404);
   assert.deepEqual((await api(other, "messages")).result.data, []);
   assert.equal((await api(member, "actions/updateTicket", "POST", { ticketId, action: "reopen" })).status, 403);

@@ -1,18 +1,19 @@
 import { client } from "./client";
-import type { Invoice, LedgerOutput } from "../sp/_generated/client/types";
+import type { Invoice } from "../sp/_generated/client/types";
 
 export async function loadLedger() {
-  const ledger: LedgerOutput = { bills: [], contacts: [] };
-  // Each descending list resumes below its own last row. New inserts wait for the next refresh.
-  for (;;) {
-    const { bills, contacts } = await client.actions.ledger({
+  // Keep the first page’s activity boundary for the entire read.
+  const ledger = await client.actions.ledger({ beforeBill: 0, beforeClient: 0 });
+  let page = ledger;
+  while (page.bills.length === 100 || page.contacts.length === 100) {
+    page = await client.actions.ledger({
       beforeBill: ledger.bills.at(-1)?.id ?? 0,
       beforeClient: ledger.contacts.at(-1)?.id ?? 0,
     });
-    ledger.bills.push(...bills);
-    ledger.contacts.push(...contacts);
-    if (bills.length < 100 && contacts.length < 100) return ledger;
+    ledger.bills.push(...page.bills);
+    ledger.contacts.push(...page.contacts);
   }
+  return ledger;
 }
 
 export function day(offset = 0) {

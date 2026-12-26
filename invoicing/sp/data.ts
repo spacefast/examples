@@ -68,6 +68,13 @@ export const ledger = query(
   async ({ db }, { beforeBill = 0, beforeClient = 0 }: { beforeBill?: number; beforeClient?: number }) => {
     checkId(beforeBill, 0);
     checkId(beforeClient, 0);
+    // Read the activity boundary before any invoice. A later payment can affect
+    // an earlier page even when the last page already includes another payment.
+    let entryId = 0;
+    if (!beforeBill && !beforeClient) {
+      const latest = await db.entries.list({ columns: { id: true }, orderBy: { id: "desc" }, limit: 1 });
+      entryId = latest[0]?.id ?? 0;
+    }
     const olderBills: { id?: { lt: number } } = beforeBill ? { id: { lt: beforeBill } } : {};
     const olderClients: { id?: { lt: number } } = beforeClient ? { id: { lt: beforeClient } } : {};
     const bills = await db.invoices.list({
@@ -80,7 +87,7 @@ export const ledger = query(
       orderBy: { id: "desc" },
       limit: 100,
     });
-    return { bills, contacts };
+    return { bills, contacts, entryId };
   },
 );
 

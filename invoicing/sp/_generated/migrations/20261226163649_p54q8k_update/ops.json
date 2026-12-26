@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "id": "20261226163649_p54q8k_update",
+  "ops": [
+    {
+      "op": "updateTableMeta",
+      "table": "entries",
+      "meta": {
+        "addQueried": [
+          "id"
+        ]
+      }
+    }
+  ]
+}

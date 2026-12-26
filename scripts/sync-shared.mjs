@@ -35,6 +35,15 @@ export async function sharedCopies() {
     const build = has("package.json") && readFileSync(path.join(root, site, "package.json"), "utf8");
     if (build && build.includes("scripts/stage-app.mjs")) copies.set(`${site}/scripts/stage-app.mjs`, stage);
   }
+  // Keep the SpacePress session, React mount and guide usable in a standalone copy.
+  const apps = ["booking", "client-portal", "crm", "forms", "invoicing", "projects", "support"];
+  for (const file of [
+    "browser/client.ts", "sp/components/Workspace.tsx", "sp/app/access.css",
+    "sp/app/guide/layout.tsx", "sp/app/guide/guide.css",
+  ]) {
+    const source = await read("workspace/" + file);
+    for (const app of apps) copies.set(app + "/" + file, source);
+  }
   return copies;
 }
 

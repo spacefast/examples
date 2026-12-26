@@ -94,8 +94,8 @@ describe("CLI catalog", () => {
   });
 });
 
-describe("shared recipe code", () => {
-  test("is the same in every recipe that uses it", async () => {
+describe("shared example code", () => {
+  test("is the same in every example that uses it", async () => {
     const copies = await sharedCopies();
     for (const [file, text] of copies) {
       expect(await Bun.file(path.join(root, file)).text(), `${file}: run bun scripts/sync-shared.mjs`).toBe(text);
@@ -103,7 +103,7 @@ describe("shared recipe code", () => {
     const tracked = Bun.spawnSync(["git", "ls-files", "--cached", "--others", "--exclude-standard", "recipes"], { cwd: root });
     const names = /\/(save-reply\.js|example-notice\.js|sp\/csv\.ts|inbox\/inbox\.css|stage-app\.mjs)$/;
     const found = tracked.stdout.toString().split("\n").filter((file) => names.test(file));
-    expect(found.sort()).toEqual([...copies.keys()].sort());
+    expect(found.sort()).toEqual([...copies.keys()].filter((file) => file.startsWith("recipes/")).sort());
   });
 });
 

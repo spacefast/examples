@@ -1,0 +1,48 @@
+name: SpacePress business apps
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/business-apps.yml
+      - booking/**
+      - client-portal/**
+      - crm/**
+      - forms/**
+      - invoicing/**
+      - projects/**
+      - scripts/apps/**
+      - support/**
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [booking, client-portal, crm, forms, invoicing, projects, support]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.29.0
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pdo_sqlite, sqlite3
+          coverage: none
+      - run: pnpm --dir scripts/apps install --frozen-lockfile
+      - run: pnpm --dir ${{ matrix.app }} install --frozen-lockfile
+      - run: pnpm --dir ${{ matrix.app }} typecheck
+      - name: Compile the SpacePress app and bundle React
+        working-directory: ${{ matrix.app }}
+        run: ../scripts/apps/node_modules/.bin/sf build --skip-install --no-stream --output "$RUNNER_TEMP/app.tgz"
+      - run: pnpm --dir scripts/apps exec playwright install --with-deps chromium
+      - name: Exercise the app against local WordPress
+        run: node scripts/apps/run.mjs ${{ matrix.app }}

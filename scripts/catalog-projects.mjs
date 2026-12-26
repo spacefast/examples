@@ -61,9 +61,25 @@ export const projects = {
       "Custom blog templates",
       "Style error and sign-in pages to match a blog with custom layouts and themes.",
     ],
+    booking: [
+      "Stillroom appointments",
+      "Open portrait studio hours, reserve a slot, prevent double bookings and cancel a session.",
+    ],
+    "client-portal": [
+      "Proofroom client portal",
+      "Share private artwork with one client, discuss a proof and collect an approval or a revision request.",
+    ],
     "coffee-flight": [
       "Coffee Flight",
       "Run a blind coffee tasting in Vite, save scores in the browser and print the results.",
+    ],
+    crm: [
+      "Orbit CRM",
+      "Manage sales contacts and deals, update the pipeline and keep a history of calls and next steps.",
+    ],
+    forms: [
+      "Fold form builder",
+      "Design and publish forms, collect responses, inspect results and export CSV.",
     ],
     "functions-php": [
       "PHP Functions migration",
@@ -72,6 +88,10 @@ export const projects = {
     gatsby: [
       "Gatsby site",
       "Build a static React site with Gatsby and publish the generated pages.",
+    ],
+    invoicing: [
+      "Folio invoicing",
+      "Create itemized invoices for clients, print a PDF and track partial payments and outstanding balances.",
     ],
     jekyll: ["Jekyll blog", "Turn Markdown posts and Liquid layouts into a static blog."],
     "kitchen-sink": [
@@ -110,6 +130,10 @@ export const projects = {
       "Screen Club",
       "Run a film club vote in Next.js with private ballots, public totals and printable standings.",
     ],
+    projects: [
+      "Interval project planner",
+      "Schedule team projects on a timeline, assign work, change task status and discuss progress.",
+    ],
     "spacepress-changelog": [
       "Workshop updates",
       "Publish a changelog with tag archives and a separate RSS feed for each tag.",
@@ -129,6 +153,10 @@ export const projects = {
     "status-page": [
       "Daywave Status",
       "Publish a status page with incident updates, service filters and a JSON endpoint.",
+    ],
+    support: [
+      "Tandem help desk",
+      "Open a support request, reply privately, assign tickets, add internal notes and track resolution.",
     ],
     todo: [
       "Todo workspace",

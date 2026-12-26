@@ -28,6 +28,61 @@ Use `sf add form`, `sf add auth`, `sf add shop` or `sf add ai-route` inside
 an existing project. Run the command with `--dry-run` to see which files it
 would write. An addition needs a project around it.
 
+## Run a business app
+
+Each folder runs independently. One Space holds one team's records.
+SpacePress handles sign-in, permissions, queries and writes. The workspace
+uses a React island with Base UI controls. Open `/guide/` for the public
+instructions, written as editable Gutenberg blocks.
+
+| App | Try the workflow | Screenshots |
+| --- | --- | --- |
+| [Stillroom · Booking](./booking/) | Open studio hours, reserve one as a customer and cancel it. | [Desktop](.github/examples/booking/desktop.png) · [Phone](.github/examples/booking/mobile.png) |
+| [Orbit · CRM](./crm/) | Link a deal to a contact, move it across stages and log a call. | [Desktop](.github/examples/crm/desktop.png) · [Phone](.github/examples/crm/mobile.png) |
+| [Tandem · Support](./support/) | Claim a ticket, add a staff note and reply to the customer. | [Desktop](.github/examples/support/desktop.png) · [Phone](.github/examples/support/mobile.png) |
+| [Folio · Invoicing](./invoicing/) | Issue an invoice, print a PDF and record a deposit against the balance. | [Desktop](.github/examples/invoicing/desktop.png) · [Phone](.github/examples/invoicing/mobile.png) |
+| [Interval · Projects](./projects/) | Schedule tasks, filter by owner and discuss progress on a timeline. | [Desktop](.github/examples/projects/desktop.png) · [Phone](.github/examples/projects/mobile.png) |
+| [Fold · Forms](./forms/) | Publish a form, collect a response and download the CSV. | [Desktop](.github/examples/forms/desktop.png) · [Phone](.github/examples/forms/mobile.png) |
+| [Proofroom · Client portal](./client-portal/) | Share a private file, request changes and approve a revision. | [Desktop](.github/examples/client-portal/desktop.png) · [Phone](.github/examples/client-portal/mobile.png) |
+
+From the repository root with Node.js 24 and pnpm, choose one folder.
+If you used the sparse checkout above, run `git sparse-checkout add booking scripts/apps` first.
+
+```sh
+cd booking
+pnpm install --frozen-lockfile
+pnpm typecheck
+npx --yes spacefast@0.19.0 dev
+```
+
+For Proofroom use `node tests/dev.mjs` instead of the last command to keep
+private files outside the local web root. Open the address Studio prints
+and sign in as an administrator. Loading sample records is optional and
+saves them to the database. Use a separate subscriber account in another
+browser profile to try a customer workflow. Each folder includes a remix
+prompt, role descriptions and limits.
+
+To compile a local archive, run
+`npx --yes spacefast@0.19.0 build --skip-install --no-stream --output ../booking.tgz`
+from the booking folder. The CLI builds the React island in a temporary directory.
+A standalone `sf check` expects those generated files in the project and reports
+F1003 on a clean copy. Use the build to validate the source and bundle together.
+
+To test booking from the repository root, install PHP 8.4 with mbstring,
+PDO SQLite and SQLite3, then run the following with the app dependencies installed.
+
+```sh
+pnpm --dir scripts/apps install --frozen-lockfile
+pnpm --dir scripts/apps exec playwright install chromium
+node scripts/apps/run.mjs booking
+```
+
+The [browser harness](./scripts/apps/run.mjs) creates a disposable WordPress site,
+checks permissions and saved changes, and refreshes the screenshots.
+Replace `booking` with another app folder to run its flow. When maintaining
+the common client and layouts, edit [shared/workspace](./shared/workspace/)
+and run `bun scripts/sync-shared.mjs` to update the standalone copies.
+
 ## Choose a Spacefast app
 
 | App | Try it | Follow the code |

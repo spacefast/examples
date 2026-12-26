@@ -146,7 +146,7 @@ $("clear").addEventListener("click", () => {
 
 $("copy").addEventListener("click", async () => {
   const s = current;
-  if (!s.bill) {
+  if (!s.total) {
     $("bill").focus();
     $("status").textContent = "Enter the subtotal first";
     return;

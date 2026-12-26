@@ -162,12 +162,34 @@ async function check(slug, port, browser) {
     }
     await plain.close();
 
+    const editor = await localBrowser();
+    await editor.request.get(`${origin}/studio-auto-login?redirect_to=%2Finbox%2F`, { maxRedirects: 0 });
+    const inbox = await editor.newPage();
     // Store the reply but lose the response, as a dropped connection would.
-    await page.route(action, async (route) => {
-      await route.fetch();
-      await route.abort();
-    }, { times: 1 });
-    await form.locator("[type=submit]").click();
+    const pending = Promise.withResolvers();
+    await page.route(action, (route) => pending.resolve(route), { times: 1 });
+    await Promise.all([page.waitForRequest(action), form.locator("[type=submit]").click()]);
+    const dropped = await pending.promise;
+    assert.equal((await dropped.fetch()).status(), 200);
+    if (slug === "garden") {
+      // A second visitor saw the request marker before the organizer closed the bed.
+      const visitor = await context.newPage();
+      await visitor.goto(home);
+      await visitor.getByRole("button", { name: /^Bed 9 .*Already requested/ }).click();
+      await fill(visitor.locator("#waitlistForm"), "another@example.com");
+      await inbox.goto(`${origin}/inbox/`);
+      await inbox.getByRole("button", { name: "Mark bed 9 as taken" }).click();
+      await inbox.getByRole("status").filter({ hasText: "Bed 9 is now taken on the public plan." }).waitFor();
+      await visitor.route("**/actions/bedChanges", (request) => request.abort(), { times: 1 });
+      await visitor.locator("#joinButton").click();
+      await visitor.getByText("Bed 9 is taken now.", { exact: false }).waitFor();
+      await visitor.getByRole("button", { name: "Reload the plan" }).click();
+      await visitor.locator('div[data-bed="9"]').waitFor();
+      assert.equal(await visitor.locator("#joinButton").innerText(), "Join the plot waitlist");
+      assert.equal(await visitor.locator("#wl-email").inputValue(), "another@example.com");
+      await visitor.close();
+    }
+    await dropped.abort();
     const alert = page.getByText("We couldn't save that. Check your connection and try again.");
     await alert.waitFor();
     assert.ok(await form.isVisible(), "The form disappeared without a saved reply");
@@ -190,9 +212,6 @@ async function check(slug, port, browser) {
     const direct = await context.request.get(`${origin}/wp-json/spacepress/v1/replies`, { maxRedirects: 0 });
     assert.ok(!(await direct.text()).includes("mara"), "A visitor read the table");
 
-    const editor = await localBrowser();
-    await editor.request.get(`${origin}/studio-auto-login?redirect_to=%2Finbox%2F`, { maxRedirects: 0 });
-    const inbox = await editor.newPage();
     await inbox.goto(`${origin}/inbox/`);
     await inbox.getByText(typed).first().waitFor();
     assert.equal(await inbox.locator(".inbox li").count(), 1, "The retry stored a second reply");
@@ -200,13 +219,9 @@ async function check(slug, port, browser) {
     if (slug === "garden") {
       const bed = page.locator('[data-bed="9"]');
       await page.getByText("Bed request saved").waitFor();
+      await page.locator('div[data-bed="9"]').waitFor();
       await page.reload();
-      await page.getByRole("button", { name: /^Bed 9 .*Already requested/ }).waitFor();
-      await inbox.getByRole("button", { name: "Mark bed 9 as taken" }).click();
-      await inbox.getByRole("status").filter({ hasText: "Bed 9 is now taken on the public plan." }).waitFor();
-      await page.route("**/actions/bedChanges", (route) => route.abort(), { times: 1 });
-      await page.reload();
-      await page.getByRole("button", { name: "Reload the plan" }).click();
+      await page.getByText("Bed request saved").waitFor();
       await bed.waitFor();
       assert.equal(await bed.evaluate((node) => node.tagName), "DIV");
       const plan = await context.request.get(`${origin}/wp-json/spacepress/v1/actions/bedChanges`);

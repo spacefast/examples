@@ -42,6 +42,17 @@ export async function tip(page) {
     await copy.click();
     await manual.waitFor({ state: "visible" });
     assert.match(await manual.inputValue(), /Rounded total: \$12\.00\nEach: \$4\.00/);
+
+    await bill.fill("0");
+    await people.fill("2");
+    await copy.click();
+    assert.equal(await amount("status"), "Enter the subtotal first");
+    assert.equal(await manual.isVisible(), false);
+    await page.getByLabel("Tax", { exact: true }).fill("10");
+    assert.equal(await amount("each"), "$5.00");
+    await copy.click();
+    assert.match(await manual.inputValue(), /Total: \$10\.00\nEach: \$5\.00/);
+    assert.equal(await manual.isVisible(), true);
   } finally {
     await page.evaluate(() => { delete navigator.clipboard; });
   }

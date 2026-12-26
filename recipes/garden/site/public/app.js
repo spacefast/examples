@@ -104,6 +104,8 @@
   });
 
   async function loadPlan() {
+    $("plan").hidden = true;
+    $("legend").hidden = true;
     $("retryPlan").hidden = true;
     planNews.textContent = "Checking availability…";
     try {
@@ -195,23 +197,20 @@
     const saved = await saveReply(form, answers);
     $("clearBed").disabled = false;
     if (!saved) {
-      // The organizer may have changed availability while the form was open.
-      if (bed) {
-        $("plan").hidden = true;
-        $("legend").hidden = true;
-        await loadPlan();
-        if (bed.state === "taken") choose(null);
+      // Only a rejection rules out a saved request. After a lost response,
+      // keep the same bed and submission ID even if the organizer closed it.
+      if (bed && form.querySelector('[data-save-error="bed_taken"]')) {
+        choose(null);
+        loadPlan();
       }
       return;
     }
 
     const record = { name: name.value.trim(), bed: bed?.number, when: Date.now() };
     try { localStorage.setItem(KEY, JSON.stringify(record)); } catch { /* storage is off */ }
-    if (bed) bed.asked = true;
     form.reset();
     choose(null);
-    planNews.textContent = "";
-    if (bed) drawPlan();
+    if (bed) loadPlan();
     showSuccess(record);
     $("successTitle").focus();
   });

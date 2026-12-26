@@ -18,6 +18,10 @@ mark a bed taken, open or seasonal on the public plan. The plan reads the `bedCh
 query, which returns bed numbers, availability and whether someone has asked.
 Set the initial open and seasonal beds in `initialState` in the same file.
 Both the public map and the request form use this availability.
+If a request loses its confirmation, retry with the same answers to recover the
+original result. If the server says a bed is taken, the form keeps the visitor’s
+details and returns to the general waitlist. Publish the page and its SpacePress actions
+together so the map receives all 48 beds.
 The form sends no email. [Queue a notification](https://spacefast.com/docs/jobs) if you want one.
 Delete the `<example-notice>` element from the form before using this example for a real site.
 

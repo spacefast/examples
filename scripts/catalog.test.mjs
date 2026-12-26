@@ -152,13 +152,28 @@ describe("canonical recipe catalog", () => {
 
   test("blocks placeholder links in listed projects before publication", async () => {
     const site = await mkdtemp(path.join(tmpdir(), "recipe-link-"));
-    await Bun.write(path.join(site, "index.html"), `
-      <a href="https://shop.example.com/order">Order</a>
-      <script src="https://spacefast.com/badge.js" data-example="tip"></script>
-    `);
-    const result = Bun.spawnSync([bun, "scripts/validate-publish-dir.mjs", "tip", site], { cwd: root });
-    expect(result.exitCode).toBe(1);
-    expect(result.stderr.toString()).toContain("links to a placeholder: https://shop.example.com/order");
+    async function validate(html) {
+      await Bun.write(path.join(site, "index.html"), `
+        ${html}
+        <script src="https://spacefast.com/badge.js" data-example="tip"></script>
+      `);
+      return Bun.spawnSync([bun, "scripts/validate-publish-dir.mjs", "tip", site], { cwd: root });
+    }
+    for (const html of [
+      '<a href="https://shop.example.com/order">Order</a>',
+      '<base href="//shop.example.com/store/"><a href="../order">Order</a>',
+      '<a href="order">Order</a><base target="_blank"><base href="https://shop.example.com/"><base href="/">',
+      '<base href="https://["><a href="//shop.example.com/order">Order</a>',
+      '<base href="data:text/plain,ignored"><a href="//shop.example.com/order">Order</a>',
+    ]) {
+      const result = await validate(html);
+      expect(result.exitCode, html).toBe(1);
+      expect(result.stderr.toString(), html).toContain("links to a placeholder: https://shop.example.com/order");
+    }
+    const local = await validate(
+      '<base href="/store/"><base href="https://shop.example.com/"><a href="order">Order</a>',
+    );
+    expect(local.exitCode, local.stderr.toString()).toBe(0);
   });
 
   test("validates published outputs during the badge compatibility rollout", async () => {

@@ -35,13 +35,28 @@ const htmlFiles = files.filter((file) => file.endsWith(".html"));
 for (const file of htmlFiles) {
   const html = await Bun.file(file).text();
   if (metadata.listed !== false) {
+    // The first base[href] applies even to links earlier in the document.
+    let baseHref;
+    const links = [];
+    await new HTMLRewriter()
+      .on("base[href]", {
+        element(base) {
+          baseHref ??= base.getAttribute("href");
+        },
+      })
+      .on("a[href]", {
+        element(link) {
+          links.push(link.getAttribute("href"));
+        },
+      })
+      .transform(new Response(html)).text();
+    const base = URL.parse(baseHref ?? "", metadata.live_url);
+    const baseUrl = base && !["data:", "javascript:"].includes(base.protocol) ? base : metadata.live_url;
     const placeholders = [];
-    await new HTMLRewriter().on("a[href]", {
-      element(link) {
-        const url = URL.parse(link.getAttribute("href"), metadata.live_url);
-        if (url && /(^|\.)example\.(com|net|org)\.?$/i.test(url.hostname)) placeholders.push(url.href);
-      },
-    }).transform(new Response(html)).text();
+    for (const href of links) {
+      const url = URL.parse(href, baseUrl);
+      if (url && /(^|\.)example\.(com|net|org)\.?$/i.test(url.hostname)) placeholders.push(url.href);
+    }
     if (placeholders.length) {
       throw new Error(`${slug}: ${path.relative(root, file)} links to a placeholder: ${placeholders.join(", ")}`);
     }

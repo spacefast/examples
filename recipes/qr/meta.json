@@ -2,6 +2,7 @@
   "name": "Tap-through",
   "title": "QR landing",
   "slug": "qr",
+  "listed": false,
   "vertical": "Data, internal & startup",
   "tech": "Plain HTML & CSS",
   "summary": "The page a coffee bag's QR code opens, drawn as the bag itself. Pick a grind and reorder from the label, then scroll to the back panel for the brew guide and the bag's own QR code.",

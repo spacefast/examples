@@ -16,21 +16,21 @@
 
   const futureValue = (start, monthly, rate, n) => {
     if (rate === 0) return start + monthly * n;
-    const growth = (1 + rate) ** n;
-    return start * growth + (monthly * (growth - 1)) / rate;
+    const gain = Math.expm1(n * Math.log1p(rate));
+    return start * (1 + gain) + monthly * (gain / rate);
   };
 
   const requiredMonthly = (goal, start, rate, n) => {
     if (rate === 0) return (goal - start) / n;
-    const growth = (1 + rate) ** n;
-    return (goal - start * growth) / ((growth - 1) / rate);
+    const gain = Math.expm1(n * Math.log1p(rate));
+    return (goal - start * (1 + gain)) / (gain / rate);
   };
 
   const monthsToReach = (goal, start, monthly, rate) => {
     if (start >= goal) return 0;
     if (rate === 0) return monthly > 0 ? Math.ceil((goal - start) / monthly - 1e-9) : Infinity;
-    const x = (goal + monthly / rate) / (start + monthly / rate);
-    return Number.isFinite(x) ? Math.ceil(Math.log(x) / Math.log(1 + rate) - 1e-9) : Infinity;
+    const gain = ((goal - start) * rate) / (start * rate + monthly);
+    return Math.ceil(Math.log1p(gain) / Math.log1p(rate) - 1e-9);
   };
 
   /* ----------------------------- state ----------------------------- */
@@ -69,9 +69,9 @@
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (saved && typeof saved === "object") {
       state = { ...state, ...saved };
-      if (!/^\d{4}-\d{2}$/.test(state.targetDate) || monthsUntil(state.targetDate) < 1) state.targetDate = monthValue(36);
-      if (!(state.currency in LOCALES)) state.currency = "USD";
-      if (state.goalName === "your goal") state.goalName = "";
+      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(state.targetDate) || monthsUntil(state.targetDate) > 611) state.targetDate = monthValue(36);
+      if (!Object.hasOwn(LOCALES, state.currency)) state.currency = "USD";
+      if (typeof state.goalName !== "string" || state.goalName === "your goal") state.goalName = "";
     }
   } catch {
     /* storage is unavailable or unreadable, so start fresh */
@@ -79,16 +79,23 @@
 
   const money = (n, digits = 0) =>
     new Intl.NumberFormat(LOCALES[state.currency], { style: "currency", currency: state.currency, minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
+  const amount = (n) => money(n, Number.isInteger(n) ? 0 : 2);
   const compact = (n) =>
     new Intl.NumberFormat("en-US", { style: "currency", currency: state.currency, currencyDisplay: "narrowSymbol", notation: "compact", maximumFractionDigits: 1 }).format(n);
-  // A mark before the last one or two digits is the decimal one, so "1500,50" and "1.500,50"
-  // work too. Before three digits it groups thousands, except a point outside the euro.
-  const parse = (entered) => {
-    const text = entered.replace(/[^\d.,]/g, "");
+  // Accept either decimal separator and the selected currency's grouping.
+  function parse(entered) {
+    const text = entered.trim();
+    if (!text) return 0;
+    if (!/\d/.test(text)) return null;
     const [, whole, cents] = text.match(/^(.*)[.,](\d{0,2})$/) ?? [];
-    const grouping = state.currency === "EUR" ? /[.,]/g : /,/g;
-    return Math.min(1e9, parseFloat(cents === undefined ? text.replace(grouping, "") : `${whole.replace(/[.,]/g, "")}.${cents}`) || 0);
-  };
+    const units = whole ?? text;
+    const grouped = state.currency === "EUR" ? /^\d{1,3}(?:\.\d{3})+$/
+      : state.currency === "INR" ? /^\d{1,2}(?:,\d{2})*,\d{3}$/
+      : /^\d{1,3}(?:,\d{3})+$/;
+    if (!/^\d*$/.test(units) && !grouped.test(units)) return null;
+    const value = Number(units.replace(/[.,]/g, "") + "." + (cents || "0"));
+    return value <= 1e9 ? value : null;
+  }
   const group = (n) => n.toLocaleString(LOCALES[state.currency], { maximumFractionDigits: 2 });
   const name = () => state.goalName.trim() || "your goal";
 
@@ -97,8 +104,7 @@
   function plan() {
     const { target, start } = state;
     const rate = state.annualRate / 1200;
-    const asked = monthsUntil(state.targetDate);
-    const n = Math.max(1, asked);
+    const n = monthsUntil(state.targetDate);
     const needed = Math.max(0, Math.ceil(requiredMonthly(target, start, rate, n) - 1e-6));
     const monthly = state.monthly ?? needed;
     const balance = futureValue(start, monthly, rate, n);
@@ -107,7 +113,7 @@
     const most = Math.max(monthly + 1, Math.floor(requiredMonthly(top, start, rate, n)));
     const reached = monthsToReach(target, start, monthly, rate);
     const contributed = monthly * n;
-    return { target, start, rate, asked, n, needed, top, most, monthly, balance, reached, contributed, interest: Math.max(0, balance - start - contributed) };
+    return { target, start, rate, n, needed, top, most, monthly, balance, reached, contributed, interest: Math.max(0, balance - start - contributed) };
   }
 
   /* ------------------------------ jar ------------------------------ */
@@ -127,8 +133,8 @@
     const { clientWidth: w, clientHeight: h } = stage;
     if (!w || !h) return;
     const small = w < 560;
-    const left = small ? 64 : 74;
-    const right = Math.round(w * (small ? 0.64 : 0.62));
+    const left = small ? 70 : 82;
+    const right = Math.round(w * (small ? 0.61 : 0.62));
     const lid = small ? 24 : 32;
     const neck = lid + (small ? 14 : 18);
     const shoulder = neck + (small ? 34 : 48);
@@ -151,7 +157,7 @@
       const tall = Math.max(0, y(level) - high);
       fill += `<rect class="money" x="${left}" width="${right - left}" y="${high}" height="${tall + 1}" fill="${paint}"/>`;
       const roomy = right - left > 220;
-      if (tall > (roomy ? 50 : 42)) {
+      if (tall > (roomy ? 50 : 42) && right - left > 125) {
         const mid = high + tall / 2;
         labels += `<text class="in-money" x="${left + (roomy ? 18 : 12)}" y="${mid - 3}">${roomy ? label : label.replace(" balance", "")}</text><text class="in-money" x="${left + (roomy ? 18 : 12)}" y="${mid + 17}">${money(amount)}</text>`;
       } else if (tall > 25 && roomy) {
@@ -194,6 +200,7 @@
 
     const tag = $("tag");
     const room = w - right - 34;
+    tag.style.width = room + "px";
     const text = money(p.monthly);
     $("perMonth").textContent = text;
     $("perMonth").style.fontSize = Math.min(small ? 60 : 104, room / (text.length * 0.6)) + "px";
@@ -251,44 +258,40 @@
   /* ----------------------------- words ----------------------------- */
 
   function sentence(p) {
-    if (p.target <= 0) return "Enter a target amount";
     if (p.start >= p.target) return "Your starting balance already meets this goal.";
-    if (p.reached === Infinity) return `Saving ${money(p.monthly)} per month does not reach ${money(p.target)}.`;
-    if (p.monthly === 0) return `At ${state.annualRate}%, your current balance grows to ${money(p.target)} on its own ${when(p.reached)}.`;
-    return `Saving ${money(p.monthly)} per month reaches ${money(p.target)} ${when(p.reached)}.`;
+    if (p.reached === Infinity) return `Saving ${money(p.monthly)} per month does not reach ${amount(p.target)}.`;
+    if (p.monthly === 0) return `At ${state.annualRate}%, your current balance grows to ${amount(p.target)} on its own ${when(p.reached)}.`;
+    return `Saving ${money(p.monthly)} per month reaches ${amount(p.target)} ${when(p.reached)}.`;
   }
 
   function renderWords(p) {
     $("sentence").textContent = sentence(p);
     const weekly = (p.monthly * 12) / 52;
     const early = p.n - p.reached;
-    const pace = early === 0 ? "On your target date." : early > 0 ? `${span(early)} earlier than your target.` : `${span(-early)} later than your target.`;
-    const ask = p.monthly > 0 ? `About ${money(weekly, weekly < 100 ? 2 : 0)} a week.` : "";
-    const over = p.reached === Infinity ? "Increase the monthly deposit or return rate to reach the target." : `${pace} ${ask} ${money(p.interest)} interest by ${longMonth(p.n)}.`;
-    $("detail").textContent = p.target > 0 && p.start < p.target ? over : "";
+    const pace = early === 0 ? "" : early > 0 ? `${span(early)} earlier than your target.` : `${span(-early)} later than your target.`;
+    const ask = p.monthly > 0 ? `About ${amount(Math.round(weekly * 100) / 100)} a week.` : "";
+    const over = p.reached === Infinity ? "Increase the monthly deposit or return rate to reach the target." : `${pace} ${ask} ${money(p.interest)} in estimated interest${early ? " by " + longMonth(p.n) : ""}.`;
+    $("detail").textContent = p.start < p.target ? over.trim() : "";
     const notice =
-      p.asked <= 0 ? "That month has passed. Showing the full remainder for 1 month; choose a future month to spread it out."
-      : p.needed > 0 && p.n <= 3 ? "Short timeline. Moving the target month later lowers the monthly deposit."
+      p.needed > 0 && p.n <= 3 ? "Short timeline. Moving the target month later lowers the monthly deposit."
       : "";
     $("notice").hidden = !notice;
     $("notice").textContent = notice;
     $("matchBtn").hidden = p.monthly === p.needed;
     $("matchBtn").textContent = `Back to ${money(p.needed)} per month`;
-    $("targetError").hidden = p.target > 0;
-    $("target").setAttribute("aria-invalid", String(p.target <= 0));
   }
 
   /* --------------------------- over time --------------------------- */
 
   function renderTime(p) {
     const last = p.reached <= CHART_MONTHS ? Math.max(p.n, p.reached) : p.n;
-    $("chartGoal").textContent = name();
+    $("timeHeading").textContent = state.goalName.trim() || "Balance over time";
 
     const box = $("chart");
     const w = box.clientWidth;
     if (!w) return;
     const h = Math.min(380, Math.max(230, innerWidth * 0.3));
-    const pad = { left: 52, right: 4, top: 26, bottom: 30 };
+    const pad = { left: 62, right: 4, top: 26, bottom: 30 };
     const end = futureValue(p.start, p.monthly, p.rate, last);
     const top = Math.max(p.target, end) * 1.05 || 1;
     const x = (m) => pad.left + (m / last) * (w - pad.left - pad.right);
@@ -306,13 +309,14 @@
       axis += `<path d="M${pad.left} ${y(v)}H${w - pad.right}" stroke="var(--rule)"/>`;
       if (Math.abs(y(v) - y(p.target)) > 14) axis += `<text x="${pad.left - 8}" y="${y(v) + 5}" text-anchor="end">${compact(v)}</text>`;
     }
-    const room = Math.max(1, Math.floor((w - pad.left) / 90));
-    const gap = Math.max(1, Math.ceil(last / 12 / room)) * 12;
-    let dates = "";
-    if (last < 12) dates = `<text x="${x(0)}" y="${h - 6}">${shortMonth(0)}</text><text x="${x(last)}" y="${h - 6}" text-anchor="end">${shortMonth(last)}</text>`;
-    else for (let m = 0; m <= last; m += gap) dates += `<text x="${x(m)}" y="${h - 6}" text-anchor="${m === 0 ? "start" : x(m) > w - 40 ? "end" : "middle"}">${shortMonth(m)}</text>`;
+    let dates = `<text x="${x(0)}" y="${h - 6}">${shortMonth(0)}</text><text x="${x(last)}" y="${h - 6}" text-anchor="end">${shortMonth(last)}</text>`;
+    const gap = Math.max(1, Math.ceil(100 / (x(12) - x(0)))) * 12;
+    for (let m = gap; m < last; m += gap) {
+      if (x(m) - x(0) < 120 || x(last) - x(m) < 120) continue;
+      dates += `<text x="${x(m)}" y="${h - 6}" text-anchor="middle">${shortMonth(m)}</text>`;
+    }
 
-    const label = `Balance grows from ${money(p.start)} to ${money(end)} by ${longMonth(last)}`;
+    const label = `Balance grows from ${amount(p.start)} to ${money(end)} by ${longMonth(last)}`;
     box.innerHTML =
       `<svg viewBox="0 0 ${w} ${h}" style="height:${h}px" role="img" aria-label="${label}"><defs>${engraving("cgreen", "#1f7a52", "#3f9670")}${engraving("cpink", "#b82c58", "#d25f83")}</defs>${axis}` +
       `<path d="${line(balance)}${base}" fill="url(#cpink)"/><path d="${line((m) => Math.min(saved(m), balance(m)))}${base}" fill="url(#cgreen)"/>` +
@@ -351,12 +355,40 @@
 
   let shown; // the plan on the page, which is also the one that gets copied
   let month;
+  function validate() {
+    const errors = [
+      ["targetError", ["target"], !(state.target > 0)],
+      ["startError", ["start"], state.start === null],
+      ["dateError", ["targetMonth", "targetYear"], monthsUntil(state.targetDate) < 1],
+      ["rateError", ["customRate"], state.annualRate === null],
+    ];
+    for (const [message, ids, invalid] of errors) {
+      $(message).hidden = !invalid;
+      for (const id of ids) $(id).setAttribute("aria-invalid", String(invalid));
+    }
+    const error = errors.find(([, , invalid]) => invalid);
+    $("guidance").hidden = !error;
+    $("guidance").textContent = error ? $(error[0]).textContent : "";
+    $("copyBtn").disabled = Boolean(error);
+    $("timeline").hidden = Boolean(error);
+    return !error;
+  }
+
   function render() {
+    clearCopy();
     month = monthValue(0);
-    const p = (shown = plan());
-    drawJar(p);
-    renderWords(p);
-    renderTime(p);
+    if (!validate()) {
+      shown = null;
+      $("sentence").textContent = "Check your goal to see a savings plan.";
+      $("detail").textContent = "";
+      $("matchBtn").hidden = $("notice").hidden = true;
+      if (state.target === null || state.start === null || state.annualRate === null) return;
+    } else {
+      shown = plan();
+      drawJar(shown);
+      renderWords(shown);
+      renderTime(shown);
+    }
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
@@ -370,7 +402,9 @@
   for (let i = 0; i <= 50; i++) $("targetYear").add(new Option(String(new Date().getFullYear() + i)));
 
   function showAmounts() {
-    for (const id of ["target", "start"]) $(id).value = state[id] ? group(state[id]) : "";
+    for (const id of ["target", "start"]) {
+      if (state[id] !== null) $(id).value = id === "target" && !state[id] ? "" : group(state[id]);
+    }
   }
 
   function fillForm() {
@@ -396,9 +430,7 @@
       else state.annualRate = Number(field.value);
     }
     if (field.id === "customRate") {
-      const asked = field.valueAsNumber || 0;
-      state.annualRate = Math.min(30, Math.max(0, asked));
-      if (asked !== state.annualRate) field.value = state.annualRate;
+      state.annualRate = field.validity.valid ? field.valueAsNumber : null;
     }
     if (field.id === "goalName") state.goalName = field.value;
     if (field.id === "target") state.target = parse(field.value);
@@ -417,6 +449,7 @@
   $("goalForm").addEventListener("reset", (event) => {
     event.preventDefault();
     state = defaults();
+    $("dragHint").hidden = false;
     fillForm();
     render();
   });
@@ -426,13 +459,23 @@
     $("level").focus();
   });
 
+  let resetCopy;
+  function clearCopy() {
+    clearTimeout(resetCopy);
+    $("copyText").hidden = true;
+    $("copyText").value = "";
+    $("copyBtn").textContent = "Copy plan";
+  }
+
   $("copyBtn").addEventListener("click", async () => {
     freshen();
     const p = shown;
+    if (!p) return;
+    clearCopy();
     const text = [
       `Savings plan: ${name()}`,
-      `Target: ${money(p.target)} by ${longMonth(p.n)}`,
-      `Starting balance: ${money(p.start)}`,
+      `Target: ${amount(p.target)} by ${longMonth(p.n)}`,
+      `Starting balance: ${amount(p.start)}`,
       `Expected return: ${state.annualRate}% / year`,
       `Monthly deposit: ${money(p.monthly)}`,
       p.reached === Infinity ? "Does not reach the target" : `Reaches the target ${when(p.reached)}`,
@@ -440,21 +483,28 @@
     ].join("\n");
     try {
       await navigator.clipboard.writeText(text);
+      if (shown !== p) return;
       $("copyText").hidden = true;
       $("copyBtn").textContent = "Plan copied";
     } catch {
-      $("copyBtn").textContent = "Could not copy plan";
+      if (shown !== p) return;
+      $("copyBtn").textContent = "Copy the text below";
       $("copyText").value = text;
       $("copyText").hidden = false;
       $("copyText").select();
     }
-    setTimeout(() => ($("copyBtn").textContent = "Copy plan"), 2400);
+    resetCopy = setTimeout(() => ($("copyBtn").textContent = "Copy plan"), 2400);
   });
 
   fillForm();
   render();
-  new ResizeObserver(render).observe($("stage"));
-  document.fonts.ready.then(render);
+  function resize() {
+    if (!shown) return;
+    drawJar(shown);
+    renderTime(shown);
+  }
+  new ResizeObserver(resize).observe($("stage"));
+  document.fonts.ready.then(resize);
   // A page left open into a new month has one month less to save in.
   function freshen() {
     if (month !== monthValue(0)) render();

@@ -17,7 +17,7 @@
 
   <main class="plan">
     <header>
-      <p class="brand">Milestone</p>
+      <div class="masthead"><p class="brand">Milestone</p><a href="#goalName">Edit goal</a></div>
       <h1>How much to save each month</h1>
     </header>
 
@@ -31,19 +31,21 @@
         <div class="field">
           <label for="target">Target amount</label>
           <input id="target" type="text" inputmode="decimal" autocomplete="off" aria-describedby="targetError" />
-          <p class="error" id="targetError" hidden>Enter a target amount</p>
+          <p class="error" id="targetError" hidden>Enter a positive amount up to one billion.</p>
         </div>
         <div class="field">
           <label for="start">Starting balance</label>
-          <input id="start" type="text" inputmode="decimal" autocomplete="off" />
+          <input id="start" type="text" inputmode="decimal" autocomplete="off" aria-describedby="startError" />
+          <p class="error" id="startError" hidden>Enter an amount from zero to one billion.</p>
         </div>
       </div>
       <fieldset class="field">
         <legend>Target month</legend>
         <div class="pair">
-          <select id="targetMonth" aria-label="Month"></select>
-          <select id="targetYear" aria-label="Year"></select>
+          <select id="targetMonth" aria-label="Month" aria-describedby="dateError"></select>
+          <select id="targetYear" aria-label="Year" aria-describedby="dateError"></select>
         </div>
+        <p class="error" id="dateError" hidden>Choose a month after this one.</p>
       </fieldset>
       <fieldset class="field">
         <legend>Expected annual return</legend>
@@ -55,8 +57,9 @@
         </div>
         <div class="custom" id="customRow" hidden>
           <label for="customRate">Annual return, %</label>
-          <input id="customRate" type="number" min="0" max="30" step="0.1" inputmode="decimal" />
+          <input id="customRate" type="number" min="0" max="30" step="any" inputmode="decimal" aria-describedby="rateError" required />
         </div>
+        <p class="error" id="rateError" hidden>Enter a rate from 0% to 30%.</p>
       </fieldset>
       <div class="pair end">
         <div class="field">
@@ -77,15 +80,16 @@
     <section class="jar" aria-labelledby="jarHeading">
       <h2 id="jarHeading" class="sr-only">Monthly savings needed</h2>
       <div class="stage" id="stage">
+        <p id="guidance" hidden></p>
         <svg id="jarArt" aria-hidden="true"></svg>
         <div class="handle" id="handle">
-          <input id="level" type="range" step="1" aria-label="Monthly savings" />
+          <input id="level" type="range" aria-orientation="vertical" step="1" aria-label="Monthly savings" />
           <span class="grip" aria-hidden="true"><svg viewBox="0 0 20 28" width="18" height="26"><path d="M4 9l6-6 6 6M4 19l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" /></svg></span>
         </div>
         <div class="tag" id="tag" aria-hidden="true">
           <b id="perMonth"></b>
           <span>per month</span>
-          <small id="dragHint">Drag to adjust monthly savings</small>
+          <small id="dragHint">Drag to adjust</small>
         </div>
       </div>
       <div class="answer">
@@ -101,8 +105,8 @@
     </section>
   </main>
 
-  <section class="time" aria-labelledby="timeHeading">
-    <h2 id="timeHeading">Balance over time for <span id="chartGoal"></span></h2>
+  <section id="timeline" class="time" aria-labelledby="timeHeading">
+    <h2 id="timeHeading"></h2>
     <figure>
       <div id="chart"></div>
       <figcaption id="chartCap"></figcaption>
@@ -111,13 +115,13 @@
       <table>
         <caption class="sr-only">Year-by-year schedule</caption>
         <thead>
-          <tr><th scope="col">Date</th><th scope="col">Contributed</th><th scope="col">Interest</th><th scope="col">Balance</th><th scope="col">Progress</th></tr>
+          <tr><th scope="col">Date</th><th scope="col">Paid in</th><th scope="col">Interest</th><th scope="col">Balance</th><th scope="col">Progress</th></tr>
         </thead>
         <tbody id="ledger"></tbody>
       </table>
     </div>
-    <p class="fine">Assumes end-of-month deposits and monthly compounding. High-yield savings accounts typically yield 4% to 5%; long-term investing averages around 7%.</p>
-    <p class="fine">Estimates only, not financial advice. Returns are not guaranteed. All calculations stay in your browser.</p>
+    <p class="fine">Paid in includes your starting balance and end-of-month deposits. Interest compounds monthly at the annual rate you selected.</p>
+    <p class="fine">These estimates are not financial advice. Returns can vary. Your plan stays in this browser.</p>
   </section>
 
   <script src="app.js"></script>

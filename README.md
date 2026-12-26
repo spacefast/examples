@@ -1,9 +1,18 @@
 # Spacefast examples
 
-Start a project from a [starter](./starters/), add a feature with an
-[addition](./additions/) or explore a complete example below. The
-[recipe gallery](./recipes/) pairs finished sites with prompts you can adapt.
-Hosted shops are in private beta.
+Pick the task you want to finish. Each project runs from its own folder.
+
+| Goal | Start here | Check that it works |
+| --- | --- | --- |
+| Collect requests | [Community garden](./recipes/garden/site/) · [Recipe](./recipes/garden/prompt.md) | Request a plot. Mark it taken in the editor inbox and reopen the public map. |
+| Coordinate a team | [Shared Kanban starter](./starters/kanban/) · [Full task workspace](./todo/) | Move a card and check it in another browser. |
+| Publish updates | [Changelog](./spacepress-changelog/) · [Service status](./status-page/) | Publish a release or incident and check the matching feed. |
+| Make a calculator | [Split a bill](./recipes/tip/) · [Plan savings](./recipes/savings/) | Split an uneven bill down to the cent or change a deposit and reload the plan. |
+| Explain data | [Interactive report](./recipes/report/) · [Live query docs](./recipes/docs/) | Pick an answer or edit the query and see the result change. |
+
+Use a [starter](./starters/) for a small project, an [addition](./additions/)
+for a feature in an existing app, or a [recipe](./recipes/) for a complete
+project with a prompt you can adapt. Hosted shops are in private beta.
 
 ## Start from a folder
 
@@ -108,8 +117,7 @@ Browse [Spacefast recipes](https://spacefast.com/recipes/) or open a
 [prompt and its finished project](./recipes/). Try [Trailhead](./recipes/trailhead/)
 for image delivery with Next.js, [the WordPress reader](./recipes/wp-react/)
 for paginated posts or [a technical plan](./recipes/technical-plan/) for a
-shareable document. Compare the [static status template](./recipes/status/)
-with [Daywave](./status-page/) to see what changes when editors publish incidents.
+shareable document. Use [Daywave](./status-page/) for incidents that editors publish.
 
 Pull requests build the examples, run tests and check the
 [recipe feed](https://spacefast.github.io/examples/manifest.json) without
@@ -120,7 +128,7 @@ Club, Window Seat and Field Notes write sample records to your development site.
 ## Update the CLI catalog
 
 [The catalog](./catalog.json) lists projects by kind and slug. For example,
-the app starter creates a notes app and the app recipe shows a task board.
+the app starter creates a notes app and the garden recipe handles requests.
 Only starters and additions list files. Each path is relative to its project
 directory, with a SHA-256 digest of the original file bytes.
 

@@ -6,9 +6,6 @@ export const site = {
   tagline: 'Type-safe reactive store for TypeScript',
   blurb:
     'Define typed collections, subscribe to reactive queries, and persist to IndexedDB in 4 kB with zero dependencies.',
-  // Ledger is fictional, so its outside links go to example.com. Put your own here.
-  repo: 'https://example.com/#ledger-github',
-  npm: 'https://example.com/#ledger-npm',
   currentVersion: 'v2.4',
 };
 
@@ -60,13 +57,13 @@ export const searchIndex: SearchDoc[] = [
     title: 'Overview',
     section: 'Introduction',
     href: '/',
-    text: 'What Ledger is, why local-first, feature highlights, install, quick example.',
+    text: 'What Ledger is, why local-first, feature highlights, live query, quick example.',
   },
   {
     title: 'Getting started',
     section: 'Introduction',
     href: '/getting-started/',
-    text: 'Install ledger, create a store, define typed collections, insert and query, wire up React.',
+    text: 'Try a query, create a store, define typed collections, insert and query, wire up React.',
   },
   {
     title: 'Reactive queries',

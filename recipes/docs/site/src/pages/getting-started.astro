@@ -3,22 +3,13 @@ import Docs from '../layouts/Docs.astro';
 import CodeBlock from '../components/CodeBlock.astro';
 
 const headings = [
-  { depth: 2, slug: 'install', text: 'Install' },
+  { depth: 2, slug: 'install', text: 'Try a query' },
   { depth: 2, slug: 'create-a-store', text: 'Create a store' },
   { depth: 2, slug: 'insert-and-read', text: 'Insert and read' },
   { depth: 2, slug: 'go-reactive', text: 'Go reactive' },
   { depth: 2, slug: 'wire-up-react', text: 'Wire up React' },
   { depth: 2, slug: 'next-steps', text: 'Next steps' },
 ];
-
-const install = `# npm
-npm install @example/ledger
-
-# pnpm
-pnpm add @example/ledger
-
-# bun
-bun add @example/ledger`;
 
 const store = `import { createLedger, collection } from '@example/ledger';
 
@@ -79,20 +70,21 @@ export function PinnedNotes() {
 
 <Docs
   title="Getting started"
-  description="Install Ledger, create your first store, and render a reactive list."
+  description="Try a query, create your first store, and render a reactive list."
   headings={headings}
 >
   <h1>Getting started</h1>
   <p class="lead">
-    Install Ledger, define a typed collection, write a live query, and render it in React.
+    Define a typed collection, write a live query, and render it in React.
   </p>
 
-  <h2 id="install">Install</h2>
-  <p>Ledger ships as an ESM package with bundled type definitions.</p>
-  <CodeBlock code={install} lang="bash" />
-  <div class="callout callout--note">
-    <p>Ledger requires TypeScript 5.0+ for full inference. It also runs in plain JavaScript without compile-time checks.</p>
-  </div>
+  <h2 id="install">Try a query</h2>
+  <p>
+    Ledger is a fictional library. The <a href="/#live-code">live editor</a> runs a small
+    version of the query engine. Paste this query there to see the first two tasks.
+    The TypeScript examples below illustrate how the full API would work.
+  </p>
+  <CodeBlock code="db.tasks.limit(2).all()" lang="js" />
 
   <h2 id="create-a-store">Create a store</h2>
   <p>

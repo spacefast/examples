@@ -11,7 +11,7 @@ Build me a **multi-page documentation site for an open-source software library**
 **Then build a complete, polished, responsive docs site with:**
 
 - An **Overview** page inside the docs shell, not a separate marketing page. After the
-  title, one sentence and the install command with a copy button, give the width to a
+  title and one sentence, give the width to a
   **live query**: my code example in an editable field, its result beside it, and the
   records it reads below. Editing the code, ticking a record or pressing "Insert sample
   task" runs the query again and marks the rows that changed. Include "Reset query", a
@@ -23,11 +23,12 @@ Build me a **multi-page documentation site for an open-source software library**
   and only ever insert results as text. Render the first result at build time.
 - Below it: two short code examples, a plain two-column list of capabilities, and a list
   of links to the guides.
+- Only show install commands and outside links for real packages and destinations. Label a fictional library and lead with its working editor.
 - A persistent **docs shell**: a left **sidebar** with grouped navigation
   (Introduction / Guides / Reference), the article in the middle, and an
   **"On this page"** table of contents on the right that highlights the section
   you're reading (scroll-spy).
-- A **Getting started** page: install, create a store, first reactive query, and a
+- A **Getting started** page: try a query, create a store, first reactive query, and a
   framework binding — each step with a real, syntax-highlighted code block.
 - Two or three **guide** pages (e.g. reactive queries, persistence, schema
   migrations) with prose, tables, callouts (tip / note / warning), and code.

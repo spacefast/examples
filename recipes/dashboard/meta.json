@@ -2,6 +2,7 @@
   "name": "Brightside Coffee: Growth dashboard",
   "title": "Growth dashboard",
   "slug": "dashboard",
+  "listed": false,
   "publish_slug": "brightside-growth-dashboard",
   "vertical": "Data, internal & startup",
   "tech": "Vanilla JS",

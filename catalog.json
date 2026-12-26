@@ -587,13 +587,6 @@
     },
     {
       "kind": "recipe",
-      "slug": "app",
-      "title": "App prototype",
-      "summary": "A task app prototype where the sprint board fills the whole page: five draggable lanes, a sortable list, and a task drawer with subtasks and comments, all saved on your device.",
-      "directory": "recipes/app/site"
-    },
-    {
-      "kind": "recipe",
       "slug": "arcade",
       "title": "Arcade",
       "summary": "A Philadelphia arcade bar whose first screen is a playable cabinet. Any key starts it, and the games, beers and tournaments are set like high-score tables.",
@@ -636,31 +629,10 @@
     },
     {
       "kind": "recipe",
-      "slug": "changelog",
-      "title": "Changelog",
-      "summary": "A product changelog with a sticky timeline ruler that marks every release at its date, New/Improved/Fixed filters, full-width feature pictures, and an RSS feed.",
-      "directory": "recipes/changelog/site"
-    },
-    {
-      "kind": "recipe",
-      "slug": "cli",
-      "title": "Dev-tool landing",
-      "summary": "A homepage for an open-source database-migration CLI: a one-line install command with a copy button, a split diff that replays a migration from schema to SQL, four quick-start commands, and links to docs and Discord.",
-      "directory": "recipes/cli/site"
-    },
-    {
-      "kind": "recipe",
       "slug": "conference",
       "title": "Conference site",
       "summary": "A one-day, single-track web conference drawn as one Lisbon horizon from doors to sunset. Drag the sun to see each talk, then read the programme, tickets, venue and conduct.",
       "directory": "recipes/conference/site"
-    },
-    {
-      "kind": "recipe",
-      "slug": "dashboard",
-      "title": "Growth dashboard",
-      "summary": "An office TV dashboard for an online store: one metric at wall size with its 30-day history behind it, four more a click away, and tables for traffic, products, channels and email.",
-      "directory": "recipes/dashboard/site"
     },
     {
       "kind": "recipe",
@@ -701,7 +673,7 @@
       "kind": "recipe",
       "slug": "garden",
       "title": "Community garden",
-      "summary": "A neighborhood community garden that opens on a plan of its 48 beds. Visitors pick an open bed to request it, or join the waitlist, then find prices, dates and rules.",
+      "summary": "Pick a bed on the garden map or join the waitlist. Organizers review requests in a private inbox, export a CSV and update availability.",
       "directory": "recipes/garden/site"
     },
     {
@@ -734,13 +706,6 @@
     },
     {
       "kind": "recipe",
-      "slug": "links",
-      "title": "Link-in-bio",
-      "summary": "A food creator's links as a recipe card box. Every tabbed card is a link, and the front of the box takes newsletter signups.",
-      "directory": "recipes/links/site"
-    },
-    {
-      "kind": "recipe",
       "slug": "listing",
       "title": "Real-estate listing",
       "summary": "A single-listing site where the floor plan is the menu: tap a room to see its photo, then estimate the payment and request a tour.",
@@ -759,13 +724,6 @@
       "title": "Restaurant menu",
       "summary": "A Brooklyn ramen shop whose menu hangs on the wall as wooden strips, dish names reading down in Japanese with the English and the price below.",
       "directory": "recipes/menu/site"
-    },
-    {
-      "kind": "recipe",
-      "slug": "newsletter",
-      "title": "Newsletter",
-      "summary": "A weekly newsletter whose home page is the latest issue, with a one-line subscribe strip inside the letter, an archive, readable issue pages, and a private subscriber list.",
-      "directory": "recipes/newsletter/site"
     },
     {
       "kind": "recipe",
@@ -801,13 +759,6 @@
       "title": "Sales proposal",
       "summary": "A client proposal laid out like a paper agreement: pick one of three options and a red pen circles the price, then sign on the line and it gets stamped.",
       "directory": "recipes/proposal/site"
-    },
-    {
-      "kind": "recipe",
-      "slug": "qr",
-      "title": "QR landing",
-      "summary": "The page a coffee bag's QR code opens, drawn as the bag itself. Pick a grind and reorder from the label, then scroll to the back panel for the brew guide and the bag's own QR code.",
-      "directory": "recipes/qr/site"
     },
     {
       "kind": "recipe",
@@ -864,13 +815,6 @@
       "title": "Coming-soon",
       "summary": "A single-screen coming-soon page where a mountain dawn brightens as launch day approaches, with a live countdown and an email signup saved to a private waitlist.",
       "directory": "recipes/soon/site"
-    },
-    {
-      "kind": "recipe",
-      "slug": "status",
-      "title": "Status page",
-      "summary": "A public status page for an API product that answers yes or no first, then shows the active incident, one 90-day line per service, scheduled maintenance, incident history, and a subscribe form.",
-      "directory": "recipes/status/site"
     },
     {
       "kind": "recipe",

@@ -30,9 +30,37 @@ if (files.some((file) => path.basename(file) === "sf-badge.js")) {
   throw new Error(`${slug}: local sf-badge.js is forbidden; use the shared badge`);
 }
 
+const metadata = await Bun.file(path.resolve(import.meta.dirname, "../recipes", slug, "meta.json")).json();
 const htmlFiles = files.filter((file) => file.endsWith(".html"));
 for (const file of htmlFiles) {
   const html = await Bun.file(file).text();
+  if (metadata.listed !== false) {
+    // The first base[href] applies even to links earlier in the document.
+    let baseHref;
+    const links = [];
+    await new HTMLRewriter()
+      .on("base[href]", {
+        element(base) {
+          baseHref ??= base.getAttribute("href");
+        },
+      })
+      .on("a[href]", {
+        element(link) {
+          links.push(link.getAttribute("href"));
+        },
+      })
+      .transform(new Response(html)).text();
+    const base = URL.parse(baseHref ?? "", metadata.live_url);
+    const baseUrl = base && !["data:", "javascript:"].includes(base.protocol) ? base : metadata.live_url;
+    const placeholders = [];
+    for (const href of links) {
+      const url = URL.parse(href, baseUrl);
+      if (url && /(^|\.)example\.(com|net|org)\.?$/i.test(url.hostname)) placeholders.push(url.href);
+    }
+    if (placeholders.length) {
+      throw new Error(`${slug}: ${path.relative(root, file)} links to a placeholder: ${placeholders.join(", ")}`);
+    }
+  }
   if (
     !html.includes("https://spacefast.com/badge.js") ||
     (!html.includes(`data-recipe="${slug}"`) && !html.includes(`data-example="${slug}"`))

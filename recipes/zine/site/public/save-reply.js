@@ -28,7 +28,8 @@ async function postReply(answers) {
   }
   if (response.status === 429) throw new Error("Too many tries. Wait a minute and send it again.");
   const problem = await response.json().catch(() => ({}));
-  throw new Error(response.status === 422 && problem.detail ? problem.detail : offline);
+  if (response.status === 422 && problem.detail) throw new Error(problem.detail, { cause: problem });
+  throw new Error(offline);
 }
 
 // Returns the stored result, or null after showing the reason under the form.
@@ -37,16 +38,17 @@ async function saveReply(form, answers, send = postReply) {
   let note = form.querySelector("[data-save-error]");
   if (!note) {
     note = document.createElement("p");
-    note.dataset.saveError = "";
     note.setAttribute("role", "alert");
     note.style.flexBasis = "100%";
     form.append(note);
   }
+  note.dataset.saveError = "";
   note.textContent = "";
   button.disabled = true;
   try {
     return await send(answers);
   } catch (error) {
+    note.dataset.saveError = error.cause?.code ?? "";
     note.textContent = error.message;
     return null;
   } finally {

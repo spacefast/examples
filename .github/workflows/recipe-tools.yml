@@ -1,0 +1,26 @@
+name: Check recipe calculators
+
+on:
+  pull_request:
+    paths:
+      - recipes/savings/**
+      - recipes/tip/**
+      - scripts/check-recipe-tools.mjs
+      - scripts/flows/**
+      - volunteer-roster/test/package*.json
+      - .github/workflows/recipe-tools.yml
+
+permissions:
+  contents: read
+
+jobs:
+  calculators:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --prefix volunteer-roster/test
+      - run: npx --prefix volunteer-roster/test playwright install --with-deps chromium
+      - run: node scripts/check-recipe-tools.mjs

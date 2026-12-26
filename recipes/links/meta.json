@@ -2,6 +2,7 @@
   "name": "Jess Park — Link in Bio",
   "title": "Link-in-bio",
   "slug": "links",
+  "listed": false,
   "vertical": "Personal & creative",
   "tech": "Plain HTML & CSS",
   "summary": "A food creator's links as a recipe card box. Every tabbed card is a link, and the front of the box takes newsletter signups.",

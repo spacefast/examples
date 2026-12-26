@@ -235,3 +235,52 @@ describe("Technical planning recipe output", () => {
     ).toBe(1);
   });
 });
+
+describe("Remix app", () => {
+  test("serves each independent project from its own public folder", async () => {
+    await import("../remix/prepare.mjs");
+    const { GET: list } = await import("../remix/sp/app/api/remix/route.ts");
+    const { GET: detail } = await import("../remix/sp/app/api/remix/[space]/route.ts");
+    const { GET: prompt } = await import("../remix/sp/app/remix/[space]/prompt/route.ts");
+    const { entries } = await Bun.file(path.join(root, "catalog.json")).json();
+    const { data } = await list().json();
+    expect(data.map((item) => item.directory)).toEqual(
+      entries.filter((item) => item.kind !== "addition").map((item) => item.directory),
+    );
+    for (const { space, directory } of data) {
+      const request = { params: { space } };
+      const { data: item } = await detail(request).json();
+      const target = new URL(item.remixUrl);
+      expect(target.origin + target.pathname).toBe("https://my.spacefast.com/new");
+      expect(target.searchParams.get("git")).toBe("https://github.com/spacefast/examples");
+      expect(JSON.parse(target.searchParams.get("path"))).toBe(directory);
+      expect(JSON.parse(target.searchParams.get("ref"))).toBe("master");
+      expect(prompt(request).body).toBe(item.prompt);
+      expect(item.prompt).toContain("--path " + directory + " --ref master");
+    }
+    const dashboard = await detail({ params: { space: "brightside-growth-dashboard" } }).json();
+    expect(dashboard.data.source.path).toBe("recipes/dashboard/site");
+    const missing = { params: { space: "not-an-example" } };
+    expect(detail(missing).status).toBe(404);
+    expect(prompt(missing).status).toBe(404);
+  });
+
+  test("describes public source links without creating a Space", async () => {
+    const { GET } = await import("../remix/sp/app/api/resolve/route.ts");
+    const resolve = (git, ref = "") => GET({ query: new URLSearchParams({ git, ref }) });
+    const github = await resolve("spacefast/examples/2025", "release/main").json();
+    const url = new URL(github.data.remixUrl);
+    expect(JSON.parse(url.searchParams.get("path"))).toBe("2025");
+    expect(JSON.parse(url.searchParams.get("ref"))).toBe("release/main");
+    const gitlab = "https://gitlab.com/group/subgroup/app/-/tree/main/site";
+    expect((await resolve(gitlab).json()).data.source.url).toBe(gitlab);
+    expect((await resolve("~/examples/example/blog").json()).data.source).toEqual({
+      provider: "spacefast_fork", url: "https://git.spacefast.com/examples/example", path: "blog",
+    });
+    for (const input of ["", "http://github.com/a/b", "https://other.com/a/b", "a/b/../c",
+      "https://github.com/a/b/issues/1", "https://gitlab.com/team/app/-/tree"]) {
+      expect(resolve(input).status, input).toBe(400);
+    }
+    expect(resolve("~/examples/example", "other").status).toBe(400);
+  });
+});

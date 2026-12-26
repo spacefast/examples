@@ -280,6 +280,71 @@
     },
     {
       "kind": "starter",
+      "slug": "react",
+      "title": "React dashboard",
+      "summary": "Explore energy use by depot and day. Edit React and TypeScript with Vite and build a static dashboard with Bun.",
+      "directory": "starters/react",
+      "files": [
+        {
+          "path": "README.md",
+          "sha256": "7adcd0e8adc81ee7bbfcfce6e7c0b36fb1b07ff8f2487698c95c9a8adc0341f5"
+        },
+        {
+          "path": "build.mjs",
+          "sha256": "28dd0b42415bda2b999400147eec6115be0749ad37e9a3bb1be9ef3b206de626"
+        },
+        {
+          "path": "index.html",
+          "sha256": "4c11ae9a38091694e80280e30fdfe9d3b551cd2efa2c8856560f8cb138d81575"
+        },
+        {
+          "path": "package.json",
+          "sha256": "3f9a0f1faca9f76beb42cf48a9f2929992cd2ab0e1dd7e70b51691c42dd773b4"
+        },
+        {
+          "path": "spacefast.config.ts",
+          "sha256": "a4a8e52c525c51642505d1264462ad7ac6502c480762121dcb3433bc79cc9ba5"
+        },
+        {
+          "path": "src/Trend.tsx",
+          "sha256": "5c7b119f783c27fd6ff379139aa6901edcac49cfee20155ba23e93ff366bc8a1"
+        },
+        {
+          "path": "src/energy.ts",
+          "sha256": "4f2d6301b9ab8cb2c0faf1c07e2823f4d972b92b70b9e99572837cd9da7ff733"
+        },
+        {
+          "path": "src/main.tsx",
+          "sha256": "e4dad235022e40e45d813c755b542fcc1d630d8f03b7c020e1da6b268e9aa34a"
+        },
+        {
+          "path": "src/readings.ts",
+          "sha256": "eb8f9b1fe7a53a0a4a51243bb43b215de455aee7809b8647fb797bed68a544cc"
+        },
+        {
+          "path": "src/style.css",
+          "sha256": "f5d4b2a5273094ff5702fb7ff7d45735ef0db00118dd47e0ef0b96c57c53321c"
+        },
+        {
+          "path": "tests/browser.mjs",
+          "sha256": "b17d82eea46edaa0c8655c119ffd7d64ad17a914a369c4181645ba3b4cd4d9a2"
+        },
+        {
+          "path": "tests/build.test.mjs",
+          "sha256": "889af83dafb2d8ffd0a59d09714571b61fd4794eef69bc69ce42e037e7aeaa6a"
+        },
+        {
+          "path": "tests/energy.test.mjs",
+          "sha256": "07904ae3a1cd356483dcd4a291a3a3debeb95f51097d9435d6cbead89ace9786"
+        },
+        {
+          "path": "tsconfig.json",
+          "sha256": "550b8ec9a15c4a4cd221ae077420d2677a596aacb4be28c05790dca0fb4bd478"
+        }
+      ]
+    },
+    {
+      "kind": "starter",
       "slug": "shop",
       "title": "Local shop",
       "summary": "Start a WooCommerce store with a product catalog, cart and checkout. Hosted shops are in private beta.",

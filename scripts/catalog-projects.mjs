@@ -21,6 +21,10 @@ export const projects = {
       "Next.js app",
       "Build a Next.js frontend with React, TypeScript and a notes collection in the Spacefast runtime.",
     ],
+    react: [
+      "React dashboard",
+      "Explore energy use by depot and day. Edit React and TypeScript with Vite and build a static dashboard with Bun.",
+    ],
     shop: [
       "Local shop",
       "Start a WooCommerce store with a product catalog, cart and checkout. Hosted shops are in private beta.",

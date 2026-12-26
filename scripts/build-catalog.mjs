@@ -51,7 +51,7 @@ async function directories(parent, examples = false) {
     const name = child.name;
     if (child.isSymbolicLink()) throw new Error("Unexpected symlink at " + name);
     if (generated.has(name) || name.startsWith(".")) continue;
-    if (examples && ["starters", "additions", "scripts", "shared", "recipes"].includes(name)) continue;
+    if (examples && ["starters", "additions", "scripts", "shared", "recipes", "remix"].includes(name)) continue;
     if (!child.isDirectory()) continue;
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name)) throw new Error("Invalid slug " + name);
     names.push(name);

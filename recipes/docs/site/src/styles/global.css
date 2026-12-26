@@ -465,32 +465,10 @@ h2:hover .heading-anchor,
 .intro .lead {
   max-width: 38rem;
 }
-.install {
-  display: flex;
+.intro .try-query {
+  max-width: 24ch;
   margin-bottom: 1.6rem;
-  border: 1px solid var(--ink);
-  border-radius: 4px;
-}
-.install code {
-  flex: 1;
-  align-self: center;
-  min-width: 0;
-  padding-inline: 0.8rem;
   font-size: 0.95rem;
-  white-space: nowrap;
-  overflow-x: auto;
-}
-.install button {
-  min-width: 5.5rem;
-  min-height: 46px;
-  border: 0;
-  background: var(--ink);
-  color: #fff;
-  font: 550 0.95rem var(--sans);
-  cursor: pointer;
-}
-.install button:hover {
-  background: #000;
 }
 @media (min-width: 820px) {
   .intro {

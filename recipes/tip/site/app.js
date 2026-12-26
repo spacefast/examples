@@ -1,63 +1,56 @@
-/* Even Split. The slip is the calculator: change any number in blue and the
- * rest is worked out again. All sums are in cents, so the shares always add up
- * to the total. */
+/* Even Split. The bill stays in this tab. Amounts are cents, tip rates are
+ * hundredths of a percent. Round the tip once before splitting the receipt. */
 
-const CURRENCY = "USD";
-const LOCALE = "en-US";
 const SAMPLE = { bill: 86.4, tax: 7.13, tip: 18, people: 4 };
 const MOST_PEOPLE = 20;
-
 const $ = (id) => document.getElementById(id);
-const format = new Intl.NumberFormat(LOCALE, { style: "currency", currency: CURRENCY });
+const format = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 const money = (cents) => format.format(cents / 100);
-// "10,50" is ten fifty and "1,050" is one thousand fifty.
-const number = (input) => {
-  const text = input.value.replace(/[^\d.,]/g, "");
-  const [, whole, cents] = text.match(/^(.*)[.,](\d{0,2})$/) ?? [];
-  return parseFloat(cents === undefined ? text.replaceAll(",", "") : `${whole.replace(/[.,]/g, "")}.${cents}`) || 0;
-};
-// 15 × 19.9 is 298.49999999999994 in a browser. Drop that error before rounding a half cent.
-const wholeCents = (n) => Math.round(Number(n.toPrecision(14)));
 const crowd = (n) => `${n} ${n === 1 ? "person" : "people"}`;
-let message;
+const pay = (n) => `${n} ${n === 1 ? "pays" : "pay"}`;
+const share = (n, cents) => `${pay(n)} ${money(cents)}`;
 
-function split() {
-  const bill = wholeCents(number($("bill")) * 100);
-  const tax = wholeCents(number($("tax")) * 100);
-  const percent = Math.min(100, Math.max(0, parseFloat($("tip").value.replace(",", ".")) || 0));
-  const people = Math.min(MOST_PEOPLE, Math.max(1, Math.round(number($("people")))));
-  const postTax = document.querySelector('[name="base"]:checked').value === "post";
-  const tip = wholeCents(((postTax ? bill + tax : bill) * percent) / 100);
-  const total = bill + tax + tip;
-  if ($("round").checked) {
-    const each = Math.ceil(total / people / 100) * 100;
-    return { bill, tax, percent, people, postTax, tip, total, each, extra: 0, cushion: each * people - total };
-  }
-  // Cents that don't divide evenly: that many people pay one cent more.
-  const each = Math.floor(total / people);
-  return { bill, tax, percent, people, postTax, tip, total, each, extra: total - each * people, cushion: 0 };
+// "10,50" means ten fifty and "1,050" means one thousand fifty. Reject
+// malformed amounts instead of silently turning "-5" or "1x5" into a bill.
+function hundredths(value, grouped = false) {
+  let text = value.trim();
+  if (!text) return 0;
+  if (grouped && /^\d{1,3}(,\d{3})+(\.\d{0,2})?$/.test(text)) text = text.replaceAll(",", "");
+  if (!/^(?:\d{1,7}([.,]\d{0,2})?|[.,]\d{1,2})$/.test(text)) return null;
+  const [whole, fraction = ""] = text.split(/[.,]/);
+  return Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
 }
 
-function render() {
-  const s = split();
-  for (const id of ["bill", "tax"]) $(id).style.width = `${Math.max(4, $(id).value.length) + 0.5}ch`;
-  $("tipAmount").textContent = money(s.tip);
-  $("total").textContent = money(s.total);
-  $("each").textContent = money(s.each);
-  $("each").style.fontSize = money(s.each).length > 7 ? `${30 / money(s.each).length}rem` : "";
-  $("cushionRow").hidden = s.cushion === 0;
-  $("cushion").textContent = `+${money(s.cushion)}`;
-  $("fewer").disabled = s.people <= 1;
-  $("more").disabled = s.people >= MOST_PEOPLE;
-  for (const button of $("presets").children) button.setAttribute("aria-pressed", String(Number(button.dataset.tip) === s.percent));
+function split() {
+  const bill = hundredths($("bill").value, true);
+  const tax = hundredths($("tax").value, true);
+  const rate = hundredths($("tip").value);
+  const people = Number($("people").value);
+  if (bill === null) return { field: "bill", error: "Enter a subtotal from $0 to $9,999,999.99." };
+  if (tax === null) return { field: "tax", error: "Enter tax from $0 to $9,999,999.99." };
+  if (rate === null || rate > 10000) return { field: "tip", error: "Enter a tip from 0 to 100%, with up to two decimals." };
+  if (!/^\d+$/.test($("people").value) || people < 1 || people > MOST_PEOPLE) {
+    return { field: "people", error: `Enter a whole number from 1 to ${MOST_PEOPLE} people.` };
+  }
+  const postTax = $("slip").elements.base.value === "post";
+  const base = postTax ? bill + tax : bill;
+  const tip = Math.round(base * rate / 10000);
+  const total = bill + tax + tip;
+  const round = $("round").checked;
+  const each = round ? Math.ceil(total / (people * 100)) * 100 : Math.floor(total / people);
+  const extra = round ? 0 : total % people;
+  const cushion = round ? each * people - total : 0;
+  return { bill, tax, percent: rate / 100, people, postTax, base, tip, total, each, extra, cushion };
+}
 
-  clearTimeout(message);
-  $("status").textContent = s.extra ? `${crowd(s.extra)} ${s.extra === 1 ? "pays" : "pay"} ${money(s.each + 1)}` : "";
-
-  const width = $("tabs").clientWidth / s.people;
-  $("tabs").classList.toggle("tall", width < money(s.each).length * 12 + 6);
-  $("tabs").classList.toggle("tiny", width < 24);
-  $("tabs").replaceChildren(
+function drawTabs(s) {
+  const tabs = $("tabs");
+  if (s.error) return tabs.replaceChildren();
+  const width = $("slip").clientWidth / s.people;
+  const longest = money(s.each + (s.extra ? 1 : 0)).length;
+  tabs.classList.toggle("tall", width < longest * 12 + 6);
+  tabs.classList.toggle("tiny", width < 24);
+  tabs.replaceChildren(
     ...Array.from({ length: s.people }, (_, i) => {
       const tab = document.createElement("span");
       tab.textContent = money(s.each + (i < s.extra ? 1 : 0));
@@ -68,10 +61,40 @@ function render() {
   );
 }
 
-function say(text) {
-  $("status").textContent = text;
-  clearTimeout(message);
-  message = setTimeout(render, 2600);
+let current;
+function render() {
+  const s = split();
+  current = s;
+  $("copyText").hidden = true;
+  $("copyText").value = "";
+  $("status").textContent = "";
+  $("error").hidden = !s.error;
+  $("error").textContent = s.error || "";
+  for (const id of ["bill", "tax", "tip", "people"]) {
+    $(id).setAttribute("aria-invalid", String(id === s.field));
+  }
+  $("copy").disabled = !!s.error;
+  $("fewer").disabled = Number($("people").value) <= 1;
+  $("more").disabled = Number($("people").value) >= MOST_PEOPLE;
+  const rate = hundredths($("tip").value);
+  for (const button of $("presets").children) {
+    button.setAttribute("aria-pressed", String(rate === Number(button.dataset.tip) * 100));
+  }
+  $("tipAmount").textContent = s.error ? "—" : money(s.tip);
+  $("plateTip").textContent = $("tipAmount").textContent;
+  $("tipFormula").textContent = s.error ? "" : `${s.percent}% of ${money(s.base)}`;
+  $("tipNote").textContent = $("slip").elements.base.value === "post"
+    ? "Your tip uses the subtotal plus sales tax."
+    : "Your tip uses the subtotal before sales tax.";
+  $("total").textContent = s.error ? "—" : money(s.total);
+  $("cushionRow").hidden = !s.cushion;
+  $("cushion").textContent = s.cushion ? `+${money(s.cushion)}` : "";
+  $("shareLabel").textContent = s.extra ? pay(s.people - s.extra) : "Each";
+  $("each").textContent = s.error ? "—" : money(s.each);
+  $("each").style.setProperty("--digits", $("each").textContent.length);
+  $("remainder").hidden = !s.extra;
+  $("remainder").textContent = s.extra ? share(s.extra, s.each + 1) : "";
+  drawTabs(s);
 }
 
 function setPeople(n) {
@@ -81,23 +104,25 @@ function setPeople(n) {
 
 $("slip").addEventListener("input", render);
 $("slip").addEventListener("submit", (event) => event.preventDefault());
-
-// Tapping a number selects it, so typing replaces it.
 for (const id of ["bill", "tax", "tip", "people"]) $(id).addEventListener("focus", () => $(id).select());
-for (const id of ["bill", "tax"]) $(id).addEventListener("blur", () => ($(id).value = $(id).value && (split()[id] / 100).toFixed(2)));
-$("tip").addEventListener("blur", () => {
-  $("tip").value = String(split().percent);
-  render();
-});
-$("people").addEventListener("blur", () => setPeople(split().people));
+for (const id of ["bill", "tax"]) {
+  $(id).addEventListener("blur", () => {
+    const cents = hundredths($(id).value, true);
+    if ($(id).value && cents !== null) $(id).value = (cents / 100).toFixed(2);
+  });
+}
+function stepPeople(step) {
+  const n = Number($("people").value);
+  setPeople(Number.isInteger(n) ? n + step : 1);
+}
 $("people").addEventListener("keydown", (event) => {
   const step = { ArrowUp: 1, ArrowDown: -1 }[event.key];
   if (!step) return;
   event.preventDefault();
-  setPeople(split().people + step);
+  stepPeople(step);
 });
-$("fewer").addEventListener("click", () => setPeople(split().people - 1));
-$("more").addEventListener("click", () => setPeople(split().people + 1));
+$("fewer").addEventListener("click", () => stepPeople(-1));
+$("more").addEventListener("click", () => stepPeople(1));
 $("presets").addEventListener("click", (event) => {
   const button = event.target.closest("[data-tip]");
   if (!button) return;
@@ -115,16 +140,15 @@ function fill({ bill, tax, tip, people }) {
 
 $("clear").addEventListener("click", () => {
   fill({ tip: SAMPLE.tip, people: 2 });
-  $("copyText").hidden = true;
   $("bill").focus();
-  say("Bill cleared");
+  $("status").textContent = "Bill cleared";
 });
 
 $("copy").addEventListener("click", async () => {
-  const s = split();
-  if (s.total === 0) {
+  const s = current;
+  if (!s.bill) {
     $("bill").focus();
-    say("Enter the subtotal first");
+    $("status").textContent = "Enter the subtotal first";
     return;
   }
   const text = [
@@ -133,20 +157,22 @@ $("copy").addEventListener("click", async () => {
     `Tax: ${money(s.tax)}`,
     `Tip (${s.percent}%, ${s.postTax ? "post-tax" : "pre-tax"}): ${money(s.tip)}`,
     `Total: ${money(s.total)}`,
-    `Each: ${money(s.each)}${s.cushion ? " (rounded up)" : ""}`,
-    ...(s.extra ? [`${crowd(s.extra)} ${s.extra === 1 ? "pays" : "pay"} ${money(s.each + 1)}`] : []),
+    ...(s.cushion ? [`Rounding extra: ${money(s.cushion)}`, `Rounded total: ${money(s.total + s.cushion)}`] : []),
+    ...(s.extra ? [share(s.people - s.extra, s.each), share(s.extra, s.each + 1)] : [`Each: ${money(s.each)}`]),
   ].join("\n");
   try {
     await navigator.clipboard.writeText(text);
+    if (s !== current) return;
     $("copyText").hidden = true;
-    say(`${money(s.each)} each, split copied`);
+    $("status").textContent = "Split copied";
   } catch {
+    if (s !== current) return;
     $("copyText").value = text;
     $("copyText").hidden = false;
     $("copyText").select();
-    say("Copy the text below");
+    $("status").textContent = "Copy the text below";
   }
 });
 
 fill(SAMPLE);
-new ResizeObserver(render).observe($("slip"));
+new ResizeObserver(() => drawTabs(current)).observe($("slip"));

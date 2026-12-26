@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { renderCatalog, validFilePath } from "./build-catalog.mjs";
 import { sharedCopies } from "./sync-shared.mjs";
@@ -52,12 +54,12 @@ describe("CLI catalog", () => {
     expect(await catalog.text(), "Run bun scripts/build-catalog.mjs").toBe(await renderCatalog());
   });
 
-  test("indexes every gallery site and keeps prompts and links in the gallery", async () => {
+  test("indexes only listed gallery sites and keeps prompts and links in the gallery", async () => {
     const { version, entries } = await catalog.json();
     expect(version).toBe(1);
     const gallery = await Bun.file(path.join(root, "dist/manifest.json")).json();
     expect(entries.filter((item) => item.kind === "recipe").map((item) => item.directory)).toEqual(
-      gallery.map(({ slug }) => "recipes/" + slug + "/site").sort(),
+      gallery.filter((item) => item.listed !== false).map(({ slug }) => "recipes/" + slug + "/site").sort(),
     );
     for (const item of entries) {
       const fields = ["kind", "slug", "title", "summary", "directory"];
@@ -118,6 +120,9 @@ describe("canonical recipe catalog", () => {
         liveUrl: "https://technical-plan.view.fast/",
       }),
     );
+    expect(manifest).toContainEqual(
+      expect.objectContaining({ slug: "status", listed: false, liveUrl: "https://status.view.fast/" }),
+    );
     for (const recipe of manifest) {
       expect(recipe.prompt, recipe.slug).toContain(`data-example="${recipe.slug}"`);
     }
@@ -143,6 +148,17 @@ describe("canonical recipe catalog", () => {
 
     expect(document.get("title")?.[0]?.text).toBe("Spacefast recipes data");
     expect(document.get('a[href="./manifest.json"]')?.[0]?.text).toBe("manifest.json");
+  });
+
+  test("blocks placeholder links in listed projects before publication", async () => {
+    const site = await mkdtemp(path.join(tmpdir(), "recipe-link-"));
+    await Bun.write(path.join(site, "index.html"), `
+      <a href="https://shop.example.com/order">Order</a>
+      <script src="https://spacefast.com/badge.js" data-example="tip"></script>
+    `);
+    const result = Bun.spawnSync([bun, "scripts/validate-publish-dir.mjs", "tip", site], { cwd: root });
+    expect(result.exitCode).toBe(1);
+    expect(result.stderr.toString()).toContain("links to a placeholder: https://shop.example.com/order");
   });
 
   test("validates published outputs during the badge compatibility rollout", async () => {

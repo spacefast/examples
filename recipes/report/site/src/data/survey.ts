@@ -7,7 +7,6 @@ export const meta = {
   title: 'The state of the indie web',
   year: 2025,
   publisher: 'Off-Main-Thread',
-  publisherUrl: 'https://example.com/off-main-thread',
   editor: 'Mara Quinn',
   tagline: 'How 4,812 people build, host, and pay for small websites, and where they get stuck.',
   fieldStart: 'September 8',

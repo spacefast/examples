@@ -36,7 +36,7 @@ const features = [
 ];
 
 const guides = [
-  { href: '/getting-started/', title: 'Getting started', body: 'Install Ledger, create a store, and render a reactive list.' },
+  { href: '/getting-started/', title: 'Getting started', body: 'Create a store and render a reactive list.' },
   { href: '/guides/reactive-queries/', title: 'Reactive queries', body: 'Filter, sort, derive queries, and subscribe to changes.' },
   { href: '/guides/persistence/', title: 'Persistence', body: 'Store data locally with the IndexedDB and localStorage adapters.' },
   { href: '/guides/migrations/', title: 'Schema migrations', body: "Upgrade stored records across versions." },
@@ -50,10 +50,7 @@ const guides = [
       <h1>Reactive data for web apps in 4 kB</h1>
       <p class="lead">{site.blurb}</p>
     </div>
-    <div class="install">
-      <code data-install>npm i @example/ledger</code>
-      <button type="button" data-install-copy aria-label="Copy install command">Copy</button>
-    </div>
+    <p class="try-query">Ledger is a fictional library. <a href="#live-code">Try its query editor</a> in your browser.</p>
   </div>
 
   <LiveQuery />
@@ -90,12 +87,3 @@ const guides = [
     }
   </ul>
 </Docs>
-
-<script>
-  const btn = document.querySelector<HTMLButtonElement>('[data-install-copy]')!;
-  btn.addEventListener('click', async () => {
-    await navigator.clipboard.writeText(document.querySelector('[data-install]')!.textContent!);
-    btn.textContent = 'Copied';
-    setTimeout(() => (btn.textContent = 'Copy'), 1400);
-  });
-</script>

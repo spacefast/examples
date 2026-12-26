@@ -16,7 +16,37 @@ Start with [`TEMPLATE.md`](./TEMPLATE.md) and
 [`meta.example.json`](./meta.example.json). The directory name, metadata slug,
 badge attribute, and default Spacefast space slug must agree.
 
-After changing a recipe title, summary or slug, rebuild the
+## Try a project
+
+| Project | Source | Desktop and phone |
+| --- | --- | --- |
+| [Community garden](./garden/prompt.md) | [Bed requests and organizer inbox](./garden/site/) | [Desktop](../.github/examples/garden/desktop.png) · [Phone](../.github/examples/garden/mobile.png) |
+| [Bill splitter](./tip/prompt.md) | [Receipt and exact shares](./tip/site/) | [Desktop](../.github/examples/tip/desktop.png) · [Phone](../.github/examples/tip/mobile.png) |
+| [Savings calculator](./savings/prompt.md) | [Compound interest and goal dates](./savings/site/) | [Desktop](../.github/examples/savings/desktop.png) · [Phone](../.github/examples/savings/mobile.png) |
+| [Interactive docs](./docs/prompt.md) | [Query editor and results](./docs/site/) | [Desktop](../.github/examples/docs/desktop.png) · [Phone](../.github/examples/docs/mobile.png) |
+| [Survey report](./report/prompt.md) | [Sample responses and charts](./report/site/) | [Desktop](../.github/examples/report/desktop.png) · [Phone](../.github/examples/report/mobile.png) |
+
+## What belongs in the gallery
+
+Choose one example per task. Check the main action on a phone and a desktop,
+including invalid input, a retry and the final result. If it saves a record,
+reload it as the intended reader. Label sample data and leave out buttons that
+lead to placeholder sites. Keep editable content in WordPress blocks when possible.
+Check the [app list](../README.md) before introducing a second version of an existing task.
+
+Set `"listed": false` in `meta.json` to take a recipe out of discovery.
+Its source, published Space, prompt and detail URL stay available. The website
+reads this flag from the manifest. The CLI catalog contains only listed recipes.
+Older manifests without the flag still work.
+
+| Retired from discovery | Where to start instead |
+| --- | --- |
+| App prototype | [Shared board](../starters/kanban/) or [task workspace](../todo/) |
+| Static status and changelog | [Incident editor](../status-page/) or [release feed](../spacepress-changelog/) |
+| Simulated growth dashboard | [Live dashboard](../live-dashboard/) with Connectors access |
+| Link-in-bio, newsletter, QR reorder and CLI landing | Supply real destinations before listing these again. |
+
+After changing a recipe title, summary, listing or slug, rebuild the
 [CLI catalog](../catalog.json) and commit it with the recipe. Run the
 generator and tests from the repository root.
 
@@ -52,6 +82,7 @@ and a Chromium browser.
 npm ci --prefix volunteer-roster/test
 npx --prefix volunteer-roster/test playwright install chromium
 node scripts/check-recipe-forms.mjs garden
+node scripts/check-recipe-tools.mjs
 ```
 
 On `master`, changes to prompts, metadata or the feed generator publish the

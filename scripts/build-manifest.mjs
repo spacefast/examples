@@ -61,8 +61,12 @@ for (const slug of slugs) {
   if (runtime !== "static" && runtime !== "zero" && runtime !== "functions") {
     throw new Error(`${slug}/meta.json: runtime must be "static", "zero", or "functions"`);
   }
+  if (meta.listed !== undefined && typeof meta.listed !== "boolean") {
+    throw new Error(`${slug}/meta.json: listed must be a boolean`);
+  }
   items.push({
     slug,
+    ...(meta.listed === false ? { listed: false } : {}),
     publishSlug,
     title: requiredString(meta.title, "title", slug),
     name: requiredString(meta.name, "name", slug),

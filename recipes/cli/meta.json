@@ -2,6 +2,7 @@
   "name": "Drift",
   "title": "Dev-tool landing",
   "slug": "cli",
+  "listed": false,
   "vertical": "Data, internal & startup",
   "tech": "Astro",
   "summary": "A homepage for an open-source database-migration CLI: a one-line install command with a copy button, a split diff that replays a migration from schema to SQL, four quick-start commands, and links to docs and Discord.",

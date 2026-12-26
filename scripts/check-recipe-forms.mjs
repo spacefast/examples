@@ -64,15 +64,29 @@ async function check(slug, port, browser) {
     served = await mkdtemp(path.join(tmpdir(), `built-${slug}-`));
     await cp(path.join(site, "dist"), served, { recursive: true });
   }
-  const dev = spawn(cli[0], [...cli.slice(1), "dev", "--port", String(port)], { cwd: served, detached: true });
+  const studio = await mkdtemp(path.join(tmpdir(), "recipe-studio-"));
+  const dev = spawn(cli[0], [...cli.slice(1), "dev", "--port", String(port)], {
+    cwd: served,
+    detached: true,
+    env: { ...process.env, DEV_CONFIG_DIR: studio, STUDIO_PROCESS_MANAGER_HOME: studio },
+  });
   let log = "";
   dev.stdout.on("data", (chunk) => (log += chunk));
   dev.stderr.on("data", (chunk) => (log += chunk));
   const origin = `http://localhost:${port}`;
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+  async function localBrowser(options = {}) {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 }, serviceWorkers: "block", reducedMotion: "reduce", ...options,
+    });
+    await context.route("**/*", (route) =>
+      new URL(route.request().url()).origin === origin ? route.continue() : route.abort(),
+    );
+    return context;
+  }
+  const context = await localBrowser();
   context.setDefaultTimeout(15000);
   try {
-    const deadline = Date.now() + 60000;
+    const deadline = Date.now() + 180000;
     while (!log.includes("Ctrl+C stops everything")) {
       assert.ok(Date.now() < deadline && dev.exitCode === null, `sf dev did not start\n${log}`);
       await new Promise((resolve) => setTimeout(resolve, 200));
@@ -83,6 +97,27 @@ async function check(slug, port, browser) {
     // sf dev in CLI 0.19.0 serves the static homepage only at /index.html.
     const home = `${origin}/index.html`;
     await page.goto(home, { waitUntil: "load" });
+    if (slug === "garden") {
+      const bed = page.getByRole("button", { name: /^Bed 9 / });
+      await bed.waitFor();
+      if (process.env.SHOTS) {
+        for (const [size, width, height] of [["desktop", 1366, 940], ["mobile", 390, 844]]) {
+          await page.setViewportSize({ width, height });
+          await page.screenshot({ path: path.join(process.env.SHOTS, `garden-${size}.png`) });
+        }
+      }
+      const taken = await context.request.post(`${origin}/wp-json/spacepress/v1/actions/saveReply`, {
+        data: {
+          name: "Test", email: "garden@example.com", street: "", size: "family",
+          note: "", submissionId: crypto.randomUUID(), bed: 1,
+        },
+      });
+      assert.equal(taken.status(), 422);
+      assert.equal((await taken.json()).code, "bed_taken");
+      await bed.click();
+      await page.locator("#planNews").getByRole("button", { name: "Request bed 9" }).click();
+      assert.equal(await page.locator("#joinButton").innerText(), "Request bed 9");
+    }
     if (slug === "fundraiser") await page.locator("[data-donate]").first().click();
     const form = page
       .locator("form")
@@ -109,7 +144,7 @@ async function check(slug, port, browser) {
     await fill(form, email);
 
     // On a slow connection someone can send a form before its script is there.
-    const plain = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
+    const plain = await localBrowser({ javaScriptEnabled: false });
     const pages = existsSync(path.join(served, "public")) ? path.join(served, "public") : served;
     for (const file of readdirSync(pages, { recursive: true }).filter((name) => name.endsWith(".html"))) {
       const early = await plain.newPage();
@@ -155,13 +190,30 @@ async function check(slug, port, browser) {
     const direct = await context.request.get(`${origin}/wp-json/spacepress/v1/replies`, { maxRedirects: 0 });
     assert.ok(!(await direct.text()).includes("mara"), "A visitor read the table");
 
-    const editor = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const editor = await localBrowser();
     await editor.request.get(`${origin}/studio-auto-login?redirect_to=%2Finbox%2F`, { maxRedirects: 0 });
     const inbox = await editor.newPage();
     await inbox.goto(`${origin}/inbox/`);
     await inbox.getByText(typed).first().waitFor();
     assert.equal(await inbox.locator(".inbox li").count(), 1, "The retry stored a second reply");
     assert.ok((await inbox.evaluate(() => document.documentElement.scrollWidth)) <= 390, "The inbox overflows");
+    if (slug === "garden") {
+      const bed = page.locator('[data-bed="9"]');
+      await page.getByText("Bed request saved").waitFor();
+      await page.reload();
+      await page.getByRole("button", { name: /^Bed 9 .*Already requested/ }).waitFor();
+      await inbox.getByRole("button", { name: "Mark bed 9 as taken" }).click();
+      await inbox.getByRole("status").filter({ hasText: "Bed 9 is now taken on the public plan." }).waitFor();
+      await page.route("**/actions/bedChanges", (route) => route.abort(), { times: 1 });
+      await page.reload();
+      await page.getByRole("button", { name: "Reload the plan" }).click();
+      await bed.waitFor();
+      assert.equal(await bed.evaluate((node) => node.tagName), "DIV");
+      const plan = await context.request.get(`${origin}/wp-json/spacepress/v1/actions/bedChanges`);
+      const { data } = await plan.json();
+      assert.deepEqual(data[8], { number: 9, state: "taken", asked: false });
+      assert.equal(data.filter((row) => row.state === "open").length, 4);
+    }
     // Entries for a public wall wait for the owner.
     const show = inbox.getByRole("button", { name: "Show on the wall" });
     if (await show.count()) {

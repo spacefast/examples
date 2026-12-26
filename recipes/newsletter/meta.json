@@ -2,6 +2,7 @@
   "name": "Offcuts",
   "title": "Newsletter",
   "slug": "newsletter",
+  "listed": false,
   "vertical": "Personal & creative",
   "tech": "Plain HTML & CSS",
   "summary": "A weekly newsletter whose home page is the latest issue, with a one-line subscribe strip inside the letter, an archive, readable issue pages, and a private subscriber list.",

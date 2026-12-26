@@ -1,9 +1,6 @@
 /* Milestone. Banknote pink page, white glass, green money. */
 :root {
   --pink: #f8d5dd;
-  --pink-line: #dfa3b2;
-  --interest: #b82c58;
-  --green: #1f7a52;
   --ink: #12402f;
   --quiet: #40604f;
   --rule: #cfdcd5;
@@ -20,12 +17,15 @@ h1, h2 { font-family: var(--figure); font-weight: 700; line-height: 1.08; letter
 .skip-link:focus { top: 12px; }
 
 .plan { max-width: 1400px; margin: 0 auto; padding: clamp(18px, 3.4vh, 40px) var(--pad) clamp(40px, 6vh, 72px); display: grid; grid-template-columns: minmax(290px, 4fr) minmax(0, 7fr); grid-template-rows: auto 1fr; column-gap: clamp(32px, 6vw, 104px); }
-.brand { font: 800 1.25rem/1 var(--figure); margin-bottom: 14px; }
+.masthead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.brand { font: 800 1.25rem/1 var(--figure); }
+.masthead a { display: none; color: inherit; font-weight: 600; text-underline-offset: 4px; padding: 10px 0; }
 h1 { font-size: clamp(2rem, 3.3vw, 3.1rem); }
 
 /* ---- form ---- */
+#goalName { scroll-margin-block-start: 60px; }
 form { margin-top: 22px; display: grid; gap: 14px; align-content: start; }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .end { align-items: end; }
 fieldset { border: 0; padding: 0; min-width: 0; }
 .field > label, legend, .custom label { display: block; font-weight: 600; padding: 0; margin-bottom: 4px; }
@@ -43,13 +43,17 @@ input, select, button, textarea { font: inherit; color: inherit; }
 .rates input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 4px; }
 .custom { display: grid; grid-template-columns: 1fr 110px; gap: 14px; align-items: center; margin-top: 10px; }
 button { min-height: 48px; padding: 0 22px; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--ink); color: #fff; font-weight: 700; cursor: pointer; }
-button:hover { background: #0a2b1f; }
+button:enabled:hover { background: #0a2b1f; }
+button:disabled { opacity: 0.6; cursor: not-allowed; }
+.field [aria-invalid="true"] { border-color: #9c1c42; }
 .quiet { background: transparent; color: var(--ink); }
-.quiet:hover { background: #fff; }
+button.quiet:hover { background: #fff; }
 
 /* ---- jar ---- */
 .jar { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; min-width: 0; }
 .stage { position: relative; flex: 1; min-height: clamp(360px, 62vh, 640px); user-select: none; -webkit-user-select: none; }
+.stage:has(#guidance:not([hidden])) > :not(#guidance) { visibility: hidden; }
+#guidance { position: absolute; inset: 0; display: grid; place-content: center; font: 700 1.7rem/1.2 var(--figure); text-align: center; text-wrap: balance; }
 #jarArt { position: absolute; inset: 0; width: 100%; height: 100%; cursor: ns-resize; }
 #jarArt text { font: 600 16px "Assistant", sans-serif; fill: var(--ink); }
 #jarArt .goal-text { font-weight: 700; }
@@ -63,8 +67,9 @@ button:hover { background: #0a2b1f; }
 .tag { position: absolute; transform: translateY(-50%); pointer-events: none; line-height: 1.2; }
 .tag b { display: block; font: 800 1em/0.95 var(--figure); letter-spacing: -0.045em; white-space: nowrap; }
 .tag span { font-size: clamp(1.0625rem, 1.7vw, 1.5rem); font-weight: 600; }
-.tag small { display: block; max-width: 15ch; margin-top: 6px; font-size: 1rem; color: var(--quiet); }
+.tag small { display: block; margin-top: 6px; font-size: 1rem; color: var(--quiet); }
 .answer { margin-top: 20px; }
+#detail { margin-top: 6px; color: var(--quiet); }
 .sentence { font: 600 clamp(1.15rem, 1.6vw, 1.45rem)/1.3 var(--figure); letter-spacing: -0.01em; text-wrap: balance; }
 .notice { margin-top: 8px; font-weight: 600; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
@@ -89,11 +94,14 @@ thead th { border: 0; font-weight: 400; color: var(--quiet); }
 .fine + .fine { margin-top: 8px; }
 
 @media (max-width: 860px) {
-  .plan { grid-template-columns: minmax(0, 1fr); }
+  .plan { grid-template-columns: minmax(0, 1fr); padding-top: 10px; }
+  .masthead { margin-bottom: 8px; }
+  .masthead a { display: block; }
   .jar { grid-column: 1; grid-row: 2; margin-top: 18px; }
-  .stage { flex: none; height: min(108vw, 480px); min-height: 0; }
-  form { margin-top: 36px; }
-  .tag small { font-size: 0.9375rem; max-width: 12ch; }
+  .stage { flex: none; height: min(92vw, 440px); min-height: 0; }
+  form { margin-top: 28px; padding-top: 20px; border-top: 1px solid rgb(18 64 47 / 35%); }
+  .tag small { font-size: 0.9375rem; }
+  .tag span { font-size: 1rem; }
   th:nth-child(5), td:nth-child(5) { display: none; }
 }
 @media (max-width: 460px) {
@@ -101,4 +109,15 @@ thead th { border: 0; font-weight: 400; color: var(--quiet); }
   .grip { width: 44px; height: 44px; top: 6px; }
   th, td { padding-left: 8px; font-size: 1rem; }
   .rates small { font-size: 0.8125rem; }
+  .rates span { padding-inline: 1px; }
+  .tag { overflow-wrap: anywhere; }
+  select { padding-inline: 8px; font-size: 1rem; }
+  .actions button { flex: 1 1 auto; }
+  #detail { font-size: 1rem; }
+}
+@media (max-width: 370px) {
+  #targetMonth { padding-inline: 4px; }
+  fieldset .pair { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .tag span { font-size: 0.8125rem; }
+  th, td { padding-left: 5px; font-size: 0.875rem; }
 }

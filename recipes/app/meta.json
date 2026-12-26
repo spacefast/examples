@@ -2,6 +2,7 @@
   "name": "Tasklane",
   "title": "App prototype",
   "slug": "app",
+  "listed": false,
   "vertical": "Tools, apps & games",
   "tech": "Vite + React",
   "summary": "A task app prototype where the sprint board fills the whole page: five draggable lanes, a sortable list, and a task drawer with subtasks and comments, all saved on your device.",

@@ -4,6 +4,6 @@ import { defineConfig } from 'astro/config';
 // The crowd charts are drawn on canvas by one small script, so `astro build` emits a plain dist/
 // you can publish anywhere with no charting library.
 export default defineConfig({
-  site: 'https://state-of-indie-web-2025.spacefast.app',
+  site: 'https://report.view.fast',
   compressHTML: true,
 });

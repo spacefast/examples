@@ -104,8 +104,9 @@ async function recipe(slug) {
   ) {
     throw new Error("Expected a metadata file and site directory in " + folder);
   }
-  const { slug: id, title, summary, runtime } = await Bun.file(meta).json();
+  const { slug: id, title, summary, runtime, listed } = await Bun.file(meta).json();
   if (slug !== id) throw new Error(folder + "/meta.json slug must match its directory");
+  if (listed === false) return null;
   // The gallery supports inline markup. The CLI shows plain text.
   const text = summary
     .replace(' with `output: "export"`', "")
@@ -141,7 +142,8 @@ export async function renderCatalog() {
     }
   }
   for (const slug of await directories(path.join(root, "recipes"))) {
-    entries.push(await recipe(slug));
+    const item = await recipe(slug);
+    if (item) entries.push(item);
   }
   if (entries.length > 512) throw new Error("Catalog exceeds 512 entries");
   const json = JSON.stringify({ version: 1, entries }, null, 2) + "\n";

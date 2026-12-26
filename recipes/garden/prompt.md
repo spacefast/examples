@@ -57,8 +57,9 @@ CSS with a touch of vanilla JavaScript (no build step, no framework — just an
   after a 200. On an error, keep what the visitor typed and say what went wrong.
   Give the form `method="dialog"`, so a click before the script loads can't put the answers in the URL.
 - Save the bed number with a request. Keep bed changes in a second private table, and add
-  one public query that returns only each changed bed's number, status and whether someone
+  one public query that returns only each bed's number, status and whether someone
   has asked for it. It must never return a name, an email or a note.
+- Check initial availability and editor updates on the server before accepting a request. If the plan fails to load, offer a retry and keep the general waitlist open.
 - Give me an editor-only `/inbox` page, where I can also mark a bed taken, open or
   seasonal, and a CSV download.
 - Don't promise an email unless you have set up sending. [The private inbox

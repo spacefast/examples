@@ -69,7 +69,7 @@
     $("formTitle").textContent = bed ? `Bed ${bed.number}` : "Join the plot waitlist";
     $("formSub").textContent = bed
       ? `${sizeText(bed)}. ${statusText(bed)}.`
-      : "Choose a bed on the plan, or skip it to take the first one available.";
+      : "We’ll consider you for the next available bed.";
     $("joinButton").textContent = bed ? `Request bed ${bed.number}` : "Join the plot waitlist";
     $("clearBed").hidden = !bed;
     $("sizeField").hidden = Boolean(bed);
@@ -77,7 +77,7 @@
 
   planBeds.addEventListener("click", (event) => {
     const node = event.target.closest("[data-bed]");
-    if (!node) return;
+    if (!node || $("joinButton").disabled) return;
     const bed = BEDS[Number(node.dataset.bed) - 1];
     planNews.textContent = `Bed ${bed.number} (${sizeText(bed)}). ${statusText(bed)}.${bed.asked ? " Already requested by someone, so you would be next in line." : ""}`;
     if (bed.state === "taken") return;
@@ -103,22 +103,33 @@
     $("wl-size").focus();
   });
 
-  drawPlan();
-  fetch("/wp-json/spacepress/v1/actions/bedChanges", { signal: AbortSignal.timeout(15000) })
-    .then((response) => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))))
-    .then(({ data }) => {
+  async function loadPlan() {
+    $("retryPlan").hidden = true;
+    planNews.textContent = "Checking availability…";
+    try {
+      const response = await fetch("/wp-json/spacepress/v1/actions/bedChanges", {
+        cache: "no-store",
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!response.ok) throw new Error("Plan unavailable");
+      const { data } = await response.json();
+      if (data.length !== BEDS.length) throw new Error("Incomplete plan");
       for (const change of data) {
         const bed = BEDS[change.number - 1];
-        if (!bed) continue;
-        if (change.state) bed.state = change.state;
+        bed.state = change.state;
         bed.asked = change.asked;
       }
       drawPlan();
-      if (chosen?.state === "taken") choose(null);
-    })
-    .catch(() => {
-      planNews.textContent = "We couldn't load the latest changes, so this plan may be out of date.";
-    });
+      $("plan").hidden = false;
+      $("legend").hidden = false;
+      planNews.textContent = "";
+    } catch {
+      planNews.textContent = "We couldn’t check the beds. You can still join the waitlist.";
+      $("retryPlan").hidden = false;
+    }
+  }
+  $("retryPlan").addEventListener("click", loadPlan);
+  loadPlan();
 
   /* ---- waitlist form ---- */
   const form = $("waitlistForm");
@@ -180,7 +191,19 @@
       note: note.value,
     };
     if (bed) answers.bed = bed.number;
-    if (!(await saveReply(form, answers))) return;
+    $("clearBed").disabled = true;
+    const saved = await saveReply(form, answers);
+    $("clearBed").disabled = false;
+    if (!saved) {
+      // The organizer may have changed availability while the form was open.
+      if (bed) {
+        $("plan").hidden = true;
+        $("legend").hidden = true;
+        await loadPlan();
+        if (bed.state === "taken") choose(null);
+      }
+      return;
+    }
 
     const record = { name: name.value.trim(), bed: bed?.number, when: Date.now() };
     try { localStorage.setItem(KEY, JSON.stringify(record)); } catch { /* storage is off */ }
@@ -188,7 +211,7 @@
     form.reset();
     choose(null);
     planNews.textContent = "";
-    drawPlan();
+    if (bed) drawPlan();
     showSuccess(record);
     $("successTitle").focus();
   });

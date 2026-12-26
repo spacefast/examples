@@ -22,7 +22,6 @@
     "name": "Maple Street Community Garden",
     "description": "A neighborhood community garden in Rosewood with 48 rentable organic raised beds, monthly volunteer workdays, and seasonal events.",
     "foundingDate": "2008",
-    "email": "hello@maplestreetgarden.example",
     "address": {
       "@type": "PostalAddress",
       "streetAddress": "214 Maple Street",
@@ -75,23 +74,23 @@
 
   <main id="top">
     <section class="intro">
-      <h1>48 organic raised beds on Maple Street.</h1>
-      <p>Volunteer-run neighborhood garden behind the old firehouse in Rosewood. Rent a bed for the growing year or drop into a Saturday workday.</p>
+      <h1>Find a garden bed</h1>
+      <p>Grow your own food in Rosewood. Request a plot from $30 a year or join a Saturday workday.</p>
     </section>
 
     <section class="reserve" aria-label="Bed plan and waitlist">
       <div class="plan-side">
         <div class="plan-key">
-          <p id="planHelp" class="plan-help">Select an open or seasonal bed to request it.</p>
-          <ul class="legend">
-            <li><i class="key key--open"></i><b data-count="open">5</b> open</li>
-            <li><i class="key key--seasonal"></i><b data-count="seasonal">7</b> seasonal, opens in March</li>
-            <li><i class="key key--taken"></i><b data-count="taken">36</b> taken</li>
+          <p id="planHelp" class="plan-help">Pick a bed or <a href="#join">join the waitlist</a>.</p>
+          <ul class="legend" id="legend" hidden>
+            <li><i class="key key--open"></i><b data-count="open"></b> open</li>
+            <li><i class="key key--seasonal"></i><b data-count="seasonal"></b> open in March</li>
+            <li><i class="key key--taken"></i><b data-count="taken"></b> taken</li>
             <li><i class="key key--accessible"></i>Accessible (waist-high)</li>
             <li id="askedKey" hidden><i class="key key--asked"></i>Already requested by someone</li>
           </ul>
         </div>
-        <div class="plan" id="plan" role="group" aria-label="Plan of the garden's 48 beds" aria-describedby="planHelp">
+        <div class="plan" hidden id="plan" role="group" aria-label="Plan of the garden's 48 beds" aria-describedby="planHelp">
           <div class="plan-edge plan-edge--back"><span>Old firehouse</span></div>
           <div class="plan-beds" id="planBeds">
             <div class="plan-shed" aria-hidden="true"><span>Tool shed</span></div>
@@ -99,14 +98,15 @@
           </div>
           <div class="plan-edge plan-edge--front"><span>Bergen Avenue</span><span class="plan-gate">Gate</span><span>Cypress Avenue</span></div>
         </div>
-        <p class="plan-news" id="planNews" role="status"></p>
+        <p class="plan-news" id="planNews" role="status">Checking availability…</p>
+        <button class="btn btn--leaf" id="retryPlan" type="button" hidden>Reload the plan</button>
       </div>
 
       <div class="join" id="join">
         <form method="dialog" class="waitlist-form" id="waitlistForm" novalidate>
           <h2 id="formTitle">Join the plot waitlist</h2>
-          <p class="form-sub" id="formSub">Choose a bed on the plan, or skip it to take the first one available.</p>
-          <button type="button" class="text-btn" id="clearBed" hidden>Take any bed instead</button>
+          <p class="form-sub" id="formSub">We’ll consider you for the next available bed.</p>
+          <button type="button" class="text-btn" id="clearBed" hidden>Join the waitlist instead</button>
 
           <div class="field">
             <label for="wl-name">Name</label>
@@ -117,8 +117,8 @@
             <input type="email" id="wl-email" name="email" autocomplete="email" maxlength="191" required />
           </div>
           <div class="field">
-            <label for="wl-street">Street or block</label>
-            <input type="text" id="wl-street" name="street" autocomplete="address-line1" maxlength="160" placeholder="Maple St between Bergen and Cypress" />
+            <label for="wl-street">Street or block (optional)</label>
+            <input type="text" id="wl-street" name="street" autocomplete="off" maxlength="160" placeholder="e.g. Maple Street" />
           </div>
           <div class="field" id="sizeField">
             <label for="wl-size">Preferred bed size</label>
@@ -132,7 +132,7 @@
           </div>
           <div class="field">
             <label for="wl-note">Notes (optional)</label>
-            <textarea id="wl-note" name="note" rows="2" maxlength="2000" placeholder="Accessibility needs, scholarship request, or what you plan to grow"></textarea>
+            <textarea id="wl-note" name="note" rows="2" maxlength="2000" placeholder="Access needs or what you’d like to grow"></textarea>
           </div>
           <example-notice></example-notice>
           <button type="submit" class="btn" id="joinButton">Join the plot waitlist</button>
@@ -201,7 +201,7 @@
             <li>Rosa reviews new entries and keeps the list in order.</li>
             <li>When a bed opens, we offer it to the next person in line. Attend orientation, pay annual dues, and pick up your gate key.</li>
           </ol>
-          <p>Questions? Email <a href="mailto:waitlist@maplestreetgarden.example">waitlist@maplestreetgarden.example</a> or talk to Rosa at any Saturday workday.</p>
+          <p>Questions? Bring them to the <a href="#events">next Saturday workday</a>.</p>
         </div>
       </div>
     </section>
@@ -298,7 +298,7 @@
           <div><dt>Accessible entrance</dt><dd>Level paths run from the Bergen Avenue corner straight to the waist-high beds.</dd></div>
           <div><dt>Parking</dt><dd>Free on Maple Street after 9 AM, with bike racks by the gate.</dd></div>
         </dl>
-        <a class="btn btn--leaf" href="https://www.google.com/maps/dir/?api=1&destination=214+Maple+Street+Rosewood" target="_blank" rel="noopener">Get directions</a>
+        <a class="btn btn--leaf" href="#planHelp">Find a bed on the plan</a>
       </div>
       <svg class="street-map" viewBox="0 0 560 440" role="img" aria-label="Street map: the garden sits behind the old firehouse on Maple Street, between Bergen and Cypress Avenues, two blocks west of the library">
         <rect width="560" height="440" fill="#eef3da"/>
@@ -324,7 +324,7 @@
   <footer class="site-footer">
     <p>Maple Street Community Garden, 214 Maple Street, Rosewood. Since 2008.</p>
     <ul>
-      <li><a href="mailto:hello@maplestreetgarden.example">hello@maplestreetgarden.example</a></li>
+      <li><a href="#events">Upcoming workdays</a></li>
       <li><a href="#join">Join the plot waitlist</a></li>
     </ul>
   </footer>

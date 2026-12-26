@@ -15,7 +15,7 @@ export const replies = table(
   { agents: false, access: { read: "editor", create: false, update: false, delete: false } },
 );
 
-// public/beds.js holds the plan as printed. A row here records what changed since.
+// Only beds with requests or an editor change need a row.
 export const beds = table(
   {
     number: f.integer().unique(),
@@ -25,14 +25,26 @@ export const beds = table(
   { agents: false, access: { read: "editor", create: false, update: false, delete: false } },
 );
 
-// The plan reads this. It never says who asked for a bed.
+// The public map and new requests use the same starting availability.
+function initialState(number: number) {
+  if ([9, 20, 27, 36, 45].includes(number)) return "open";
+  if ([4, 13, 18, 24, 31, 38, 43].includes(number)) return "seasonal";
+  return "taken";
+}
+
+// The plan never says who asked for a bed.
 export const bedChanges = query({ access: "anyone", agents: false }, async (ctx) => {
   const rows = await ctx.db.system.beds.list({
     columns: { number: true, state: true, asked: true },
     orderBy: { number: "asc" },
     limit: 48,
   });
-  return rows.map((row) => ({ number: row.number, state: row.state, asked: row.asked }));
+  const plan = [];
+  for (let number = 1; number <= 48; number++) {
+    const row = rows.find((item) => item.number === number);
+    plan.push({ number, state: row?.state || initialState(number), asked: row?.asked ?? false });
+  }
+  return plan;
 });
 
 export const saveReply = mutation(
@@ -75,7 +87,7 @@ export const saveReply = mutation(
     return await ctx.once(`reply:${input.submissionId}`, async () => {
       if (bed !== undefined) {
         const change = await ctx.db.system.beds.get({ number: bed });
-        if (change?.state === "taken") {
+        if ((change?.state || initialState(bed)) === "taken") {
           throw new HttpError(422, "bed_taken", `Bed ${bed} is taken now. Choose another open bed.`, "/bed");
         }
         if (!change) await ctx.db.system.beds.create({ number: bed, state: "", asked: true });

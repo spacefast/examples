@@ -30,9 +30,22 @@ if (files.some((file) => path.basename(file) === "sf-badge.js")) {
   throw new Error(`${slug}: local sf-badge.js is forbidden; use the shared badge`);
 }
 
+const metadata = await Bun.file(path.resolve(import.meta.dirname, "../recipes", slug, "meta.json")).json();
 const htmlFiles = files.filter((file) => file.endsWith(".html"));
 for (const file of htmlFiles) {
   const html = await Bun.file(file).text();
+  if (metadata.listed !== false) {
+    const placeholders = [];
+    await new HTMLRewriter().on("a[href]", {
+      element(link) {
+        const url = URL.parse(link.getAttribute("href"), metadata.live_url);
+        if (url && /(^|\.)example\.(com|net|org)\.?$/i.test(url.hostname)) placeholders.push(url.href);
+      },
+    }).transform(new Response(html)).text();
+    if (placeholders.length) {
+      throw new Error(`${slug}: ${path.relative(root, file)} links to a placeholder: ${placeholders.join(", ")}`);
+    }
+  }
   if (
     !html.includes("https://spacefast.com/badge.js") ||
     (!html.includes(`data-recipe="${slug}"`) && !html.includes(`data-example="${slug}"`))

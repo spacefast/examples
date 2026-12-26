@@ -2,6 +2,7 @@
   "name": "Plank",
   "title": "Changelog",
   "slug": "changelog",
+  "listed": false,
   "vertical": "Data, internal & startup",
   "tech": "Vanilla JS",
   "summary": "A product changelog with a sticky timeline ruler that marks every release at its date, New/Improved/Fixed filters, full-width feature pictures, and an RSS feed.",

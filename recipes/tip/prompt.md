@@ -20,24 +20,25 @@ CSS and a JS file, no build step, no framework).
   pen circle around the chosen one, and a choice between pre-tax tip (the
   default) and post-tax tip.
 - **Split**: the number of people, typed or stepped with − and +, from 1 to 20.
-- **Round up to nearest $1**, which prints a "Rounding cushion" line with the extra.
+- **Round each share up to the next dollar** and show how much that adds.
 - **Each** in very large type at the bottom, and under it the bottom edge of the
   slip cut into one tear-off tab per person with that person's share.
 - **Copy split** puts a text summary on the clipboard, or shows the text to copy
-  by hand if the browser refuses. **Clear bill** empties the slip and puts the
-  cursor on the subtotal.
-- A short "How tip is calculated" note beside the slip, on a drawn plate.
+  by hand if the browser refuses. Hide that text after any edit.
+- **Clear bill** empties the slip and puts the cursor on the subtotal.
+- Show the actual tip percentage, amount it applies to and result on a drawn plate.
 
 **Design & content notes:**
 
 - The page is a table seen from above: red gingham cloth, a white plate with a
   blue rim, a fork, and the slip on top. Draw them with CSS and SVG, no photos.
-  Courier Prime for everything on the slip, Asap for the note.
+  Use a local monospace font on the slip and system fonts on the plate.
 - On phones the slip fills the width and the plate comes below it.
 - Read a decimal comma too: "10,50" is ten fifty, and "1,050" is still one
-  thousand fifty.
-- Do the sums in cents, and round half a cent up. When they don't divide evenly, say how many people pay
-  one cent more, so the shares always add up to the total.
+  thousand fifty. Flag negative and malformed inputs and disable copying
+  until they are corrected.
+- Do the sums in cents, and round half a cent up. When they don't divide evenly,
+  show the count and amount for each group on the receipt and in the copied text.
 - Tapping a number selects it, so typing replaces it. Work everything out again on
   every change, and format money with `Intl.NumberFormat`.
 - Seed it with a believable sample bill, never "lorem ipsum".

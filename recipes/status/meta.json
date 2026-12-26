@@ -2,6 +2,7 @@
   "name": "Northwind Status",
   "title": "Status page",
   "slug": "status",
+  "listed": false,
   "vertical": "Data, internal & startup",
   "tech": "Vanilla JS",
   "summary": "A public status page for an API product that answers yes or no first, then shows the active incident, one 90-day line per service, scheduled maintenance, incident history, and a subscribe form.",

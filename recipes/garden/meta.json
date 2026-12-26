@@ -3,9 +3,9 @@
   "title": "Community garden",
   "slug": "garden",
   "vertical": "Local & small business",
-  "tech": "Plain HTML & CSS",
-  "summary": "A neighborhood community garden that opens on a plan of its 48 beds. Visitors pick an open bed to request it, or join the waitlist, then find prices, dates and rules.",
-  "order": 6,
+  "tech": "Spacefast app + TypeScript",
+  "summary": "Pick a bed on the garden map or join the waitlist. Organizers review requests in a private inbox, export a CSV and update availability.",
+  "order": 1,
   "live_url": "https://garden.view.fast/",
   "setup_questions": [
     "What's the garden's name and which neighborhood or street is it on?",

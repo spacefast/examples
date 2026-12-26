@@ -28,6 +28,100 @@ Use `sf add form`, `sf add auth`, `sf add shop` or `sf add ai-route` inside
 an existing project. Run the command with `--dry-run` to see which files it
 would write. An addition needs a project around it.
 
+## Run a business app
+
+Each folder runs independently. One Space holds one team's records.
+SpacePress handles sign-in, permissions, queries and writes. The workspace
+uses a React island with Base UI controls. Open `/guide/` for the public
+instructions, written as editable Gutenberg blocks. An editor also sees
+current counts in the guide and the SpacePress admin dashboard.
+Change the brand color in `spacepress.config.ts` to update the workspace,
+login, guide and WordPress editor together.
+
+| App | Try the workflow | Screenshots |
+| --- | --- | --- |
+| [Stillroom · Booking](./booking/) | Open studio hours, reserve one as a customer and cancel it. | [Desktop](.github/examples/booking/desktop.png) · [Phone](.github/examples/booking/mobile.png) |
+| [Orbit · CRM](./crm/) | Link a deal to a contact, move it across stages and log a call. | [Desktop](.github/examples/crm/desktop.png) · [Phone](.github/examples/crm/mobile.png) |
+| [Tandem · Support](./support/) | Claim a ticket, add a staff note and reply to the customer. | [Desktop](.github/examples/support/desktop.png) · [Phone](.github/examples/support/mobile.png) |
+| [Folio · Invoicing](./invoicing/) | Issue an invoice, print a PDF and record a deposit against the balance. | [Desktop](.github/examples/invoicing/desktop.png) · [Phone](.github/examples/invoicing/mobile.png) |
+| [Interval · Projects](./projects/) | Schedule tasks, filter by owner and discuss progress on a timeline. | [Desktop](.github/examples/projects/desktop.png) · [Phone](.github/examples/projects/mobile.png) |
+| [Fold · Forms](./forms/) | Publish a form, collect a response and download the CSV. | [Desktop](.github/examples/forms/desktop.png) · [Phone](.github/examples/forms/mobile.png) |
+| [Proofroom · Client portal](./client-portal/) | Share a private file, request changes and approve a revision. | [Desktop](.github/examples/client-portal/desktop.png) · [Phone](.github/examples/client-portal/mobile.png) |
+
+From the repository root with Node.js 24 and pnpm, choose one folder.
+If you used the sparse checkout above, run `git sparse-checkout add booking scripts/apps` first.
+
+```sh
+cd booking
+pnpm install --frozen-lockfile
+pnpm generate --frozen
+pnpm typecheck
+npx --yes spacefast@0.19.0 check
+npx --yes spacefast@0.19.0 dev
+```
+
+For Proofroom use `node tests/dev.mjs` instead of the last command to keep
+private files outside the local web root. Open the address Studio prints
+and sign in as an administrator. Loading sample records is optional and
+saves them to the database. Use a separate subscriber account in another
+browser profile to try a customer workflow. Each folder includes a remix
+prompt, role descriptions and limits.
+
+To compile a local archive, run
+`npx --yes spacefast@0.19.0 build --skip-install --no-stream --output ../booking.tgz`
+from the booking folder. The Spacefast CLI builds the island during packaging.
+The generation step above also writes local assets for `sf check`.
+
+### Remix with the native APIs
+
+Start with a fresh Space. The initial migrations apply to empty databases. If you have data from an earlier draft with integer IDs or a different
+form schema, migrate it explicitly before adopting the new relations.
+
+| When you need to | Start here |
+| --- | --- |
+| Keep private information out of a public schedule | [Field access](booking/sp/data.ts) and an [owner-only calendar download](booking/sp/app/calendar/%5Bhour%5D/route.ts) |
+| Preview a contact import and write it once | [CSV validation and transactional import](crm/sp/data.ts) |
+| Separate published help from private conversations | [Gutenberg articles](support/sp/help.ts), [published search](support/sp/app/help/page.tsx) and [ticket policies](support/sp/data.ts) |
+| Show outstanding balances to editors | [DataViews screen and cursor query](invoicing/sp/receivables.ts) |
+| Follow project changes without losing a draft | [Live reads and comment receipts](projects/browser/App.tsx) |
+| Keep a public form stable while editing | [Edition and submission rules](forms/sp/data.ts) |
+| Recover an interrupted file transfer | [Native signed uploads](client-portal/browser/transfer.ts) and [private drafts](client-portal/sp/data.ts) |
+
+For a coding agent, read the app's README, `sp/data.ts`, `sp/overview.ts`
+and `tests/flow.mjs` first. Change the source and run `pnpm generate` to
+refresh the typed client and review the migration. The compiler also writes
+the local OpenAPI contract to `sp/_generated/openapi.json`. Check the generated
+schema and types into Git with the migrations. Keep compiled JavaScript and
+the WordPress installation out of the copy.
+
+The client uses the site's current WordPress session. Subscribe to viewer-scoped
+table reads with `useLive` and pass typed actions to `useMutation`. On this
+release a query action returns a promise. Follow a related table for changes
+when you need to refresh an aggregate. Direct writes to operational tables
+are disabled. Each mutation validates its input and uses the caller's database
+permissions. The `agents` flag controls discovery. Each request still requires
+authorization.
+
+For agents acting on a connected Space, inspect the editor-only
+`<app>/workspace-summary` ability. It returns counts without customer details.
+Folio also exposes `invoicing/unpaid-invoices` to editors for the receivables
+screen. Its output contains only invoice IDs, due dates and balances.
+
+To test booking from the repository root, install PHP 8.4 with mbstring,
+PDO SQLite and SQLite3, then run the following with the app dependencies installed.
+
+```sh
+pnpm --dir scripts/apps install --frozen-lockfile
+pnpm --dir scripts/apps exec playwright install chromium
+node scripts/apps/run.mjs booking
+```
+
+The [browser harness](./scripts/apps/run.mjs) creates a disposable WordPress site,
+checks permissions and saved changes, and refreshes the screenshots.
+Replace `booking` with another app folder to run its flow. When maintaining
+the common client, island and styles, edit [shared/workspace](./shared/workspace/)
+and run `bun scripts/sync-shared.mjs` to update the standalone copies.
+
 ## Choose a Spacefast app
 
 | App | Try it | Follow the code |

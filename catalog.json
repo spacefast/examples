@@ -433,10 +433,38 @@
     },
     {
       "kind": "example",
+      "slug": "booking",
+      "title": "Stillroom appointments",
+      "summary": "Open portrait studio hours, reserve a slot, prevent double bookings and cancel a session.",
+      "directory": "booking"
+    },
+    {
+      "kind": "example",
+      "slug": "client-portal",
+      "title": "Proofroom client portal",
+      "summary": "Share private artwork with one client, discuss a proof and collect an approval or a revision request.",
+      "directory": "client-portal"
+    },
+    {
+      "kind": "example",
       "slug": "coffee-flight",
       "title": "Coffee Flight",
       "summary": "Run a blind coffee tasting in Vite, save scores in the browser and print the results.",
       "directory": "coffee-flight"
+    },
+    {
+      "kind": "example",
+      "slug": "crm",
+      "title": "Orbit CRM",
+      "summary": "Manage sales contacts and deals, update the pipeline and keep a history of calls and next steps.",
+      "directory": "crm"
+    },
+    {
+      "kind": "example",
+      "slug": "forms",
+      "title": "Fold form builder",
+      "summary": "Design and publish forms, collect responses, inspect results and export CSV.",
+      "directory": "forms"
     },
     {
       "kind": "example",
@@ -451,6 +479,13 @@
       "title": "Gatsby site",
       "summary": "Build a static React site with Gatsby and publish the generated pages.",
       "directory": "gatsby"
+    },
+    {
+      "kind": "example",
+      "slug": "invoicing",
+      "title": "Folio invoicing",
+      "summary": "Create itemized invoices for clients, print a PDF and track partial payments and outstanding balances.",
+      "directory": "invoicing"
     },
     {
       "kind": "example",
@@ -524,6 +559,13 @@
     },
     {
       "kind": "example",
+      "slug": "projects",
+      "title": "Interval project planner",
+      "summary": "Schedule team projects on a timeline, assign work, change task status and discuss progress.",
+      "directory": "projects"
+    },
+    {
+      "kind": "example",
       "slug": "spacepress-changelog",
       "title": "Workshop updates",
       "summary": "Publish a changelog with tag archives and a separate RSS feed for each tag.",
@@ -556,6 +598,13 @@
       "title": "Daywave Status",
       "summary": "Publish a status page with incident updates, service filters and a JSON endpoint.",
       "directory": "status-page"
+    },
+    {
+      "kind": "example",
+      "slug": "support",
+      "title": "Tandem help desk",
+      "summary": "Open a support request, reply privately, assign tickets, add internal notes and track resolution.",
+      "directory": "support"
     },
     {
       "kind": "example",

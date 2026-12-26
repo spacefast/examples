@@ -1,0 +1,9 @@
+{
+  "name": "spacepress-app-flows",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "playwright": "1.61.1",
+    "spacefast": "0.19.0"
+  }
+}

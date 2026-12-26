@@ -1,0 +1,15 @@
+.workspace-guide {
+  max-width: 62ch;
+  margin: clamp(2rem, 9vh, 7rem) auto;
+  padding: 0 1.5rem;
+  color: #242937;
+  font: 1.0625rem/1.65 system-ui, sans-serif;
+}
+.workspace-guide h1 { font-size: 2rem; letter-spacing: -0.04em; }
+.workspace-guide h2 { margin: 2rem 0 0; font-size: 1.25rem; letter-spacing: -0.02em; }
+.workspace-guide p { margin: 0.6rem 0 1.5rem; }
+.workspace-guide a { color: var(--wp--preset--color--primary); text-underline-offset: 0.18em; }
+.workspace-guide section { margin-top: 2rem; border-top: 1px solid #dadedf; }
+.workspace-guide dl { display: flex; flex-wrap: wrap; gap: 1.25rem 2rem; }
+.workspace-guide dt { font-size: .875rem; color: #515967; }
+.workspace-guide dd { margin: 0; font-size: 1.75rem; font-variant-numeric: tabular-nums; }

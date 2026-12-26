@@ -3,13 +3,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "generate": "spacepress build . --out node_modules/.cache/wp-content"
   },
   "dependencies": {
     "@base-ui/react": "1.10.0",
     "lucide-react": "1.96.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "spacepress": "1.0.1"
   },
   "devDependencies": {
     "@types/react": "19.3.4",

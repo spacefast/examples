@@ -1,15 +1,31 @@
-import { request } from "./client";
-
-type UploadLink = { url: string; expiresAt: string };
-export type Transfer = UploadLink & { file: File };
+export type Transfer = { url: string; expiresAt: string; file: File };
 
 export async function beginTransfer(file: File): Promise<Transfer> {
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", await file.arrayBuffer()));
   const sha256 = Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join("");
-  const grant = await request<UploadLink>("files/proofs/upload", JSON.stringify({
-    filename: file.name, size: file.size, sha256,
-  }));
-  return { ...grant, file };
+  // Only SpacePress’s signed-upload endpoint supports retrying a lost receipt.
+  const data = document.getElementById("wp-script-module-data-@spacepress/client");
+  const { root, api, nonce } = JSON.parse(data?.textContent || "{}");
+  if (typeof root !== "string" || typeof api !== "string" || typeof nonce !== "string" || !nonce) {
+    throw new Error("Please sign in again to upload a proof.");
+  }
+  const url = new URL(root, location.origin);
+  const path = api + "/files/proofs/upload";
+  const route = url.searchParams.get("rest_route");
+  if (route !== null) url.searchParams.set("rest_route", route.replace(/\/+$/, "") + path);
+  else url.pathname = url.pathname.replace(/\/$/, "") + path;
+  const response = await fetch(url, {
+    method: "POST", mode: "same-origin", redirect: "error",
+    headers: { "Content-Type": "application/json", "X-WP-Nonce": nonce },
+    body: JSON.stringify({ filename: file.name, size: file.size, sha256 }),
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.detail || result.message || "Unable to start the upload.");
+  const grant = result.data;
+  if (grant?.method !== "PUT" || typeof grant.url !== "string" || !Number.isFinite(Date.parse(grant.expiresAt))) {
+    throw new Error("Missing upload link. Try again.");
+  }
+  return { url: grant.url, expiresAt: grant.expiresAt, file };
 }
 
 // Reusing the same signed PUT returns the original receipt if only the reply was lost.
@@ -24,7 +40,7 @@ export async function receiveFile({ url, file, expiresAt }: Transfer) {
   });
   const result = await response.json();
   if (!response.ok) throw new Error(result.detail || result.message || "Upload failed.");
-  const id: number = result.data.id;
+  const id: number = result.data?.id;
   if (!Number.isSafeInteger(id) || id <= 0) throw new Error("Missing file receipt.");
   return id;
 }

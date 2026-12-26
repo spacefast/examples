@@ -17,9 +17,10 @@ import {
   Search,
   UsersRound,
 } from "lucide-react";
-import { mutate, query, type AppProps } from "./client";
+import { client, useLive, useMutation, type AppProps } from "./client";
+import type { AddSampleLedgerOutput, Invoice as Bill, Entry, LedgerOutput as Ledger, SaveInvoiceOutput } from "../sp/_generated/client/types";
 import { Editor, type Panel } from "./Forms";
-import { date, day, loadLedger, money, status, type Bill, type Entry, type Ledger } from "./ledger";
+import { date, day, loadLedger, money, status } from "./ledger";
 
 function Wordmark() {
   return (
@@ -52,7 +53,7 @@ function History({ bill }: { bill: Bill }) {
       const entries: Entry[] = [];
       let through = bill.revision;
       while (current && through > 0) {
-        const batch = await query<Entry[]>("activity", { invoiceId: bill.id, through });
+        const batch = await client.actions.activity({ invoiceId: bill.id, through });
         entries.push(...batch);
         if (batch.length < 100) break;
         through = batch[batch.length - 1].revision - 1;
@@ -166,15 +167,30 @@ function Workspace() {
   const [selected, setSelected] = useState(0);
   const [showPaper, setShowPaper] = useState(false);
   const [dialog, setDialog] = useState<Panel | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const invoice = useMutation(client.actions.saveInvoice);
+  const contact = useMutation(client.actions.saveClient);
+  const payment = useMutation(client.actions.recordPayment);
+  const archive = useMutation(client.actions.archiveInvoice);
+  const sample = useMutation(client.actions.addSampleLedger);
+  const busy = loading || invoice.pending || contact.pending || payment.pending || archive.pending || sample.pending;
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [reload, setReload] = useState(0);
   const [saved, setSaved] = useState(false);
 
+  // Every invoice change appends one activity row. Watch just the newest entry.
+  // Refresh only for an unseen revision, and never replace a form under its editor.
+  const latest = useLive(client.entries.list({ orderBy: { id: "desc" }, limit: 1 })).data?.[0];
+  const changed = latest && ledger && latest.revision >
+    (ledger.bills.find((bill) => bill.id === latest.invoiceId)?.revision ?? 0);
+  useEffect(() => {
+    if (changed && !busy && !error && !dialog) setReload((value) => value + 1);
+  }, [changed, busy, error, dialog]);
+
   useEffect(() => {
     let current = true;
-    setBusy(true);
+    setLoading(true);
     loadLedger()
       .then((result) => {
         if (current) {
@@ -186,7 +202,7 @@ function Workspace() {
         if (current) setError(error.message);
       })
       .finally(() => {
-        if (current) setBusy(false);
+        if (current) setLoading(false);
       });
     return () => {
       current = false;
@@ -212,25 +228,27 @@ function Workspace() {
     setError("");
   }
 
-  async function save(action: string, input: object = {}) {
+  async function save(
+    request: Promise<SaveInvoiceOutput | AddSampleLedgerOutput>,
+    view: "invoice" | "client" | "archive" = "invoice",
+  ) {
     setError("");
-    setBusy(true);
     try {
-      const result = await mutate<{ id: number }>(action, input);
+      const result = await request;
       // The write committed. Never offer stale invoice actions while the ledger reloads or if it fails.
       setLedger(null);
       setSaved(true);
       open(null);
-      if (action === "saveClient") {
+      if (view === "client") {
         switchView(true);
         setNotice("Client saved.");
-      } else if (action === "archiveInvoice") {
+      } else if (view === "archive") {
         setShowPaper(false);
         setSelected(0);
         setNotice(filter === "Archived" ? "Invoice restored." : "Invoice archived.");
       } else {
         switchView(false);
-        if (result.id) {
+        if ("id" in result) {
           setSelected(result.id);
           setShowPaper(true);
         }
@@ -238,7 +256,6 @@ function Workspace() {
       refresh();
     } catch (error) {
       setError(error instanceof Error ? error.message : "Refresh the ledger and try again.");
-      setBusy(false);
     }
   }
 
@@ -301,7 +318,7 @@ function Workspace() {
             <Plus />
             New client
           </button>
-          <button onClick={() => save("addSampleLedger")} disabled={busy}>
+          <button onClick={() => save(sample.mutate())} disabled={busy}>
             Load sample invoices
           </button>
         </section>
@@ -424,11 +441,11 @@ function Workspace() {
                       title={bill.archived ? "Restore invoice" : "Archive invoice"}
                       disabled={busy}
                       onClick={() =>
-                        save("archiveInvoice", {
+                        save(archive.mutate({
                           id: bill.id,
                           revision: bill.revision,
                           archived: !bill.archived,
-                        })
+                        }), "archive")
                       }
                     >
                       {bill.archived ? <ArchiveRestore /> : <Archive />}
@@ -472,7 +489,18 @@ function Workspace() {
         </div>
       )}
       {dialog && ledger && (
-        <Editor ledger={ledger} panel={dialog} close={() => open(null)} save={save} busy={busy} error={error} />
+        <Editor
+          ledger={ledger}
+          panel={dialog}
+          close={() => open(null)}
+          save={{
+            invoice: (input) => save(invoice.mutate(input)),
+            client: (input) => save(contact.mutate(input), "client"),
+            payment: (input) => save(payment.mutate(input)),
+          }}
+          busy={busy}
+          error={error}
+        />
       )}
     </main>
   );

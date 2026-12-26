@@ -1,7 +1,7 @@
 :root {
   color-scheme: light;
   --ink: #17233c;
-  --blue: #314ec5;
+  --blue: var(--wp--preset--color--primary);
   --muted: #647083;
   --line: #e2e6ee;
   --well: #f1f3f7;

@@ -1,10 +1,6 @@
 ---
 title: Folio guide
 ---
-<!-- wp:heading {"level":1} -->
-<h1 class="wp-block-heading">Folio</h1>
-<!-- /wp:heading -->
-
 <!-- wp:heading -->
 <h2 class="wp-block-heading">Prepare an invoice</h2>
 <!-- /wp:heading -->

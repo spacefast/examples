@@ -3,18 +3,41 @@ import { HttpError } from "spacepress/server";
 
 // All times are whole hours since the Unix epoch. Reykjavík uses UTC all year.
 // One room, one slot per hour. Even the receptionist writes through actions.
+const bookingDetail = {
+  read: ({ user, data }) => !!user && (user.role === "editor" || user.role === "admin" || data.owner === user.id),
+  create: "editor",
+  update: "authenticated",
+};
+
 export const slots = table(
   {
     hour: f.integer().unique(),
     revision: f.integer(),
-    state: f.text().max(12),
+    state: f.select(["open", "booked", "closed"]),
     owner: f.integer().default(0),
-    client: f.text().max(100).default(""),
-    email: f.text().max(191).default(""),
-    session: f.text().max(32).default(""),
-    notes: f.text({ multiline: true }).max(500).default(""),
+    client: f.text().max(100).default("").access(bookingDetail),
+    email: f.text().max(191).default("").access(bookingDetail),
+    session: f.text().max(32).default("").access(bookingDetail),
+    notes: f.text({ multiline: true }).max(500).default("").access(bookingDetail),
   },
-  { agents: false, access: { read: false, create: false, update: false, delete: false } },
+  {
+    agents: false,
+    ui: { hidden: true },
+    api: { list: false, get: false, create: false, update: false, delete: false },
+    access: {
+      read: "anyone",
+      create: "editor",
+      // Match the incoming transition against the current row in the same write.
+      update: ({ user, data }) => {
+        if (!user || !data) return false;
+        if (user.role === "editor" || user.role === "admin") return true;
+        if (data.state === "booked" && data.owner === user.id) return { state: "open" };
+        if (data.state === "open" && data.owner === 0) return { state: "booked", owner: user.id };
+        return false;
+      },
+      delete: false,
+    },
+  },
 );
 
 // Each transition and its slot update commit in the same mutation. Two writers
@@ -24,10 +47,19 @@ export const scheduleHistory = table(
     hour: f.integer(),
     revision: f.integer(),
     actor: f.integer(),
-    change: f.text().max(12),
+    change: f.select(["open", "booked", "closed", "cancelled"]),
     recordedAt: f.timestamp().defaultNow(),
   },
-  { agents: false, access: { read: "editor", create: false, update: false, delete: false } },
+  {
+    agents: false,
+    api: { list: true, get: false, create: false, update: false, delete: false },
+    access: {
+      read: "editor",
+      create: ({ user, data }) => !!user && data?.actor === user.id,
+      update: false,
+      delete: false,
+    },
+  },
 ).index(["hour", "revision"], { unique: true });
 
 function staff(user: User | null) {
@@ -49,10 +81,12 @@ function changed(): never {
   throw new HttpError(409, "changed", "The schedule changed. Reload the calendar and try again.");
 }
 
-async function record(ctx: MutationCtx, hour: number, revision: number, change: string) {
+async function record(
+  ctx: MutationCtx, hour: number, revision: number, change: "open" | "booked" | "closed" | "cancelled",
+) {
   const actor = ctx.user;
   if (!actor) throw new HttpError(401, "sign_in", "Sign in to continue.");
-  await ctx.db.system.scheduleHistory.create({ hour, revision, actor: actor.id, change });
+  await ctx.db.scheduleHistory.create({ hour, revision, actor: actor.id, change });
 }
 
 // Anonymous visitors see availability. Only the owner and staff see the booking.
@@ -62,12 +96,12 @@ export const calendar = query(
     if (!Number.isInteger(first) || first % 24 !== 0 || first < 0 || first > 1000000) {
       throw new HttpError(422, "invalid_week", "Choose a calendar date.", "/first");
     }
-    const rows = await db.system.slots.list({
+    const rows = await db.slots.list({
       where: { hour: { gte: first, lt: first + 168 } },
       orderBy: { hour: "asc" },
       limit: 56,
     });
-    const empty = staff(user) && (await db.system.slots.count()) === 0;
+    const empty = staff(user) && (await db.slots.count()) === 0;
     return {
       empty,
       slots: rows.map((row) => {
@@ -96,13 +130,15 @@ export const mySessions = query(
     }
     // Hours are unique. A cancellation on a previous page cannot shift the next one.
     const now = currentHour();
-    const rows = await db.system.slots.list({
+    const rows = await db.slots.list({
       where: { owner: user.id, state: "booked", hour: { gt: after > now ? after : now } },
-      columns: { hour: true, session: true },
       orderBy: { hour: "asc" },
       limit: 6,
     });
-    return { rows: rows.slice(0, 5), more: rows.length > 5 };
+    return {
+      rows: rows.slice(0, 5).map((row) => ({ hour: row.hour, session: row.session })),
+      more: rows.length > 5,
+    };
   },
 );
 
@@ -114,7 +150,7 @@ export const setHours = mutation(
       throw new HttpError(422, "invalid_length", "Choose an end time by 17:00.", "/length");
     }
     for (let at = hour; at < hour + length; at++) {
-      const row = await ctx.db.system.slots.get({ hour: at });
+      const row = await ctx.db.slots.get({ hour: at });
       if (row && row.state === "booked") {
         throw new HttpError(409, "occupied", "This range includes a booking. Choose different hours.");
       }
@@ -123,9 +159,9 @@ export const setHours = mutation(
         if (row.state === state) continue;
         const revision = row.revision + 1;
         await record(ctx, at, revision, state);
-        await ctx.db.system.slots.update(row.id, { state, revision });
+        await ctx.db.slots.update(row.id, { state, revision });
       } else if (open) {
-        await ctx.db.system.slots.create({ hour: at, state, revision: 1 });
+        await ctx.db.slots.create({ hour: at, state, revision: 1 });
         await record(ctx, at, 1, state);
       }
     }
@@ -151,10 +187,10 @@ export const reserve = mutation(
     if (!["Portrait", "Headshots", "Family", "Product"].includes(session)) {
       throw new HttpError(422, "invalid_session", "Choose a session type.", "/session");
     }
-    const row = await ctx.db.system.slots.get({ hour });
+    const row = await ctx.db.slots.get({ hour });
     if (!row || row.state !== "open" || row.revision !== revision) changed();
     await record(ctx, hour, revision + 1, "booked");
-    await ctx.db.system.slots.update(row.id, {
+    await ctx.db.slots.update(row.id, {
       revision: revision + 1, state: "booked", owner: owner.id, client, email, session, notes,
     });
     return { hour };
@@ -165,14 +201,14 @@ export const cancelSession = mutation(
   { access: "authenticated", agents: false },
   async (ctx, { hour, revision }: { hour: number; revision: number }) => {
     checkHour(hour);
-    const row = await ctx.db.system.slots.get({ hour });
+    const row = await ctx.db.slots.get({ hour });
     if (!row || row.state !== "booked" || row.revision !== revision) changed();
     const actor = ctx.user;
     if (!actor || (actor.id !== row.owner && !staff(actor))) {
       throw new HttpError(403, "not_yours", "You can only cancel your own bookings.");
     }
     await record(ctx, hour, revision + 1, "cancelled");
-    await ctx.db.system.slots.update(row.id, {
+    await ctx.db.slots.update(row.id, {
       revision: revision + 1, state: "open", owner: 0, client: "", email: "", session: "", notes: "",
     });
     return { hour };
@@ -181,7 +217,7 @@ export const cancelSession = mutation(
 
 // A deliberate first-run action. Sample sessions have no customer account.
 export const sampleWeek = mutation({ access: "editor", agents: false }, async (ctx) => {
-  if ((await ctx.db.system.slots.count()) !== 0) {
+  if ((await ctx.db.slots.count()) !== 0) {
     throw new HttpError(409, "in_use", "Only an empty calendar can load the sample week.");
   }
   const first = (Math.floor(currentHour() / 24) + 1) * 24;
@@ -194,14 +230,16 @@ export const sampleWeek = mutation({ access: "editor", agents: false }, async (c
       const offset = day * 24 + hour;
       const at = first + offset;
       if (reserved.includes(offset)) {
-        await ctx.db.system.slots.create({
+        await ctx.db.slots.create({
           hour: at, revision: 1, state: "booked", client: clients[index],
           email: `session${index + 1}@example.com`, session: services[index % 7],
           notes: "Sample booking",
         });
+        await record(ctx, at, 1, "booked");
         index++;
       } else if (hour !== 12 && hour !== 16 && (day < 5 || hour < 13)) {
-        await ctx.db.system.slots.create({ hour: at, revision: 1, state: "open" });
+        await ctx.db.slots.create({ hour: at, revision: 1, state: "open" });
+        await record(ctx, at, 1, "open");
       }
     }
   }

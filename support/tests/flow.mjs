@@ -3,18 +3,16 @@ import assert from "node:assert/strict";
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 const text = (page, value) => page.getByText(value, { exact: true });
 
-async function action(page, name, input, write = false) {
-  return page.evaluate(async ({ name, input, write }) => {
+async function api(page, path, method = "GET", data) {
+  return page.evaluate(async ({ path, method, data }) => {
     const { nonce } = JSON.parse(document.getElementById("wp-script-module-data-@spacepress/client").textContent);
-    const path = "/wp-json/spacepress/v1/actions/" + name;
-    const params = new URLSearchParams({ input: JSON.stringify(input) });
-    const response = await fetch(write ? path : path + "?" + params, {
-      method: write ? "POST" : "GET",
+    const response = await fetch("/wp-json/spacepress/v1/" + path, {
+      method,
       headers: { "Content-Type": "application/json", "X-WP-Nonce": nonce },
-      body: write ? JSON.stringify(input) : undefined,
+      body: data && JSON.stringify(data),
     });
     return { status: response.status, result: await response.json() };
-  }, { name, input, write });
+  }, { path, method, data });
 }
 
 export async function flow({ page, guest, member, other, shot }) {
@@ -22,6 +20,7 @@ export async function flow({ page, guest, member, other, shot }) {
   await button(page, "Load sample requests").click();
   const first = page.getByRole("heading", { name: "Picking up my bike on Saturday" });
   await first.waitFor();
+  await page.getByRole("log").getByText(/spare inner tube/).waitFor();
   await page.setViewportSize({ width: 1366, height: 920 });
   await page.mouse.move(0, 0);
   await shot(page, "desktop");
@@ -42,21 +41,32 @@ export async function flow({ page, guest, member, other, shot }) {
   await member.getByLabel("Subject").fill(subject);
   await member.getByLabel("Message", { exact: true }).fill(message);
   const release = Promise.withResolvers();
-  await member.route("**/actions/openTicket", async route => {
+  await member.route("**/wp-abilities/v1/abilities/support/open-ticket/run", async route => {
     await release.promise;
-    await route.continue();
+    // The server saves the request, but its response never reaches the browser.
+    const committed = await route.fetch();
+    assert.equal(committed.status(), 200);
+    await route.abort("failed");
   }, { times: 1 });
   await button(member, "Create request").click();
   await button(member, "Creating…").waitFor();
   assert.equal(await member.getByLabel("Subject").isDisabled(), true);
   assert.equal(await member.getByLabel("Message", { exact: true }).isDisabled(), true);
   release.resolve();
+  await member.getByRole("dialog").getByRole("alert").waitFor();
+  assert.equal(await member.getByLabel("Subject").inputValue(), subject);
+  assert.equal(await member.getByLabel("Message", { exact: true }).inputValue(), message);
+  await button(member, "Create request").click();
   await member.getByRole("heading", { name: subject }).waitFor();
   const ticketId = Number(new URL(member.url()).searchParams.get("request"));
   assert.ok(ticketId > 0);
-  await button(page, "Refresh inbox").click();
+  assert.deepEqual((await api(member, "tickets")).result.data.map(row => row.id), [ticketId]);
+  const followup = "Should I bring the battery key?";
+  await member.getByLabel("Your reply").fill(followup);
   const incoming = page.getByRole("button", { name: new RegExp(subject) });
-  await incoming.waitFor();
+  await incoming.waitFor({ timeout: 45_000 });
+  assert.equal(await page.getByLabel("Your reply").inputValue(), draft);
+  await button(page, "Refresh inbox").click();
   assert.equal(await first.isVisible(), true, "Refresh changed the active conversation");
   assert.equal(await page.getByLabel("Your reply").inputValue(), draft);
   await page.setViewportSize({ width: 390, height: 844 });
@@ -91,35 +101,38 @@ export async function flow({ page, guest, member, other, shot }) {
   await page.getByRole("button", { name: /^Assigned to / }).waitFor();
   await page.getByRole("log").getByText(note).waitFor();
 
-  await member.reload();
-  await text(member, "Resolved").waitFor();
+  await text(member, "Resolved").waitFor({ timeout: 45_000 });
   await member.getByRole("log").getByText(reply).waitFor();
   assert.equal(await member.getByText(note).count(), 0);
-  const own = await action(member, "conversation", { ticketId, page: 0 });
+  // Check authorization at the row boundary, without any UI or query filters.
+  const own = await api(member, "messages?orderBy=-id");
   assert.equal(own.status, 200);
-  assert.deepEqual(own.result.data.rows.map(row => row.body), ["resolved this request", reply, message]);
-  const foreign = await action(other, "conversation", { ticketId, page: 0 });
-  assert.equal(foreign.status, 404);
-  assert.equal((await action(member, "updateTicket", { ticketId, action: "reopen" }, true)).status, 403);
-  assert.equal((await action(member, "addMessage", {
+  assert.deepEqual(own.result.data.map(row => row.body), ["resolved this request", reply, message]);
+  assert.equal((await api(other, "tickets/" + ticketId)).status, 404);
+  assert.deepEqual((await api(other, "messages")).result.data, []);
+  assert.equal((await api(member, "actions/updateTicket", "POST", { ticketId, action: "reopen" })).status, 403);
+  assert.equal((await api(member, "actions/addMessage", "POST", {
     ticketId, internal: true, requestId: crypto.randomUUID(), body: note,
-  }, true)).status, 403);
-  assert.equal((await action(other, "addMessage", {
+  })).status, 403);
+  assert.equal((await api(other, "actions/addMessage", "POST", {
     ticketId, internal: false, requestId: crypto.randomUUID(), body: "Wrong account",
-  }, true)).status, 404);
+  })).status, 404);
+  assert.equal((await api(member, "tickets", "POST", { subject })).status, 405);
+  assert.equal((await api(member, "tickets/" + ticketId, "PATCH", { resolved: false })).status, 405);
+  assert.equal((await api(member, "messages", "POST", { ticketId, kind: "note", body: note })).status, 405);
+  assert.equal((await api(member, "tickets/" + ticketId + "/revisions/1/restore", "POST", {})).status, 405);
   await other.reload();
   await text(other, "Your inbox is empty").waitFor();
 
-  const followup = "Should I bring the battery key?";
-  await member.getByLabel("Your reply").fill(followup);
+  assert.equal(await member.getByLabel("Your reply").inputValue(), followup);
   await button(member, "Reply and reopen").click();
   await text(member, "Open").waitFor();
-  await button(page, "Refresh inbox").click();
-  await button(page, "Resolve").waitFor();
+  await button(page, "Resolve").waitFor({ timeout: 45_000 });
   await page.getByRole("log").getByText(followup).waitFor();
   await button(page, "All requests").click();
   await page.getByRole("menuitem", { name: "Assigned to me" }).click();
   await page.getByRole("button", { name: /Mira Ortiz/ }).waitFor({ state: "hidden" });
+  await incoming.waitFor();
   assert.equal(await page.locator(".request-row").count(), 1);
   await page.getByRole("region", { name: "Conversation" }).getByRole("button", { name: /^Assigned to / }).click();
   await page.getByRole("menuitem", { name: "Unassign", exact: true }).click();
@@ -129,5 +142,6 @@ export async function flow({ page, guest, member, other, shot }) {
   await page.getByRole("button", { name: /Mira Ortiz/ }).waitFor();
   await page.getByLabel("Search requests").fill("cargo bike");
   await page.getByRole("button", { name: /Mira Ortiz/ }).waitFor({ state: "hidden" });
+  await incoming.waitFor();
   assert.equal(await page.locator(".request-row").count(), 1);
 }

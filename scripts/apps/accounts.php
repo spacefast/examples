@@ -15,13 +15,13 @@ add_filter('pre_wp_mail', '__return_true');
 
 $ids = ['adminId' => get_user_by('login', 'admin')->ID];
 $passwords = json_decode(stream_get_contents(STDIN), true, flags: JSON_THROW_ON_ERROR);
-foreach (['member' => 'Maya Chen', 'other' => 'Noah Patel'] as $login => $name) {
+foreach (['member' => 'Maya Chen', 'other' => 'Noah Patel', 'editor' => 'Sam Taylor'] as $login => $name) {
     $id = wp_insert_user([
         'user_login' => $login,
         'user_email' => $login . '@example.com',
         'display_name' => $name,
         'user_pass' => $passwords[$login],
-        'role' => 'subscriber',
+        'role' => $login === 'editor' ? 'editor' : 'subscriber',
     ]);
     if (is_wp_error($id)) {
         throw new RuntimeException($id->get_error_message());

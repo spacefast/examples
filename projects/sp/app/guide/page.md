@@ -1,10 +1,6 @@
 ---
 title: Interval guide
 ---
-<!-- wp:heading {"level":1} -->
-<h1 class="wp-block-heading">Interval</h1>
-<!-- /wp:heading -->
-
 <!-- wp:heading -->
 <h2 class="wp-block-heading">Plan a project</h2>
 <!-- /wp:heading -->

@@ -26,7 +26,11 @@ async function request(page, path, body) {
 
 export async function flow({ page, member, other, guest, shot }) {
   await page.setViewportSize({ width: 1366, height: 920 });
+  const sample = page.waitForResponse((response) =>
+    new URL(response.url()).pathname === "/wp-json/wp-abilities/v1/abilities/booking/sample-week/run",
+  );
   await button(page, "Load sample week").click();
+  assert.equal((await sample).status(), 200);
   await button(page, /^Inga Jóns/).waitFor();
   await button(page, "Dismiss").click();
   for (const [size, width, height] of [["desktop", 1366, 920], ["mobile", 390, 844]]) {
@@ -74,10 +78,16 @@ export async function flow({ page, member, other, guest, shot }) {
     assert.doesNotMatch(JSON.stringify(week.result), /Maya Chen|studio-maya|Two siblings/);
     const raw = await request(viewer, "slots");
     assert.doesNotMatch(JSON.stringify(raw.result), /Maya Chen|studio-maya|Two siblings/);
+    const live = await request(viewer, "_live", {
+      queries: [{ kind: "scheduleHistory", op: "count" }, { kind: "slots", op: "list" }],
+    });
+    const [history, slots] = live.result.data.results;
+    assert.ok([401, 403].includes(history.error.status), "Only staff can subscribe to history.");
+    assert.equal(slots.error.status, 405, "Slots must only be read through the calendar and sessions.");
   }
   assert.equal((await request(other, "actions/cancelSession", { hour: first + 9, revision: 2 })).status, 403);
-  await page.reload();
-  await button(page, /^Maya Chen/).click();
+  // The staff calendar follows other sessions through the native history subscription.
+  await button(page, /^Maya Chen/).click({ timeout: 45_000 });
   await page.getByText(details.notes).waitFor();
   await button(page, "Close").click();
   // Fill a page in reverse order, then book one more hour on the next page.
@@ -94,6 +104,37 @@ export async function flow({ page, member, other, guest, shot }) {
   await portraits.last().waitFor();
   assert.equal(await portraits.count(), 4);
   assert.equal(await more.count(), 0);
+
+  const calendar = dialog.getByRole("link", { name: /Add Family to calendar/ });
+  const href = await calendar.getAttribute("href");
+  assert.equal(href, `/calendar/${firstSlot.hour}/`);
+  const downloaded = member.waitForEvent("download");
+  await calendar.click();
+  const file = await downloaded;
+  assert.equal(file.suggestedFilename(), `stillroom-${firstSlot.hour}.ics`);
+  assert.equal(await file.failure(), null);
+  const event = await member.request.get(href);
+  assert.equal(event.status(), 200);
+  assert.match(event.headers()["content-type"], /^text\/calendar;\s*charset=utf-8/i);
+  assert.match(event.headers()["content-disposition"], /attachment;.*\.ics/);
+  assert.match(event.headers()["cache-control"], /private/);
+  assert.match(event.headers()["cache-control"], /no-store/);
+  const ics = await event.text();
+  const dayKey = date(first).replaceAll("-", "");
+  assert.match(ics, /^BEGIN:VCALENDAR\r\nVERSION:2\.0\r\n/);
+  assert.match(ics, /\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n$/);
+  assert.match(ics, /\r\nDTSTAMP:\d{8}T\d{6}Z\r\n/);
+  assert.ok(ics.includes(`\r\nDTSTART:${dayKey}T090000Z\r\nDTEND:${dayKey}T100000Z\r\n`));
+  assert.ok(ics.includes("SUMMARY:Family at Stillroom\r\nLOCATION:Stillroom\\, Reykjavík\r\n"));
+  assert.doesNotMatch(ics, /Maya Chen|studio-maya|Two siblings/);
+  for (const viewer of [other, page]) {
+    const denied = await viewer.request.get(href);
+    assert.equal(denied.status(), 404);
+    assert.doesNotMatch(await denied.text(), /VCALENDAR|Family/);
+  }
+  const guestEvent = await guest.request.get(href, { maxRedirects: 0 });
+  assert.ok([401, 403].includes(guestEvent.status()), `Guest got ${guestEvent.status()}`);
+  assert.equal((await member.request.get("/calendar/9/")).status(), 404);
   await button(dialog, "Close").click();
 
   assert.equal((await request(member, "actions/reserve", { ...group, hour: laterDay + 13 })).status, 200);
@@ -104,6 +145,7 @@ export async function flow({ page, member, other, guest, shot }) {
   await button(dialog, /Portrait .*13:00–/).waitFor();
   assert.deepEqual((await portraits.allTextContents()).map(text => text.match(/(\d\d):00–/)[1]), ["09", "10", "11", "12", "13"]);
   assert.equal(await more.count(), 0);
+  await shot(member, "sessions");
   await button(dialog, /Portrait .*13:00–/).click();
   await button(member, /^Group booking .*13:00–/).waitFor();
   assert.equal(new URL(member.url()).searchParams.get("from"), date(laterDay));
@@ -113,6 +155,8 @@ export async function flow({ page, member, other, guest, shot }) {
   await button(member, /^Maya Chen/).click();
   await button(member, "Cancel booking").click();
   await member.getByText("Booking cancelled.").waitFor();
+  assert.equal((await member.request.get(href)).status(), 404, "Cancelled sessions must not export.");
+  await button(page, /^Available .*09:00–/).waitFor({ timeout: 45_000 });
   await member.reload();
   await button(member, /^Available .*09:00–/).waitFor();
 

@@ -22,31 +22,22 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { mutate, query, type AppProps } from "./client";
+import { client, useLive, useMutation, type AppProps } from "./client";
+import type {
+  DirectoryOutput as Directory,
+  PendingProofsOutput,
+  PostFeedbackInput,
+  ReadProjectOutput,
+  ReadProofOutput as Detail,
+} from "../sp/_generated/client/types";
 import { makeProof } from "./example";
 import { beginTransfer, receiveFile, readReceipt, saveReceipt, type Transfer } from "./transfer";
 
-type Room = { id: number; title: string; client: string; account: number; archived: boolean };
-type Directory = { projects: Room[]; people: { account: number; label: string }[] };
-type Outcome = "pending" | "approved" | "changes";
-type Proof = { id: number; title: string; outcome: Outcome; createdAt: string };
-type Entry = {
-  id: number;
-  kind: "comment" | "approved" | "changes";
-  sender: string;
-  message: string;
-  createdAt: string;
-};
-type Detail = {
-  outcome: Outcome;
-  filename: string;
-  mime: string;
-  size: number;
-  url: string;
-  messages: Entry[];
-};
+type Room = Directory["projects"][number];
+type Proof = ReadProjectOutput[number];
+type Outcome = Proof["outcome"];
+type Pending = PendingProofsOutput[number];
 type Selection = { project?: number; proof?: number };
-type Pending = { fileId: number; title: string };
 type Workspace = Directory & { pending: Pending[]; room?: Room; list: Proof[]; selected?: Proof; detail?: Detail };
 type Panel = "project" | "upload" | "approved" | "changes" | "archive" | "preview";
 
@@ -92,15 +83,15 @@ function locationIds(): Selection {
 }
 
 async function loadWorkspace({ project, proof }: Selection, editorId?: number): Promise<Workspace> {
-  const directory = await query<Directory>("directory");
+  const directory = await client.actions.directory();
   const room =
     directory.projects.find((item) => item.id === project) ??
     directory.projects.find((item) => !item.archived) ??
     directory.projects[0];
-  const list = room ? await query<Proof[]>("readProject", { roomId: room.id }) : [];
+  const list = room ? await client.actions.readProject({ roomId: room.id }) : [];
   const selected = list.find((item) => item.id === proof) ?? list[0];
-  const detail = selected ? await query<Detail>("readProof", { deliveryId: selected.id }) : undefined;
-  const pending = room && editorId ? await query<Pending[]>("pendingProofs", {
+  const detail = selected ? await client.actions.readProof({ deliveryId: selected.id }) : undefined;
+  const pending = room && editorId ? await client.actions.pendingProofs({
     roomId: room.id, receipt: readReceipt(editorId, room.id),
   }) : [];
   return { ...directory, room, list, selected, detail, pending };
@@ -111,13 +102,29 @@ export function App({ user, loginUrl }: AppProps) {
   const [workspace, setWorkspace] = useState<Workspace>();
   const [panel, setPanel] = useState<Panel | null>(null);
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const saving = useMutation(async (change: () => Promise<Selection | void>) => {
+    const ids = await change();
+    setPanel(null);
+    await load(ids ?? locationIds(), !!ids);
+  });
+  const busy = loading || saving.pending;
   const [message, setMessage] = useState("");
   const [resume, setResume] = useState<Pending>();
   const transfer = useRef<Transfer | null>(null);
   const draft = useRef<{ key: string; id: string } | null>(null);
   const request = useRef(0);
-  const { projects = [], people = [], room, list = [], selected, detail, pending = [] } = workspace ?? {};
+  const { projects = [], room, list = [], selected, detail, pending = [] } = workspace ?? {};
+  // Editors see new registrations even with the project picker open. The
+  // clients table scopes subscribers to their own account on the server.
+  const showRegistrations = user && (staff ? panel === "project" : !room);
+  const registrations = useLive(
+    showRegistrations ? client.clients.list({ orderBy: { id: "desc" }, limit: 100 }) : null,
+  );
+  const people = registrations.data ?? [];
+  const registrationStatus = registrations.error ? (
+    <p role="alert">Couldn’t load registrations. Reload the page to try again.</p>
+  ) : registrations.loading ? <p role="status">Loading registrations…</p> : null;
 
   const thread = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -127,7 +134,7 @@ export function App({ user, loginUrl }: AppProps) {
   async function load(ids: Selection, remember = false) {
     const current = ++request.current;
     setError("");
-    setBusy(true);
+    setLoading(true);
     try {
       const next = await loadWorkspace(ids, staff ? user?.id : undefined);
       if (current !== request.current) return;
@@ -146,7 +153,7 @@ export function App({ user, loginUrl }: AppProps) {
         setError(errorMessage(reason));
       }
     } finally {
-      if (current === request.current) setBusy(false);
+      if (current === request.current) setLoading(false);
     }
   }
 
@@ -173,28 +180,24 @@ export function App({ user, loginUrl }: AppProps) {
   }
 
   async function save(change: () => Promise<Selection | void>) {
-    if (busy) return;
-    setBusy(true);
+    if (busy || (panel === "project" && registrationStatus)) return;
     setError("");
     try {
-      const ids = await change();
-      setPanel(null);
-      await load(ids ?? locationIds(), !!ids);
+      await saving.mutate(change);
     } catch (reason) {
       setError(errorMessage(reason));
-      setBusy(false);
     }
   }
 
   async function createExample() {
     const add = async (variant: "cover" | "mark" | "label") => {
       const file = await makeProof(variant);
-      return receiveFile(await beginTransfer(file));
+      return (await client.files.proofs.upload(file)).id;
     };
     const cover = await add("cover");
     const mark = await add("mark");
     const label = await add("label");
-    const result = await mutate<{ id: number }>("sampleProject", { cover, mark, label });
+    const result = await client.actions.sampleProject({ cover, mark, label });
     return { project: result.id };
   }
 
@@ -203,7 +206,7 @@ export function App({ user, loginUrl }: AppProps) {
     setError("");
     try {
       // Links expire after five minutes. Ask again at download time.
-      const fresh = await query<Detail>("readProof", { deliveryId: selected.id });
+      const fresh = await client.actions.readProof({ deliveryId: selected.id });
       location.assign(fresh.url);
     } catch (reason) {
       setError(errorMessage(reason));
@@ -215,15 +218,15 @@ export function App({ user, loginUrl }: AppProps) {
     const fields = new FormData(event.currentTarget);
     void save(async () => {
       if (panel === "project") {
-        const result = await mutate<{ id: number }>("createRoom", {
+        const result = await client.actions.createRoom({
           account: Number(fields.get("account")),
-          title: fields.get("title"),
+          title: String(fields.get("title") ?? ""),
         });
         return { project: result.id };
       }
       if (!room) return;
       if (panel === "archive") {
-        await mutate("setArchive", { roomId: room.id, archived: !room.archived });
+        await client.actions.setArchive({ roomId: room.id, archived: !room.archived });
         return;
       }
       if (panel === "upload" && user && workspace) {
@@ -244,19 +247,21 @@ export function App({ user, loginUrl }: AppProps) {
         }
         const { fileId, title } = upload;
         try {
-          await mutate("prepareProof", { roomId: room.id, title, fileId });
+          await client.actions.prepareProof({ roomId: room.id, title, fileId });
         } catch (reason) {
           throw new Error(`${errorMessage(reason)} Keep this tab open and retry with the uploaded file.`);
         }
         if (readReceipt(user.id, room.id) === fileId) saveReceipt(user.id, room.id, 0);
-        const result = await mutate<{ id: number }>("publishProof", { roomId: room.id, fileId });
+        const result = await client.actions.publishProof({ roomId: room.id, fileId });
         return { project: room.id, proof: result.id };
       }
-      if (selected) {
-        const input = { deliveryId: selected.id, kind: panel ?? "comment", message: fields.get("message") };
+      if (selected && (panel === null || panel === "changes" || panel === "approved")) {
+        const input: Omit<PostFeedbackInput, "requestId"> = {
+          deliveryId: selected.id, kind: panel ?? "comment", message: String(fields.get("message") ?? ""),
+        };
         const key = JSON.stringify(input);
         if (draft.current?.key !== key) draft.current = { key, id: crypto.randomUUID() };
-        await mutate("postFeedback", { ...input, requestId: draft.current.id });
+        await client.actions.postFeedback({ ...input, requestId: draft.current.id });
         draft.current = null;
         if (!panel) setMessage((text) => text === input.message ? "" : text);
       }
@@ -384,7 +389,7 @@ export function App({ user, loginUrl }: AppProps) {
                   </button>
                 </div>
               </>
-            ) : people.length ? (
+            ) : registrationStatus ?? (people.length ? (
               <>
                 <h1>Access requested</h1>
                 <p>
@@ -402,14 +407,14 @@ export function App({ user, loginUrl }: AppProps) {
                   disabled={busy}
                   onClick={() =>
                     save(async () => {
-                      await mutate("registerClient");
+                      await client.actions.registerClient();
                     })
                   }
                 >
                   Request access
                 </button>
               </>
-            )}
+            ))}
           </section>
         ) : (
           <>
@@ -630,6 +635,7 @@ export function App({ user, loginUrl }: AppProps) {
               <img src={detail.url} alt={selected?.title} referrerPolicy="no-referrer" />
             ) : (
               <form onSubmit={submit}>
+                {panel === "project" && registrationStatus}
                 {panel === "project" &&
                   (people.length ? (
                     <>
@@ -652,8 +658,8 @@ export function App({ user, loginUrl }: AppProps) {
                       </label>
                       <p>Verify the account number with your client before sharing files.</p>
                     </>
-                  ) : (
-                    <p>Ask a client to sign in and request access, then refresh your workspace.</p>
+                  ) : !registrationStatus && (
+                    <p>Ask a client to sign in and request access. Their name will appear here.</p>
                   ))}
                 {panel === "upload" && resume && (
                   <p>Share “{resume.title}” with {room?.client} in {room?.title}? This will reuse the uploaded file.</p>
@@ -697,7 +703,7 @@ export function App({ user, loginUrl }: AppProps) {
                   </>
                 )}
                 {alert}
-                {(panel !== "project" || people.length > 0) && (
+                {(panel !== "project" || (!registrationStatus && people.length > 0)) && (
                   <button type="submit" className="button primary" disabled={busy}>
                     {busy
                       ? "Saving…"

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { Menu } from "@base-ui/react/menu";
 import {
@@ -6,15 +6,10 @@ import {
   Circle, CircleCheck, CircleDashed, CircleDot, List, ListFilter, Pencil,
   Plus, RefreshCw, X,
 } from "lucide-react";
-import { mutate, query, type AppProps } from "./client";
+import type { Query } from "spacepress/client";
+import type { PostCommentInput, SaveProjectInput as Project, SaveTaskInput as Task } from "../sp/_generated/client/types";
+import { client, useLive, useMutation, type AppProps } from "./client";
 
-type Project = { id: number; title: string; summary: string; archived: boolean; revision: number };
-type Stage = "todo" | "doing" | "done";
-type Task = {
-  id: number; project: number; area: string; owner: string; title: string;
-  details: string; stage: Stage; startDay: number; dueDay: number; revision: number;
-};
-type Comment = { id: number; authorName: string; body: string; sentAt: string };
 type Editor = { project: Project } | { task: Task };
 const stages = { todo: "To do", doing: "In progress", done: "Done" };
 const dayMs = 86400000;
@@ -31,13 +26,45 @@ function localToday() {
   return Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / dayMs;
 }
 
-async function allRows<T>(action: string, input: Record<string, number> = {}) {
-  const rows: T[] = [];
-  for (;;) {
-    const page = await query<T[]>(action, { ...input, offset: rows.length });
-    rows.push(...page);
-    if (page.length < 100) return rows;
-  }
+// Every list is append-only and ordered by ID. Subscribe to each full page's
+// successor so updates still reach tasks and discussions beyond the first 100.
+const pageSize = 100;
+const pageOrder = { orderBy: { id: "asc" }, limit: pageSize } as const;
+
+function useRows<T>(read: (offset: number) => Query<T[]> | null) {
+  const first = read(0);
+  const { data, error, loading } = useLive(first);
+  const key = data?.length === pageSize ? first?.key : undefined;
+  const [tail, setTail] = useState<{ key: string; rows?: T[]; error?: string }>();
+
+  useEffect(() => {
+    if (!key) return;
+    const pages: T[][] = [];
+    const errors = new Set<number>();
+    const stop: Array<() => void> = [];
+    function subscribe(index: number) {
+      const query = read((index + 1) * pageSize);
+      if (!query || !key) return;
+      stop[index] = query.subscribe((rows) => {
+        pages[index] = rows;
+        errors.delete(index);
+        if (rows.length === pageSize && !stop[index + 1]) subscribe(index + 1);
+        else if (!errors.size && pages.length === stop.length) setTail({ key, rows: pages.flat() });
+      }, (problem) => {
+        errors.add(index);
+        setTail({ key, error: problem.message });
+      });
+    }
+    subscribe(0);
+    return () => stop.forEach((unsubscribe) => unsubscribe());
+  }, [key]);
+
+  const extra = key && tail?.key === key ? tail : undefined;
+  return {
+    rows: extra?.rows && data ? data.concat(extra.rows) : data ?? [],
+    error: error?.message ?? extra?.error,
+    loading: loading || (!!key && !extra),
+  };
 }
 
 function Brand() {
@@ -55,50 +82,42 @@ function Person({ name }: { name: string }) {
 }
 
 function Discussion({ task, locked }: { task: number; locked: boolean }) {
-  const [comments, setComments] = useState<Comment[]>([]);
+  const comments = useRows((offset) => client.messages.list({ ...pageOrder, where: { task }, offset }));
+  const post = useMutation(client.actions.postComment);
   const [body, setBody] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  useEffect(() => {
-    let current = true;
-    allRows<Comment>("conversation", { task })
-      .then((rows) => { if (current) setComments(rows); })
-      .catch((e) => { if (current) setError(message(e)); })
-      .finally(() => { if (current) setLoading(false); });
-    return () => { current = false; };
-  }, [task]);
+  const draft = useRef<PostCommentInput | null>(null);
 
   async function send(event: FormEvent) {
     event.preventDefault();
-    setSaving(true);
-    setError("");
+    if (post.pending) return;
+    if (draft.current?.body !== body || draft.current.task !== task) {
+      draft.current = { task, body, requestId: crypto.randomUUID() };
+    }
     try {
-      const row = await mutate<Comment>("postComment", { task, body });
-      setComments((old) => [...old, row]);
+      await post.mutate(draft.current);
+      draft.current = null;
       setBody("");
-    } catch (e) {
-      setError(message(e));
-    } finally {
-      setSaving(false);
+    } catch {
+      // The mutation hook shows the error. Keep this key for a retry of the same draft.
     }
   }
 
   return <section className="discussion">
     <h3>Discussion</h3>
-    {loading && <p role="status">Loading comments…</p>}
-    {comments.map((comment) => <article key={comment.id}>
+    {comments.loading && <p role="status">Loading comments…</p>}
+    {comments.error && <p role="alert">{comments.error} <button type="button" onClick={() => client.cache.invalidate("messages")}>Refresh</button></p>}
+    {comments.rows.map((comment) => <article key={comment.id}>
       <Person name={comment.authorName}/>
       <div>
         <b>{comment.authorName}</b> <time>{comment.sentAt.slice(0, 16).replace("T", " ")} UTC</time>
         <p>{comment.body}</p>
       </div>
     </article>)}
-    {error && <p role="alert">{error}</p>}
+    {post.error && <p role="alert">{post.error.message}</p>}
     {!locked && <form onSubmit={send} className="reply">
       <textarea aria-label="Comment" placeholder="Leave a comment" rows={2}
-        value={body} onChange={(e) => setBody(e.target.value)} maxLength={2000} required disabled={loading || saving}/>
-      <button type="submit" disabled={saving || !body.trim()}>{saving ? "Posting…" : "Post comment"}</button>
+        value={body} onChange={(e) => setBody(e.target.value)} maxLength={2000} required disabled={comments.loading || post.pending}/>
+      <button type="submit" disabled={post.pending || !body.trim()}>{post.pending ? "Posting…" : "Post comment"}</button>
     </form>}
   </section>;
 }
@@ -238,14 +257,24 @@ function Duration({ task, first, count, jump, open }: {
 
 function Workspace({ me }: { me: string }) {
   const today = localToday();
-  const [projects, setProjects] = useState<Project[]>([]);
+  const plans = useRows((offset) => client.projects.list({ ...pageOrder, offset }));
+  const projects = [...plans.rows].reverse();
   const [selected, setSelected] = useState<number>();
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
-  const [request, setRequest] = useState<{ id?: number }>({});
+  const requested = Number(new URLSearchParams(location.search).get("project"));
+  const project = selected
+    ? projects.find((p) => p.id === selected)
+    : projects.find((p) => p.id === requested) ?? projects.find((p) => !p.archived) ?? projects[0];
+  const schedule = useRows((offset) => project
+    ? client.tasks.list({ ...pageOrder, where: { project: project.id }, offset }) : null);
+  const tasks = schedule.rows;
+  const readError = plans.error ?? schedule.error;
+  const loading = !readError && (plans.loading || schedule.loading || (!!selected && !project));
   const [editor, setEditor] = useState<Editor>();
   const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
+  const sample = useMutation(client.actions.addSample);
+  const saveProject = useMutation(client.actions.saveProject);
+  const saveTask = useMutation(client.actions.saveTask);
+  const saving = sample.pending || saveProject.pending || saveTask.pending;
   const [mode, setMode] = useState("timeline");
   const [first, setFirst] = useState(today - 5);
   const [days, setDays] = useState(14);
@@ -254,7 +283,6 @@ function Workspace({ me }: { me: string }) {
   const [showFilters, setShowFilters] = useState(false);
   const [folded, setFolded] = useState<string[]>([]);
 
-  const project = projects.find((p) => p.id === selected);
   const areas = [...new Set(tasks.map((task) => task.area))];
   const owners = [...new Set(tasks.map((task) => task.owner).filter(Boolean))].sort();
   const done = tasks.filter((task) => task.stage === "done").length;
@@ -278,34 +306,14 @@ function Workspace({ me }: { me: string }) {
     return () => mobile.removeEventListener("change", resize);
   }, []);
 
+  // Once a plan is visible, another editor creating a project must not switch it.
   useEffect(() => {
-    let current = true;
-    async function read() {
-      // New projects append at the end of the read. Show newest first once all pages arrive.
-      const options = (await allRows<Project>("projectList")).reverse();
-      const id = request.id ?? Number(new URLSearchParams(location.search).get("project"));
-      const target = options.find((p) => p.id === id) ?? options.find((p) => !p.archived) ?? options[0];
-      const rows = target ? await allRows<Task>("taskList", { project: target.id }) : [];
-      if (current) {
-        setProjects(options);
-        setSelected(target?.id);
-        setTasks(rows);
-        setStatus("ready");
-      }
-    }
-    read().catch((e) => {
-      if (current) {
-        setError(message(e));
-        setStatus("failed");
-      }
-    });
-    return () => { current = false; };
-  }, [request]);
+    if (!plans.loading && !selected && project) setSelected(project.id);
+  }, [plans.loading, selected, project?.id]);
 
-  function reload(id = selected) {
-    setStatus("loading");
+  function reload() {
     setError("");
-    setRequest({ id });
+    client.cache.invalidate();
   }
   function clearFilters() {
     setOwnerFilter("");
@@ -318,7 +326,7 @@ function Workspace({ me }: { me: string }) {
     history.replaceState(null, "", url);
     clearFilters();
     setFirst(today - (days === 7 ? 2 : 5));
-    reload(id);
+    setSelected(id);
   }
   function edit(entry?: Editor) {
     setError("");
@@ -333,24 +341,21 @@ function Workspace({ me }: { me: string }) {
   }
   async function write(entry?: Editor) {
     if (saving) return;
-    setSaving(true);
     setError("");
     try {
       if (!entry) {
-        const sample = await mutate<{ id: number }>("addSample", { today });
-        choose(sample.id);
+        const saved = await sample.mutate({ today });
+        choose(saved.id);
       } else if ("project" in entry) {
         const { id, title, summary, revision, archived } = entry.project;
-        const saved = await mutate<Project>("saveProject", { id, title, summary, revision, archived });
+        const saved = await saveProject.mutate({ id, title, summary, revision, archived });
         choose(saved.id);
       } else {
         // SpacePress reads include server-owned metadata. Send only action fields back.
         const { id, project, title, area, owner, details, stage, startDay, dueDay, revision } = entry.task;
-        const task = await mutate<Task>("saveTask", {
+        const task = await saveTask.mutate({
           id, project, title, area, owner, details, stage, startDay, dueDay, revision,
         });
-        setTasks((old) => task.id === entry.task.id
-          ? old.map((row) => row.id === task.id ? task : row) : [...old, task]);
         if (editor) {
           clearFilters();
           if (task.dueDay < first || task.startDay > last) setFirst(Math.max(10957, task.startDay - 1));
@@ -359,8 +364,6 @@ function Workspace({ me }: { me: string }) {
       setEditor(undefined);
     } catch (e) {
       setError(message(e));
-    } finally {
-      setSaving(false);
     }
   }
 
@@ -369,16 +372,16 @@ function Workspace({ me }: { me: string }) {
     <header className="mast">
       <div className="wrap">
         <Brand/>
-        <ProjectMenu project={project} projects={projects} choose={(p) => choose(p.id)} create={createProject} disabled={saving || status === "loading"}/>
+        <ProjectMenu project={project} projects={projects} choose={(p) => choose(p.id)} create={createProject} disabled={saving || loading}/>
         <button type="button" className="icon refresh" aria-label="Refresh workspace" title="Refresh workspace"
-          disabled={status === "loading" || saving} onClick={() => reload()}><RefreshCw/></button>
+          disabled={loading || saving} onClick={() => reload()}><RefreshCw/></button>
         <span title={me}><Person name={me}/></span>
       </div>
     </header>
-    <main className="wrap" aria-busy={saving || status === "loading"}>
-      {error && !editor && <p role="alert">{error} <button type="button" onClick={() => reload()}>Refresh</button></p>}
-      {status === "loading" && <p role="status">Loading your workspace…</p>}
-      {status === "ready" && !project && <section className="welcome">
+    <main className="wrap" aria-busy={saving || loading}>
+      {(error || readError) && !editor && <p role="alert">{error || readError} <button type="button" onClick={() => reload()}>Refresh</button></p>}
+      {loading && <p role="status">Loading your workspace…</p>}
+      {!loading && !readError && !project && <section className="welcome">
         <CalendarDays/>
         <h1>Plan a project</h1>
         <p>Give each task an owner and a place on the timeline.</p>
@@ -387,7 +390,7 @@ function Workspace({ me }: { me: string }) {
           <button type="button" onClick={() => write()} disabled={saving}>Load sample project</button>
         </div>
       </section>}
-      {status === "ready" && project && <>
+      {!loading && !readError && project && <>
         <div className="project-heading">
           <div>
             <div className="title">

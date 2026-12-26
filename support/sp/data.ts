@@ -1,4 +1,4 @@
-import { f, mutation, query, table } from "spacepress";
+import { f, mutation, table } from "spacepress";
 import { HttpError } from "spacepress/server";
 
 // One Space is one support team. Customers can only read tickets they opened.
@@ -13,26 +13,50 @@ export const tickets = table({
   updated: f.integer(),
 }, {
   agents: false,
+  api: { create: false, update: false, delete: false },
   access: {
     read: ({ user }) => {
       if (!user) return false;
       if (user.role === "editor" || user.role === "admin") return true;
       return { customerId: user.id };
     },
-    create: false, update: false, delete: false,
+    create: ({ user, data }) => {
+      if (!user) return false;
+      return user.role === "editor" || user.role === "admin" || data?.customerId === user.id;
+    },
+    // Customers can update the public preview and reopen their own ticket by replying.
+    update: ({ user, data }) => {
+      if (!data || !user) return false;
+      if (user.role === "admin" || user.role === "editor") return true;
+      if (data.resolved !== false || !data.preview || !data.updated) return false;
+      return { customerId: user.id };
+    },
+    delete: false,
   },
 }).index(["customerId", "updated"]);
 
-// Every read first checks the parent ticket and filters staff notes on the server.
+// SpacePress applies the parent ticket's ownership and the note filter to every read.
 export const messages = table({
-  ticketId: f.integer(),
+  ticketId: f.ref(tickets),
   author: f.text().max(250),
   kind: f.select(["request", "reply", "note", "status"]),
   body: f.text({ multiline: true }).max(4000),
   sent: f.integer(),
 }, {
   agents: false,
-  access: { read: false, create: false, update: false, delete: false },
+  api: { create: false, update: false, delete: false },
+  access: {
+    read: ({ user }) => {
+      if (!user) return false;
+      if (user.role === "admin" || user.role === "editor") return true;
+      return { ticketId: { customerId: user.id }, kind: { ne: "note" } };
+    },
+    create: ({ user, data }) => {
+      if (!user) return false;
+      return user.role === "editor" || user.role === "admin" || data?.kind === "request";
+    },
+    update: false, delete: false,
+  },
 }).index(["ticketId", "id"]);
 
 function messageText(body: string) {
@@ -50,45 +74,6 @@ function requestKey(id: string) {
   return id;
 }
 
-function offset(page: number) {
-  if (!Number.isInteger(page) || page < 0 || page > 10000) {
-    throw new HttpError(422, "invalid_page", "Choose a valid page.", "/page");
-  }
-  return page * 40;
-}
-
-export const supportInbox = query(
-  { access: "authenticated", agents: false },
-  async ({ db, user }, input: { filter: "all" | "mine" | "open" | "resolved" | "unassigned"; page: number; search: string }) => {
-    if (!user) throw new HttpError(401, "sign_in", "Sign in first.");
-    const where: { resolved?: boolean; assigneeId?: number } = input.filter === "resolved" ? { resolved: true }
-      : input.filter === "open" ? { resolved: false }
-      : input.filter === "mine" ? { assigneeId: user.id, resolved: false }
-      : input.filter === "unassigned" ? { assigneeId: 0, resolved: false } : {};
-    const rows = await db.tickets.list({
-      where, search: input.search.trim().slice(0, 140),
-      orderBy: { updated: "desc", id: "desc" }, limit: 41, offset: offset(input.page),
-    });
-    return { rows: rows.slice(0, 40), more: rows.length > 40 };
-  },
-);
-
-export const conversation = query(
-  { access: "authenticated", agents: false },
-  async ({ db, user }, input: { ticketId: number; page: number }) => {
-    const ticket = await db.tickets.get(input.ticketId);
-    if (!ticket || !user) throw new HttpError(404, "not_found", "Request unavailable.");
-    const staff = user.role === "editor" || user.role === "admin";
-    const where: { ticketId: number; kind?: { ne: "note" } } = staff
-      ? { ticketId: ticket.id } : { ticketId: ticket.id, kind: { ne: "note" } };
-    const rows = await db.system.messages.list({
-      where,
-      orderBy: { id: "desc" }, limit: 41, offset: offset(input.page),
-    });
-    return { ticket, rows: rows.slice(0, 40), more: rows.length > 40 };
-  },
-);
-
 export const openTicket = mutation(
   { access: "authenticated", agents: false, rateLimit: "10/min" },
   async ({ db, user, once }, input: { subject: string; body: string; requestId: string }) => {
@@ -101,10 +86,10 @@ export const openTicket = mutation(
     const customer = user.name || "Customer";
     return await once(`open:${user.id}:${requestKey(input.requestId)}`, async () => {
       const now = Math.floor(Date.now() / 1000);
-      const ticket = await db.system.tickets.create({
+      const ticket = await db.tickets.create({
         customerId: user.id, customer, subject, preview: body.slice(0, 200), assignee: "", updated: now,
       });
-      await db.system.messages.create({ ticketId: ticket.id, author: customer, kind: "request", body, sent: now });
+      await db.messages.create({ ticketId: ticket.id, author: customer, kind: "request", body, sent: now });
       return { id: ticket.id };
     });
   },
@@ -120,13 +105,13 @@ export const addMessage = mutation(
     const body = messageText(input.body);
     return await once(`message:${user.id}:${ticket.id}:${requestKey(input.requestId)}`, async () => {
       const now = Math.floor(Date.now() / 1000);
-      const message = await db.system.messages.create({
+      const message = await db.messages.create({
         ticketId: ticket.id, author: user.name || (staff ? "Support" : "Customer"),
         kind: input.internal ? "note" : staff ? "reply" : "request", body, sent: now,
       });
       // A new public reply reopens a resolved request. Internal notes never affect the customer preview.
       if (!input.internal) {
-        await db.system.tickets.update(ticket.id, { preview: body.slice(0, 200), resolved: false, updated: now });
+        await db.tickets.update(ticket.id, { preview: body.slice(0, 200), resolved: false, updated: now });
       }
       return { id: message.id };
     });
@@ -142,14 +127,14 @@ export const updateTicket = mutation(
     const name = user.name || "Support";
     if (input.action === "claim" || input.action === "release") {
       const claim = input.action === "claim";
-      await db.system.tickets.update(ticket.id, {
+      await db.tickets.update(ticket.id, {
         assigneeId: claim ? user.id : 0, assignee: claim ? name : "",
       });
     } else {
       const resolved = input.action === "resolve";
       if (ticket.resolved !== resolved) {
-        await db.system.tickets.update(ticket.id, { resolved, updated: now });
-        await db.system.messages.create({
+        await db.tickets.update(ticket.id, { resolved, updated: now });
+        await db.messages.create({
           ticketId: ticket.id, author: name, kind: "status",
           body: resolved ? "resolved this request" : "reopened this request", sent: now,
         });
@@ -176,21 +161,21 @@ export const loadExamples = mutation(
       ];
       for (const sample of samples) {
         const sent = now - sample.age * 60;
-        const ticket = await db.system.tickets.create({
+        const ticket = await db.tickets.create({
           customerId: 0, customer: sample.name, subject: sample.title, preview: sample.text,
           assignee: "", updated: sent, resolved: sample.done,
         });
         if (sample.name === "Mira Ortiz") {
-          await db.system.messages.create({
+          await db.messages.create({
             ticketId: ticket.id, author: sample.name, kind: "request", sent: sent - 1800,
             body: "Hi team, I dropped off my road bike for a new chain on Tuesday. Would it be ready to collect this Saturday morning? I’m hoping to ride on Sunday.",
           });
-          await db.system.messages.create({
+          await db.messages.create({
             ticketId: ticket.id, author: "Hana Lee", kind: "reply", sent: sent - 900,
             body: "Hi Mira, you’re all set. We replaced the chain and adjusted the rear gears. We open at 9 on Saturday, so stop by any time before 5.",
           });
         }
-        await db.system.messages.create({
+        await db.messages.create({
           ticketId: ticket.id, author: sample.name, kind: "request", body: sample.text, sent,
         });
       }

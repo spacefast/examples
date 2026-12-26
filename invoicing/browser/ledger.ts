@@ -1,32 +1,11 @@
-import { query } from "./client";
-
-export type Contact = { name: string; email: string; address: string };
-export type Client = Contact & { id: number };
-export type Item = { description: string; quantity: number; rate: number };
-export type Bill = {
-  id: number;
-  revision: number;
-  number: string;
-  issued: string;
-  due: string;
-  clientId: number;
-  customer: Contact;
-  sender: Contact;
-  items: Item[];
-  terms: string;
-  total: number;
-  paid: number;
-  draft: boolean;
-  archived: boolean;
-};
-export type Entry = { id: number; revision: number; event: string; cents: number; reference: string; date: string };
-export type Ledger = { bills: Bill[]; contacts: Client[] };
+import { client } from "./client";
+import type { Invoice, LedgerOutput } from "../sp/_generated/client/types";
 
 export async function loadLedger() {
-  const ledger: Ledger = { bills: [], contacts: [] };
+  const ledger: LedgerOutput = { bills: [], contacts: [] };
   // Each descending list resumes below its own last row. New inserts wait for the next refresh.
   for (;;) {
-    const { bills, contacts } = await query<Ledger>("ledger", {
+    const { bills, contacts } = await client.actions.ledger({
       beforeBill: ledger.bills.at(-1)?.id ?? 0,
       beforeClient: ledger.contacts.at(-1)?.id ?? 0,
     });
@@ -51,14 +30,14 @@ export function cents(value: string) {
   return Number(parts[1]) * 100 + Number((parts[2] ?? "").padEnd(2, "0"));
 }
 
-export function status(bill: Bill) {
+export function status(bill: Invoice) {
   if (bill.draft) return "Draft";
   if (bill.total === bill.paid) return "Paid";
   if (bill.due < day()) return "Overdue";
   return bill.paid ? "Partial" : "Open";
 }
 
-export function nextNumber(bills: Bill[]) {
+export function nextNumber(bills: Invoice[]) {
   let highest = 1000;
   for (const bill of bills) {
     const match = /^INV-(\d{1,12})$/.exec(bill.number);

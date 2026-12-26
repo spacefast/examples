@@ -39,6 +39,13 @@ jobs:
           coverage: none
       - run: pnpm --dir scripts/apps install --frozen-lockfile
       - run: pnpm --dir ${{ matrix.app }} install --frozen-lockfile
+      - name: Check migrations and generated client against the schema
+        working-directory: ${{ matrix.app }}
+        run: |
+          pnpm generate --frozen
+          git diff --exit-code -- sp/_generated
+          test -z "$(git ls-files --others --exclude-standard sp/_generated)"
+          ../scripts/apps/node_modules/.bin/sf check --json
       - run: pnpm --dir ${{ matrix.app }} typecheck
       - name: Compile the SpacePress app and bundle React
         working-directory: ${{ matrix.app }}

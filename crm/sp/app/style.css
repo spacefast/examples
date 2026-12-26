@@ -5,7 +5,7 @@ body {
 .crm {
   --ink: #1b2030;
   --muted: #656e80;
-  --accent: #3349ce;
+  --accent: var(--wp--preset--color--primary);
   --line: #e0e3ea;
   --paper: #fff;
   color: var(--ink);
@@ -112,6 +112,10 @@ body {
 .crm-drawer input, .crm-drawer textarea, .crm-drawer select { border: 1px solid #cdd2de; padding: 10px; border-radius: 7px; background: white; width: 100%; font-weight: 400; }
 .crm-drawer textarea { resize: vertical; }
 .crm [role="alert"] { position: sticky; bottom: 0; padding: 12px; background: #fff1ea; line-height: 1.5; color: #9d2b18; border-radius: 7px; margin-top: 18px; }
+.crm .crm-preview { padding-left: 26px; }
+.crm-preview li { border-top: 1px solid var(--line); padding: 14px 0 14px 4px; overflow-wrap: anywhere; }
+.crm-preview li::marker { color: var(--muted); font-size: 13px; }
+.crm-preview small { display: block; margin-top: 2px; }
 .crm-related { justify-content: space-between; margin: 30px 0 12px; }
 .crm-related h3 { margin: 0; }
 .crm .crm-link { justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--line); width: 100%; }
@@ -127,16 +131,18 @@ body {
   .crm-directory button small { grid-column: 3; grid-row: 1; }
   .crm-directory button > svg { grid-column: 3; grid-row: 2; margin-left: auto; }
 }
+@media (max-width: 780px) {
+  .crm-tools { flex-wrap: wrap; }
+  .crm-search { width: 100%; order: 2; }
+}
 @media (max-width: 650px) {
-  .crm-header, .crm-tools { flex-wrap: wrap; }
-  .crm-header { padding-top: 16px; gap: 8px; }
+  .crm-header { flex-wrap: wrap; padding-top: 16px; gap: 8px; }
   .crm nav { order: 2; width: 100%; gap: 0; justify-content: space-between; }
   .crm nav button { height: 46px; font-size: 13px; gap: 5px; }
   .crm-main { padding-top: 24px; }
   .crm-tools { gap: 16px 6px; }
   .crm h1 { font-size: 24px; }
-  .crm .crm-primary { padding-inline: 12px; }
-  .crm-search { width: 100%; order: 2; }
+  .crm .crm-primary, .crm .crm-secondary { padding-inline: 10px; }
   .crm-summary { margin: 14px 0 24px; font-size: 13px; }
   .crm-board, .crm-lost { grid-template-columns: minmax(0, 1fr); }
   .crm input, .crm select, .crm textarea { font-size: 16px; }

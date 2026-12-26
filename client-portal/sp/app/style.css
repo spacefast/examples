@@ -1,7 +1,7 @@
 :root {
   --ink: #172f29;
   --quiet: #5b6d67;
-  --green: #115c46;
+  --green: var(--wp--preset--color--primary);
   --line: #dce5df;
   --wash: #eff5f1;
   background: white;

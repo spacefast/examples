@@ -26,7 +26,15 @@ Invoice dates use UTC calendar days. Rate, quantity and document limits are in `
 
 ## How it works
 
-The SpacePress actions in `sp/data.ts` own writes to three private SQL tables. Each save, payment or archive decision advances the invoice revision and appends an activity record in the same transaction. The unique invoice and revision pair prevents two edits based on the same balance from both committing. Refresh the ledger to see a collaborator’s changes. The browser pages through invoices and clients separately by descending ID in batches of 100 and filters them locally, which fits a small studio. If the ledger fails to reload after a save, choose **Try again** to reload the saved record before printing or editing. This retries the read without resubmitting the invoice or payment.
+SpacePress links invoices to clients and activity entries to invoices with `f.ref`. Each invoice keeps its original billing details in `f.group` fields and its line items in a bounded `f.repeater`. The table rules in `sp/data.ts` disable direct API writes. Editor actions run with the caller’s permissions. Each save, payment or archive decision advances the invoice revision and appends an activity record in the same transaction. The unique invoice and revision pair prevents two edits based on the same balance from both committing.
+
+The browser uses the generated schema and types with `spacepress/client`. The `useMutation` hooks track pending writes. A `useLive` subscription watches the newest activity entry and refreshes the ledger when another editor changes an invoice. Open forms keep their contents until the editor saves or closes them. Use **Refresh ledger** for changes to the client directory alone.
+
+The browser pages through invoices and clients separately by descending ID in batches of 100 and filters them locally, which fits a small studio. If the ledger fails to reload after a save, choose **Try again** to reload the saved record before printing or editing. This retries the read without resubmitting the invoice or payment.
+
+Open **Receivables** in SpacePress Admin at `/wp-admin/new/screens/receivables` to review the next 100 unpaid issued invoices, oldest due first. The read-only DataViews screen shows 20 rows per page. Its query in `sp/receivables.ts` pages through active issued invoices using a cursor, skips fully paid invoices and subtracts paid cents from total cents before formatting the USD balance. It can scan the whole ledger when few invoices remain unpaid. Return to Folio to record payments.
+
+Two read-only abilities are discoverable by agents with editor or administrator access. `workspaceSummary` supplies the dashboard and guide with draft, issued and archived counts. `unpaidInvoices` supplies only the internal numeric invoice ID, due date and outstanding balance. Customer names, addresses, user-entered invoice numbers and notes stay out of both results. After changing the schema or actions, run `pnpm generate` and `pnpm typecheck` to update and verify the browser contract.
 
 The WordPress page mounts a React 19 island. Change the Base UI forms in `browser/Forms.tsx`, the invoice layout in `browser/App.tsx` and the responsive and print styles in `sp/app/style.css`. Keep prices as integer cents across the boundary.
 

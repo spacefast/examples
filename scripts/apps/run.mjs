@@ -35,7 +35,7 @@ async function freePort() {
 }
 
 async function shot(page, size) {
-  assert.ok(["mobile", "desktop"].includes(size), "Use desktop or mobile for the screenshot name");
+  assert.ok(["mobile", "desktop", "guide", "login", "help", "article", "registration", "import", "receivables", "dashboard", "retry", "sessions"].includes(size), "Unknown screenshot");
   await page.evaluate(() => document.fonts.ready);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   assert.ok(overflow <= 1, `${slug} overflows ${size} by ${overflow}px`);
@@ -111,7 +111,7 @@ async function check(browser, origin) {
     // Studio's server ignores Apache .htaccess. Store private files outside its document root.
     await copyFile(join(app, "tests/private-storage.php"), join(wordpress, "wp-content/mu-plugins/private-storage.php"));
   }
-  const passwords = { member: randomUUID(), other: randomUUID() };
+  const passwords = { member: randomUUID(), other: randomUUID(), editor: randomUUID() };
   const ids = JSON.parse(execFileSync("php", [join(import.meta.dirname, "accounts.php")], {
     cwd: wordpress,
     input: JSON.stringify(passwords),
@@ -142,13 +142,24 @@ async function check(browser, origin) {
     if (role === "admin") {
       const login = await page.request.get("/studio-auto-login?redirect_to=%2F", { maxRedirects: 0 });
       assert.equal(login.status(), 302, "Studio admin login failed");
+    } else if (role === "member") {
+      await page.goto("/wp-login.php?redirect_to=" + encodeURIComponent(origin + "/"));
+      await page.getByRole("heading", { name: /^Sign in to / }).waitFor();
+      await page.getByRole("link", { name: "Lost your password?" }).waitFor();
+      await page.setViewportSize({ width: 390, height: 844 });
+      await shot(page, "login");
+      await page.getByLabel("Username or Email Address").fill(role);
+      await page.getByLabel("Password", { exact: true }).fill(passwords[role]);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      await page.setViewportSize({ width: 1366, height: 920 });
     } else if (role !== "guest") {
       await page.request.get("/wp-login.php", { maxRedirects: 0 });
       const login = await page.request.post("/wp-login.php", {
         form: { log: role, pwd: passwords[role], redirect_to: origin + "/", testcookie: "1" },
         maxRedirects: 0,
       });
-      assert.equal(login.status(), 302, `Subscriber login failed for ${role}`);
+      assert.equal(login.status(), 302, `Account login failed for ${role}`);
     }
     const response = await page.goto("/");
     assert.equal(response.status(), 200, `${role} could not open ${slug}`);
@@ -163,6 +174,41 @@ async function check(browser, origin) {
   const guest = await visit("guest");
   await flow({ page, guest, member, other, origin, shot, ...ids });
 
+  // One read-only ability feeds the admin widget. Check its output against the
+  // server-rendered metrics and verify that the role check applies at both boundaries.
+  const path = "/wp-json/wp-abilities/v1/abilities/" + slug + "/workspace-summary/run";
+  async function summary(viewer) {
+    await viewer.goto("/");
+    return viewer.evaluate(async (url) => {
+      const session = JSON.parse(document.getElementById("wp-script-module-data-@spacepress/client").textContent);
+      const response = await fetch(url, { headers: { "X-WP-Nonce": session.nonce } });
+      return { status: response.status, output: await response.json() };
+    }, path);
+  }
+  assert.equal((await guest.request.get(path)).status(), 401);
+  assert.equal((await summary(member)).status, 403);
+  const editor = await visit("editor");
+  const metrics = await summary(editor);
+  assert.equal(metrics.status, 200);
+  const counts = Object.values(metrics.output);
+  assert.equal(counts.length, 3);
+  assert.ok(counts.every((value) => Number.isSafeInteger(value) && value >= 0));
+  assert.ok(counts.some((value) => value > 0), "Expected seeded data in the guide");
+  await member.goto("/guide/");
+  assert.equal(await member.locator(".workspace-guide dd").count(), 0);
+  await page.setViewportSize({ width: 1366, height: 920 });
+  await page.goto("/guide/");
+  assert.deepEqual(await page.locator(".workspace-guide dd").allTextContents(), counts.map(String));
+  await shot(page, "guide");
+
+  const labels = await page.locator(".workspace-guide dt").allTextContents();
+  await editor.goto("/wp-admin/new/dashboards/workspace-dashboard");
+  const values = editor.locator(".sp-widget__metric-value");
+  await values.last().waitFor();
+  assert.deepEqual(await editor.locator(".sp-widget__metric-label").allTextContents(), labels);
+  assert.deepEqual(await values.allTextContents(), counts.map(String));
+  await shot(editor, "dashboard");
+
   // Follow the keyboard path from the public entry point to editable instructions.
   await guest.goto("/");
   const guide = guest.getByRole("link", { name: "Workspace guide", exact: true });
@@ -175,10 +221,15 @@ async function check(browser, origin) {
     booking: "Stillroom", projects: "Interval", forms: "Fold", support: "Tandem",
     "client-portal": "Proofroom", invoicing: "Folio", crm: "Orbit CRM",
   };
-  await guest.getByRole("heading", { name: titles[slug], level: 1, exact: true }).waitFor();
+  await guest.getByRole("heading", { name: titles[slug] + " guide", level: 1, exact: true }).waitFor();
+  assert.equal(await guest.locator(".workspace-guide dd").count(), 0);
   await guest.getByRole("link", { name: "Back to workspace", exact: true }).click();
   await guest.waitForURL(origin + "/");
   await guest.locator('[data-signed-in="no"]').waitFor();
+  if (slug === "support") {
+    const { checkHelp } = await import("../../support/tests/help.mjs");
+    await checkHelp({ page, guest, shot });
+  }
   assert.deepEqual(errors, [], "Unexpected browser errors");
 }
 

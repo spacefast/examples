@@ -1,10 +1,6 @@
 ---
 title: Orbit CRM guide
 ---
-<!-- wp:heading {"level":1} -->
-<h1 class="wp-block-heading">Orbit CRM</h1>
-<!-- /wp:heading -->
-
 <!-- wp:heading -->
 <h2 class="wp-block-heading">Start with a contact</h2>
 <!-- /wp:heading -->

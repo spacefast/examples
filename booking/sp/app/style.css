@@ -2,7 +2,7 @@
   --ink: #162237;
   --mute: #59677a;
   --line: #dfe4ea;
-  --blue: #354ada;
+  --blue: var(--wp--preset--color--primary);
   --paper: #fff;
 }
 body { margin: 0; background: var(--paper); }
@@ -188,6 +188,12 @@ body { margin: 0; background: var(--paper); }
 .details p { margin: 7px 0; }
 .mine button { justify-content: space-between; text-align: left; padding: 10px; background: #f6f7fa; }
 .mine button span { display: grid; }
+.mine .reservation { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.mine .reservation a { color: var(--blue); font-size: 13px; padding: 0 8px; min-height: 44px; }
+@media (max-width: 430px) {
+  .mine .reservation a { width: 44px; }
+  .mine .reservation a span { display: none; }
+}
 .week .on-phone { display: none; }
 @media (max-width: 880px) {
   .bar { gap: 8px; min-height: 60px; height: auto; padding-block: 10px; }

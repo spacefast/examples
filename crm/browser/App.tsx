@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { SpacePressError } from "spacepress/client";
 import { Dialog } from "@base-ui/react/dialog";
 import {
   Activity,
@@ -13,6 +14,7 @@ import {
   CircleDot,
   CircleX,
   Columns3,
+  FileUp,
   Layers,
   Leaf,
   Lightbulb,
@@ -27,11 +29,12 @@ import {
   Waves,
   X,
 } from "lucide-react";
-import { mutate, query, type AppProps } from "./client";
+import { client, useLive, useMutation, type AppProps } from "./client";
+import type { Activity as Event, AddNoteInput, Contact, Deal, PreviewContactsOutput, SalesOutput } from "../sp/_generated/client/types";
 
 const board = ["Qualified", "Proposal", "Review", "Won"] as const;
 const stages = [...board, "Lost"] as const;
-type Stage = (typeof stages)[number];
+type Stage = Deal["stage"];
 const statusIcons = {
   Qualified: CircleDashed,
   Proposal: Circle,
@@ -42,27 +45,8 @@ const statusIcons = {
 const pages = ["Deals", "Contacts", "Activity"] as const;
 const pageIcons = { Deals: Columns3, Contacts: Users, Activity };
 type View = (typeof pages)[number];
-type Contact = { id: number; revision: number; name: string; email: string; company: string };
-type Deal = {
-  id: number;
-  revision: number;
-  title: string;
-  stage: Stage;
-  contactId: number;
-  cents: number;
-  nextStep: string;
-};
-type Event = {
-  id: number;
-  author: string;
-  message: string;
-  isNote: boolean;
-  at: string;
-  contactId: number;
-  dealId?: number;
-};
-type Data = { contacts: Contact[]; deals: Deal[]; activity: Event[] };
 type Panel =
+  | { type: "import"; csv: string; preview?: { people: PreviewContactsOutput; requestId: string } }
   | { type: "deal"; deal?: Deal; contactId?: number; stage?: Stage }
   | { type: "contact"; person?: Contact; startDeal?: boolean };
 const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0 });
@@ -121,9 +105,9 @@ export function App(props: AppProps) {
 }
 
 async function readSales() {
-  const all: Data = { contacts: [], deals: [], activity: [] };
+  const all: SalesOutput = { contacts: [], deals: [], activity: [] };
   for (let offset = 0; ; offset += 100) {
-    const rows = await query<Data>("sales", { offset });
+    const rows = await client.actions.sales({ offset });
     all.contacts.push(...rows.contacts);
     all.deals.push(...rows.deals);
     all.activity.push(...rows.activity);
@@ -136,29 +120,44 @@ async function readSales() {
 }
 
 function Workspace({ name }: { name: string }) {
-  const [data, setData] = useState<Data | null>(null);
+  const [data, setData] = useState<SalesOutput | null>(null);
+  const latestRead = useRef(0);
+  // Every committed change appends an activity row, including a move between stages.
+  const activityCount = useLive(data ? client.activity.count() : null);
+  const previewContacts = useMutation(client.actions.previewContacts);
+  const importContacts = useMutation(client.actions.importContacts);
+  const saveContact = useMutation(client.actions.saveContact);
+  const saveDeal = useMutation(client.actions.saveDeal);
+  const addNote = useMutation(client.actions.addNote);
+  const loadSample = useMutation(client.actions.loadSample);
   const [error, setError] = useState("");
   const [loadError, setLoadError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [reloading, setReloading] = useState(false);
+  const busy = reloading || previewContacts.pending || importContacts.pending || saveContact.pending ||
+    saveDeal.pending || addNote.pending || loadSample.pending;
   const [view, setView] = useState<View>("Deals");
   const [search, setSearch] = useState("");
   const [lost, setLost] = useState(false);
   const [panel, setPanel] = useState<Panel | null>(null);
   const [over, setOver] = useState<Stage | null>(null);
   const [mobileStage, setMobileStage] = useState<Stage>("Qualified");
-  const pendingNote = useRef<{ dealId: number; body: string; requestId: string } | null>(null);
+  const pendingNote = useRef<AddNoteInput | null>(null);
 
   const refresh = useCallback(async () => {
-    setLoadError("");
+    const request = ++latestRead.current;
     try {
-      setData(await readSales());
+      const sales = await readSales();
+      if (request !== latestRead.current) return;
+      setData(sales);
+      setLoadError("");
     } catch (err) {
-      setLoadError(problem(err));
+      if (request === latestRead.current) setLoadError(problem(err));
     }
   }, []);
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    if (busy || loadError) return;
+    if (!data || (activityCount.data ?? 0) > data.activity.length) void refresh();
+  }, [activityCount.data, busy, data, loadError, refresh]);
 
   function show(next: Panel | null) {
     setPanel(next);
@@ -170,18 +169,26 @@ function Workspace({ name }: { name: string }) {
     setLost(false);
     show(null);
   }
-  async function write<T>(action: string, input: object, done: (saved: T) => void) {
+  async function reload() {
+    setReloading(true);
+    await refresh();
+    setReloading(false);
+  }
+  async function write<Input, Result>(
+    save: (input: Input) => Promise<Result>,
+    input: Input,
+    done?: (saved: Result) => void,
+  ) {
     if (busy) return;
     setError("");
-    setBusy(true);
     try {
-      const result = await mutate<T>(action, input);
-      await refresh();
-      done(result);
+      const result = await save(input);
+      await reload();
+      done?.(result);
     } catch (err) {
-      setError(problem(err));
-    } finally {
-      setBusy(false);
+      setError(panel?.type === "import" && err instanceof SpacePressError && err.code === "network"
+        ? "Import unconfirmed. Retry from this preview to avoid duplicates."
+        : problem(err));
     }
   }
   if (!data && loadError)
@@ -189,7 +196,7 @@ function Workspace({ name }: { name: string }) {
       <div className="crm crm-gate">
         <div>
           <p role="alert">Couldn’t load your pipeline. {loadError}</p>
-          <button type="button" className="crm-primary" onClick={refresh}>
+          <button type="button" className="crm-primary" disabled={busy} onClick={reload}>
             Try again
           </button>
         </div>
@@ -222,16 +229,7 @@ function Workspace({ name }: { name: string }) {
   const refreshError = loadError && (
     <p role="alert">
       <span>Couldn’t refresh your pipeline. {loadError}</span>
-      <button
-        type="button"
-        className="crm-text"
-        disabled={busy}
-        onClick={async () => {
-          setBusy(true);
-          await refresh();
-          setBusy(false);
-        }}
-      >
+      <button type="button" className="crm-text" disabled={busy} onClick={reload}>
         Try again
       </button>
     </p>
@@ -246,13 +244,36 @@ function Workspace({ name }: { name: string }) {
   function editContact(id: number) {
     show({ type: "contact", person: people.get(id) });
   }
+  async function submitImport(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy || panel?.type !== "import") return;
+    const { csv, preview } = panel;
+    if (preview) {
+      // If a reply is lost, the same preview keeps the same idempotency key.
+      await write(importContacts.mutate, { csv, requestId: preview.requestId }, () => navigate("Contacts"));
+      return;
+    }
+    setError("");
+    try {
+      const people = await previewContacts.mutate({ csv });
+      show({ type: "import", csv, preview: { people, requestId: crypto.randomUUID() } });
+    } catch (err) {
+      setError(problem(err));
+    }
+  }
   function savePerson(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const fields = Object.fromEntries(new FormData(event.currentTarget));
+    const fields = new FormData(event.currentTarget);
     void write(
-      "saveContact",
-      { ...fields, id: currentPerson?.id ?? 0, revision: currentPerson?.revision ?? 0 },
-      ({ id }: { id: number }) => {
+      saveContact.mutate,
+      {
+        id: currentPerson?.id ?? 0,
+        revision: currentPerson?.revision ?? 0,
+        name: String(fields.get("name")),
+        company: String(fields.get("company")),
+        email: String(fields.get("email")),
+      },
+      ({ id }) => {
         if (panel?.type === "contact" && panel.startDeal) show({ type: "deal", contactId: id });
         else navigate("Contacts");
       },
@@ -261,19 +282,20 @@ function Workspace({ name }: { name: string }) {
   function saveOpportunity(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
-    const stage = fields.get("stage");
+    const stage = stages.find((value) => value === fields.get("stage"));
+    if (!stage) return setError("Choose a stage.");
     const amount = String(fields.get("amount")).trim();
     if (!/^\d+(\.\d{1,2})?$/.test(amount)) return setError("Enter a dollar amount with up to two decimal places.");
     void write(
-      "saveDeal",
+      saveDeal.mutate,
       {
         id: currentDeal?.id ?? 0,
         revision: currentDeal?.revision ?? 0,
         contactId: Number(fields.get("contactId")),
-        title: fields.get("title"),
+        title: String(fields.get("title")),
         stage,
         cents: Math.round(Number(amount) * 100),
-        nextStep: fields.get("nextStep"),
+        nextStep: String(fields.get("nextStep")),
       },
       () => {
         navigate("Deals");
@@ -293,7 +315,7 @@ function Workspace({ name }: { name: string }) {
     if (pendingNote.current?.dealId !== dealId || pendingNote.current.body !== body) {
       pendingNote.current = { dealId, body, requestId: crypto.randomUUID() };
     }
-    void write("addNote", pendingNote.current, () => {
+    void write(addNote.mutate, pendingNote.current, () => {
       pendingNote.current = null;
       form.reset();
     });
@@ -401,6 +423,12 @@ function Workspace({ name }: { name: string }) {
               onChange={(event) => setSearch(event.target.value)}
             />
           </label>
+          {view === "Contacts" && (
+            <button type="button" className="crm-secondary" onClick={() => show({ type: "import", csv: "" })}>
+              <FileUp size={16} />
+              Import CSV
+            </button>
+          )}
           {view !== "Activity" && (
             <button
               type="button"
@@ -414,6 +442,7 @@ function Workspace({ name }: { name: string }) {
         </section>
         {error && !panel && <p role="alert">{error}</p>}
         {!panel && refreshError}
+        {activityCount.error && <p role="status">Live updates paused. Reload to check for team changes.</p>}
         {!contacts.length ? (
           <section className="crm-empty">
             <Users size={32} />
@@ -430,7 +459,7 @@ function Workspace({ name }: { name: string }) {
               type="button"
               className="crm-text"
               disabled={busy}
-              onClick={() => write("loadSample", {}, () => navigate("Deals"))}
+              onClick={() => write(loadSample.mutate, {}, () => navigate("Deals"))}
             >
               <Sparkles size={16} />
               Load sample pipeline
@@ -509,9 +538,8 @@ function Workspace({ name }: { name: string }) {
                               if (!deal || deal.stage === stage) return;
                               const { id, revision, title, cents, contactId, nextStep } = deal;
                               void write(
-                                "saveDeal",
+                                saveDeal.mutate,
                                 { id, revision, title, cents, contactId, nextStep, stage },
-                                () => {},
                               );
                             }}
                           >
@@ -578,7 +606,7 @@ function Workspace({ name }: { name: string }) {
           <Dialog.Popup className="crm crm-drawer" aria-describedby={undefined}>
             <div className="crm-drawer-heading">
               <Dialog.Title>
-                {panel?.type === "contact"
+                {panel?.type === "import" ? "Import contacts" : panel?.type === "contact"
                   ? currentPerson
                     ? "Edit contact"
                     : "New contact"
@@ -590,6 +618,57 @@ function Workspace({ name }: { name: string }) {
                 <X size={20} />
               </Dialog.Close>
             </div>
+            {panel?.type === "import" && (
+              <fieldset disabled={busy}>
+                <form key={panel.preview ? "preview" : "paste"} onSubmit={submitImport}>
+                  {panel.preview ? (
+                    <>
+                      <p role="status">Review these contacts before adding them to the directory.</p>
+                      <ol className="crm-preview" start={2} aria-label="CSV rows">
+                        {panel.preview.people.map((person) => (
+                          <li key={person.email}>
+                            <strong>{person.name}</strong> · {person.company}
+                            <small>{person.email}</small>
+                          </li>
+                        ))}
+                      </ol>
+                      <button type="submit" className="crm-primary">
+                        {importContacts.pending ? "Importing…" :
+                          `Import ${panel.preview.people.length} ${panel.preview.people.length === 1 ? "contact" : "contacts"}`}
+                      </button>
+                      <button
+                        type="button"
+                        className="crm-text"
+                        onClick={() => show({ type: "import", csv: panel.csv })}
+                      >
+                        <ArrowLeft size={16} /> Edit CSV
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <p id="csv-guide">
+                        Start with <code>name,company,email</code> and paste up to 25 new contacts.
+                        Use quotes around values that contain commas.
+                      </p>
+                      <label htmlFor="csv-text">CSV text</label>
+                      <textarea
+                        id="csv-text"
+                        rows={8}
+                        spellCheck={false}
+                        aria-describedby="csv-guide"
+                        required
+                        placeholder={"name,company,email\nMira Lee,Northline,mira@example.org"}
+                        value={panel.csv}
+                        onChange={(event) => show({ type: "import", csv: event.target.value })}
+                      />
+                      <button type="submit" className="crm-primary">
+                        {previewContacts.pending ? "Checking…" : "Preview contacts"}
+                      </button>
+                    </>
+                  )}
+                </form>
+              </fieldset>
+            )}
             {panel?.type === "contact" && (
               <fieldset disabled={busy}>
                 <form key={currentPerson?.id ?? "new-contact"} onSubmit={savePerson}>

@@ -1,10 +1,6 @@
 ---
 title: Tandem guide
 ---
-<!-- wp:heading {"level":1} -->
-<h1 class="wp-block-heading">Tandem</h1>
-<!-- /wp:heading -->
-
 <!-- wp:heading -->
 <h2 class="wp-block-heading">Contact the workshop</h2>
 <!-- /wp:heading -->
@@ -18,7 +14,11 @@ title: Tandem guide
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
-<p>Return to the inbox with the same account and refresh it to see the latest messages. Replies stay in the app. If you have another question about a resolved request, reply to reopen it.</p>
+<p>Return to the inbox with the same account. New replies appear automatically while the page is open. Replies stay in the app. If you have another question about a resolved request, reply to reopen it.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><a href="/help/">Workshop help</a></p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->

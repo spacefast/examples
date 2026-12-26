@@ -39,7 +39,7 @@ export async function sharedCopies() {
   const apps = ["booking", "client-portal", "crm", "forms", "invoicing", "projects", "support"];
   for (const file of [
     "browser/client.ts", "sp/components/Workspace.tsx", "sp/app/access.css",
-    "sp/app/guide/layout.tsx", "sp/app/guide/guide.css",
+    "sp/app/guide/guide.css", "sp/app/login.css", ".gitignore",
   ]) {
     const source = await read("workspace/" + file);
     for (const app of apps) copies.set(app + "/" + file, source);

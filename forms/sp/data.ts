@@ -1,59 +1,68 @@
 import { f, mutation, query, table } from "spacepress";
 import { HttpError } from "spacepress/server";
 
-type Question = { key: string; kind: string; label: string; required: boolean; options: string[] };
+type Question = { key: string; kind: "text" | "email" | "paragraph" | "choice" | "rating"; label: string; required: boolean; options: string[] };
 type Answer = { key: string; kind: string; label: string; value: string };
 
+// Keep writes behind the validation and version checks in our mutations.
+const api = { create: false, update: false, delete: false };
 export const questionnaires = table(
-  { title: f.text().max(100), version: f.integer(), published: f.integer() },
-  { agents: false, access: { read: "editor", create: false, update: false, delete: false } },
+  { title: f.text().max(100), version: f.integer() },
+  { agents: false, api, access: { read: "editor", create: "editor", update: "editor", delete: false } },
 );
 
 // Keep the public version stable while an editor works on the next draft.
 // Concurrent saves of the same version collide on the unique index and roll back.
 export const editions = table(
   {
-    formId: f.integer(),
+    formId: f.ref(questionnaires),
     version: f.integer(),
     title: f.text().max(100),
     description: f.text({ multiline: true }).max(500),
     questions: f.json<Question[]>(),
+    live: f.boolean().default(false),
   },
-  { agents: false, access: { read: "editor", create: false, update: false, delete: false } },
+  {
+    agents: false,
+    ui: { hidden: true },
+    api: { ...api, list: false, get: false },
+    access: {
+      read: ({ user }) => user && (user.role === "admin" || user.role === "editor") ? true : { live: true },
+      create: "editor", update: "editor", delete: false,
+    },
+  },
 ).index(["formId", "version"], { unique: true });
 
 export const submissions = table(
   {
     formId: f.integer(),
+    editionId: f.ref(editions),
     version: f.integer(),
     answers: f.json<Answer[]>(),
     createdAt: f.timestamp().defaultNow(),
   },
-  { agents: false, access: { read: "editor", create: false, update: false, delete: false } },
+  { agents: false, api, access: { read: "editor", create: "anyone", update: false, delete: false } },
 ).index(["formId", "id"]);
-
-export const listForms = query({ access: "editor", agents: false }, async ({ db }, { offset }: { offset: number }) => {
-  return db.questionnaires.list({ orderBy: { id: "asc" }, limit: 50, offset });
-});
 
 export const readForm = query({ access: "editor", agents: false }, async ({ db }, { id }: { id: number }) => {
   const form = await db.questionnaires.get(id);
   if (!form) throw new HttpError(404, "missing", "Form not found.");
   const edition = await db.editions.get({ formId: id, version: form.version });
-  const count = await db.submissions.count({ where: { formId: id } });
-  return { form, edition, count };
+  if (!edition) throw new HttpError(404, "missing", "Form edition not found.");
+  const live = await db.editions.get({ formId: id, live: true });
+  return { form, edition, published: live?.version ?? 0 };
 });
 
 export const saveForm = mutation(
   { access: "editor", agents: false },
-  async ({ db }, input: { id: number; version: number; title: string; description: string; questions: Question[]; intent: string }) => {
+  async ({ db }, input: { id: number; version: number; title: string; description: string; questions: Question[]; intent: "draft" | "publish" | "close" }) => {
     const title = input.title.trim();
     const description = input.description.trim();
     if (!title || title.length > 100 || description.length > 500) {
       throw new HttpError(422, "invalid_title", "Enter a title up to 100 characters and a description up to 500.");
     }
     const { questions, intent } = input;
-    if (!["draft", "publish", "close"].includes(intent) || questions.length > 20 || (intent === "publish" && !questions.length)) {
+    if (questions.length > 20 || (intent === "publish" && !questions.length)) {
       throw new HttpError(422, "invalid_form", "Publish a form with 1 to 20 questions.");
     }
     const keys: string[] = [];
@@ -62,8 +71,7 @@ export const saveForm = mutation(
         throw new HttpError(422, "invalid_key", "Each question needs its own identifier.");
       }
       keys.push(question.key);
-      if (!["text", "paragraph", "email", "choice", "rating"].includes(question.kind) ||
-          !question.label.trim() || question.label.length > 140) {
+      if (!question.label.trim() || question.label.length > 140) {
         throw new HttpError(422, "invalid_question", "Give each question a type and a label up to 140 characters.");
       }
       const choices: string[] = [];
@@ -83,24 +91,26 @@ export const saveForm = mutation(
       throw new HttpError(409, "stale_form", "This form changed in another window. Reload before saving.");
     }
     const version = input.version + 1;
-    const published = intent === "publish" ? version : intent === "close" ? 0 : (current?.published ?? 0);
     const form = current
-      ? await db.system.questionnaires.update(current.id, { title, version, published })
-      : await db.system.questionnaires.create({ title, version, published });
-    const edition = await db.system.editions.create({ formId: form.id, version, title, description, questions });
-    return { form, edition };
+      ? await db.questionnaires.update(current.id, { title, version })
+      : await db.questionnaires.create({ title, version });
+    const previous = await db.editions.get({ formId: form.id, live: true });
+    if (previous && intent !== "draft") await db.editions.update(previous.id, { live: false });
+    const edition = await db.editions.create({
+      formId: form.id, version, title, description, questions, live: intent === "publish",
+    });
+    const published = intent === "publish" ? version : intent === "close" ? 0 : (previous?.version ?? 0);
+    return { form, edition, published };
   },
 );
 
 export const publishedForm = query(
   { access: "anyone", agents: false },
   async ({ db }, { id }: { id: number }) => {
-    const form = await db.system.questionnaires.get(id);
-    if (!form || !form.published) throw new HttpError(404, "closed", "This form isn’t accepting responses.");
-    const edition = await db.system.editions.get({ formId: id, version: form.published });
+    const edition = await db.editions.get({ formId: id, live: true });
     if (!edition) throw new HttpError(404, "closed", "This form isn’t accepting responses.");
     return {
-      formId: id, version: form.published,
+      formId: id, version: edition.version,
       title: edition.title, description: edition.description, questions: edition.questions,
     };
   },
@@ -113,10 +123,9 @@ export const submitForm = mutation(
       throw new HttpError(422, "invalid_id", "Reload the form and try again.");
     }
     return ctx.once(`answer:${input.id}:${input.submissionId}`, async () => {
-      const form = await ctx.db.system.questionnaires.get(input.id);
-      if (!form || !form.published) throw new HttpError(404, "closed", "This form isn’t accepting responses.");
-      const edition = await ctx.db.system.editions.get({ formId: form.id, version: form.published });
-      if (!edition || input.version !== form.published || input.values.length !== edition.questions.length) {
+      const edition = await ctx.db.editions.get({ formId: input.id, live: true });
+      if (!edition) throw new HttpError(404, "closed", "This form isn’t accepting responses.");
+      if (input.version !== edition.version || input.values.length !== edition.questions.length) {
         throw new HttpError(409, "changed", "The form has changed. Reload to see the latest questions.");
       }
       const answers: Answer[] = [];
@@ -131,15 +140,8 @@ export const submitForm = mutation(
         }
         answers.push({ key: question.key, label: question.label, kind: question.kind, value });
       }
-      await ctx.db.system.submissions.create({ formId: form.id, version: form.published, answers });
+      await ctx.db.submissions.create({ formId: input.id, editionId: edition.id, version: edition.version, answers });
       return { submitted: true };
     });
-  },
-);
-
-export const formResponses = query(
-  { access: "editor", agents: false },
-  async ({ db }, { id, offset }: { id: number; offset: number }) => {
-    return db.submissions.list({ where: { formId: id }, orderBy: { id: "asc" }, limit: 50, offset });
   },
 );

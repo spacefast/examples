@@ -1,10 +1,6 @@
 ---
 title: Proofroom guide
 ---
-<!-- wp:heading {"level":1} -->
-<h1 class="wp-block-heading">Proofroom</h1>
-<!-- /wp:heading -->
-
 <!-- wp:heading -->
 <h2 class="wp-block-heading">Get access to your project</h2>
 <!-- /wp:heading -->

@@ -1,4 +1,4 @@
-// The studio sample uses the same browser upload and private bucket as client work.
+// The studio sample uploads its generated artwork to the same private bucket as client work.
 const blends = [
   ["#ceeba9", "#234b32", "Pistachio"],
   ["#ff976c", "#651f1e", "Apricot"],

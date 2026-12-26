@@ -1,15 +1,23 @@
 import { useState, type FormEvent } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { Plus, X } from "lucide-react";
-import { cents, day, money, nextNumber, type Bill, type Client, type Contact, type Ledger } from "./ledger";
+import { cents, day, money, nextNumber } from "./ledger";
+import type {
+  ClientRow as Client, Invoice as Bill, LedgerOutput as Ledger,
+  SaveClientInput, SaveInvoiceInput, RecordPaymentInput,
+} from "../sp/_generated/client/types";
 
 export type Panel =
   | { kind: "client"; client?: Client }
   | { kind: "invoice"; bill?: Bill; clientId?: number }
   | { kind: "payment"; bill: Bill };
-export type Submit = (action: string, input: object) => void;
+type Submit = {
+  invoice: (input: SaveInvoiceInput) => void;
+  client: (input: SaveClientInput) => void;
+  payment: (input: RecordPaymentInput) => void;
+};
 
-function Address({ label, party }: { label: string; party?: Contact }) {
+function Address({ label, party }: { label: string; party?: Bill["sender"] }) {
   return (
     <fieldset className="split">
       <label>
@@ -58,13 +66,13 @@ function InvoiceForm({
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     const submitter = e.nativeEvent instanceof SubmitEvent ? e.nativeEvent.submitter : null;
-    save("saveInvoice", {
+    save.invoice({
       id: bill?.id ?? 0,
       revision: bill?.revision ?? 0,
-      number: data.get("number"),
+      number: String(data.get("number")),
       clientId: Number(data.get("client")),
       issued,
-      due: data.get("due"),
+      due: String(data.get("due")),
       sender: contact(data),
       terms: String(data.get("terms")).trim(),
       items: lines.map((item) => ({ ...item, description: item.description.trim(), rate: cents(item.rate) })),
@@ -245,7 +253,7 @@ export function Editor({
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
-                  save("saveClient", { id: panel.client?.id ?? 0, ...contact(new FormData(e.currentTarget)) });
+                  save.client({ id: panel.client?.id ?? 0, ...contact(new FormData(e.currentTarget)) });
                 }}
               >
                 <Address label="Client" party={panel.client} />
@@ -260,10 +268,10 @@ export function Editor({
                 onSubmit={(e) => {
                   e.preventDefault();
                   const data = new FormData(e.currentTarget);
-                  save("recordPayment", {
+                  save.payment({
                     id: panel.bill.id,
                     revision: panel.bill.revision,
-                    date: data.get("date"),
+                    date: String(data.get("date")),
                     cents: cents(String(data.get("amount"))),
                     reference: String(data.get("reference")).trim(),
                   });

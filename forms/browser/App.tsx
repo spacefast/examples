@@ -3,10 +3,11 @@ import { Menu } from "@base-ui/react/menu";
 import { Tabs } from "@base-ui/react/tabs";
 import { Check, ChevronDown, Copy, ExternalLink, Eye, FilePlus2, Link2, Pause, PencilLine, Plus, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { mutate, query, type AppProps } from "./client";
+import { client, useLive, useMutation, type AppProps } from "./client";
 import { Builder, Survey } from "./Fields";
 import { Responses } from "./Responses";
-import { blank, describe, example, type EditorData, type FormInfo, type Published, type Sheet } from "./model";
+import { blank, describe, example, type Sheet } from "./model";
+import type { PublishedFormOutput, Questionnaire, SaveFormInput } from "../sp/_generated/client/types";
 
 function Brand() {
   return <span className="brand">
@@ -20,11 +21,11 @@ function Brand() {
 }
 
 function Visitor({ id }: { id: number }) {
-  const [sheet, setSheet] = useState<Published | null>(null);
+  const [sheet, setSheet] = useState<PublishedFormOutput | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
     let current = true;
-    query<Published>("publishedForm", { id }).then(result => {
+    client.actions.publishedForm({ id }).then(result => {
       if (current) setSheet(result);
     }).catch(reason => { if (current) setError(describe(reason)); });
     return () => { current = false; };
@@ -67,24 +68,28 @@ function Share({ id, primary }: { id: number; primary: boolean }) {
   </Dialog.Root>;
 }
 
-const fresh: FormInfo = { id: 0, version: 0, published: 0, title: "" };
+type FormInfo = Pick<Questionnaire, "id" | "title" | "version">;
+const fresh: FormInfo = { id: 0, version: 0, title: "" };
 
 function Studio({ initial }: { initial: number }) {
   const [library, setLibrary] = useState<FormInfo[]>([]);
   const [form, setForm] = useState(fresh);
   const [sheet, setSheet] = useState(blank);
-  const [count, setCount] = useState(0);
-  const [busy, setBusy] = useState(true);
+  const [published, setPublished] = useState(0);
+  const count = useLive(form.id ? client.submissions.count({ where: { formId: form.id } }) : null);
+  const saveForm = useMutation(client.actions.saveForm);
+  const [loading, setLoading] = useState(true);
+  const busy = loading || saveForm.pending;
   const [dirty, setDirty] = useState(false);
   const [error, setError] = useState("");
   const [tab, setTab] = useState("build");
 
-  function select(info: FormInfo, edition: Sheet, responses: number) {
+  function select(info: FormInfo, edition: Sheet, liveVersion: number) {
+    setPublished(liveVersion);
     setForm(info);
     setSheet(edition);
     setDirty(false);
     setError("");
-    setCount(responses);
     setTab("build");
     history.replaceState(null, "", info.id ? `?edit=${info.id}` : "/");
   }
@@ -94,7 +99,7 @@ function Studio({ initial }: { initial: number }) {
     async function open() {
       const forms: FormInfo[] = [];
       while (current) {
-        const batch = await query<FormInfo[]>("listForms", { offset: forms.length });
+        const batch = await client.questionnaires.list({ orderBy: { id: "asc" }, limit: 50, offset: forms.length });
         forms.push(...batch);
         if (batch.length < 50) break;
       }
@@ -103,12 +108,12 @@ function Studio({ initial }: { initial: number }) {
       setLibrary(forms.reverse());
       const id = initial || forms[0]?.id;
       if (id) {
-        const data = await query<EditorData>("readForm", { id });
-        if (current) select(data.form, data.edition, data.count);
+        const data = await client.actions.readForm({ id });
+        if (current) select(data.form, data.edition, data.published);
       }
     }
     open().catch(reason => { if (current) setError(describe(reason)); })
-      .finally(() => { if (current) setBusy(false); });
+      .finally(() => { if (current) setLoading(false); });
     return () => { current = false; };
   }, [initial]);
 
@@ -122,38 +127,35 @@ function Studio({ initial }: { initial: number }) {
   async function switchTo(id: number) {
     if (busy || (dirty && !confirm("Discard unsaved changes?"))) return;
     if (!id) return select(fresh, blank, 0);
-    setBusy(true);
+    setLoading(true);
     try {
-      const data = await query<EditorData>("readForm", { id });
-      select(data.form, data.edition, data.count);
+      const data = await client.actions.readForm({ id });
+      select(data.form, data.edition, data.published);
     } catch (reason) {
       setError(describe(reason));
     } finally {
-      setBusy(false);
+      setLoading(false);
     }
   }
 
-  async function save(intent: "draft" | "publish" | "close", draft = sheet) {
+  async function save(intent: SaveFormInput["intent"], draft = sheet) {
     if (busy) return;
     if (intent === "close" && !confirm("Stop accepting responses? Past responses will remain available.")) return;
     setError("");
-    setBusy(true);
     try {
-      const result = await mutate<Pick<EditorData, "form" | "edition">>("saveForm", {
+      const result = await saveForm.mutate({
         id: form.id, version: form.version, title: draft.title, description: draft.description, questions: draft.questions, intent,
       });
       setLibrary([result.form, ...library.filter(f => f.id !== result.form.id)]);
-      select(result.form, result.edition, count);
+      select(result.form, result.edition, result.published);
     } catch (reason) {
       setError(describe(reason));
-    } finally {
-      setBusy(false);
     }
   }
 
   if (busy && !form.id && !dirty) return <main className="fold center"><p role="status">Opening studio…</p></main>;
-  const live = Boolean(form.published);
-  const updated = live && form.version === form.published && !dirty;
+  const live = Boolean(published);
+  const updated = live && form.version === published && !dirty;
   const empty = !form.id && !library.length && !dirty && sheet === blank;
   return <main className="fold">
     <header className="bar">
@@ -190,6 +192,7 @@ function Studio({ initial }: { initial: number }) {
       </div>
     </header>
     {error && <p className="banner" role="alert">{error}</p>}
+    {count.error && <p className="banner" role="alert">Couldn’t update the response count. {count.error.message}</p>}
     {empty ? <section className="welcome">
       <FilePlus2 /><h1>Create your first form</h1>
       <p>Start from scratch or edit a sample registration form. Both start as private drafts.</p>
@@ -203,7 +206,7 @@ function Studio({ initial }: { initial: number }) {
           <Tabs.List aria-label="Form workspace">
             <Tabs.Tab value="build"><PencilLine />Build</Tabs.Tab>
             <Tabs.Tab value="preview" className="preview-tab"><Eye />Preview</Tabs.Tab>
-            <Tabs.Tab value="responses" disabled={!form.id}>Responses <span>{count}</span></Tabs.Tab>
+            <Tabs.Tab value="responses" disabled={!form.id}>Responses <span>{form.id ? count.data ?? "…" : 0}</span></Tabs.Tab>
           </Tabs.List>
           <p role="status">
             {busy ? "Working…" : dirty ? "Unsaved changes" : !form.id ? "New form" : updated ? "Published" : live ? "Unpublished changes" : "Draft saved"}
@@ -218,7 +221,7 @@ function Studio({ initial }: { initial: number }) {
           </div>
         </Tabs.Panel>
         <Tabs.Panel value="preview"><div className="proof full"><Survey key={form.id} sheet={sheet} /></div></Tabs.Panel>
-        <Tabs.Panel value="responses"><Responses id={form.id} updateCount={setCount} /></Tabs.Panel>
+        <Tabs.Panel value="responses"><Responses key={form.id} id={form.id} count={count.data} /></Tabs.Panel>
       </Tabs.Root>}
   </main>;
 }

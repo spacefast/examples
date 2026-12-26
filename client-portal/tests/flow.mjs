@@ -36,8 +36,33 @@ export async function flow({ page, guest, member, other, memberId, shot }) {
   const response = await guest.request.get("/wp-json/spacepress/v1/actions/directory");
   assert.ok([401, 403].includes(response.status()), "Guests must not read the client directory");
 
+  // Keep the dialog open while the subscriber registers in another session.
+  await button(page, "New project").click();
+  await page.getByText("Their name will appear here.", { exact: false }).waitFor();
   await button(member, "Request access").click();
   await header(member, "Access requested");
+  await page.getByRole("dialog").getByRole("combobox").selectOption(String(memberId), { timeout: 45000 });
+  await page.getByLabel("Project title").fill("Harbor kiosk");
+  await shot(page, "registration");
+  await button(page, "Close dialog").click();
+
+  // The same Live descriptor must return only the viewer's own registration.
+  async function registrations(viewer) {
+    return viewer.evaluate(async () => {
+      const session = JSON.parse(document.getElementById("wp-script-module-data-@spacepress/client").textContent);
+      const reply = await fetch("/wp-json/spacepress/v1/_live", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-WP-Nonce": session.nonce },
+        body: JSON.stringify({ queries: [{ kind: "clients", op: "list", args: {} }] }),
+      });
+      const { data } = await reply.json();
+      return data.results[0].data.map((client) => client.account);
+    });
+  }
+  assert.equal(await status(member, "actions/registerClient", {}), 200);
+  assert.deepEqual(await registrations(member), [memberId]);
+  assert.deepEqual(await registrations(other), []);
+  assert.equal(await status(page, "rooms", { account: memberId, title: "Not an action" }), 405);
   await button(page, "Create sample project").click();
   await header(page, "Cold brew cans");
   const art = page.getByRole("img", { name: "Cold brew cans" });
@@ -99,9 +124,11 @@ export async function flow({ page, guest, member, other, memberId, shot }) {
   await member.reload();
   await header(member, "No proofs yet");
   await button(page, "Resume sharing").click();
+  await page.getByText(/This will reuse the uploaded file/).waitFor();
+  await shot(page, "retry");
   // Lose the publish reply too. Replaying the same receipt returns the
   // original delivery, and the proof is listed exactly once.
-  await page.route("**/actions/publishProof", async (route) => {
+  await page.route("**/wp-abilities/v1/abilities/client-portal/publish-proof/run", async (route) => {
     await route.fetch();
     await route.abort();
   }, { times: 1 });
@@ -136,12 +163,12 @@ export async function flow({ page, guest, member, other, memberId, shot }) {
   assert.deepEqual(await readFile(await (await download).path()), bytes);
   const message = member.getByLabel("Message", { exact: true });
   const reply = Promise.withResolvers();
-  await member.route("**/actions/postFeedback", async (route) => {
+  await member.route("**/wp-abilities/v1/abilities/client-portal/post-feedback/run", async (route) => {
     await reply.promise;
     await route.continue();
   }, { times: 1 });
   await message.fill("Please keep the brass trim.");
-  const sending = member.waitForRequest("**/actions/postFeedback");
+  const sending = member.waitForRequest("**/wp-abilities/v1/abilities/client-portal/post-feedback/run");
   await button(member, "Send message").click();
   await sending;
   await message.fill("Another thought…");

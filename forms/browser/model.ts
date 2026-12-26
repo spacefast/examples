@@ -1,16 +1,7 @@
-export type Question = {
-  key: string;
-  kind: "text" | "email" | "paragraph" | "choice" | "rating";
-  label: string;
-  required: boolean;
-  options: string[];
-};
-export type Sheet = { title: string; description: string; questions: Question[] };
-export type FormInfo = { id: number; title: string; version: number; published: number };
-export type EditorData = { form: FormInfo; edition: Sheet; count: number };
-export type Published = Sheet & { formId: number; version: number };
-export type Answer = Pick<Question, "key" | "kind" | "label"> & { value: string };
-export type Entry = { id: number; version: number; createdAt: string; answers: Answer[] };
+import type { SaveFormInput } from "../sp/_generated/client/types";
+
+export type Question = SaveFormInput["questions"][number];
+export type Sheet = Pick<SaveFormInput, "title" | "description" | "questions">;
 
 export const blank: Sheet = { title: "", description: "", questions: [] };
 

@@ -1,10 +1,6 @@
 ---
 title: Stillroom guide
 ---
-<!-- wp:heading {"level":1} -->
-<h1 class="wp-block-heading">Stillroom</h1>
-<!-- /wp:heading -->
-
 <!-- wp:heading -->
 <h2 class="wp-block-heading">Book a studio session</h2>
 <!-- /wp:heading -->

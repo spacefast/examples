@@ -1,7 +1,13 @@
-import { f, mutation, query, table } from "spacepress";
+import { f, mutation, table } from "spacepress";
 import { HttpError } from "spacepress/server";
 
 // One Space is one team. Editors can read the team's plan; writes go through the actions below.
+const api = { list: true, get: true, create: false, update: false, delete: false };
+const editable = {
+  agents: false, api,
+  access: { read: "editor", create: "editor", update: "editor", delete: false },
+};
+
 export const projects = table(
   {
     title: f.text().max(100),
@@ -9,7 +15,7 @@ export const projects = table(
     archived: f.boolean().default(false),
     revision: f.integer().default(1),
   },
-  { agents: false, access: { read: "editor", create: false, update: false, delete: false } },
+  editable,
 );
 
 export const tasks = table(
@@ -25,7 +31,7 @@ export const tasks = table(
     dueDay: f.integer(),
     revision: f.integer().default(1),
   },
-  { agents: false, access: { read: "editor", create: false, update: false, delete: false } },
+  editable,
 ).index(["project"]);
 
 export const messages = table(
@@ -36,7 +42,7 @@ export const messages = table(
     body: f.text({ multiline: true }).max(2000),
     sentAt: f.timestamp().defaultNow(),
   },
-  { agents: false, access: { read: "editor", create: false, update: false, delete: false } },
+  { agents: false, api, access: { read: "editor", create: "editor", update: false, delete: false } },
 ).index(["task"]);
 
 function required(text: string, limit: number, label: string) {
@@ -59,38 +65,17 @@ function checkDates(start: number, end: number) {
   }
 }
 
-export const projectList = query(
-  { access: "editor", agents: false },
-  async ({ db }, { offset }: { offset: number }) => {
-    return await db.projects.list({ orderBy: { id: "asc" }, limit: 100, offset });
-  },
-);
-
-export const taskList = query(
-  { access: "editor", agents: false },
-  async ({ db }, { project, offset }: { project: number; offset: number }) => {
-    return await db.tasks.list({ where: { project }, orderBy: { id: "asc" }, limit: 100, offset });
-  },
-);
-
-export const conversation = query(
-  { access: "editor", agents: false },
-  async ({ db }, { task, offset }: { task: number; offset: number }) => {
-    return await db.messages.list({ where: { task }, orderBy: { id: "asc" }, limit: 100, offset });
-  },
-);
-
 export const saveProject = mutation(
   { access: "editor", agents: false },
   async ({ db }, input: { id: number; title: string; summary: string; archived: boolean; revision: number }) => {
     const title = required(input.title, 100, "project name");
     const summary = input.summary.trim();
     if (summary.length > 400) throw new HttpError(422, "invalid_input", "Use up to 400 characters for the project brief.");
-    if (input.id === 0) return await db.system.projects.create({ title, summary });
+    if (input.id === 0) return await db.projects.create({ title, summary });
     const project = await db.projects.get(input.id);
     if (!project) throw new HttpError(404, "not_found", "Project not found.");
     checkRevision(project.revision, input.revision);
-    return await db.system.projects.update(project.id, {
+    return await db.projects.update(project.id, {
       title, summary, archived: input.archived, revision: project.revision + 1,
     });
   },
@@ -126,24 +111,27 @@ export const saveTask = mutation(
       startDay: input.startDay,
       dueDay: input.dueDay,
     };
-    if (input.id === 0) return await db.system.tasks.create({ project: project.id, ...fields });
+    if (input.id === 0) return await db.tasks.create({ project: project.id, ...fields });
     const task = await db.tasks.get(input.id);
     if (!task || task.project !== project.id) throw new HttpError(404, "not_found", "Task not found in this project.");
     checkRevision(task.revision, input.revision);
-    return await db.system.tasks.update(task.id, { ...fields, revision: task.revision + 1 });
+    return await db.tasks.update(task.id, { ...fields, revision: task.revision + 1 });
   },
 );
 
 export const postComment = mutation(
   { access: "editor", agents: false },
-  async ({ db, user }, { task, body }: { task: number; body: string }) => {
+  async ({ db, user, once }, { task, body, requestId }: { task: number; body: string; requestId: string }) => {
     if (!user) throw new HttpError(401, "sign_in", "Sign in first.");
+    if (!/^[0-9a-f-]{36}$/.test(requestId)) throw new HttpError(422, "invalid_request", "Reopen the task and try again.");
     const row = await db.tasks.get(task);
     if (!row) throw new HttpError(404, "not_found", "Task not found.");
     const project = await db.projects.get(row.project);
     if (!project || project.archived) throw new HttpError(409, "archived", "The project is archived.");
-    return await db.system.messages.create({
-      task, body: required(body, 2000, "comment"), authorId: user.id, authorName: user.name,
+    const text = required(body, 2000, "comment");
+    return await once(`comment:${user.id}:${task}:${requestId}`, async () => {
+      const comment = await db.messages.create({ task, body: text, authorId: user.id, authorName: user.name });
+      return { id: comment.id };
     });
   },
 );
@@ -153,7 +141,7 @@ export const addSample = mutation(
   async (ctx, { today }: { today: number }) => {
     checkDates(today - 5, today + 10);
     return await ctx.once("harbor-design-week", async () => {
-      const project = await ctx.db.system.projects.create({
+      const project = await ctx.db.projects.create({
         title: "Harbor Design Week",
         summary: "A week of open studios, waterfront installations and neighborhood walks.",
       });
@@ -170,7 +158,7 @@ export const addSample = mutation(
         { title: "Host the launch walk", area: "Press & outreach", owner: "Dara Lin", start: 8, end: 8, stage: "todo", details: "Meet outside the Maritime Museum at 10 am." },
       ];
       for (const row of schedule) {
-        await ctx.db.system.tasks.create({
+        await ctx.db.tasks.create({
           project: project.id, title: row.title, area: row.area, owner: row.owner, details: row.details,
           startDay: today + row.start, dueDay: today + row.end, stage: row.stage,
         });

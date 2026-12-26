@@ -1,10 +1,6 @@
 ---
 title: Fold guide
 ---
-<!-- wp:heading {"level":1} -->
-<h1 class="wp-block-heading">Fold</h1>
-<!-- /wp:heading -->
-
 <!-- wp:heading -->
 <h2 class="wp-block-heading">Answer a form</h2>
 <!-- /wp:heading -->

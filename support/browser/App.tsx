@@ -2,31 +2,16 @@ import { Dialog } from "@base-ui/react/dialog";
 import { Menu } from "@base-ui/react/menu";
 import { ArrowLeft, ArrowUp, Check, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Inbox, LockKeyhole, Plus, RefreshCw, Reply, RotateCcw, Search, UserRound, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { query, mutate, type AppProps } from "./client";
+import { client, useLive, useMutation, type AppProps } from "./client";
+import type { Ticket, UpdateTicketInput } from "../sp/_generated/client/types";
 
-type Ticket = {
-  id: number;
-  customer: string;
-  subject: string;
-  preview: string;
-  assignee: string;
-  assigneeId: number;
-  resolved: boolean;
-  updated: number;
-};
-type Message = {
-  id: number;
-  author: string;
-  sent: number;
-  kind: "request" | "reply" | "note" | "status";
-  body: string;
-};
-type Page<T> = { rows: T[]; more: boolean };
-type Thread = Page<Message> & { ticket: Ticket };
+const pageSize = 40;
 type Viewer = NonNullable<AppProps["user"]>;
 const filters = { all: "All requests", open: "Open", mine: "Assigned to me", unassigned: "Unassigned", resolved: "Resolved" };
 type Filter = keyof typeof filters;
-const visibleError = (reason: unknown) => reason instanceof Error ? reason.message : "Something went wrong. Try again.";
+function refresh() {
+  client.cache.invalidate();
+}
 
 function Logo() {
   return (
@@ -66,28 +51,23 @@ function useRequestId() {
 
 function NewRequest({ onSaved }: { onSaved: (id: number) => void }) {
   const [open, setOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const { mutate, pending: busy, error, reset } = useMutation(client.actions.openTicket);
   const requestId = useRequestId();
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const input = { subject: String(data.get("subject")).trim(), body: String(data.get("body")).trim() };
-    setBusy(true);
-    setError("");
     try {
-      const result = await mutate<{ id: number }>("openTicket", { ...input, requestId: requestId(JSON.stringify(input)) });
+      const result = await mutate({ ...input, requestId: requestId(JSON.stringify(input)) });
       requestId("");
       setOpen(false);
       onSaved(result.id);
-    } catch (reason) {
-      setError(visibleError(reason));
-    } finally {
-      setBusy(false);
+    } catch {
+      // useMutation exposes the error below. Retain the draft and its retry key.
     }
   }
   return (
-    <Dialog.Root open={open} onOpenChange={(value) => { if (!busy) { setOpen(value); setError(""); } }}>
+    <Dialog.Root open={open} onOpenChange={(value) => { if (!busy) { setOpen(value); reset(); } }}>
       <Dialog.Trigger className="primary"><Plus size={17} />New request</Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Backdrop className="shade" />
@@ -100,7 +80,7 @@ function NewRequest({ onSaved }: { onSaved: (id: number) => void }) {
           <form onSubmit={submit}>
             <label>Subject<input name="subject" disabled={busy} required maxLength={140} placeholder="What can we help with?" /></label>
             <label>Message<textarea rows={6} name="body" disabled={busy} required maxLength={4000} placeholder="Include an order number if you have one." /></label>
-            {error && <p role="alert">{error}</p>}
+            {error && <p role="alert">{error.message}</p>}
             <button type="submit" disabled={busy} className="primary">{busy ? "Creating…" : "Create request"}</button>
           </form>
         </Dialog.Popup>
@@ -112,8 +92,7 @@ function NewRequest({ onSaved }: { onSaved: (id: number) => void }) {
 function Composer({ ticket, staff, saved }: { ticket: Ticket; staff: boolean; saved: () => void }) {
   const [internal, setInternal] = useState(false);
   const [drafts, setDrafts] = useState({ reply: "", note: "" });
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const { mutate, pending: busy, error, reset } = useMutation(client.actions.addMessage);
   const requestId = useRequestId();
   const mode = internal ? "note" : "reply";
   const body = drafts[mode];
@@ -121,25 +100,21 @@ function Composer({ ticket, staff, saved }: { ticket: Ticket; staff: boolean; sa
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (busy || !body.trim()) return;
-    setBusy(true);
-    setError("");
     try {
       const input = { ticketId: ticket.id, body: body.trim(), internal };
-      await mutate("addMessage", { ...input, requestId: requestId(JSON.stringify(input)) });
+      await mutate({ ...input, requestId: requestId(JSON.stringify(input)) });
       requestId("");
       setDrafts({ ...drafts, [mode]: "" });
       saved();
-    } catch (reason) {
-      setError(visibleError(reason));
-    } finally {
-      setBusy(false);
+    } catch {
+      // useMutation exposes the error below. Retain the draft and its retry key.
     }
   }
   return (
     <form className={internal ? "composer internal" : "composer"} onSubmit={submit}>
       {staff && <div className="modes">
-        <button type="button" disabled={busy} aria-pressed={!internal} onClick={() => setInternal(false)}><Reply />Reply</button>
-        <button type="button" disabled={busy} aria-pressed={internal} onClick={() => setInternal(true)}><LockKeyhole />Internal note</button>
+        <button type="button" disabled={busy} aria-pressed={!internal} onClick={() => { reset(); setInternal(false); }}><Reply />Reply</button>
+        <button type="button" disabled={busy} aria-pressed={internal} onClick={() => { reset(); setInternal(true); }}><LockKeyhole />Internal note</button>
       </div>}
       <textarea
         aria-label={internal ? "Note" : "Your reply"}
@@ -153,7 +128,7 @@ function Composer({ ticket, staff, saved }: { ticket: Ticket; staff: boolean; sa
           }
         }}
       />
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{error.message}</p>}
       <div className="line">
         <span className="shortcut">Ctrl or ⌘ + Enter to send</span>
         <button className="primary" type="submit" disabled={busy || !body.trim()}>{busy ? "Saving…" : send}<ArrowUp /></button>
@@ -162,55 +137,46 @@ function Composer({ ticket, staff, saved }: { ticket: Ticket; staff: boolean; sa
   );
 }
 
-function Conversation({ id, user, staff, back, refresh, revision }: {
-  id: number; user: Viewer; staff: boolean; back: () => void; refresh: () => void; revision: number;
+function Conversation({ id, user, staff, back }: {
+  id: number; user: Viewer; staff: boolean; back: () => void;
 }) {
-  const [thread, setThread] = useState<Thread>();
   const [history, setHistory] = useState(0);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const { data: ticket, error: ticketError } = useLive(client.tickets.get(id));
+  const { data: messages, error: messageError, loading } = useLive(client.messages.list({
+    where: { ticketId: id }, orderBy: { id: "desc" }, limit: pageSize + 1, offset: history * pageSize,
+  }));
+  const update = useMutation(client.actions.updateTicket);
+  const error = ticketError || messageError;
+  const more = messages && messages.length > pageSize;
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    let current = true;
-    setError("");
-    query<Thread>("conversation", { ticketId: id, page: history })
-      .then(result => { if (current) setThread(result); })
-      .catch(reason => { if (current) setError(visibleError(reason)); });
-    return () => { current = false; };
-  }, [id, history, revision]);
-  useEffect(() => {
     if (list.current) list.current.scrollTop = list.current.scrollHeight;
-  }, [thread]);
-  async function change(action: "resolve" | "reopen" | "claim" | "release") {
-    setBusy(true);
-    setError("");
+  }, [ticket?.id, messages?.[0]?.id]);
+  async function change(action: UpdateTicketInput["action"]) {
     try {
-      await mutate("updateTicket", { ticketId: id, action });
+      await update.mutate({ ticketId: id, action });
       setHistory(0);
-      refresh();
-    } catch (reason) {
-      setError(visibleError(reason));
-    } finally {
-      setBusy(false);
+    } catch {
+      // Keep the current assignment and status until the mutation succeeds.
     }
   }
-  const ticket = thread?.ticket;
   return (
     <section className="conversation" aria-label="Conversation">
       <button className="back" onClick={back}><ArrowLeft />Inbox</button>
-      {error && <p role="alert">{error} <button className="link" onClick={refresh}>Try again</button></p>}
-      {!ticket || !thread ? !error && <p role="status">Opening request…</p> : <>
+      {error && <p role="alert">{error.message} <button className="link" onClick={refresh}>Try again</button></p>}
+      {update.error && <p role="alert">{update.error.message}</p>}
+      {!ticket ? !error && <p role="status">Opening request…</p> : <>
         <header className="topic">
           <div className="line topic-line">
             <span className="ticket-id">#{ticket.id}</span>
             <span className={ticket.resolved ? "state done" : "state"}>{ticket.resolved ? "Resolved" : "Open"}</span>
-            {staff && <button className="outline" disabled={busy} onClick={() => change(ticket.resolved ? "reopen" : "resolve")}>
+            {staff && <button className="outline" disabled={update.pending} onClick={() => change(ticket.resolved ? "reopen" : "resolve")}>
               {ticket.resolved ? <RotateCcw /> : <CircleCheck />}{ticket.resolved ? "Reopen" : "Resolve"}
             </button>}
           </div>
           <h1>{ticket.subject}</h1>
           {staff && <Menu.Root>
-            <Menu.Trigger className="assignee" disabled={busy}>
+            <Menu.Trigger className="assignee" disabled={update.pending}>
               <UserRound />{ticket.assignee ? "Assigned to " + ticket.assignee : "Unassigned"}<ChevronDown />
             </Menu.Trigger>
             <Menu.Portal>
@@ -224,11 +190,12 @@ function Conversation({ id, user, staff, back, refresh, revision }: {
           </Menu.Root>}
         </header>
         <div className="messages" ref={list} role="log" aria-label="Messages">
-          {(thread.more || history > 0) && <div className="line">
-            <button className="link" disabled={!thread.more} onClick={() => setHistory(history + 1)}>Earlier messages</button>
+          {loading && <p role="status">Loading messages…</p>}
+          {(more || history > 0) && <div className="line">
+            <button className="link" disabled={!more} onClick={() => setHistory(history + 1)}>Earlier messages</button>
             <button className="link" disabled={!history} onClick={() => setHistory(history - 1)}>Later messages</button>
           </div>}
-          {[...thread.rows].reverse().map(message => message.kind === "status" ?
+          {messages?.slice(0, pageSize).reverse().map(message => message.kind === "status" ?
             <p key={message.id} className="event"><CircleCheck />{message.author} {message.body}<Time seconds={message.sent} /></p> :
             <article key={message.id} className={message.kind}>
               {message.kind === "request" ? <Avatar name={message.author} /> : <span aria-hidden="true" className="staff-icon"><Logo /></span>}
@@ -244,7 +211,7 @@ function Conversation({ id, user, staff, back, refresh, revision }: {
             </article>
           )}
         </div>
-        <Composer ticket={ticket} staff={staff} saved={() => { setHistory(0); refresh(); }} />
+        <Composer ticket={ticket} staff={staff} saved={() => setHistory(0)} />
       </>}
     </section>
   );
@@ -255,14 +222,18 @@ function Desk({ user }: { user: Viewer }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
-  const [inbox, setInbox] = useState<Page<Ticket>>();
   const [active, setActive] = useState(0);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [revision, setRevision] = useState(0);
-  const [pending, setPending] = useState(true);
-  const [error, setError] = useState("");
-  const [seeding, setSeeding] = useState(false);
-  const refresh = () => setRevision(value => value + 1);
+  const where = filter === "resolved" ? { resolved: true }
+    : filter === "open" ? { resolved: false }
+    : filter === "mine" ? { assigneeId: user.id, resolved: false }
+    : filter === "unassigned" ? { assigneeId: 0, resolved: false } : {};
+  const { data: inbox, loading: pending, error } = useLive(client.tickets.list({
+    where, search: search.trim(), orderBy: { updated: "desc", id: "desc" },
+    limit: pageSize + 1, offset: page * pageSize,
+  }));
+  const more = inbox && inbox.length > pageSize;
+  const samples = useMutation(client.actions.loadExamples);
   function show(id: number) {
     if (id) setActive(id);
     setMobileOpen(id > 0);
@@ -284,31 +255,14 @@ function Desk({ user }: { user: Viewer }) {
     return () => window.removeEventListener("popstate", restore);
   }, []);
   useEffect(() => {
-    let current = true;
-    setPending(true);
-    setError("");
-    const timeout = setTimeout(() => {
-      query<Page<Ticket>>("supportInbox", { filter, search, page })
-        .then(result => {
-          if (!current) return;
-          setInbox(result);
-          // Choose a default only once. A newly arrived request must never replace a draft.
-          setActive(id => id || result.rows[0]?.id || 0);
-        })
-        .catch(reason => { if (current) setError(visibleError(reason)); })
-        .finally(() => { if (current) setPending(false); });
-    }, search ? 180 : 0);
-    return () => { current = false; clearTimeout(timeout); };
-  }, [revision, filter, search, page]);
+    // Select once. A new arrival cannot replace the active request or its draft.
+    if (!active && inbox?.length) setActive(inbox[0].id);
+  }, [inbox, active]);
   async function examples() {
-    setSeeding(true);
     try {
-      await mutate("loadExamples");
-      refresh();
-    } catch (reason) {
-      setError(visibleError(reason));
-    } finally {
-      setSeeding(false);
+      await samples.mutate();
+    } catch {
+      // The sample button stays available to retry the same idempotent mutation.
     }
   }
   function reset() {
@@ -321,7 +275,7 @@ function Desk({ user }: { user: Viewer }) {
       <header className="bar">
         <Logo />
         <span className="desk-title">{staff ? "Team inbox" : "My requests"}</span>
-        <NewRequest onSaved={(id) => { setSearch(""); setFilter("all"); setPage(0); open(id); refresh(); }} />
+        <NewRequest onSaved={(id) => { setSearch(""); setFilter("all"); setPage(0); open(id); }} />
         <span className="account" title={user.name} aria-label={user.name}><Avatar name={user.name} /></span>
       </header>
       <section className="inbox" aria-label="Inbox">
@@ -345,9 +299,10 @@ function Desk({ user }: { user: Viewer }) {
             <input type="search" value={search} maxLength={140} aria-label="Search requests" placeholder="Search requests" onChange={event => { reset(); setSearch(event.target.value); }} />
           </label>
         </div>
-        {error && <p role="alert">{error}</p>}
+        {error && <p role="alert">{error.message}</p>}
+        {samples.error && <p role="alert">{samples.error.message}</p>}
         <div className="requests" aria-busy={pending}>
-          {inbox?.rows.map(ticket =>
+          {inbox?.slice(0, pageSize).map(ticket =>
             <button key={ticket.id} className="request-row" aria-current={active === ticket.id} onClick={() => open(ticket.id)}>
               <Avatar name={ticket.customer} />
               <span>
@@ -358,21 +313,21 @@ function Desk({ user }: { user: Viewer }) {
               {ticket.resolved && <CircleCheck aria-label="Resolved" className="solved" />}
             </button>
           )}
-          {!pending && !error && !inbox?.rows.length && <div className="empty">
+          {!pending && !error && !inbox?.length && <div className="empty">
             <Inbox />
             <strong>{search || filter !== "all" || page ? "No matching requests" : "Your inbox is empty"}</strong>
             <p>{search || filter !== "all" || page ? "Try another search or filter." : "Create a request to start a conversation."}</p>
-            {staff && !search && !page && filter === "all" && <button disabled={seeding} className="outline" onClick={examples}>{seeding ? "Loading…" : "Load sample requests"}</button>}
+            {staff && !search && !page && filter === "all" && <button disabled={samples.pending} className="outline" onClick={examples}>{samples.pending ? "Loading…" : "Load sample requests"}</button>}
           </div>}
           {pending && !inbox && <p role="status">Loading requests…</p>}
         </div>
-        {(page > 0 || inbox?.more) && <div className="pages line">
+        {(page > 0 || more) && <div className="pages line">
           <button disabled={!page} className="icon" aria-label="Previous page" onClick={() => { reset(); setPage(page - 1); }}><ChevronLeft /></button>
           Page {page + 1}
-          <button disabled={!inbox?.more} className="icon" aria-label="Next page" onClick={() => { reset(); setPage(page + 1); }}><ChevronRight /></button>
+          <button disabled={!more} className="icon" aria-label="Next page" onClick={() => { reset(); setPage(page + 1); }}><ChevronRight /></button>
         </div>}
       </section>
-      {active ? <Conversation key={active} id={active} user={user} staff={staff} revision={revision} back={() => open(0)} refresh={refresh} /> :
+      {active ? <Conversation key={active} id={active} user={user} staff={staff} back={() => open(0)} /> :
         <section className="conversation blank"><Inbox /><h1>{staff ? "Team inbox" : "My requests"}</h1><p>Select a request to see the conversation.</p></section>}
     </main>
   );

@@ -1,8 +1,10 @@
 import { Download, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
-import { query } from "./client";
+import { client } from "./client";
 import { describe } from "./model";
-import type { Answer, Entry } from "./model";
+import type { Submission } from "../sp/_generated/client/types";
+
+type Answer = Submission["answers"][number];
 
 // A renamed or retyped question gets a separate column. Reordering it does not.
 function column(answer: Answer) {
@@ -14,7 +16,7 @@ function csvCell(value: string) {
   return '"' + safe.replaceAll('"', '""') + '"';
 }
 
-function download(id: number, rows: Entry[], questions: Map<string, Answer>) {
+function download(id: number, rows: Submission[], questions: Map<string, Answer>) {
   const lines = [
     ["Response", "Version", "Submitted (UTC)", ...Array.from(questions.values(), q => q.label)],
     ...rows.map(row => {
@@ -30,7 +32,7 @@ function download(id: number, rows: Entry[], questions: Map<string, Answer>) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
-function Breakdown({ question, rows }: { question: Answer; rows: Entry[] }) {
+function Breakdown({ question, rows }: { question: Answer; rows: Submission[] }) {
   const key = column(question);
   const answers = rows.flatMap(row => row.answers.filter(a => column(a) === key));
   const values = answers.map(a => a.value).filter(Boolean);
@@ -49,29 +51,28 @@ function Breakdown({ question, rows }: { question: Answer; rows: Entry[] }) {
   </section>;
 }
 
-export function Responses({ id, updateCount }: { id: number; updateCount: (count: number) => void }) {
-  const [rows, setRows] = useState<Entry[] | null>(null);
+export function Responses({ id, count }: { id: number; count: number | undefined }) {
+  const [rows, setRows] = useState<Submission[] | null>(null);
   const [error, setError] = useState("");
   const [refresh, setRefresh] = useState(0);
   useEffect(() => {
     let current = true;
     async function read() {
-      const entries: Entry[] = [];
+      const entries: Submission[] = [];
       while (current) {
-        const batch = await query<Entry[]>("formResponses", { id, offset: entries.length });
+        const batch = await client.submissions.list({
+          where: { formId: id }, orderBy: { id: "asc" }, limit: 50, offset: entries.length,
+        });
         entries.push(...batch);
         if (batch.length < 50) break;
       }
-      if (current) {
-        setRows(entries.reverse());
-        updateCount(entries.length);
-      }
+      if (current) setRows(entries.reverse());
     }
     setRows(null);
     setError("");
     read().catch(reason => { if (current) setError(describe(reason)); });
     return () => { current = false; };
-  }, [id, refresh, updateCount]);
+  }, [id, refresh, count]);
 
   const questions = new Map<string, Answer>();
   rows?.forEach(row => row.answers.forEach(answer => questions.set(column(answer), answer)));
@@ -80,7 +81,7 @@ export function Responses({ id, updateCount }: { id: number; updateCount: (count
     <header className="fold-row">
       <h2>Responses</h2>
       <button className="icon-btn" aria-label="Refresh responses" onClick={() => setRefresh(refresh + 1)}><RefreshCw /></button>
-      {rows && rows.length > 0 && <button className="secondary" onClick={() => download(id, rows, questions)}><Download />Export CSV</button>}
+      {rows && rows.length > 0 && !error && <button className="secondary" onClick={() => download(id, rows, questions)}><Download />Export CSV</button>}
     </header>
     {error ? <p role="alert">{error}</p> : !rows ? <p role="status">Loading responses…</p> :
       !rows.length ? <p>No responses yet. Publish and share the form to start collecting them.</p> :

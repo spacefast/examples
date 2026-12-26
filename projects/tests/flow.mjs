@@ -26,7 +26,7 @@ async function checkProject({ page, guest, member, shot }) {
   await page.getByText("4 of 10", { exact: true }).waitFor();
 
   // Check server restrictions independently of the signed-out screen.
-  const path = `/wp-json/spacepress/v1/actions/projectList?input=${encodeURIComponent('{"offset":0}')}`;
+  const path = "/wp-json/wp-abilities/v1/abilities/projects/projects-list/run";
   const denied = await guest.request.get(path);
   assert.ok([401, 403].includes(denied.status()), "Guests must not read projects");
   const attempts = await member.evaluate(async (path) => {
@@ -41,6 +41,20 @@ async function checkProject({ page, guest, member, shot }) {
     return [read.status, create.status];
   }, path);
   assert.deepEqual(attempts, [403, 403], "Subscribers must not read or modify the team plan");
+
+  // Even an editor must use actions for writes, including revision restores.
+  const rawWrites = await page.evaluate(async () => {
+    const data = document.getElementById("wp-script-module-data-@spacepress/client");
+    const { nonce } = JSON.parse(data.textContent);
+    const headers = { "X-WP-Nonce": nonce, "Content-Type": "application/json" };
+    const plan = new URLSearchParams(location.search).get("project");
+    const endpoint = "/wp-json/spacepress/v1/projects";
+    const post = await fetch(endpoint, { method: "POST", headers, body: JSON.stringify({ title: "Not allowed", summary: "" }) });
+    const patch = await fetch(endpoint + "/" + plan, { method: "PATCH", headers, body: JSON.stringify({ title: "Not allowed" }) });
+    const restore = await fetch(endpoint + "/" + plan + "/revisions/1/restore", { method: "POST", headers, body: "{}" });
+    return [post.status, patch.status, restore.status];
+  });
+  assert.deepEqual(rawWrites, [405, 405, 405], "Project writes must run through editor actions");
 
   await page.setViewportSize({ width: 1366, height: 920 });
   await shot(page, "desktop");
@@ -86,9 +100,23 @@ async function checkProject({ page, guest, member, shot }) {
   await field("Notes").fill("Bring spare batteries.");
   await click("Save changes");
   await click("Test directional mics");
+  // Simulate a lost response after WordPress commits a comment. A second
+  // submission of the same draft must return the original receipt.
   await field("Comment").fill("Battery packs are ready.");
+  let receipt;
+  await page.route("**/abilities/projects/post-comment/run", async (route) => {
+    const committed = await route.fetch();
+    assert.equal(committed.status(), 200);
+    receipt = await committed.json();
+    await route.abort("failed");
+  }, { times: 1 });
   await click("Post comment");
-  await dialog.getByText("Battery packs are ready.").waitFor();
+  await dialog.getByRole("alert").waitFor();
+  assert.equal(await field("Comment").inputValue(), "Battery packs are ready.");
+  const retry = page.waitForResponse("**/abilities/projects/post-comment/run");
+  await click("Post comment");
+  assert.deepEqual(await (await retry).json(), receipt);
+  await dialog.getByRole("article").getByText("Battery packs are ready.").waitFor();
   await click("Close");
   // Another tab has an older revision of the same task.
   const [second] = await Promise.all([
@@ -97,17 +125,25 @@ async function checkProject({ page, guest, member, shot }) {
   ]);
   await second.getByRole("button", { name: "Test directional mics", exact: true }).click();
   await second.getByLabel("Notes", { exact: true }).fill("An older draft.");
+  await click("Test directional mics");
+  await field("Comment").fill("Updated route attached.");
+  await click("Post comment");
+  await second.getByRole("dialog").getByText("Updated route attached.").waitFor({ timeout: 45_000 });
+  assert.equal(await second.getByLabel("Notes", { exact: true }).inputValue(), "An older draft.");
+  await click("Close");
   await click("Complete Test directional mics");
   await page.getByText("1 of 1", { exact: true }).waitFor();
 
   await second.getByRole("button", { name: "Save changes", exact: true }).click();
   await second.getByRole("alert").filter({ hasText: "This record has changed." }).waitFor();
+  await second.getByRole("button", { name: "Close", exact: true }).click();
+  await second.getByRole("button", { name: "Reopen Test directional mics" }).waitFor({ timeout: 45_000 });
   await second.close();
   await page.reload();
   await heading("Field recordings");
   await button("Reopen Test directional mics").waitFor();
   await click("Test directional mics");
-  await dialog.getByText("Battery packs are ready.").waitFor();
+  await dialog.getByRole("article").getByText("Battery packs are ready.").waitFor();
   assert.equal(await dialog.locator('select[name="stage"]').inputValue(), "done");
   assert.equal(await field("Owner").inputValue(), "River Hart");
   assert.equal(await field("Due date").inputValue(), "2038-02-17");

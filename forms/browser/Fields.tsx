@@ -4,7 +4,7 @@ import { AlignLeft, ArrowDown, ArrowUp, Check, ChevronRight, CircleDot, Mail, Pl
 import { useState } from "react";
 import type { FormEvent } from "react";
 
-import { mutate } from "./client";
+import { client, useMutation } from "./client";
 import { describe } from "./model";
 import type { Question, Sheet } from "./model";
 
@@ -130,25 +130,22 @@ export function Builder({ sheet, change }: { sheet: Sheet; change: (sheet: Sheet
 }
 
 export function Survey({ sheet, live }: { sheet: Sheet; live?: { formId: number; version: number } }) {
-  const [busy, setBusy] = useState(false);
+  const { mutate, pending } = useMutation(client.actions.submitForm);
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
   const [submissionId] = useState(() => crypto.randomUUID());
 
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!live || busy) return;
+    if (!live || pending) return;
     const data = new FormData(event.currentTarget);
     const values = sheet.questions.map(q => String(data.get(q.key) ?? ""));
-    setBusy(true);
     setError("");
     try {
-      await mutate("submitForm", { id: live.formId, version: live.version, values, submissionId });
+      await mutate({ id: live.formId, version: live.version, values, submissionId });
       setDone(true);
     } catch (reason) {
       setError(describe(reason));
-    } finally {
-      setBusy(false);
     }
   }
 
@@ -159,7 +156,7 @@ export function Survey({ sheet, live }: { sheet: Sheet; live?: { formId: number;
   return <article className="paper">
     <h1>{sheet.title || "Untitled form"}</h1>
     {sheet.description && <p className="intro">{sheet.description}</p>}
-    <form onSubmit={send}>
+    <form onSubmit={send} inert={pending}>
       {sheet.questions.map(q => {
         const caption = <>{q.label}{q.required && <em aria-hidden="true"> *</em>}</>;
         if (q.kind === "choice" || q.kind === "rating") {
@@ -182,7 +179,7 @@ export function Survey({ sheet, live }: { sheet: Sheet; live?: { formId: number;
         </label>;
       })}
       {error && <p role="alert">{error}</p>}
-      <button className="primary" type="submit" disabled={!live || busy}>{busy ? "Sending…" : "Submit response"}</button>
+      <button className="primary" type="submit" disabled={!live || pending}>{pending ? "Sending…" : "Submit response"}</button>
     </form>
   </article>;
 }

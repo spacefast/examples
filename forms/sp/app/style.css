@@ -4,7 +4,7 @@ body { margin: 0; }
   --line: #e5e3eb;
   --muted: #696777;
   --lilac: #efedff;
-  --violet: #5943ce;
+  --violet: var(--wp--preset--color--primary);
   color: var(--ink);
   background: white;
   font: 15px/1.5 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;

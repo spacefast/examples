@@ -20,6 +20,9 @@ importers:
       react-dom:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
+      spacepress:
+        specifier: 1.0.1
+        version: 1.0.1
     devDependencies:
       '@types/react':
         specifier: 19.3.4
@@ -77,6 +80,26 @@ packages:
   '@floating-ui/utils@0.2.13':
     resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
 
+  '@spacepress/cli-darwin-arm64@1.0.1':
+    resolution: {integrity: sha512-uZuYUCYqXnyxCeCZzBkPFxA6R69p0eI2BcjB3liUzxSm1qt+9xus8kdeHUAdNWb/9TkuXtP3+lXyW5mqziXVqA==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@spacepress/cli-darwin-x64@1.0.1':
+    resolution: {integrity: sha512-jq/g4x/JOuEaDWMFkko73O8LVl0qpDZkKg6a+tt/esVZgd+ho27NeEKkh6k/6XbKXLpYR/daFLfnwxBSDxcngw==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@spacepress/cli-linux-arm64@1.0.1':
+    resolution: {integrity: sha512-CfBY3wPj9uzKFnQVzuQYOURCvDvMku5ReBQ88oXglSI3A/FXg/14dT+JP5XWwHVflNINYOZQOESqYDBKyb+Y8Q==}
+    cpu: [arm64]
+    os: [linux]
+
+  '@spacepress/cli-linux-x64@1.0.1':
+    resolution: {integrity: sha512-dVSba0WXujaFaLdJ8mVFZBajgwSfFG5uW6E1K6HSJokAkBS/BYGLxu0BWQ+uJEjp+IBsURMcVhweMpy8eZPVlg==}
+    cpu: [x64]
+    os: [linux]
+
   '@types/react-dom@19.3.0':
     resolution: {integrity: sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q==}
     peerDependencies:
@@ -111,6 +134,11 @@ packages:
 
   scheduler@0.28.0:
     resolution: {integrity: sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw==}
+
+  spacepress@1.0.1:
+    resolution: {integrity: sha512-lKnnkhIl7Zg+UQnB/h2ZXgtVtl2GlhihTf/xra0yopGMK4FqEyLc232Ex6LpxUtkh7Lw8uLR4ebKDQ3RNsm8JA==}
+    engines: {node: '>=22'}
+    hasBin: true
 
   typescript@5.9.3:
     resolution: {integrity: sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==}
@@ -166,6 +194,18 @@ snapshots:
 
   '@floating-ui/utils@0.2.13': {}
 
+  '@spacepress/cli-darwin-arm64@1.0.1':
+    optional: true
+
+  '@spacepress/cli-darwin-x64@1.0.1':
+    optional: true
+
+  '@spacepress/cli-linux-arm64@1.0.1':
+    optional: true
+
+  '@spacepress/cli-linux-x64@1.0.1':
+    optional: true
+
   '@types/react-dom@19.3.0(@types/react@19.3.4)':
     dependencies:
       '@types/react': 19.3.4
@@ -192,6 +232,13 @@ snapshots:
   reselect@5.4.0: {}
 
   scheduler@0.28.0: {}
+
+  spacepress@1.0.1:
+    optionalDependencies:
+      '@spacepress/cli-darwin-arm64': 1.0.1
+      '@spacepress/cli-darwin-x64': 1.0.1
+      '@spacepress/cli-linux-arm64': 1.0.1
+      '@spacepress/cli-linux-x64': 1.0.1
 
   typescript@5.9.3: {}
 

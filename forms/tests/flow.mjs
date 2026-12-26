@@ -7,7 +7,8 @@ export async function flow({ page, guest, member, shot }) {
   const action = (name, args) => "/wp-json/spacepress/v1/actions/" + name + "?" + new URLSearchParams({ input: JSON.stringify(args) });
   await guest.getByRole("link", { name: "Sign in", exact: true }).waitFor();
   await member.getByText("Ask a Space editor", { exact: false }).waitFor();
-  const sample = page.waitForRequest("**/actions/saveForm");
+  const ability = name => "/wp-json/wp-abilities/v1/abilities/forms/" + name + "/run";
+  const sample = page.waitForRequest("**" + ability("save-form"));
   await button("Use sample form").click();
   await page.getByText("Draft saved").waitFor();
   const id = Number(new URL(page.url()).searchParams.get("edit"));
@@ -26,12 +27,16 @@ export async function flow({ page, guest, member, shot }) {
   }, { path: action("readForm", { id }), id });
   assert.deepEqual(permissions, [403, 403]);
 
-  // A second form made from the same sample uses identical question keys.
   const source = await sample;
-  const second = await page.request.post(source.url(), {
-    headers: { "X-WP-Nonce": await source.headerValue("X-WP-Nonce") },
-    data: { ...source.postDataJSON(), title: "Winter workshop" },
-  });
+  const draft = source.postDataJSON().input;
+  const headers = { "X-WP-Nonce": await source.headerValue("X-WP-Nonce") };
+  const save = input => page.request.post(source.url(), { headers, data: { input } });
+  const invalidKind = await save({ ...draft, questions: [{ ...draft.questions[0], kind: "unsupported" }] });
+  assert.ok([400, 422].includes(invalidKind.status()), "Save only supported question types.");
+  const invalidIntent = await save({ ...draft, intent: "unsupported" });
+  assert.ok([400, 422].includes(invalidIntent.status()), "Reject unknown publication actions.");
+  // A second form made from the same sample uses identical question keys.
+  const second = await save({ ...draft, title: "Winter workshop" });
   assert.equal(second.status(), 200);
   await page.reload();
   await page.getByRole("textbox", { name: "Full name" }).fill("Preview only");
@@ -62,6 +67,17 @@ export async function flow({ page, guest, member, shot }) {
   assert.equal(fields[4], "Company or studio");
   await button("Publish").click();
   await page.getByText("Published", { exact: true }).waitFor();
+  await page.getByRole("tab", { name: "Responses 0" }).waitFor();
+  const live = await page.request.get(action("readForm", { id }), { headers });
+  const { edition } = (await live.json()).data;
+  // Guests may submit only through the validated action. A direct insert must fail.
+  const row = { formId: id, editionId: edition.id, version: edition.version, answers: [] };
+  const raw = await guest.request.post("/wp-json/spacepress/v1/submissions", { data: row });
+  const direct = await guest.request.post(ability("submissions-create"), { data: { input: row } });
+  for (const response of [raw, direct]) {
+    assert.ok([401, 403, 404, 405].includes(response.status()),
+      `Guests must use submitForm. Received ${response.status()} on ${response.url()}`);
+  }
   await page.setViewportSize({ width: 1366, height: 920 });
   await page.mouse.move(0, 0);
   await shot(page, "desktop");
@@ -83,17 +99,20 @@ export async function flow({ page, guest, member, shot }) {
   await guest.getByLabel("Morning, 10 am").check();
   await guest.getByLabel("4", { exact: true }).check();
   await guest.getByLabel("Company or studio").fill("=SUM(1,2)");
-  const sent = guest.waitForRequest("**/actions/submitForm");
+  await page.getByRole("tab", { name: "Responses 0" }).click();
+  await page.getByText(/No responses yet/).waitFor();
+  const sent = guest.waitForRequest("**" + ability("submit-form"));
   await guest.getByRole("button", { name: "Submit response" }).click();
-  const payload = (await sent).postDataJSON();
+  const payload = (await sent).postDataJSON().input;
   await guest.getByText("Response received").waitFor();
   const post = data => guest.request.post("/wp-json/spacepress/v1/actions/submitForm", { data });
   assert.equal((await post(payload)).status(), 200);
   const invalid = await post({ ...payload, submissionId: randomUUID(), values: payload.values.map((v, i) => i === 2 ? "Sold out" : v) });
   assert.equal(invalid.status(), 422);
-  const denied = await guest.request.get(action("formResponses", { id, offset: 0 }));
+  const denied = await guest.request.get(ability("submissions-list"));
   assert.ok([401, 403].includes(denied.status()));
-  await page.getByRole("tab", { name: /Responses/ }).click();
+  // A separate visitor updates the open editor through the live count subscription.
+  await page.getByRole("tab", { name: "Responses 1" }).waitFor({ timeout: 45_000 });
   await page.getByText("Avery Rivers").waitFor();
   await page.getByText("4.0 out of 5", { exact: false }).waitFor();
   assert.equal(await page.locator("details").count(), 1);
@@ -115,4 +134,9 @@ export async function flow({ page, guest, member, shot }) {
   await page.reload();
   await page.getByRole("tab", { name: /Responses 1/ }).click();
   await page.getByText("Avery Rivers").waitFor();
+  await button("Members only draft").click();
+  await page.getByRole("menuitem", { name: "Winter workshop" }).click();
+  await page.getByRole("tab", { name: "Responses 0" }).click();
+  await page.getByText(/No responses yet/).waitFor();
+  assert.equal(await page.locator("details").count(), 0);
 }

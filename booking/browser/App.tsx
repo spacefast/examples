@@ -1,20 +1,11 @@
 import { Dialog } from "@base-ui/react/dialog";
-import { Aperture, ArrowRight, CalendarDays, ChevronLeft, ChevronRight, Clock3, Plus, RefreshCw, X } from "lucide-react";
+import { Aperture, ArrowRight, CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, Clock3, Plus, RefreshCw, X } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
-import { mutate, query, type AppProps } from "./client";
+import { client, useLive, useMutation, type AppProps } from "./client";
+import type { CalendarOutput, MySessionsOutput, SampleWeekOutput, SetHoursOutput } from "../sp/_generated/client/types";
 
-type Slot = {
-  hour: number;
-  revision: number;
-  state: "open" | "booked" | "closed";
-  client: string;
-  session: string;
-  email: string;
-  notes: string;
-};
-type Calendar = { slots: Slot[]; empty: boolean };
+type Slot = CalendarOutput["slots"][number];
 type Panel = { type: "hours"; hour: number } | { type: "appointment"; slot: Slot } | { type: "mine" };
-type Sessions = { rows: Pick<Slot, "hour" | "session">[]; more: boolean };
 
 const services = ["Portrait", "Family", "Headshots", "Product"];
 const hours = [9, 10, 11, 12, 13, 14, 15, 16];
@@ -68,7 +59,7 @@ function HoursForm({ initial, save, busy }: {
 }
 
 function MySessions({ visit }: { visit: (start: number) => void }) {
-  const [{ rows, more }, setSessions] = useState<Sessions>({ rows: [], more: false });
+  const [{ rows, more }, setSessions] = useState<MySessionsOutput>({ rows: [], more: false });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -76,7 +67,7 @@ function MySessions({ visit }: { visit: (start: number) => void }) {
     setLoading(true);
     setError("");
     try {
-      const page = await query<Sessions>("mySessions", { after });
+      const page = await client.actions.mySessions({ after });
       setSessions((previous) => after ? { rows: [...previous.rows, ...page.rows], more: page.more } : page);
     } catch (failure) {
       setError(message(failure));
@@ -88,9 +79,14 @@ function MySessions({ visit }: { visit: (start: number) => void }) {
   useEffect(() => { void load(0); }, []);
 
   return <div className="mine">
-    {rows.map(({ hour, session }) => <button key={hour} onClick={() => visit(dayStart(hour))}>
-      <span><strong>{session}</strong>{when(hour)}</span><ArrowRight size={17} />
-    </button>)}
+    {rows.map(({ hour, session }) => <div className="reservation" key={hour}>
+      <button onClick={() => visit(dayStart(hour))}>
+        <span><strong>{session}</strong>{when(hour)}</span><ArrowRight size={17} />
+      </button>
+      <a href={`/calendar/${hour}/`} download aria-label={`Add ${session} to calendar, ${when(hour)} UTC`}>
+        <CalendarPlus size={17} /> <span>Add to calendar</span>
+      </a>
+    </div>)}
     {loading && <p role="status">Loading your bookings…</p>}
     {error && <p role="alert">{error}</p>}
     {!loading && !error && !rows.length && "You have no upcoming sessions."}
@@ -105,11 +101,18 @@ export function App({ user, loginUrl }: AppProps) {
   const [first, setFirst] = useState<number | null>(null);
   const [day, setDay] = useState(0);
   const [version, setVersion] = useState(0);
-  const [calendar, setCalendar] = useState<Calendar | null>(null);
+  const [calendar, setCalendar] = useState<CalendarOutput | null>(null);
   const [panel, setPanel] = useState<Panel | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [busy, setBusy] = useState(false);
+  const sample = useMutation(client.actions.sampleWeek);
+  const hoursChange = useMutation(client.actions.setHours);
+  const booking = useMutation(client.actions.reserve);
+  const cancellation = useMutation(client.actions.cancelSession);
+  const busy = sample.pending || hoursChange.pending || booking.pending || cancellation.pending;
+
+  // Each transition appends a row. Staff can watch the count without subscribing to private slots.
+  const changes = useLive(staff ? client.scheduleHistory.count() : null);
 
   useEffect(() => {
     const value = new URLSearchParams(location.search).get("from") ?? "";
@@ -118,18 +121,18 @@ export function App({ user, loginUrl }: AppProps) {
   }, []);
 
   useEffect(() => {
-    if (first === null) return;
+    if (first === null || changes.loading) return;
     let active = true;
     const url = new URL(location.href);
     url.searchParams.set("from", dateKey(first));
     history.replaceState(history.state, "", url);
-    query<Calendar>("calendar", { first }).then((result) => {
+    client.actions.calendar({ first }).then((result) => {
       if (active) setCalendar(result);
     }).catch((failure) => {
       if (active) setError(message(failure));
     });
     return () => { active = false; };
-  }, [first, version]);
+  }, [first, version, changes.loading, changes.data]);
 
   function open(next: Panel | null) {
     if (busy) return;
@@ -153,20 +156,21 @@ export function App({ user, loginUrl }: AppProps) {
   const rows = new Map(calendar?.slots.map((slot) => [slot.hour, slot]));
   const appointment = panel?.type === "appointment" ? panel.slot : null;
 
-  async function save(action: string, input: object, status: string) {
+  async function save(change: () => Promise<SetHoursOutput | SampleWeekOutput>, status: string) {
     if (busy) return;
-    setBusy(true);
     setError("");
     try {
-      const result = await mutate<{ first?: number; hour?: number }>(action, input);
-      const at = result.hour ?? start;
-      const next = result.first ?? (at < start || at >= start + 168 ? dayStart(at) : start);
-      visit(next, status);
-      if (result.hour !== undefined) setDay(Math.floor((at - next) / 24));
+      const result = await change();
+      if ("first" in result) {
+        visit(result.first, status);
+      } else {
+        const { hour } = result;
+        const next = hour < start || hour >= start + 168 ? dayStart(hour) : start;
+        visit(next, status);
+        setDay(Math.floor((hour - next) / 24));
+      }
     } catch (failure) {
       setError(message(failure));
-    } finally {
-      setBusy(false);
     }
   }
 
@@ -218,11 +222,12 @@ export function App({ user, loginUrl }: AppProps) {
         </button>}
       </div>
       {!staff && <p className="booking-copy">Book an hour at Stillroom. Choose an available time for a portrait, headshots, a family shoot or product photography.</p>}
+      {changes.error && <p role="status">Live updates paused. Reload the calendar to check for changes.</p>}
       {!panel && error && <p role="alert">{error}</p>}
       {!panel && notice && <p role="status" className="notice">{notice}<button aria-label="Dismiss" onClick={() => setNotice("")}><X size={15} /></button></p>}
       {calendar?.empty && <div className="welcome">
         <p><strong>Set your first hours</strong>Open a time on the calendar or try a sample week starting tomorrow.</p>
-        <button className="action" disabled={busy} onClick={() => save("sampleWeek", {}, "Sample week added.")}>Load sample week</button>
+        <button className="action" disabled={busy} onClick={() => save(() => sample.mutate(), "Sample week added.")}>Load sample week</button>
       </div>}
       {!calendar ? (!error && <p role="status">Loading the schedule…</p>) : <>
         <div className="week">
@@ -253,14 +258,17 @@ export function App({ user, loginUrl }: AppProps) {
           <Dialog.Description>{appointment ? when(appointment.hour) + " UTC" : "Reykjavík studio · UTC"}</Dialog.Description>
           {panel?.type === "mine" && <MySessions visit={visit} />}
           {panel?.type === "hours" && <HoursForm initial={panel.hour} busy={busy} save={(hour, length) =>
-            save("setHours", { hour, length, open: true }, "Hours added.")} />}
+            save(() => hoursChange.mutate({ hour, length, open: true }), "Hours added.")} />}
           {appointment && appointment.state === "open" && (!user
             ? <a className="primary" href={loginUrl}>Sign in to book</a>
             : <form onSubmit={(event) => {
               event.preventDefault();
-              const data = Object.fromEntries(new FormData(event.currentTarget));
-              save("reserve", { ...data, hour: appointment.hour, revision: appointment.revision },
-                `Booked for ${when(appointment.hour)} UTC.`);
+              const data = new FormData(event.currentTarget);
+              save(() => booking.mutate({
+                hour: appointment.hour, revision: appointment.revision,
+                client: String(data.get("client")), email: String(data.get("email")),
+                session: String(data.get("session")), notes: String(data.get("notes")),
+              }), `Booked for ${when(appointment.hour)} UTC.`);
             }}>
               <label>Session<select name="session">{services.map((service) => <option key={service}>{service}</option>)}</select></label>
               <label>Client name<input autoComplete="name" name="client" maxLength={100} defaultValue={staff ? "" : user.name} required /></label>
@@ -268,7 +276,7 @@ export function App({ user, loginUrl }: AppProps) {
               <label>Session notes (optional)<textarea name="notes" maxLength={500} rows={2} /></label>
               <button className="primary" disabled={busy}>Confirm booking</button>
               {staff && <button type="button" className="action" disabled={busy}
-                onClick={() => save("setHours", { hour: appointment.hour, length: 1, open: false }, "Hour closed.")}>
+                onClick={() => save(() => hoursChange.mutate({ hour: appointment.hour, length: 1, open: false }), "Hour closed.")}>
                 Close this hour
               </button>}
             </form>)}
@@ -279,7 +287,7 @@ export function App({ user, loginUrl }: AppProps) {
             {appointment.hour * hourMs > Date.now() && <>
               <p>Cancelling makes this hour available again.</p>
               <button className="danger" disabled={busy}
-                onClick={() => save("cancelSession", { hour: appointment.hour, revision: appointment.revision }, "Booking cancelled.")}>
+                onClick={() => save(() => cancellation.mutate({ hour: appointment.hour, revision: appointment.revision }), "Booking cancelled.")}>
                 Cancel booking
               </button>
             </>}

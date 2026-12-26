@@ -8,7 +8,8 @@ Hosted shops are in private beta.
 ## Start from a folder
 
 Try a [notes app](./starters/app/), [shared board](./starters/kanban/),
-[browser game](./starters/game/), [Next.js app](./starters/next/),
+[browser game](./starters/game/), [React dashboard](./starters/react/),
+[Next.js app](./starters/next/),
 [Astro app](./starters/astro/) or [local shop](./starters/shop/). Each folder has its own `spacefast.config.ts`.
 
 ```sh
@@ -23,6 +24,7 @@ sf dev
 Open the board in a second browser. Sign in as an editor in the first,
 add a card and move it. Both browsers should show the same column.
 For Next.js, Astro and the game, run `npm install` in the starter directory before `sf dev`.
+For the React dashboard, follow [the Vite and Bun setup](./starters/react/README.md).
 
 Use `sf add form`, `sf add auth`, `sf add shop` or `sf add ai-route` inside
 an existing project. Run the command with `--dry-run` to see which files it

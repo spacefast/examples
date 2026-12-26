@@ -116,6 +116,34 @@ jobs:
         working-directory: astro-with-wordpress
         run: node --test test/posts.test.mjs
 
+  react-starter:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: starters/react
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+      - run: |
+          npm install -g pnpm@10.34.10 spacefast@0.19.0
+          pnpm install --ignore-scripts --lockfile=false
+          pnpm exec playwright install --with-deps chromium
+      - run: pnpm test
+      - name: Test the Spacefast archive and the reference Vite build
+        run: |
+          sf check
+          sf build --skip-install --output "$RUNNER_TEMP/relay.tgz" --no-stream
+          mkdir "$RUNNER_TEMP/relay"
+          tar xzf "$RUNNER_TEMP/relay.tgz" -C "$RUNNER_TEMP/relay"
+          node tests/browser.mjs "$RUNNER_TEMP/relay"
+          pnpm run build:vite
+          node tests/browser.mjs
+
   interfaces:
     runs-on: ubuntu-latest
     steps:

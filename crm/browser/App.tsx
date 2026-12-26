@@ -64,7 +64,7 @@ type Event = {
 type Data = { contacts: Contact[]; deals: Deal[]; activity: Event[] };
 type Panel =
   | { type: "deal"; deal?: Deal; contactId?: number; stage?: Stage }
-  | { type: "contact"; id?: number; startDeal?: boolean };
+  | { type: "contact"; person?: Contact; startDeal?: boolean };
 const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0 });
 const fractional = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 const money = (cents: number) => (cents % 100 ? fractional : dollars).format(cents / 100);
@@ -184,7 +184,7 @@ function Workspace({ name }: { name: string }) {
       setBusy(false);
     }
   }
-  if (loadError)
+  if (!data && loadError)
     return (
       <div className="crm crm-gate">
         <div>
@@ -216,9 +216,26 @@ function Workspace({ name }: { name: string }) {
   const events = activity.filter((entry) =>
     matches(people.get(entry.contactId), entry.message, entry.author, opportunities.get(entry.dealId ?? 0)?.title),
   );
-  // Keep the revision from when editing started, even if a note refreshes the timeline.
+  // Keep the revision from when editing started, even if a retry refreshes the pipeline.
   const currentDeal = panel?.type === "deal" ? panel.deal : undefined;
-  const currentPerson = panel?.type === "contact" ? people.get(panel.id ?? 0) : undefined;
+  const currentPerson = panel?.type === "contact" ? panel.person : undefined;
+  const refreshError = loadError && (
+    <p role="alert">
+      <span>Couldn’t refresh your pipeline. {loadError}</span>
+      <button
+        type="button"
+        className="crm-text"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          await refresh();
+          setBusy(false);
+        }}
+      >
+        Try again
+      </button>
+    </p>
+  );
 
   function newDeal(stage: Stage = "Qualified") {
     show(contacts.length ? { type: "deal", stage } : { type: "contact", startDeal: true });
@@ -227,7 +244,7 @@ function Workspace({ name }: { name: string }) {
     show({ type: "deal", deal });
   }
   function editContact(id: number) {
-    show({ type: "contact", id });
+    show({ type: "contact", person: people.get(id) });
   }
   function savePerson(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -396,6 +413,7 @@ function Workspace({ name }: { name: string }) {
           )}
         </section>
         {error && !panel && <p role="alert">{error}</p>}
+        {!panel && refreshError}
         {!contacts.length ? (
           <section className="crm-empty">
             <Users size={32} />
@@ -573,7 +591,7 @@ function Workspace({ name }: { name: string }) {
               </Dialog.Close>
             </div>
             {panel?.type === "contact" && (
-              <>
+              <fieldset disabled={busy}>
                 <form key={currentPerson?.id ?? "new-contact"} onSubmit={savePerson}>
                   <label>
                     Full name
@@ -593,7 +611,7 @@ function Workspace({ name }: { name: string }) {
                       defaultValue={currentPerson?.email}
                     />
                   </label>
-                  <button type="submit" className="crm-primary" disabled={busy}>
+                  <button type="submit" className="crm-primary">
                     {panel.startDeal ? "Continue to deal" : "Save contact"}
                   </button>
                 </form>
@@ -620,10 +638,10 @@ function Workspace({ name }: { name: string }) {
                       ))}
                   </>
                 )}
-              </>
+              </fieldset>
             )}
             {panel?.type === "deal" && (
-              <>
+              <fieldset disabled={busy}>
                 <form key={currentDeal?.id ?? "new-deal"} onSubmit={saveOpportunity}>
                   <label>
                     Deal name
@@ -675,7 +693,7 @@ function Workspace({ name }: { name: string }) {
                     Next step (optional)
                     <input name="nextStep" maxLength={160} defaultValue={currentDeal?.nextStep} />
                   </label>
-                  <button type="submit" className="crm-primary" disabled={busy}>
+                  <button type="submit" className="crm-primary">
                     {currentDeal ? "Save changes" : "Create deal"}
                   </button>
                 </form>
@@ -691,7 +709,7 @@ function Workspace({ name }: { name: string }) {
                         required
                         maxLength={2000}
                       />
-                      <button type="submit" disabled={busy} className="crm-secondary">
+                      <button type="submit" className="crm-secondary">
                         Add note
                       </button>
                     </form>
@@ -701,9 +719,10 @@ function Workspace({ name }: { name: string }) {
                     )}
                   </>
                 )}
-              </>
+              </fieldset>
             )}
             {error && <p role="alert">{error}</p>}
+            {refreshError}
           </Dialog.Popup>
         </Dialog.Portal>
       </Dialog.Root>

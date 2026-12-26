@@ -7,6 +7,7 @@ export async function flow({ page, guest, member, shot }) {
   const action = (name, args) => "/wp-json/spacepress/v1/actions/" + name + "?" + new URLSearchParams({ input: JSON.stringify(args) });
   await guest.getByRole("link", { name: "Sign in", exact: true }).waitFor();
   await member.getByText("Ask a Space editor", { exact: false }).waitFor();
+  const sample = page.waitForRequest("**/actions/saveForm");
   await button("Use sample form").click();
   await page.getByText("Draft saved").waitFor();
   const id = Number(new URL(page.url()).searchParams.get("edit"));
@@ -25,6 +26,17 @@ export async function flow({ page, guest, member, shot }) {
   }, { path: action("readForm", { id }), id });
   assert.deepEqual(permissions, [403, 403]);
 
+  // A second form made from the same sample uses identical question keys.
+  const source = await sample;
+  const second = await page.request.post(source.url(), {
+    headers: { "X-WP-Nonce": await source.headerValue("X-WP-Nonce") },
+    data: { ...source.postDataJSON(), title: "Winter workshop" },
+  });
+  assert.equal(second.status(), 200);
+  await page.reload();
+  await page.getByRole("textbox", { name: "Full name" }).fill("Preview only");
+  await page.getByLabel("Morning, 10 am").check();
+
   await button("Add question").click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Question", { exact: true }).fill("Studio name");
@@ -35,6 +47,15 @@ export async function flow({ page, guest, member, shot }) {
   await dialog.getByRole("button", { name: "Apply changes" }).click();
   await button("Save draft").click();
   await page.getByText("Draft saved").waitFor();
+  assert.equal(await page.getByRole("textbox", { name: "Full name" }).inputValue(), "Preview only");
+  await button("Print studio open day").click();
+  await page.getByRole("menuitem", { name: "Winter workshop" }).click();
+  await page.getByRole("heading", { name: "Winter workshop" }).waitFor();
+  assert.equal(await page.getByRole("textbox", { name: "Full name" }).inputValue(), "");
+  assert.equal(await page.getByLabel("Morning, 10 am").isChecked(), false);
+  await button("Winter workshop").click();
+  await page.getByRole("menuitem", { name: "Print studio open day" }).click();
+  await button("Edit Company or studio").waitFor();
   await page.reload();
   await button("Edit Company or studio").waitFor();
   const fields = await page.locator(".questions strong").allTextContents();

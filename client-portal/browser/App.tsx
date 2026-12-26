@@ -22,8 +22,9 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { mutate, query, uploadFile, type AppProps } from "./client";
+import { mutate, query, type AppProps } from "./client";
 import { makeProof } from "./example";
+import { beginTransfer, receiveFile, readReceipt, saveReceipt, type Transfer } from "./transfer";
 
 type Room = { id: number; title: string; client: string; account: number; archived: boolean };
 type Directory = { projects: Room[]; people: { account: number; label: string }[] };
@@ -45,7 +46,8 @@ type Detail = {
   messages: Entry[];
 };
 type Selection = { project?: number; proof?: number };
-type Workspace = Directory & { room?: Room; list: Proof[]; selected?: Proof; detail?: Detail };
+type Pending = { fileId: number; title: string };
+type Workspace = Directory & { pending: Pending[]; room?: Room; list: Proof[]; selected?: Proof; detail?: Detail };
 type Panel = "project" | "upload" | "approved" | "changes" | "archive" | "preview";
 
 const labels = { approved: "Approved", changes: "Changes requested", pending: "Awaiting review" };
@@ -89,7 +91,7 @@ function locationIds(): Selection {
   return { project: Number(params.get("project")), proof: Number(params.get("proof")) };
 }
 
-async function loadWorkspace({ project, proof }: Selection): Promise<Workspace> {
+async function loadWorkspace({ project, proof }: Selection, editorId?: number): Promise<Workspace> {
   const directory = await query<Directory>("directory");
   const room =
     directory.projects.find((item) => item.id === project) ??
@@ -98,7 +100,10 @@ async function loadWorkspace({ project, proof }: Selection): Promise<Workspace> 
   const list = room ? await query<Proof[]>("readProject", { roomId: room.id }) : [];
   const selected = list.find((item) => item.id === proof) ?? list[0];
   const detail = selected ? await query<Detail>("readProof", { deliveryId: selected.id }) : undefined;
-  return { ...directory, room, list, selected, detail };
+  const pending = room && editorId ? await query<Pending[]>("pendingProofs", {
+    roomId: room.id, receipt: readReceipt(editorId, room.id),
+  }) : [];
+  return { ...directory, room, list, selected, detail, pending };
 }
 
 export function App({ user, loginUrl }: AppProps) {
@@ -108,9 +113,11 @@ export function App({ user, loginUrl }: AppProps) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [resume, setResume] = useState<Pending>();
+  const transfer = useRef<Transfer | null>(null);
   const draft = useRef<{ key: string; id: string } | null>(null);
   const request = useRef(0);
-  const { projects = [], people = [], room, list = [], selected, detail } = workspace ?? {};
+  const { projects = [], people = [], room, list = [], selected, detail, pending = [] } = workspace ?? {};
 
   const thread = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -122,7 +129,7 @@ export function App({ user, loginUrl }: AppProps) {
     setError("");
     setBusy(true);
     try {
-      const next = await loadWorkspace(ids);
+      const next = await loadWorkspace(ids, staff ? user?.id : undefined);
       if (current !== request.current) return;
       setWorkspace(next);
       if (next.selected?.id !== selected?.id) setMessage("");
@@ -161,6 +168,8 @@ export function App({ user, loginUrl }: AppProps) {
   function open(next: Panel | null) {
     setError("");
     setPanel(next);
+    transfer.current = null;
+    setResume(undefined);
   }
 
   async function save(change: () => Promise<Selection | void>) {
@@ -178,8 +187,10 @@ export function App({ user, loginUrl }: AppProps) {
   }
 
   async function createExample() {
-    const add = async (variant: "cover" | "mark" | "label") =>
-      (await uploadFile("proofs", await makeProof(variant))).id;
+    const add = async (variant: "cover" | "mark" | "label") => {
+      const file = await makeProof(variant);
+      return receiveFile(await beginTransfer(file));
+    };
     const cover = await add("cover");
     const mark = await add("mark");
     const label = await add("label");
@@ -215,16 +226,30 @@ export function App({ user, loginUrl }: AppProps) {
         await mutate("setArchive", { roomId: room.id, archived: !room.archived });
         return;
       }
-      if (panel === "upload") {
-        const file = fields.get("file");
-        if (!(file instanceof File) || !file.size || file.size > 8388608)
-          throw new Error("Choose a non-empty file up to 8 MB.");
-        const upload = await uploadFile("proofs", file);
-        const result = await mutate<{ id: number }>("publishProof", {
-          roomId: room.id,
-          title: fields.get("title"),
-          fileId: upload.id,
-        });
+      if (panel === "upload" && user && workspace) {
+        let upload = resume;
+        if (!upload) {
+          const file = fields.get("file");
+          const title = String(fields.get("title")).trim();
+          if (!title) throw new Error("Enter a file title.");
+          if (!(file instanceof File) || !file.size || file.size > 8388608)
+            throw new Error("Choose a non-empty file up to 8 MB.");
+          if (transfer.current?.file !== file) transfer.current = await beginTransfer(file);
+          const fileId = await receiveFile(transfer.current);
+          transfer.current = null;
+          upload = { title, fileId };
+          setResume(upload);
+          setWorkspace({ ...workspace, pending: [upload, ...pending] });
+          saveReceipt(user.id, room.id, fileId);
+        }
+        const { fileId, title } = upload;
+        try {
+          await mutate("prepareProof", { roomId: room.id, title, fileId });
+        } catch (reason) {
+          throw new Error(`${errorMessage(reason)} Keep this tab open and retry with the uploaded file.`);
+        }
+        if (readReceipt(user.id, room.id) === fileId) saveReceipt(user.id, room.id, 0);
+        const result = await mutate<{ id: number }>("publishProof", { roomId: room.id, fileId });
         return { project: room.id, proof: result.id };
       }
       if (selected) {
@@ -233,7 +258,7 @@ export function App({ user, loginUrl }: AppProps) {
         if (draft.current?.key !== key) draft.current = { key, id: crypto.randomUUID() };
         await mutate("postFeedback", { ...input, requestId: draft.current.id });
         draft.current = null;
-        if (!panel) setMessage("");
+        if (!panel) setMessage((text) => text === input.message ? "" : text);
       }
     });
   }
@@ -411,6 +436,17 @@ export function App({ user, loginUrl }: AppProps) {
                 </div>
               )}
             </div>
+            {pending.map((upload) => (
+              <div className="pending-upload" key={upload.fileId}>
+                <span>Private upload · {upload.title}</span>
+                {room.archived ? <span>Restore to share</span> : (
+                  <button className="button" disabled={busy} onClick={() => {
+                    open("upload");
+                    setResume(upload);
+                  }}>Resume sharing</button>
+                )}
+              </div>
+            ))}
             {!selected || !detail ? (
               <section className="entry">
                 <FileImage />
@@ -619,18 +655,22 @@ export function App({ user, loginUrl }: AppProps) {
                   ) : (
                     <p>Ask a client to sign in and request access, then refresh your workspace.</p>
                   ))}
-                {panel === "upload" && (
+                {panel === "upload" && resume && (
+                  <p>Share “{resume.title}” with {room?.client} in {room?.title}? This will reuse the uploaded file.</p>
+                )}
+                {panel === "upload" && !resume && (
                   <>
                     <p>Share a new file with {room?.client}. Each proof has its own discussion and review.</p>
                     <label>
                       File title
-                      <input name="title" required maxLength={90} />
+                      <input name="title" required disabled={busy} maxLength={90} />
                     </label>
                     <label>
                       PDF, JPEG, PNG or WebP up to 8 MB
                       <input
                         name="file"
                         type="file"
+                        disabled={busy}
                         required
                         accept="application/pdf,image/jpeg,image/png,image/webp"
                       />

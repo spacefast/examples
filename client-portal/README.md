@@ -23,13 +23,21 @@ Open the local app as a WordPress administrator or editor. **Create sample proje
 3. Share the project page URL, which contains only project and proof IDs. No email is sent. The client can leave messages, approve the file or explain a change request. Use the refresh button to check for replies.
 4. Share a new proof for a revision. Each file accepts one client decision. Archive a finished project to prevent further client access and comments. Restoring it gives the same client access again.
 
+## Resume an interrupted share
+
+If the transfer is unconfirmed, keep the same file selected and retry in the open dialog within five minutes. SpacePress accepts the same signed upload again and returns its original receipt. Closing the dialog or waiting past expiry loses that retry link. A transfer with no confirmed receipt can then leave a private file that the app cannot recover.
+
+Once the browser receives the file ID, Proofroom records a private draft for the uploader in the original project. If that first save fails, retry in the same tab. Where session storage is available, the tab remembers the latest unconfirmed numeric file ID for that account and project across reloads. A recovered file uses its filename as the title when the original title was never saved.
+
+If sharing fails after the draft is saved, reopen the project as the uploader and choose **Resume sharing**. Restore an archived project first. Check the client, project and file title before confirming. Retrying uses the existing file. If sharing already succeeded, the server returns the original delivery. A client cannot see a pending draft.
+
 ## Permissions and limits
 
 Each Space is one studio. All editors and administrators can manage all projects. The client of a project is a single account and cannot be changed after creation. Starting a new project for a different client keeps previous conversations private.
 
 SpacePress tables deny direct reads and writes. The actions in [sp/data.ts](sp/data.ts) check the signed-in user and project on the server. A unique key prevents simultaneous reviews from recording two decisions for one proof. Only staff can upload, and only the uploader can attach that upload to a project. The bucket refuses direct client reads. After verifying project access, the server can issue a signed download URL for five minutes. Anyone holding that URL can use it until expiry, even after archiving. Share the project page instead.
 
-The workspace shows up to 100 recent projects, registered clients, files per project and messages per file. Uploading and sharing are separate operations. If sharing fails, the upload remains private. Archive retains records and files. Approvals record a design decision and do not provide legal signatures or payment processing.
+The workspace shows up to 100 recent projects, registered clients, files per project, pending uploads per editor and project, and messages per file. Archive retains records and files. Approvals record a design decision and do not provide legal signatures or payment processing.
 
 ## Verify the workflow
 
@@ -41,7 +49,7 @@ pnpm --dir scripts/apps exec playwright install chromium
 node scripts/apps/run.mjs client-portal
 ```
 
-The test uses a guest, an administrator and two subscribers. It switches files on a phone-sized screen and verifies downloaded file bytes, client isolation, message retries, revision and approval history after reload, and access after archiving and restoring a project.
+The test uses a guest, an administrator and two subscribers. It switches files on a phone-sized screen and verifies downloaded file bytes, client isolation, retries after lost upload and sharing responses, blocked browser storage, message drafts typed during a save, approval history after reload and access after archiving and restoring a project.
 
 Edit the [public workspace guide](sp/app/guide/page.md) in Gutenberg when you change the workflow.
 

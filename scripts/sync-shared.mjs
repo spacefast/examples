@@ -42,11 +42,7 @@ export async function sharedCopies() {
     "sp/app/guide/layout.tsx", "sp/app/guide/guide.css",
   ]) {
     const source = await read("workspace/" + file);
-    for (const app of apps) {
-      const upload = app === "client-portal" && file === "browser/client.ts"
-        ? "\n" + await read("workspace/browser/upload.ts") : "";
-      copies.set(app + "/" + file, source + upload);
-    }
+    for (const app of apps) copies.set(app + "/" + file, source);
   }
   return copies;
 }

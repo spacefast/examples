@@ -19,13 +19,17 @@ export type Bill = {
   draft: boolean;
   archived: boolean;
 };
-export type Entry = { id: number; event: string; cents: number; reference: string; date: string };
+export type Entry = { id: number; revision: number; event: string; cents: number; reference: string; date: string };
 export type Ledger = { bills: Bill[]; contacts: Client[] };
 
 export async function loadLedger() {
   const ledger: Ledger = { bills: [], contacts: [] };
-  for (let offset = 0; ; offset += 100) {
-    const { bills, contacts } = await query<Ledger>("ledger", { offset });
+  // Each descending list resumes below its own last row. New inserts wait for the next refresh.
+  for (;;) {
+    const { bills, contacts } = await query<Ledger>("ledger", {
+      beforeBill: ledger.bills.at(-1)?.id ?? 0,
+      beforeClient: ledger.contacts.at(-1)?.id ?? 0,
+    });
     ledger.bills.push(...bills);
     ledger.contacts.push(...contacts);
     if (bills.length < 100 && contacts.length < 100) return ledger;

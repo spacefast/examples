@@ -22,6 +22,8 @@ Open the local address and choose **Sign in to edit** in Studio. In a hosted Spa
 
 The open total includes Qualified, Proposal and Review in the current search. All values use USD, stored as integer cents. The app reads records in pages and searches them in the browser. Refresh to see another editor’s changes. A stale edit is refused so you can reload before editing again. No payment processing, email sync or automatic outreach is configured.
 
+While a save is pending, the open panel locks its inputs and related deal links. If a note saves but refreshing the pipeline fails, the deal stays open with its unsaved fields. Choose **Try again** to reload the records without posting another note.
+
 Edit the [public workspace guide](sp/app/guide/page.md) in Gutenberg when you change the workflow.
 
 ## Remix

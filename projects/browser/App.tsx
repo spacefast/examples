@@ -281,7 +281,8 @@ function Workspace({ me }: { me: string }) {
   useEffect(() => {
     let current = true;
     async function read() {
-      const options = await allRows<Project>("projectList");
+      // New projects append at the end of the read. Show newest first once all pages arrive.
+      const options = (await allRows<Project>("projectList")).reverse();
       const id = request.id ?? Number(new URLSearchParams(location.search).get("project"));
       const target = options.find((p) => p.id === id) ?? options.find((p) => !p.archived) ?? options[0];
       const rows = target ? await allRows<Task>("taskList", { project: target.id }) : [];

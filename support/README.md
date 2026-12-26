@@ -24,7 +24,7 @@ Open the local address and sign in. Use the local WordPress administrator for th
 | Signed-in customer | Open a request, read their own conversations and reply. A reply reopens a resolved request. |
 | Editor or administrator | Read the entire inbox, take or release an assignment, reply, add private notes, resolve and reopen requests. |
 
-Use **All requests** to filter by status or assignment. Search matches the ticket fields, including customer name, subject and latest public message preview. The inbox and conversation each load 40 rows at a time. Use **Refresh inbox** to see replies from other sessions. Messages stay in the app. No notifications or external email are sent.
+Use **All requests** to filter by status or assignment. Search matches the ticket fields, including customer name, subject and latest public message preview. The inbox and conversation each load 40 rows at a time. Use **Refresh inbox** to see replies from other sessions. New arrivals leave the current conversation and its unsent draft open. Switching requests, changing filters or reloading the page clears drafts. Messages stay in the app. No notifications or external email are sent.
 
 [The server](sp/data.ts) takes the customer ID and staff role from the signed-in session. Customers can read only their own ticket rows. Messages have no direct table access. The conversation query first loads a ticket with the caller’s permissions, then filters out internal notes for customers. Notes never replace the public preview. All writes go through mutations. Opening a request and posting a message reuse the submission ID for an unchanged retry in the same form.
 

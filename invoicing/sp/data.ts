@@ -57,18 +57,38 @@ export const entries = table(
 ).index(["invoiceId", "revision"], { unique: true });
 
 export const ledger = query(
-  { ...editor, input: { offset: f.integer().min(0).default(0) } },
-  async ({ db }, { offset }) => {
-    const bills = await db.invoices.list({ orderBy: { id: "desc" }, limit: 100, offset });
-    const contacts = await db.clients.list({ orderBy: { id: "desc" }, limit: 100, offset });
+  {
+    ...editor,
+    input: {
+      beforeBill: f.integer().min(0).default(0),
+      beforeClient: f.integer().min(0).default(0),
+    },
+  },
+  async ({ db }, { beforeBill, beforeClient }) => {
+    const olderBills: { id?: { lt: number } } = beforeBill ? { id: { lt: beforeBill } } : {};
+    const olderClients: { id?: { lt: number } } = beforeClient ? { id: { lt: beforeClient } } : {};
+    const bills = await db.invoices.list({
+      where: olderBills,
+      orderBy: { id: "desc" },
+      limit: 100,
+    });
+    const contacts = await db.clients.list({
+      where: olderClients,
+      orderBy: { id: "desc" },
+      limit: 100,
+    });
     return { bills, contacts };
   },
 );
 
 export const activity = query(
-  { ...editor, input: { invoiceId: invoices.id, offset: f.integer().min(0).default(0) } },
-  async ({ db }, { invoiceId, offset }) =>
-    await db.entries.list({ where: { invoiceId }, orderBy: { revision: "desc" }, limit: 100, offset }),
+  { ...editor, input: { invoiceId: invoices.id, through: invoices.revision } },
+  async ({ db }, { invoiceId, through }) =>
+    await db.entries.list({
+      where: { invoiceId, revision: { lte: through } },
+      orderBy: { revision: "desc" },
+      limit: 100,
+    }),
 );
 
 export const saveClient = mutation(

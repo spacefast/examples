@@ -80,8 +80,36 @@ export async function flow({ page, member, other, guest, shot }) {
   await button(page, /^Maya Chen/).click();
   await page.getByText(details.notes).waitFor();
   await button(page, "Close").click();
+  // Fill a page in reverse order, then book one more hour on the next page.
+  const laterDay = first + 168;
+  const group = { ...details, client: "Group booking", session: "Portrait", revision: 1 };
+  assert.equal((await request(page, "actions/setHours", { hour: laterDay + 9, open: true, length: 5 })).status, 200);
+  for (const hour of [12, 11, 10, 9]) {
+    assert.equal((await request(member, "actions/reserve", { ...group, hour: laterDay + hour })).status, 200);
+  }
+  const dialog = member.getByRole("dialog");
+  const more = button(dialog, "Show more sessions");
+  const portraits = button(dialog, /Portrait/);
   await button(member, "My sessions").click();
-  await button(member.getByRole("dialog"), /Family/).click();
+  await portraits.last().waitFor();
+  assert.equal(await portraits.count(), 4);
+  assert.equal(await more.count(), 0);
+  await button(dialog, "Close").click();
+
+  assert.equal((await request(member, "actions/reserve", { ...group, hour: laterDay + 13 })).status, 200);
+  await button(member, "My sessions").click();
+  await more.waitFor();
+  assert.equal(await portraits.count(), 4);
+  await more.click();
+  await button(dialog, /Portrait .*13:00–/).waitFor();
+  assert.deepEqual((await portraits.allTextContents()).map(text => text.match(/(\d\d):00–/)[1]), ["09", "10", "11", "12", "13"]);
+  assert.equal(await more.count(), 0);
+  await button(dialog, /Portrait .*13:00–/).click();
+  await button(member, /^Group booking .*13:00–/).waitFor();
+  assert.equal(new URL(member.url()).searchParams.get("from"), date(laterDay));
+
+  await button(member, "My sessions").click();
+  await button(dialog, /Family/).click();
   await button(member, /^Maya Chen/).click();
   await button(member, "Cancel booking").click();
   await member.getByText("Booking cancelled.").waitFor();

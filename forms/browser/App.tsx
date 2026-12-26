@@ -99,7 +99,8 @@ function Studio({ initial }: { initial: number }) {
         if (batch.length < 50) break;
       }
       if (!current) return;
-      setLibrary(forms);
+      // Read oldest first so inserts cannot shift an offset between requests.
+      setLibrary(forms.reverse());
       const id = initial || forms[0]?.id;
       if (id) {
         const data = await query<EditorData>("readForm", { id });
@@ -213,10 +214,10 @@ function Studio({ initial }: { initial: number }) {
             <div className="side" inert={busy}>
               <Builder sheet={sheet} change={next => {setSheet(next); setDirty(true); setError("");}} />
             </div>
-            <div className="proof"><Survey sheet={sheet} /></div>
+            <div className="proof"><Survey key={form.id} sheet={sheet} /></div>
           </div>
         </Tabs.Panel>
-        <Tabs.Panel value="preview"><div className="proof full"><Survey sheet={sheet} /></div></Tabs.Panel>
+        <Tabs.Panel value="preview"><div className="proof full"><Survey key={form.id} sheet={sheet} /></div></Tabs.Panel>
         <Tabs.Panel value="responses"><Responses id={form.id} updateCount={setCount} /></Tabs.Panel>
       </Tabs.Root>}
   </main>;

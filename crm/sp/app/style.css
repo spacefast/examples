@@ -105,6 +105,7 @@ body {
 .crm-drawer-heading { justify-content: space-between; margin-bottom: 24px; }
 .crm-drawer h2 { font-size: 23px; letter-spacing: -.045em; }
 .crm-drawer h3 { font-size: 17px; margin: 30px 0 16px; letter-spacing: -.02em; }
+.crm-drawer fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 .crm-drawer form, .crm-drawer label { display: flex; flex-direction: column; gap: 16px; }
 .crm-drawer label { gap: 5px; font-weight: 550; flex: 1; min-width: 0; }
 .crm-pair { display: flex; gap: 16px; }

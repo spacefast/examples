@@ -13,6 +13,24 @@ export async function flow({ page, origin, guest, member, shot }) {
   await guest.getByRole("link", { name: "Sign in", exact: true }).waitFor();
   await member.getByText(/Ask a Space administrator/).waitFor();
   const action = `${origin}/wp-json/spacepress/v1/actions/`;
+  // Hold a real save in flight while checking every affected control.
+  async function submitWhilePending(name, label, controls) {
+    const url = action + name;
+    const release = Promise.withResolvers();
+    await page.route(url, async (route) => {
+      await release.promise;
+      await route.continue();
+    }, { times: 1 });
+    const requested = page.waitForRequest(url);
+    try {
+      await button(label).click();
+      await requested;
+      for (const control of controls) assert.equal(await control.isDisabled(), true, control.toString());
+    } finally {
+      release.resolve();
+    }
+  }
+
   const sales = `${action}sales?${new URLSearchParams({ input: JSON.stringify({ offset: 0 }) })}`;
   const restricted = await member.evaluate(async (url) => {
     const { nonce } = JSON.parse(document.getElementById("wp-script-module-data-@spacepress/client").textContent);
@@ -75,11 +93,24 @@ export async function flow({ page, origin, guest, member, shot }) {
   const secondTab = await popup;
   await secondTab.getByRole("button", { name: /Harbor Guide/ }).click();
   await card.click();
-  await field("Note").fill("Approved the first proof.");
-  await button("Add note").click();
-  await modal.getByText("Approved the first proof.").waitFor();
   await select("Stage").selectOption("Won");
-  await button("Save changes").click();
+  await field("Next step (optional)").fill("Send final artwork");
+  await field("Note").fill("Approved the first proof.");
+  // Saving the note succeeds, but the next read fails. Retry only the read.
+  await page.route(sales, (route) => route.fulfill({
+    status: 503, json: { detail: "The service is temporarily unavailable." },
+  }), { times: 1 });
+  await submitWhilePending("addNote", "Add note", [field("Note")]);
+  await modal.getByRole("alert").getByText(/temporarily unavailable/).waitFor();
+  assert.equal(await field("Note").inputValue(), "");
+  assert.equal(await field("Next step (optional)").inputValue(), "Send final artwork");
+  await button("Try again").click();
+  await modal.getByText("Approved the first proof.").waitFor();
+  assert.equal(await field("Next step (optional)").inputValue(), "Send final artwork");
+  assert.equal(await select("Stage").inputValue(), "Won");
+  await submitWhilePending("saveDeal", "Save changes", [
+    field("Deal name"), select("Contact"), select("Stage"), field("Note"),
+  ]);
   await modal.waitFor({ state: "hidden" });
   // An older form cannot overwrite a stage change committed in another tab.
   await secondTab.getByRole("combobox", { name: "Stage" }).selectOption("Lost");
@@ -106,4 +137,12 @@ export async function flow({ page, origin, guest, member, shot }) {
   assert.equal(await select("Stage").inputValue(), "Lost");
   await page.keyboard.press("Escape");
   await modal.waitFor({ state: "hidden" });
+  await button("Contacts").click();
+  await person.click();
+  await field("Full name").fill("Nia Park");
+  await submitWhilePending("saveContact", "Save contact", [
+    field("Full name"), field("Email"), button("New deal"), modal.getByRole("button", { name: /Harbor Guide/ }),
+  ]);
+  await modal.waitFor({ state: "hidden" });
+  await person.getByText("Nia Park").waitFor();
 }

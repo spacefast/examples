@@ -14,7 +14,7 @@ type Slot = {
 };
 type Calendar = { slots: Slot[]; empty: boolean };
 type Panel = { type: "hours"; hour: number } | { type: "appointment"; slot: Slot } | { type: "mine" };
-type Summary = Pick<Slot, "hour" | "session">;
+type Sessions = { rows: Pick<Slot, "hour" | "session">[]; more: boolean };
 
 const services = ["Portrait", "Family", "Headshots", "Product"];
 const hours = [9, 10, 11, 12, 13, 14, 15, 16];
@@ -67,6 +67,39 @@ function HoursForm({ initial, save, busy }: {
   </form>;
 }
 
+function MySessions({ visit }: { visit: (start: number) => void }) {
+  const [{ rows, more }, setSessions] = useState<Sessions>({ rows: [], more: false });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  async function load(after: number) {
+    setLoading(true);
+    setError("");
+    try {
+      const page = await query<Sessions>("mySessions", { after });
+      setSessions((previous) => after ? { rows: [...previous.rows, ...page.rows], more: page.more } : page);
+    } catch (failure) {
+      setError(message(failure));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => { void load(0); }, []);
+
+  return <div className="mine">
+    {rows.map(({ hour, session }) => <button key={hour} onClick={() => visit(dayStart(hour))}>
+      <span><strong>{session}</strong>{when(hour)}</span><ArrowRight size={17} />
+    </button>)}
+    {loading && <p role="status">Loading your bookings…</p>}
+    {error && <p role="alert">{error}</p>}
+    {!loading && !error && !rows.length && "You have no upcoming sessions."}
+    {!loading && (more || error) && <button className="action" onClick={() => load(rows.at(-1)?.hour ?? 0)}>
+      {error ? "Try again" : "Show more sessions"}
+    </button>}
+  </div>;
+}
+
 export function App({ user, loginUrl }: AppProps) {
   const staff = user?.role === "admin" || user?.role === "editor";
   const [first, setFirst] = useState<number | null>(null);
@@ -74,7 +107,6 @@ export function App({ user, loginUrl }: AppProps) {
   const [version, setVersion] = useState(0);
   const [calendar, setCalendar] = useState<Calendar | null>(null);
   const [panel, setPanel] = useState<Panel | null>(null);
-  const [sessions, setSessions] = useState<Summary[] | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -98,18 +130,6 @@ export function App({ user, loginUrl }: AppProps) {
     });
     return () => { active = false; };
   }, [first, version]);
-
-  useEffect(() => {
-    if (panel?.type !== "mine") return;
-    let active = true;
-    setSessions(null);
-    query<Summary[]>("mySessions").then((result) => {
-      if (active) setSessions(result);
-    }).catch((failure) => {
-      if (active) setError(message(failure));
-    });
-    return () => { active = false; };
-  }, [panel]);
 
   function open(next: Panel | null) {
     if (busy) return;
@@ -231,12 +251,7 @@ export function App({ user, loginUrl }: AppProps) {
           <Dialog.Title>{panel?.type === "mine" ? "My sessions" : panel?.type === "hours" ? "Add studio hours"
             : appointment?.state === "booked" ? appointment.session : "Book a session"}</Dialog.Title>
           <Dialog.Description>{appointment ? when(appointment.hour) + " UTC" : "Reykjavík studio · UTC"}</Dialog.Description>
-          {panel?.type === "mine" && <div className="mine">
-            {!sessions ? (!error && "Loading your bookings…") : sessions.length === 0 ? "You have no upcoming sessions."
-              : sessions.map(({ hour, session }) => <button key={hour} onClick={() => visit(dayStart(hour))}>
-                <span><strong>{session}</strong>{when(hour)}</span><ArrowRight size={17} />
-              </button>)}
-          </div>}
+          {panel?.type === "mine" && <MySessions visit={visit} />}
           {panel?.type === "hours" && <HoursForm initial={panel.hour} busy={busy} save={(hour, length) =>
             save("setHours", { hour, length, open: true }, "Hours added.")} />}
           {appointment && appointment.state === "open" && (!user

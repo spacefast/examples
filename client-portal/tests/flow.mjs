@@ -23,14 +23,12 @@ async function status(page, path, body) {
   );
 }
 
-async function share(page, title, filename, content) {
+async function fillUpload(page, title, filename, content) {
   await button(page, "Share proof").click();
   await page.getByLabel("File title").fill(title);
   await page
     .locator("input[type=file]")
     .setInputFiles({ name: filename, mimeType: "image/png", buffer: content });
-  await button(page, "Share file").click();
-  await header(page, title);
 }
 
 export async function flow({ page, guest, member, other, memberId, shot }) {
@@ -52,6 +50,7 @@ export async function flow({ page, guest, member, other, memberId, shot }) {
   await header(page, "Roast labels");
   await page.getByText("Please increase the roast date size.").waitFor();
   await page.setViewportSize({ width: 1366, height: 920 });
+  const sampleRoom = Number(new URL(page.url()).searchParams.get("project"));
   await button(page, "Projects").click();
   await page.getByRole("menuitem", { name: "New project" }).click();
   await page.getByLabel("Project title").fill("Harbor kiosk");
@@ -68,11 +67,55 @@ export async function flow({ page, guest, member, other, memberId, shot }) {
     }),
     "base64",
   );
-  await share(page, "Awning v1", "awning.png", bytes);
+  const roomId = Number(new URL(page.url()).searchParams.get("project"));
+  // Lose the upload reply after the server stored the bytes. A manual retry
+  // must return the original file, even if the room was archived meanwhile.
+  const stored = Promise.withResolvers();
+  await page.route("**/files/proofs/upload?*", async (route) => {
+    const reply = await route.fetch();
+    stored.resolve((await reply.json()).data.id);
+    await route.abort();
+  }, { times: 1 });
+  await fillUpload(page, "Awning v1", "awning.png", bytes);
+  await button(page, "Share file").click();
+  await page.getByRole("alert").waitFor();
+  assert.equal(await status(page, "actions/setArchive", { roomId, archived: true }), 200);
+  await button(page, "Share file").click();
+  await page.getByText(/Restore it before sharing/).waitFor();
+  await page.reload();
+  await page.getByText("Private upload · Awning v1").waitFor();
+  const post = { roomId, fileId: await stored.promise };
+  assert.equal(await status(other, "actions/publishProof", post), 403);
+  assert.equal(await status(page, "actions/prepareProof", { ...post, roomId: sampleRoom, title: "Test" }), 409);
+  assert.equal(await status(page, "actions/publishProof", { ...post, roomId: sampleRoom }), 404);
+  assert.equal(await status(page, "actions/sampleProject", {
+    cover: post.fileId, mark: post.fileId, label: post.fileId,
+  }), 409);
+  const pending = "actions/pendingProofs?" + new URLSearchParams({ input: JSON.stringify({ roomId, receipt: post.fileId }) });
+  assert.equal(await status(member, pending), 403);
+  await button(page, "Restore project").click();
+  await button(page.getByRole("dialog"), "Restore project").click();
+  await button(page, "Resume sharing").waitFor();
+  await member.reload();
+  await header(member, "No proofs yet");
+  await button(page, "Resume sharing").click();
+  // Lose the publish reply too. Replaying the same receipt returns the
+  // original delivery, and the proof is listed exactly once.
+  await page.route("**/actions/publishProof", async (route) => {
+    await route.fetch();
+    await route.abort();
+  }, { times: 1 });
+  await button(page, "Share file").click();
+  await page.getByRole("alert").waitFor();
+  await button(page, "Share file").click();
+  await header(page, "Awning v1");
+  assert.equal(await page.getByRole("navigation", { name: "Project files" }).getByRole("button").count(), 1);
+  assert.equal(await button(page, "Resume sharing").count(), 0);
   const proofId = Number(new URL(page.url()).searchParams.get("proof"));
   const fileId = await page
     .getByRole("img", { name: "Awning v1" })
     .evaluate((image) => Number(decodeURIComponent(image.src).match(/proofs\/(\d+)\/download/)[1]));
+  assert.equal(fileId, post.fileId);
   const read = "actions/readProof?" + new URLSearchParams({ input: JSON.stringify({ deliveryId: proofId }) });
   const approve = { deliveryId: proofId, message: "", kind: "approved", requestId: randomUUID() };
   assert.equal(await status(other, read), 404, "Another client cannot get a download link");
@@ -91,9 +134,20 @@ export async function flow({ page, guest, member, other, memberId, shot }) {
   const download = member.waitForEvent("download");
   await button(member, "Download file").click();
   assert.deepEqual(await readFile(await (await download).path()), bytes);
-  await member.getByLabel("Message", { exact: true }).fill("Please keep the brass trim.");
+  const message = member.getByLabel("Message", { exact: true });
+  const reply = Promise.withResolvers();
+  await member.route("**/actions/postFeedback", async (route) => {
+    await reply.promise;
+    await route.continue();
+  }, { times: 1 });
+  await message.fill("Please keep the brass trim.");
+  const sending = member.waitForRequest("**/actions/postFeedback");
   await button(member, "Send message").click();
+  await sending;
+  await message.fill("Another thought…");
+  reply.resolve();
   await member.getByText("Please keep the brass trim.").waitFor();
+  assert.equal(await message.inputValue(), "Another thought…");
   const followup = { ...approve, kind: "comment", message: "We can install on Friday." };
   assert.equal(await status(member, "actions/postFeedback", followup), 200);
   assert.equal(await status(member, "actions/postFeedback", followup), 200);
@@ -111,7 +165,14 @@ export async function flow({ page, guest, member, other, memberId, shot }) {
   assert.equal(await page.getByText(followup.message).count(), 1, "Retries must not duplicate messages");
   await page.getByText("Make the lettering larger.").waitFor();
 
-  await share(page, "Awning v2", "final.png", bytes);
+  await page.addInitScript(() => Object.defineProperty(window, "sessionStorage", {
+    get() { throw new DOMException("Storage blocked", "SecurityError"); },
+  }));
+  await page.reload();
+  await header(page, "Awning v1");
+  await fillUpload(page, "Awning v2", "final.png", bytes);
+  await button(page, "Share file").click();
+  await header(page, "Awning v2");
   await member.goto(page.url());
   await header(member, "Awning v2");
   await button(member, "Approve").click();

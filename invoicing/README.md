@@ -26,7 +26,7 @@ Invoice dates use UTC calendar days. Rate, quantity and document limits are in `
 
 ## How it works
 
-The SpacePress actions in `sp/data.ts` own writes to three private SQL tables. Each save, payment or archive decision advances the invoice revision and appends an activity record in the same transaction. The unique invoice and revision pair prevents two edits based on the same balance from both committing. Refresh the ledger to see a collaborator’s changes. The browser reads the ledger in batches of 100 and filters it locally, which fits a small studio.
+The SpacePress actions in `sp/data.ts` own writes to three private SQL tables. Each save, payment or archive decision advances the invoice revision and appends an activity record in the same transaction. The unique invoice and revision pair prevents two edits based on the same balance from both committing. Refresh the ledger to see a collaborator’s changes. The browser pages through invoices and clients separately by descending ID in batches of 100 and filters them locally, which fits a small studio. If the ledger fails to reload after a save, choose **Try again** to reload the saved record before printing or editing. This retries the read without resubmitting the invoice or payment.
 
 The WordPress page mounts a React 19 island. Change the Base UI forms in `browser/Forms.tsx`, the invoice layout in `browser/App.tsx` and the responsive and print styles in `sp/app/style.css`. Keep prices as integer cents across the boundary.
 

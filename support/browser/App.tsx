@@ -98,8 +98,8 @@ function NewRequest({ onSaved }: { onSaved: (id: number) => void }) {
           </div>
           <Dialog.Description>Only you and the support team can read this conversation.</Dialog.Description>
           <form onSubmit={submit}>
-            <label>Subject<input name="subject" required maxLength={140} placeholder="What can we help with?" /></label>
-            <label>Message<textarea rows={6} name="body" required maxLength={4000} placeholder="Include an order number if you have one." /></label>
+            <label>Subject<input name="subject" disabled={busy} required maxLength={140} placeholder="What can we help with?" /></label>
+            <label>Message<textarea rows={6} name="body" disabled={busy} required maxLength={4000} placeholder="Include an order number if you have one." /></label>
             {error && <p role="alert">{error}</p>}
             <button type="submit" disabled={busy} className="primary">{busy ? "Creating…" : "Create request"}</button>
           </form>
@@ -256,14 +256,19 @@ function Desk({ user }: { user: Viewer }) {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
   const [inbox, setInbox] = useState<Page<Ticket>>();
-  const [selected, setSelected] = useState(0);
+  const [active, setActive] = useState(0);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [revision, setRevision] = useState(0);
   const [pending, setPending] = useState(true);
   const [error, setError] = useState("");
   const [seeding, setSeeding] = useState(false);
   const refresh = () => setRevision(value => value + 1);
+  function show(id: number) {
+    if (id) setActive(id);
+    setMobileOpen(id > 0);
+  }
   function open(id: number) {
-    setSelected(id);
+    show(id);
     const address = new URL(location.href);
     if (id) address.searchParams.set("request", String(id));
     else address.searchParams.delete("request");
@@ -272,7 +277,7 @@ function Desk({ user }: { user: Viewer }) {
   useEffect(() => {
     function restore() {
       const id = Number(new URL(location.href).searchParams.get("request"));
-      setSelected(Number.isSafeInteger(id) && id > 0 ? id : 0);
+      show(Number.isSafeInteger(id) && id > 0 ? id : 0);
     }
     restore();
     window.addEventListener("popstate", restore);
@@ -284,7 +289,12 @@ function Desk({ user }: { user: Viewer }) {
     setError("");
     const timeout = setTimeout(() => {
       query<Page<Ticket>>("supportInbox", { filter, search, page })
-        .then(result => { if (current) setInbox(result); })
+        .then(result => {
+          if (!current) return;
+          setInbox(result);
+          // Choose a default only once. A newly arrived request must never replace a draft.
+          setActive(id => id || result.rows[0]?.id || 0);
+        })
         .catch(reason => { if (current) setError(visibleError(reason)); })
         .finally(() => { if (current) setPending(false); });
     }, search ? 180 : 0);
@@ -301,13 +311,13 @@ function Desk({ user }: { user: Viewer }) {
       setSeeding(false);
     }
   }
-  const active = selected || inbox?.rows[0]?.id;
   function reset() {
-    if (selected) open(0);
+    if (mobileOpen) open(0);
+    setActive(0);
     setPage(0);
   }
   return (
-    <main className={selected ? "desk opened" : "desk"}>
+    <main className={mobileOpen ? "desk opened" : "desk"}>
       <header className="bar">
         <Logo />
         <span className="desk-title">{staff ? "Team inbox" : "My requests"}</span>
@@ -323,7 +333,7 @@ function Desk({ user }: { user: Viewer }) {
                 <Menu.Positioner align="start" sideOffset={5} className="popover">
                   <Menu.Popup className="options">
                     {(Object.keys(filters) as Filter[]).filter(key => staff || (key !== "mine" && key !== "unassigned")).map(key =>
-                      <Menu.Item key={key} onClick={() => { reset(); setFilter(key); }}>{filters[key]}{key === filter && <Check />}</Menu.Item>
+                      <Menu.Item key={key} onClick={() => { if (key !== filter) { reset(); setFilter(key); } }}>{filters[key]}{key === filter && <Check />}</Menu.Item>
                     )}
                   </Menu.Popup>
                 </Menu.Positioner>

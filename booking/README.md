@@ -24,8 +24,9 @@ other booking.
   staff record a booking or close the hour. A booked hour must be cancelled
   before it can be closed.
 - Visitors can see availability. Signed-in customers can reserve a time, see
-  their next 50 reservations under **My sessions**, and cancel their own
+  all upcoming reservations under **My sessions**, and cancel their own
   future appointments. The account that reserves a time owns the booking.
+  Use **Show more sessions** to see the next five appointments in date order.
   Staff entering a booking by phone manage it themselves.
 - A session lasts one hour. All times use Reykjavík local time, UTC year-round.
   Appointments start on the hour from 09:00 through 16:00. Past hours are

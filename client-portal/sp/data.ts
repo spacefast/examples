@@ -32,7 +32,20 @@ export const deliveries = table(
     outcome: f.select(["pending", "approved", "changes"]).default("pending"),
   },
   { agents: false, access: { read: false, create: false, update: false, delete: false } },
-).index(["room"]);
+).index(["room"]).index(["asset"], { unique: true });
+
+// A private upload stays with the original project until its owner shares it.
+// Unshared files are never part of a client's delivery list or discussion.
+export const uploads = table(
+  {
+    fileId: f.integer().unique(),
+    uploader: f.integer(),
+    room: f.integer(),
+    title: f.text().max(90),
+    delivery: f.integer().default(0),
+  },
+  { agents: false, access: { read: false, create: false, update: false, delete: false } },
+).index(["uploader", "room", "delivery"]);
 
 export const feedback = table(
   {
@@ -120,21 +133,68 @@ export const setArchive = mutation(
   },
 );
 
-export const publishProof = mutation(
+export const prepareProof = mutation(
   { access: "editor", agents: false },
   async ({ db, files, user }, input: { roomId: number; fileId: number; title: string }) => {
+    if (!user) throw new HttpError(401, "sign_in", "Sign in first.");
     const room = await db.system.rooms.get(input.roomId);
     if (!room) throw new HttpError(404, "missing", "Project not found.");
-    if (room.archived) throw new HttpError(404, "missing", "Open an active project first.");
     const file = await files.proofs.get(input.fileId);
+    if (!file || file.ownerId !== user.id)
+      throw new HttpError(422, "invalid_file", "Upload your file first.");
+    const earlier = await db.system.uploads.get({ fileId: file.id });
+    if (earlier) {
+      if (earlier.uploader !== user.id || earlier.room !== room.id)
+        throw new HttpError(409, "wrong_project", "Return to the original project to share this file.");
+      return { fileId: file.id };
+    }
+    if (await db.system.deliveries.get({ asset: file.id }))
+      throw new HttpError(409, "already_shared", "This file already belongs to a project.");
+    // Archiving after a transfer began must not prevent recording its receipt.
+    await db.system.uploads.create({
+      uploader: user.id, room: room.id, title: titleOf(input.title), fileId: file.id,
+    });
+    return { fileId: file.id };
+  },
+);
+
+export const pendingProofs = query(
+  { access: "editor", agents: false },
+  async ({ db, user, files }, { roomId, receipt }: { roomId: number; receipt: number }) => {
     if (!user) throw new HttpError(401, "sign_in", "Sign in first.");
-    if (!file) throw new HttpError(422, "invalid_file", "Upload the file first.");
-    if (file.ownerId !== user.id) throw new HttpError(422, "invalid_file", "Upload your file first.");
+    const pending = await db.system.uploads.list({
+      where: { uploader: user.id, room: roomId, delivery: 0 },
+      columns: { fileId: true, title: true },
+      orderBy: { id: "desc" },
+      limit: 100,
+    });
+    // The browser may have received a file ID just before the draft request failed.
+    // Never use a stale receipt for an assigned file or trust a client-supplied owner.
+    if (receipt && !(await db.system.uploads.get({ fileId: receipt })) &&
+        !(await db.system.deliveries.get({ asset: receipt }))) {
+      const file = await files.proofs.get(receipt);
+      if (file && file.ownerId === user.id) pending.unshift({ fileId: file.id, title: file.filename.slice(0, 90) });
+    }
+    return pending;
+  },
+);
+
+export const publishProof = mutation(
+  { access: "editor", agents: false },
+  async ({ db, user }, input: { roomId: number; fileId: number }) => {
+    const upload = await db.system.uploads.get({ fileId: input.fileId });
+    if (!user || !upload || upload.uploader !== user.id || upload.room !== input.roomId)
+      throw new HttpError(404, "missing", "Pending upload not found.");
+    if (upload.delivery) return { id: upload.delivery };
+    const room = await db.system.rooms.get(upload.room);
+    if (!room || room.archived)
+      throw new HttpError(409, "archived", "This project is archived. Restore it before sharing the saved upload.");
     const delivery = await db.system.deliveries.create({
       room: room.id,
-      title: titleOf(input.title),
-      asset: file.id,
+      title: upload.title,
+      asset: upload.fileId,
     });
+    await db.system.uploads.update(upload.id, { delivery: delivery.id });
     return { id: delivery.id };
   },
 );
@@ -257,6 +317,8 @@ export const sampleProject = mutation(
       if (!file) throw new HttpError(422, "invalid_file", "Upload the file first.");
       if (file.ownerId !== user.id)
         throw new HttpError(422, "invalid_file", "Upload the sample files first.");
+      if (await db.system.uploads.get({ fileId: id }))
+        throw new HttpError(409, "wrong_project", "Only use fresh sample artwork.");
       const title = id === input.cover ? "Cold brew cans" : id === input.mark ? "Wordmark" : "Roast labels";
       const outcome = id === input.cover ? "pending" : id === input.mark ? "approved" : "changes";
       const proof = await db.system.deliveries.create({ room: room.id, asset: file.id, title, outcome });

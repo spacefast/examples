@@ -87,15 +87,24 @@ export const calendar = query(
   },
 );
 
-export const mySessions = query({ access: "authenticated", agents: false }, async ({ db, user }) => {
-  if (!user) throw new HttpError(401, "sign_in", "Sign in to view your sessions.");
-  return await db.system.slots.list({
-    where: { owner: user.id, state: "booked", hour: { gt: currentHour() } },
-    columns: { hour: true, session: true },
-    orderBy: { hour: "asc" },
-    limit: 50,
-  });
-});
+export const mySessions = query(
+  { access: "authenticated", agents: false },
+  async ({ db, user }, { after }: { after: number }) => {
+    if (!user) throw new HttpError(401, "sign_in", "Sign in to view your sessions.");
+    if (!Number.isInteger(after) || after < 0 || after > 1000000) {
+      throw new HttpError(422, "invalid_hour", "Choose a valid starting hour.", "/after");
+    }
+    // Hours are unique. A cancellation on a previous page cannot shift the next one.
+    const now = currentHour();
+    const rows = await db.system.slots.list({
+      where: { owner: user.id, state: "booked", hour: { gt: after > now ? after : now } },
+      columns: { hour: true, session: true },
+      orderBy: { hour: "asc" },
+      limit: 6,
+    });
+    return { rows: rows.slice(0, 5), more: rows.length > 5 };
+  },
+);
 
 export const setHours = mutation(
   { access: "editor", agents: false },

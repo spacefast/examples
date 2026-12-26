@@ -62,7 +62,7 @@ function checkDates(start: number, end: number) {
 export const projectList = query(
   { access: "editor", agents: false },
   async ({ db }, { offset }: { offset: number }) => {
-    return await db.projects.list({ orderBy: { id: "desc" }, limit: 100, offset });
+    return await db.projects.list({ orderBy: { id: "asc" }, limit: 100, offset });
   },
 );
 

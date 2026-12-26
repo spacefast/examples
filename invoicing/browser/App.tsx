@@ -50,10 +50,12 @@ function History({ bill }: { bill: Bill }) {
     let current = true;
     async function read() {
       const entries: Entry[] = [];
-      while (current) {
-        const batch = await query<Entry[]>("activity", { invoiceId: bill.id, offset: entries.length });
+      let through = bill.revision;
+      while (current && through > 0) {
+        const batch = await query<Entry[]>("activity", { invoiceId: bill.id, through });
         entries.push(...batch);
         if (batch.length < 100) break;
+        through = batch[batch.length - 1].revision - 1;
       }
       if (current) setRows(entries);
     }
@@ -168,13 +170,17 @@ function Workspace() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [reload, setReload] = useState(0);
+  const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     let current = true;
     setBusy(true);
     loadLedger()
       .then((result) => {
-        if (current) setLedger(result);
+        if (current) {
+          setLedger(result);
+          setSaved(false);
+        }
       })
       .catch((error) => {
         if (current) setError(error.message);
@@ -186,6 +192,11 @@ function Workspace() {
       current = false;
     };
   }, [reload]);
+
+  function refresh() {
+    setError("");
+    setReload((value) => value + 1);
+  }
 
   function switchView(showClients: boolean) {
     setClients(showClients);
@@ -206,12 +217,16 @@ function Workspace() {
     setBusy(true);
     try {
       const result = await mutate<{ id: number }>(action, input);
+      // The write committed. Never offer stale invoice actions while the ledger reloads or if it fails.
+      setLedger(null);
+      setSaved(true);
       open(null);
       if (action === "saveClient") {
         switchView(true);
         setNotice("Client saved.");
       } else if (action === "archiveInvoice") {
         setShowPaper(false);
+        setSelected(0);
         setNotice(filter === "Archived" ? "Invoice restored." : "Invoice archived.");
       } else {
         switchView(false);
@@ -220,7 +235,7 @@ function Workspace() {
           setShowPaper(true);
         }
       }
-      setReload((value) => value + 1);
+      refresh();
     } catch (error) {
       setError(error instanceof Error ? error.message : "Refresh the ledger and try again.");
       setBusy(false);
@@ -240,7 +255,7 @@ function Workspace() {
       matches(b.customer.name + " " + b.number),
   );
   const results = contacts.filter((c) => matches(c.name + " " + c.email));
-  const bill = filtered.find((b) => b.id === selected) ?? filtered[0];
+  const bill = selected ? filtered.find((b) => b.id === selected) : filtered[0];
   const empty = ledger && contacts.length === 0;
   const newClient = () => open({ kind: "client" });
 
@@ -258,21 +273,22 @@ function Workspace() {
             Clients
           </button>
         </nav>
-        <button
-          className="icon"
-          aria-label="Refresh ledger"
-          disabled={busy}
-          onClick={() => {
-            setError("");
-            setReload((value) => value + 1);
-          }}
-        >
+        <button className="icon" aria-label="Refresh ledger" disabled={busy} onClick={refresh}>
           <RefreshCw />
         </button>
       </header>
-      {error && !dialog && <p role="alert">{error}</p>}
-      {!ledger ? (
-        <p className="quiet">{!error && "Loading invoices…"}</p>
+      {error && ledger && !dialog && <p role="alert">{error}</p>}
+      {!ledger && error ? (
+        <section className="welcome">
+          <h1>{saved ? "Changes saved" : "Couldn’t load the ledger"}</h1>
+          <p role="alert">{saved && "Couldn’t refresh the ledger. "}{error}</p>
+          <button className="primary" onClick={refresh} disabled={busy}>
+            <RefreshCw />
+            Try again
+          </button>
+        </section>
+      ) : !ledger ? (
+        <p className="quiet">Loading invoices…</p>
       ) : empty ? (
         <section className="welcome">
           <FilePlus2 size={38} />
@@ -321,7 +337,10 @@ function Workspace() {
                   value={search}
                   placeholder={clients ? "Search clients" : "Search invoices"}
                   aria-label={clients ? "Search clients" : "Search invoices"}
-                  onChange={(e) => setSearch(e.target.value)}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setSelected(0);
+                  }}
                 />
               </label>
               {!clients && (
@@ -330,7 +349,10 @@ function Workspace() {
                   <select
                     value={filter}
                     aria-label="Filter invoices"
-                    onChange={(e) => setFilter(e.target.value)}
+                    onChange={(e) => {
+                      setFilter(e.target.value);
+                      setSelected(0);
+                    }}
                   >
                     {["All invoices", "Draft", "Open", "Partial", "Overdue", "Paid", "Archived"].map(
                       (value) => (

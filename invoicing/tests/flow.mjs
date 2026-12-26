@@ -39,7 +39,10 @@ export async function flow({ page, guest, member, shot }) {
   assert.equal(await asUser(member, "actions/ledger"), 403);
   assert.equal(await asUser(member, "actions/addSampleLedger", {}), 403);
   assert.equal(await asUser(page, "clients", { name: "Test", email: "studio@example.com", address: "" }), 403);
+  await button("Load sample invoices").waitFor();
+  const sampleLedger = page.waitForResponse((response) => new URL(response.url()).pathname === base + "ledger");
   await send("Load sample invoices", "addSampleLedger");
+  const sample = (await (await sampleLedger).json()).data;
   await ready("INV-1047");
   await ready("$2,800.00");
   await page.getByText("Bank transfer").waitFor();
@@ -66,9 +69,35 @@ export async function flow({ page, guest, member, shot }) {
   await click("Add item");
   await field("Description").last().fill("Color proof");
   await field("Rate ($)").last().fill("10.08");
+  // Stop the read after a successful save. No previous invoice may be printed or edited.
+  const nextRead = Promise.withResolvers();
+  await page.route("**/actions/ledger?*", (route) => nextRead.resolve(route), { times: 1 });
   await send("Save draft", "saveInvoice");
+  const pending = await nextRead.promise;
+  await page.getByText("Loading invoices…").waitFor();
+  assert.equal(await paper.count(), 0);
+  assert.equal(await button("Print or save PDF").count(), 0);
+  await pending.fulfill({ status: 503, json: { detail: "Service temporarily unavailable." } });
+  await page.getByRole("heading", { name: "Changes saved" }).waitFor();
+  await page.getByRole("alert").filter({ hasText: "Service temporarily unavailable." }).waitFor();
+  assert.equal(await paper.count(), 0);
+  assert.equal(await button("Print or save PDF").count(), 0);
+  await click("Try again");
   await ready("INV-2201");
   await ready("Draft invoice");
+  // Resume each collection at a different boundary from before the two inserts.
+  const input = { beforeBill: sample.bills[2].id, beforeClient: sample.contacts[4].id };
+  const rest = await page.evaluate(async (input) => {
+    const data = document.getElementById("wp-script-module-data-@spacepress/client");
+    const params = new URLSearchParams({ input: JSON.stringify(input) });
+    const response = await fetch("/wp-json/spacepress/v1/actions/ledger?" + params, {
+      headers: { "X-WP-Nonce": JSON.parse(data.textContent).nonce },
+    });
+    return (await response.json()).data;
+  }, input);
+  const ids = (rows) => rows.map((row) => row.id);
+  assert.deepEqual(ids(rest.bills), ids(sample.bills.slice(3)));
+  assert.deepEqual(ids(rest.contacts), ids(sample.contacts.slice(5)));
   await click("Edit draft");
   await field("Qty").last().fill("2");
   const issued = await send("Issue invoice", "saveInvoice");

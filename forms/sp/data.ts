@@ -33,7 +33,7 @@ export const submissions = table(
 ).index(["formId", "id"]);
 
 export const listForms = query({ access: "editor", agents: false }, async ({ db }, { offset }: { offset: number }) => {
-  return db.questionnaires.list({ orderBy: { id: "desc" }, limit: 50, offset });
+  return db.questionnaires.list({ orderBy: { id: "asc" }, limit: 50, offset });
 });
 
 export const readForm = query({ access: "editor", agents: false }, async ({ db }, { id }: { id: number }) => {

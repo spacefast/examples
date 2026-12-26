@@ -13,11 +13,11 @@ function sessionNonce() {
   return nonce;
 }
 
-async function request<T>(path: string, body?: FormData | string): Promise<T> {
+export async function request<T>(path: string, body?: string): Promise<T> {
   const headers = new Headers({ Accept: "application/json" });
   const nonce = sessionNonce();
   if (nonce) headers.set("X-WP-Nonce", nonce);
-  if (typeof body === "string") headers.set("Content-Type", "application/json");
+  if (body !== undefined) headers.set("Content-Type", "application/json");
   const response = await fetch("/wp-json/spacepress/v1/" + path, {
     method: body === undefined ? "GET" : "POST", cache: "no-store", headers, body,
   });

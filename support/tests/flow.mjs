@@ -28,14 +28,12 @@ export async function flow({ page, guest, member, other, shot }) {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: /Mira Ortiz/ }).waitFor();
   await shot(page, "mobile");
-  await page.getByRole("button", { name: /Mira Ortiz/ }).click();
-  await first.waitFor();
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  await page.setViewportSize({ width: 360, height: 800 });
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  await button(page, "Inbox").click();
   await page.setViewportSize({ width: 1366, height: 920 });
 
+  // The initial desktop selection has no request URL. A newer ticket must not
+  // replace it, discard its draft or receive the old conversation's reply.
+  const draft = "We can hold the spare tube at the counter.";
+  await page.getByLabel("Your reply").fill(draft);
   const subject = "Brake check for the cargo bike";
   const message = "Can you check the brakes on Thursday?";
   const note = "Reserve the long stand for this visit.";
@@ -43,12 +41,37 @@ export async function flow({ page, guest, member, other, shot }) {
   await button(member, "New request").click();
   await member.getByLabel("Subject").fill(subject);
   await member.getByLabel("Message", { exact: true }).fill(message);
+  const release = Promise.withResolvers();
+  await member.route("**/actions/openTicket", async route => {
+    await release.promise;
+    await route.continue();
+  }, { times: 1 });
   await button(member, "Create request").click();
+  await button(member, "Creating…").waitFor();
+  assert.equal(await member.getByLabel("Subject").isDisabled(), true);
+  assert.equal(await member.getByLabel("Message", { exact: true }).isDisabled(), true);
+  release.resolve();
   await member.getByRole("heading", { name: subject }).waitFor();
   const ticketId = Number(new URL(member.url()).searchParams.get("request"));
   assert.ok(ticketId > 0);
   await button(page, "Refresh inbox").click();
-  await page.getByRole("button", { name: new RegExp(subject) }).click();
+  const incoming = page.getByRole("button", { name: new RegExp(subject) });
+  await incoming.waitFor();
+  assert.equal(await first.isVisible(), true, "Refresh changed the active conversation");
+  assert.equal(await page.getByLabel("Your reply").inputValue(), draft);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: /Mira Ortiz/ }).click();
+  await first.waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.setViewportSize({ width: 360, height: 800 });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await button(page, "Inbox").click();
+  await incoming.waitFor();
+  await page.setViewportSize({ width: 1366, height: 920 });
+  assert.equal(await page.getByLabel("Your reply").inputValue(), draft);
+  await button(page, "Send reply").click();
+  await page.getByRole("log").getByText(draft).waitFor();
+  await incoming.click();
   await page.getByRole("heading", { name: subject }).waitFor();
   await button(page, "Unassigned").click();
   await page.getByRole("menuitem", { name: "Assign to me" }).click();
@@ -98,7 +121,7 @@ export async function flow({ page, guest, member, other, shot }) {
   await page.getByRole("menuitem", { name: "Assigned to me" }).click();
   await page.getByRole("button", { name: /Mira Ortiz/ }).waitFor({ state: "hidden" });
   assert.equal(await page.locator(".request-row").count(), 1);
-  await page.getByRole("button", { name: /^Assigned to / }).last().click();
+  await page.getByRole("region", { name: "Conversation" }).getByRole("button", { name: /^Assigned to / }).click();
   await page.getByRole("menuitem", { name: "Unassign", exact: true }).click();
   await text(page, "No matching requests").waitFor();
   await button(page, "Assigned to me").click();
